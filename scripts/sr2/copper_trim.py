@@ -33,7 +33,6 @@ BOXES = {'box01_a': (42.1, .901, .944), 'box01_b': (14.03, .901, .944), 'box02_a
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 RIB = 'copper_rib'                                                    # the raised middle of a copper band: the metal, its broad faces a tone brighter
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
-RUNS = {'north': ((0, -1), (1, -1)), 'south': ((0, 1), (1, -1)), 'east': ((2, -1), (1, -1)), 'west': ((2, 1), (1, -1)), 'up': ((0, 1), (2, 1)), 'down': ((0, 1), (2, -1))}   # which way a face's texture runs
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth',
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
@@ -53,6 +52,16 @@ def box(mid, along, across, out, size, mat, faces=(0, 0, 1, 1, 1, 1)):
     if np.dot(b, across) < 0:
         b = -b
     WAITING.append((np.asarray(mid, float), np.array([a, b, c]), np.asarray(size, float), mat, tuple(faces)))
+
+
+def triangle(p, mat):
+    """a flat triangle of one colour (its material is one of GLASS), seen from the side its corners run round against the clock. They are laid on a grid of 1/32 of a pixel, so
+    that triangles that share them meet in one edge: no slit, and nothing over anything"""
+    p = np.round(np.asarray(p, float) * 512) / 512
+    if not np.cross(p[1] - p[0], p[2] - p[0]).any():
+        return 0
+    WAITING.append(((p.min(0) + p.max(0)) / 2, np.eye(3), (p.max(0) - p.min(0)) / 2, mat, p))
+    return 1
 
 
 def line(pts, across, out, wide, high, mat='copper', closed=False, ends=(True, True)):
@@ -196,16 +205,16 @@ def tone(n, mat=''):
 
 def element(cell, piece):
     mid, axes, half, mat, seen = piece
+    if isinstance(seen, np.ndarray):                                       # a triangle: its corners
+        return {'corners': ((seen - cell) * 16).tolist(), 'faces': {'up': {'texture': '#' + mat}}}
     p, s, R, turn = turned(axes)
-    cut = mat[-2:] if mat[:-2].endswith('_cut') else ''                    # half a pane: the corner that is there, along and across
-    mat = mat[:-2] if cut else mat
     glass = mat in GLASS
     at = (mid - cell) * 16
     at = at.round(3) if glass else (at * 4).round() / 4
     h = np.array([half[p[k]] for k in range(3)]) * 16
     h = h.round(3) if glass else np.maximum((h * 8).round() / 8, .25)
     e = {'from': (at - h).round(3).tolist(), 'to': (at + h).round(3).tolist()}
-    turn = [round(v, 4 if mat.startswith(('icebody', 'iceskin')) else 2) + 0. for v in turn]
+    turn = [round(v, 2) + 0. for v in turn]
     if any(turn):
         e['rotation'] = {'origin': at.tolist(), **dict(zip('xyz', turn))}
     e['shade_direction_override'] = 'up'
@@ -218,9 +227,6 @@ def element(cell, piece):
             u, v = [q for q in range(3) if q != k]
             size = [min(16, 2 * h[q]) for q in ((u, v) if k != 0 else (2, 1))]
             e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#' + mat}
-            if cut:                                                    # the texture's first corner is the solid one: laid on the pane's
-                there = [(1 if cut[p[q]] == '+' else -1) * s[q] == -d for q, d in RUNS[f]]
-                e['faces'][f]['uv'] = [0 if there[0] else 16, 0 if there[1] else 16, 16 if there[0] else 0, 16 if there[1] else 0]
         else:
             e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{"copper" if mat == RIB else mat}_{tone(n, mat)}')}
             if mat == RIB and p[k] == 2:                               # worn bright there, as in SR2
@@ -273,6 +279,12 @@ def mask(els):
     g = (np.stack(np.meshgrid(*[np.arange(4)] * 3, indexing='ij'), -1).reshape(-1, 3) + .5) * 4
     on = np.zeros(64, bool)
     for e in els:
+        if 'corners' in e:
+            a, b, c = np.array(e['corners'])
+            n = unit(np.cross(b - a, c - a))
+            side = [unit(np.cross(n, q - p)) @ (g - p).T for p, q in ((a, b), (b, c), (c, a))]
+            on |= (np.abs((g - a) @ n) < 1.2) & (np.min(side, 0) > -1.2)
+            continue
         lo, hi = np.array(e['from']), np.array(e['to'])
         r = e.get('rotation')
         q = g
@@ -346,7 +358,8 @@ def apart(els):
 
 
 def state(cell, pieces):
-    els = sorted((json.dumps(e, separators=(',', ':')) for e in apart([element(np.array(cell), p) for p in pieces])))
+    els = [element(np.array(cell), p) for p in pieces]
+    els = sorted(json.dumps(e, separators=(',', ':')) for e in apart([e for e in els if 'from' in e]) + [e for e in els if 'corners' in e])
     text = '[' + ','.join(els) + ']'
     b = book()
     if text not in book.at:
@@ -376,4 +389,4 @@ def write():
     text += ['    };', '', '    private LabyrinthCopperTrimData() {}', '}', '']
     with open(JAVA, 'w', encoding='utf-8', newline='') as f:
         f.write('\r\n'.join(text))
-    print(NAME, len(b), 'parts, most elements in one', max((t.count('"from"') for t in b), default=0))
+    print(NAME, len(b), 'parts, most elements in one', max((t.count('"faces"') for t in b), default=0))

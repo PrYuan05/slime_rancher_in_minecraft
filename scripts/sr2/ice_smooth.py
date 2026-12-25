@@ -1,7 +1,6 @@
 """An arch of ice in one smooth skin and one smooth body that grows out of the rock beside it.
 
-Both are surfaces where a field is nought, cut into triangles that share their corners; a triangle is laid as two flat parts with a square corner
-(half a pane each), so that nothing overlaps and nothing gapes. The body is painted by the way the smoothed surface faces, not by the way each triangle lies.
+Both are surfaces where a field is nought, cut into triangles that share their corners, so that nothing overlaps and nothing gapes. The body is painted by the way the smoothed surface faces, not by the way each triangle lies.
 """
 import os
 
@@ -10,34 +9,20 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 import copper_trim as trim
-from copper_trim import unit
 
 GAP = .28                                                            # from the skin to the solid ice, in blocks: 4 pixels
 STEP = .25                                                           # blocks between two samples of the field
 DEEP_IN = .12                                                        # how far the rounded rock lies within the blocks
 LIGHTS = range(600, 1001, 25)                                        # the body's shades, thousandths
 CLEAR = (102, 82, 62, 42, 22)                                    # the skin's, from whole to nearly gone
-trim.GLASS.update({f'icebody{k}_cut': f'labyrinth_ice_body_{k}_cut' for k in LIGHTS})
-trim.GLASS.update({f'iceskin{k}_cut': f'labyrinth_ice_skin_{k}_cut' for k in CLEAR})
+trim.GLASS.update({f'icebody{k}': f'labyrinth_ice_body_{k}' for k in LIGHTS})
+trim.GLASS.update({f'iceskin{k}': f'labyrinth_ice_skin_{k}' for k in CLEAR})
 
 
 def paint():
-    """the textures: one colour, half of it cut away from corner to corner"""
-    n = 64
-    y, x = np.mgrid[:n, :n]                                          # the body's halves reach a hair over the slanting edge: nothing shows between two
-    for k in LIGHTS:
-        a = np.zeros((n, n, 4), np.uint8)
-        a[...] = (*(np.array([96, 122, 238]) * k / 1000).round().astype(int), 0)
-        a[x + y <= n, 3] = 255
-        Image.fromarray(a).save(os.path.join(trim.RES, 'textures', 'block', f'labyrinth_ice_body_{k}_cut.png'))
-    n = 256                                                          # a see-through edge has to be fine: neither a gap nor two panes over each other
-    y, x = np.mgrid[:n, :n]
-    for k in CLEAR:
-        a = np.zeros((n, n, 4), np.uint8)
-        a[...] = (144, 187, 254, 0)
-        a[x + y < n - 1, 3] = k
-        a[x + y == n - 1, 3] = k // 2
-        Image.fromarray(a).save(os.path.join(trim.RES, 'textures', 'block', f'labyrinth_ice_skin_{k}_cut.png'), optimize=True)
+    """the textures: one colour each"""
+    for name, colour in [(f'body_{k}', (*(np.array([96, 122, 238]) * k / 1000).round().astype(int).tolist(), 255)) for k in LIGHTS] + [(f'skin_{k}', (144, 187, 254, k)) for k in CLEAR]:
+        Image.new('RGBA', (16, 16), colour).save(os.path.join(trim.RES, 'textures', 'block', f'labyrinth_ice_{name}.png'))
 
 
 def round_ring(c, e, f, n=8):
@@ -88,41 +73,6 @@ def filled(pieces, at):
 
 def far(inside):
     return (distance_transform_edt(~inside) - distance_transform_edt(inside)) * STEP
-
-
-def triangle(p, out, mat, over=0., back=0.):
-    """one triangle, in two halves with a square corner; over: how far it reaches past its longest side (its slanting sides: see `paint`); back: how far it keeps
-    from its neighbours, where one lies in the same plane; where none does, its own second half lies a hair deeper"""
-    e = [np.linalg.norm(p[(k + 2) % 3] - p[(k + 1) % 3]) for k in range(3)]
-    k = int(np.argmax(e))
-    top, a, b = p[k], p[(k + 1) % 3], p[(k + 2) % 3]
-    foot = a + (b - a) * ((top - a) @ (b - a)) / e[k] ** 2
-    h = np.linalg.norm(top - foot)
-    if h < .02:
-        return 0
-    foot = foot - (top - foot) / h * over
-    h += over
-    n = unit(np.cross(b - a, top - a))
-    n = n if n @ out > 0 else -n
-    laid = 0
-    for q in (a, b):
-        w = np.linalg.norm(q - foot)
-        if w > .012:
-            q = foot + unit(b - a) * ((q - foot) @ unit(b - a))
-            trim.box((q + top) / 2 - n * (.011 if laid and not back else .01) - (unit(q - foot) + unit(top - foot)) * back, q - foot, top - foot, n, (w / 2 - 2 * back, h / 2 - 2 * back, .01), mat + '_cut--', (0, 0, 0, 0, 0, 1))
-            laid += 1
-    return laid
-
-
-def level(mesh):
-    """for each triangle, whether another one close by lies in the same plane"""
-    N = np.array([np.cross(p[1] - p[0], p[2] - p[0]) for p in mesh])
-    N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
-    M = np.array([p.mean(0) for p in mesh])
-    for i in range(len(mesh)):
-        near = np.linalg.norm(M - M[i], axis=1) < 1.5
-        near[i] = False
-        yield ((np.abs(N[near] @ N[i]) > .9995) & (np.abs((M[near] - M[i]) @ N[i]) < .02)).any()
 
 
 def clip(p, f):
@@ -194,7 +144,7 @@ class Smooth:
         return self.of(self.skin, np.array(cell) + .5)[0] < 1.7 and self.of(self.field, p).max() > .3
 
     def mesh(self, what, size):
-        """the surface where `what` is nought, in triangles; its corners lie on the folds"""
+        """the surface where `what` is nought, in triangles whose corners run round against the clock seen from outside; they lie on the folds"""
         F, W = what[::size, ::size, ::size], STEP * size
         out, n = F > 0, F.shape
         at = lambda i: self.lo + STEP / 2 + np.array(i) * W
@@ -228,32 +178,29 @@ class Smooth:
                 if min(i[a], i[b]) < 1 or max(i[a] - n[a], i[b] - n[b]) > -2:
                     continue
                 q = np.array([corner(tuple(int(v) for v in i - e[a] * s - e[b] * t)) for s, t in ((1, 1), (0, 1), (0, 0), (1, 0))])
-                o = self.slope(what, q.mean(0))[0]
                 ways = []
                 for t in (((0, 1, 2), (0, 2, 3)), ((1, 2, 3), (1, 3, 0))):
                     c = [np.cross(q[y] - q[x], q[z] - q[x]) for x, y, z in t]
                     c = [v / max(np.linalg.norm(v), 1e-9) for v in c]
                     ways.append((abs(c[0] @ c[1]), t))
                 for t in max(ways)[1]:
-                    yield q[list(t)], o
+                    yield q[list(t if out[tuple(i + e[k])] else t[::-1])]
 
     def lay(self, G, size=2, folds=4.5):
         """body and skin; how many parts each took. folds: how dark they are painted"""
         body = skin = 0
-        mesh = list(self.mesh(self.field, size))
-        for (p, o), flat in zip(mesh, level([p for p, _ in mesh])):
+        for p in self.mesh(self.field, size):
             m = p.mean(0)
-            if self.of(self.skin, m)[0] > 3.6 or all(tuple(int(v) for v in np.floor(q)) in G for q in (*(p * .8 + m * .2), m)):
+            if self.of(self.skin, m)[0] > 3.6 or all(tuple(int(v) for v in np.floor(q)) in G for q in (*(p * .98 + m * .02), *((p + p[[1, 2, 0]]) * .49 + m * .02), m)):
                 continue
             n = self.slope(self.field, m, .45)[0]
             light = (n[0] ** 2 * .6 + n[2] ** 2 * .8 + n[1] ** 2 * (1 if n[1] > 0 else .6)) * 1000
             light *= 1 - float(np.clip(self.of(self.dent, m)[0] * folds - .02, -.12, .4))                    # darker in the folds, as SR2 paints them
-            body += triangle(p, o, f'icebody{int(np.clip(round(light / 25) * 25, 600, 1000))}', 0. if flat else .003, .0002 if flat else 0.)
-        mesh = [(q, o) for p, o in self.mesh(self.skin, size) for q in clip(p, self.of(self.field, p) - .02)]
-        for (p, o), flat in zip(mesh, level([p for p, _ in mesh])):
+            body += trim.triangle(p, f'icebody{int(np.clip(round(light / 25) * 25, 600, 1000))}')
+        for p in [q for p in self.mesh(self.skin, size) for q in clip(p, self.of(self.field, p) - .02)]:
             m = p.mean(0)
             if tuple(int(v) for v in np.floor(m)) in G:
                 continue
             f = self.of(self.field, m)[0]
-            skin += triangle(p, o, f'iceskin{CLEAR[int(np.clip((.2 - f) / .2 * len(CLEAR), 0, len(CLEAR) - 1))]}', 0., .0002 if flat else .0001)
+            skin += trim.triangle(p, f'iceskin{CLEAR[int(np.clip((.2 - f) / .2 * len(CLEAR), 0, len(CLEAR) - 1))]}')
         return body, skin

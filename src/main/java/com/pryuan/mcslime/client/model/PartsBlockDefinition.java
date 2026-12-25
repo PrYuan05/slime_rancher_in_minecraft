@@ -1,12 +1,18 @@
 package com.pryuan.mcslime.client.model;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -19,10 +25,12 @@ import net.minecraft.client.resources.model.cuboid.CuboidModel;
 import net.minecraft.client.resources.model.cuboid.CuboidModelElement;
 import net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.MaterialBaker;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.neoforged.neoforge.client.model.block.CustomBlockModelDefinition;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
@@ -40,6 +49,10 @@ import org.joml.Vector3fc;
  * Entry n of {@code parts} is the {@code elements} list of a model written out as text, with ' for its quotes, drawn where the
  * block's whole-number property is n. Text, because the whole file read into Json objects takes hundreds of megabytes. All parts
  * share {@code textures} (with {@code particle}) and have no ambient occlusion.
+ *
+ * <p>An element may be a triangle instead of a box: {@code {"corners": [[x, y, z], [x, y, z], [x, y, z]], "faces": {"up": {"texture": "#..."}}}},
+ * seen from the side its corners run round against the clock, in a texture of one colour. Triangles that share their corners make a bent
+ * surface without a slit, which boxes cut from corner to corner by their texture do not.
  */
 public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts) implements CustomBlockModelDefinition {
     public static final MapCodec<PartsBlockDefinition> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -78,8 +91,33 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         }
 
         private BlockStateModelPart quads(ModelBaker baker, Material.Baked particle) {
-            List<CuboidModelElement> list = List.of(CuboidModel.GSON.fromJson(elements, CuboidModelElement[].class));
-            return new SimpleModelWrapper(UnbakedCuboidGeometry.bake(list, slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), name), false, particle);
+            List<CuboidModelElement> boxes = new ArrayList<>();
+            QuadCollection.Builder quads = new QuadCollection.Builder();
+            for (JsonElement element : JsonParser.parseString(elements).getAsJsonArray()) {
+                JsonObject object = element.getAsJsonObject();
+                if (object.has("corners")) {
+                    quads.addUnculledFace(triangle(object, baker));
+                } else {
+                    boxes.add(CuboidModel.GSON.fromJson(object, CuboidModelElement.class));
+                }
+            }
+            quads.addAll(UnbakedCuboidGeometry.bake(boxes, slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), name));
+            return new SimpleModelWrapper(quads.build(), false, particle);
+        }
+
+        /** A quad whose last two corners are one: exactly the corners written, so that neighbours meet in the same edge. */
+        private BakedQuad triangle(JsonObject element, ModelBaker baker) {
+            JsonArray corners = element.getAsJsonArray("corners");
+            Vector3f[] at = new Vector3f[3];
+            for (int i = 0; i < 3; i++) {
+                JsonArray c = corners.get(i).getAsJsonArray();
+                at[i] = new Vector3f(c.get(0).getAsFloat(), c.get(1).getAsFloat(), c.get(2).getAsFloat()).div(16);
+            }
+            Vector3f normal = new Vector3f(at[1]).sub(at[0]).cross(new Vector3f(at[2]).sub(at[0]));
+            Material.Baked material = baker.materials().resolveSlot(slots, element.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString(), name);
+            BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(material, material.sprite().contents().computeTransparency(0, 0, 1, 1), -1, Direction.UP, 0, false);
+            long middle = UVPair.pack(material.sprite().getU(0.5F), material.sprite().getV(0.5F));
+            return new BakedQuad(at[0], at[1], at[2], at[2], middle, middle, middle, middle, Direction.getApproximateNearest(normal.x, normal.y, normal.z), info);
         }
 
         @Override
