@@ -25,6 +25,9 @@ final class EmberCrags {
 
         /** Blocks a slab may reach at (x, z) before it touches a building, a cave or a path that must stay clear. */
         double room(double x, double z);
+
+        /** How much of the height at (x, z) is the zone's own (1), and not levelled toward a building or the coast (0). */
+        double share(double x, double z);
     }
 
     /**
@@ -140,7 +143,19 @@ final class EmberCrags {
     }
 
     double landRoom(double x, double z) {
-        return land.room(x, z);
+        return room(x, z);
+    }
+
+    /**
+     * Where the ground is levelled toward a building, the coast or the rim of the core, the world takes only part of the
+     * zone's height: a rock there came out as a long even ramp. So rocks stand only where the zone's own ground counts
+     * (nearly) in full, all the way to their outline.
+     */
+    private double room(double x, double z) {
+        double d = land.room(x, z);
+        for (int r = 0; r <= 32 && d >= r; r += 8) for (int k = 0; k < (r == 0 ? 1 : 8); k++)
+            if (land.share(x + r * Math.cos(k * Math.PI / 4), z + r * Math.sin(k * Math.PI / 4)) < 0.85) return Math.min(d, r - 3);
+        return d;
     }
 
     // ------------------------------------------------------------------ bowls
@@ -151,7 +166,7 @@ final class EmberCrags {
             SplittableRandom r = rng(3, cx, cz);
             if (r.nextDouble() > 0.62) return NO_BOWL;
             double x = (cx + range(r, 0.25, 0.75)) * BOWL_CELL, z = (cz + range(r, 0.25, 0.75)) * BOWL_CELL, rad = range(r, 15, 22);
-            if (land.room(x, z) < rad + 14 || land.toCanyon(x, z, false) < rad + 6 || rise(x, z) > 0) return NO_BOWL;
+            if (room(x, z) < rad + 14 || land.toCanyon(x, z, false) < rad + 6 || rise(x, z) > 0) return NO_BOWL;
             return new Bowl(x, z, rad, range(r, 7, 9.5), r.nextDouble() * Math.PI * 2);
         });
         return b == NO_BOWL ? null : b;
@@ -201,7 +216,7 @@ final class EmberCrags {
             int found = 0;
             for (int k = 0; k < 260 && found < 2; k++) {
                 double a = r.nextDouble() * Math.PI * 2, d = m.r * range(r, 0.55, 1.15), x = m.x + Math.cos(a) * d, z = m.z + Math.sin(a) * d;
-                if (land.room(x, z) < 26) continue;
+                if (room(x, z) < 26) continue;
                 // walk to the middle of the gorge: down the slope of the distance to its edge
                 for (int s = 0; s < 12; s++) {
                     double gx = land.toCanyon(x + 1, z, false) - land.toCanyon(x - 1, z, false), gz = land.toCanyon(x, z + 1, false) - land.toCanyon(x, z - 1, false), g = Math.hypot(gx, gz);
@@ -270,7 +285,7 @@ final class EmberCrags {
     }
 
     private void add(double x, double z, double wide, double squash, double turn, double top, int tone, boolean slot, List<Slab> out) {
-        double free = land.room(x, z);
+        double free = room(x, z);
         if (free < 5) return;
         free = Math.min(free, land.toCanyon(x, z, slot));
         if (free < 5) return;

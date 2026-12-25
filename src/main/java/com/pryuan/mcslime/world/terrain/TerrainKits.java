@@ -1327,8 +1327,9 @@ public final class TerrainKits {
          * @param keep {x, z, radius} of the buildings and paths whose ground stays as it is
          * @param mountains {x, z, foot radius, height over the plateau}
          * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
          */
-        public EmberValley withCrags(double[][] keep, double[][] mountains, double[][] ridges) {
+        public EmberValley withCrags(double[][] keep, double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
             EmberCrags.Land land = new EmberCrags.Land() {
                 @Override
                 public double plateau(double x, double z) {
@@ -1356,6 +1357,11 @@ public final class TerrainKits {
                     for (Grotto g : grottos) d = Math.min(d, Math.hypot(x - g.cx, z - g.cz) - GROTTO_R - GROTTO_APRON);
                     if (!Double.isNaN(vaultX)) d = Math.min(d, Math.max(Math.abs(x - vaultX) - 62, Math.max(-102 - (z - vaultZ), z - vaultZ - 58)));
                     return d;
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
                 }
             };
             java.util.List<EmberCrags.Mountain> ms = new java.util.ArrayList<>();
