@@ -8,6 +8,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 
 /**
  * 砍掉樹幹後樹葉自己消失。只有 {@link #FALLS} 是 true 的葉子（種出來的樹）會掉；木頭不見時才看附近的葉子，沒砍的樹不花時間。
@@ -32,11 +34,31 @@ public final class LeafFall {
         return FROM_BIG.getOrDefault(level, java.util.Set.of()).contains(pos);
     }
 
-    private static LeafHold.WoodAt wood(BlockGetter level) {
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        return (x, y, z) -> {
-            BlockState st = level.getBlockState(at.set(x, y, z));
-            return st.getBlock() instanceof OutdoorTreeBlock tree ? tree.code(st) : -1;
+    /**
+     * 查一片葉子要看附近八千多格，砍倒星光巨樹時一刻要查幾十片。相鄰的格子幾乎都在同一個區段，
+     * 所以記住剛才那個區段，不必每一格都從世界重新找。
+     */
+    private static LeafHold.WoodAt wood(ServerLevel level) {
+        return new LeafHold.WoodAt() {
+            private int cx = Integer.MIN_VALUE, cz, sy;
+            private LevelChunk chunk;
+            private LevelChunkSection section;   // 整段都是空氣或在世界外面就是 null
+
+            @Override
+            public int code(int x, int y, int z) {
+                if (chunk == null || x >> 4 != cx || z >> 4 != cz) {
+                    chunk = level.getChunk(cx = x >> 4, cz = z >> 4);
+                    sy = Integer.MIN_VALUE;
+                }
+                if (y >> 4 != sy) {
+                    sy = y >> 4;
+                    section = level.isOutsideBuildHeight(y) ? null : chunk.getSection(level.getSectionIndex(y));
+                    if (section != null && section.hasOnlyAir()) section = null;
+                }
+                if (section == null) return -1;
+                BlockState st = section.getBlockState(x & 15, y & 15, z & 15);
+                return st.getBlock() instanceof OutdoorTreeBlock tree ? tree.code(st) : -1;
+            }
         };
     }
 
