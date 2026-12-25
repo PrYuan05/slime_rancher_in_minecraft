@@ -272,7 +272,7 @@ def openings():
     empty(box((35, 41), (FEET, 112), (134, 136)))                                        # north
     arch('arch56', 'z', 38, 113, 134, 136)
     empty(box((35, 41), (111, 114), (194, 195)))                                         # south
-    arch('arch56', 'z', 38, 115, 194, 195, 'l')
+    arch('arch56', 'z', 38, 115, 194, 195)
     empty(box((34, 34), (119, 121), (168, 170)))                                         # the tower's room
     arch('arch24', 'x', 169, 122, 34, 34)
     for x, end in ((32, 'l'), (46, 'h')):                                                # niches in the drum
