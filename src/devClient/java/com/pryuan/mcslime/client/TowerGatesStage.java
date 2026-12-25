@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
@@ -63,6 +64,8 @@ final class TowerGatesStage {
         player(server).getInventory().clearContent();
         ServerLevel level = server.overworld();
         BlockPos low = LOW.offset(BY);
+        // the platform of the time before: the building has nothing in these places, so placing it again leaves them
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(-6, 107, 277).offset(BY), new BlockPos(4, 111, 289).offset(BY))) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         server.getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/ww_tower")).ifPresentOrElse(
                 t -> t.placeInWorld(level, low, low, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE),
                 () -> McSlimeMod.LOGGER.warn("[TGATES] no sr2_bld/ww_tower here"));
