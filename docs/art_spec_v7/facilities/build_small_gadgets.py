@@ -106,13 +106,15 @@ def snare(tier):
         def stripes(Q, M, tags, mat):
             P = Q - 0.5 * M                                    # a side takes the stripe of the top beside it
             band = (px(P[:, 0]) + px(-P[:, 1]) + 9) // 3 % 2
-            corner = np.abs(Q[:, 0]) + np.abs(Q[:, 1]) > 6.6
+            corner = np.abs(P[:, 0]) + np.abs(P[:, 1]) > 6.2   # the cut corners are dark all over, and so is what is behind them
+            corner |= (np.abs(M[:, 2]) < 0.5) & ((Q * M).sum(1) < 3.5)
             mat[(M[:, 2] > -0.5) & (band == 0) & ~corner] = 'tier ' + ('green', 'blue', 'pink')[tier]
             return mat
         board = plate(4, -4, 4, 0, 2, 'ink', low=1, high=1, faces='south north', ends='up down', tag='pad')
         for e in board:
-            if abs(e.m[0, 0]) < 0.99:                          # its cut corners just a hair below it
-                e.h[2] = 1 - STEP
+            if abs(e.m[0, 0]) < 0.99:                          # its cut corners just a hair below it, as wide as the cut, out over its edges
+                e.h[0], e.h[2] = math.sqrt(0.5) + R.MEET, 1 - STEP
+                e.c[:2] *= 1 + R.MEET / np.hypot(*e.c[:2])
         pad = Group(board, stripes)
         tip = rot(y=45) @ rot(x=-10) @ rot(y=-45)              # their outer corners a little higher
         lay(pad, rot(y=90 * k) @ tip @ FLAT, rot(y=90 * k) @ np.array([9.7, 5.9, 9.7]))
@@ -177,7 +179,7 @@ def bait(food):
     out = lathe([(6.8, 0), (6.6, 1.7), (3.2, 2.3)], 8, 'sand', tag='base') + lathe([(3.5, 2.1), (3.4, 3.1)], 8, 'lime', tag='light') + lathe([(3.4, 3.0), (2.7, 4.5), (0, 5.0)], 8, 'tan', tag='dome')
     for y, lean in ((6.1, 13), (8.1, -13), (10.1, 13)):
         out += turned(lathe([(0, -0.9), (2.7, -0.6), (2.7, 0.6), (0, 0.9)], 8, 'coil', tag='coil'), rot(z=lean), (0, y, 0))
-    out.append(box(-0.8, 0.8, 4.6, 10.4, -0.8, 0.8, 'ink', 'south north east west', tag='rod'))
+    out.append(box(-0.8, 0.8, 4.6, 10.4, -0.8, 0.8, 'coil', 'south north east west', tag='rod'))
     g = [Group(out)]
     dash = lambda Q, r: np.floor(np.arctan2(Q[:, 0], Q[:, 2]) * r + 100) % 4 < 2
     if food == 'fruit':
