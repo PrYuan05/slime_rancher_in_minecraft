@@ -511,6 +511,11 @@ def lay(last):
         L_.frame(o, t, way)
     for o, t, way in SEALS:
         L_.frame(o, t, way, metal='steel')
+        for h, y0 in ((0, 0), (-1, 1)):                       # what the ring lies round, half a pixel before the wall: its corners are under the ring
+            for w, z0 in ((0, 0), (-1, 1)):
+                c = (t if way > 0 else t - 1, SEAL7[0] + h, SEAL7[1] + w)
+                x0, x1 = (0, .5) if way > 0 else (15.5, 16)
+                L_.els[c].append({'from': [x0, y0, z0], 'to': [x1, y0 + 15, z0 + 15], 'shade_direction_override': 'up', 'faces': {'east' if way > 0 else 'west': {'uv': [4, 4, 5, 5], 'texture': '#steel_deep'}}})
     walls(L_)
     buttresses(L_)
     steelwork(L_)
