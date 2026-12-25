@@ -7,12 +7,14 @@ import com.pryuan.mcslime.block.PrismaUpperBlock;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
 import com.pryuan.mcslime.mechanic.disruption.FlameBarrier;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -118,9 +120,32 @@ public final class RadiantBeamNetwork {
 
         BlockPos key = sourcePos.immutable();
         List<BeamSegment> now = List.copyOf(segments);
-        if (!now.equals(ACTIVE.computeIfAbsent(level.dimension(), k -> new ConcurrentHashMap<>()).put(key, now)))
+        List<BeamSegment> before = ACTIVE.computeIfAbsent(level.dimension(), k -> new ConcurrentHashMap<>()).put(key, now);
+        if (!now.equals(before)) {
             PacketDistributor.sendToPlayersInDimension(level, new SyncBeamsPayload(level.dimension(), false, Map.of(key, now)));
+            if (before != null) sound(level, held(before), held(now));
+        }
         return now;
+    }
+
+    /** Where a beam has hold of its devices, in the order it comes to them. */
+    private static List<BlockPos> held(List<BeamSegment> beam) {
+        return beam.stream().filter(leg -> leg.end == End.LINK).map(BeamSegment::to).toList();
+    }
+
+    /** One sound for the first device a beam has let go of and one for the first it has newly taken hold of, however many follow behind them. */
+    private static void sound(ServerLevel level, List<BlockPos> before, List<BlockPos> now) {
+        before.stream().filter(p -> !now.contains(p)).findFirst()
+                .ifPresent(p -> level.playSound(null, p, McSlimeSounds.ENERGY_LINK_DISCONNECT.get(), SoundSource.BLOCKS, 1.0F, 1.0F));
+        now.stream().filter(p -> !before.contains(p) && !charging(level, p)).findFirst()
+                .ifPresent(p -> level.playSound(null, p, McSlimeSounds.ENERGY_LINK_CONNECT.get(), SoundSource.BLOCKS, 1.0F, 1.0F));
+    }
+
+    /** An orb that has yet to be charged is heard once it is ({@link LightOrbBlockEntity#addCharge}), not before. */
+    private static boolean charging(ServerLevel level, BlockPos aim) {
+        BlockState state = level.getBlockState(aim);
+        if (state.getBlock() instanceof PrismaUpperBlock) state = level.getBlockState(aim.below());
+        return state.getBlock() instanceof LightOrbBlock && !state.getValue(LightOrbBlock.ACTIVATED);
     }
 
     /** Where a leg ends: the block, on what, the point (null at a device, see {@link #surface}) and the device there. */

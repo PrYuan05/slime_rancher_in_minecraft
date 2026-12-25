@@ -475,6 +475,65 @@ public final class McSlimeSounds {
             register("block.mcslime.labyrinth_bell.ring_primary");
     public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BELL_RING_SECONDARY =
             register("block.mcslime.labyrinth_bell.ring_secondary");
+    /** The round door and the well's bronze door: as long as they sink ({@code LabyrinthRoundDoorBlockEntity.SINK}), then the thud. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BRONZE_DOOR_OPEN =
+            register("block.mcslime.labyrinth_bronze_door.open");
+    /** A portal switch that comes up out of the ground and goes back. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_SWITCH_RISE =
+            register("block.mcslime.portal_switch.rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTAL_SWITCH_SINK =
+            register("block.mcslime.portal_switch.sink");
+    /** The core road's two stone bridges (thud at 2.2 seconds) and the Waterworks' walkway (3.1): one sound for the whole way up. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BRIDGE_RISE =
+            register("block.mcslime.labyrinth_bridge.rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_WALKWAY_RISE =
+            register("block.mcslime.labyrinth_walkway.rise");
+    /** The last battle: a growth comes, and is sprayed ({@link #TARR_GROWTH_WASH} once it bursts, and for each spray that hurts the barrier). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> TARR_GROWTH_SPAWN =
+            register("block.mcslime.tarr_growth.spawn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TARR_GROWTH_HIT =
+            register("block.mcslime.tarr_growth.hit");
+    /** Its intakes, and its sprinkler: turned on, and the water for the ten seconds that it runs. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_INTAKE_ACCEPT =
+            register("block.mcslime.core_intake.accept");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_INTAKE_REJECT =
+            register("block.mcslime.core_intake.reject");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_SPRINKLER_START =
+            register("block.mcslime.core_sprinkler.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_SPRINKLER_RUN =
+            register("block.mcslime.core_sprinkler.run");
+    /** Its barrier comes up, throws water back, and turns red; the battle is won. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_BARRIER_RISE =
+            register("block.mcslime.core_barrier.rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_BARRIER_BLOCK =
+            register("block.mcslime.core_barrier.block");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_BARRIER_OPEN =
+            register("block.mcslime.core_barrier.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_FIGHT_WON =
+            register("block.mcslime.core_fight.won");
+    /** SR2's discordant wall: a Nullifier quiets it, it comes back, and it is there (a loop, as the next two: client/LabyrinthAmbienceClient). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNSTABLE_WALL_OPEN =
+            register("block.mcslime.unstable_wall.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNSTABLE_WALL_CLOSE =
+            register("block.mcslime.unstable_wall.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNSTABLE_WALL_HUM =
+            register("block.mcslime.unstable_wall.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STABILIZING_GATE_HUM =
+            register("block.mcslime.stabilizing_gate.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIGHT_BEAM_HUM =
+            register("block.mcslime.light_beam.hum");
+    /** A radiant beam loses the device it had hold of ({@link #ENERGY_LINK_CONNECT} when it takes hold). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENERGY_LINK_DISCONNECT =
+            register("block.mcslime.energy_link.disconnect");
+    /** Rainbow flames (client/FlameSoundClient), and what they do to a player who runs into them. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAINBOW_FLAMES_START =
+            register("block.mcslime.rainbow_flames.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAINBOW_FLAMES_LOOP =
+            register("block.mcslime.rainbow_flames.loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAINBOW_FLAMES_END =
+            register("block.mcslime.rainbow_flames.end");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAINBOW_FLAMES_BURN =
+            register("block.mcslime.rainbow_flames.burn");
     /** SR2 hydro turret firing its water jet. */
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDRO_TURRET_FIRE =
             register("block.mcslime.hydro_turret.fire");

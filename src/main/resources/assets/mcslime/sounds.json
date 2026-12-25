@@ -1701,6 +1701,169 @@
       "mcslime:world/labyrinth_bell_ring_secondary_05"
     ]
   },
+  "block.mcslime.labyrinth_bronze_door.open": {
+    "subtitle": "subtitles.mcslime.labyrinth_bronze_door.open",
+    "sounds": [
+      "mcslime:world/labyrinth_bronze_door_open_01"
+    ]
+  },
+  "block.mcslime.portal_switch.rise": {
+    "subtitle": "subtitles.mcslime.portal_switch.rise",
+    "sounds": [
+      "mcslime:world/portal_switch_rise_01"
+    ]
+  },
+  "block.mcslime.portal_switch.sink": {
+    "subtitle": "subtitles.mcslime.portal_switch.sink",
+    "sounds": [
+      "mcslime:world/portal_switch_sink_01"
+    ]
+  },
+  "block.mcslime.labyrinth_bridge.rise": {
+    "subtitle": "subtitles.mcslime.labyrinth_bridge.rise",
+    "sounds": [
+      "mcslime:world/labyrinth_bridge_rise_01"
+    ]
+  },
+  "block.mcslime.labyrinth_walkway.rise": {
+    "subtitle": "subtitles.mcslime.labyrinth_walkway.rise",
+    "sounds": [
+      "mcslime:world/labyrinth_walkway_rise_01"
+    ]
+  },
+  "block.mcslime.tarr_growth.spawn": {
+    "subtitle": "subtitles.mcslime.tarr_growth.spawn",
+    "sounds": [
+      "mcslime:block/tarr_growth/spawn_01",
+      "mcslime:block/tarr_growth/spawn_02"
+    ]
+  },
+  "block.mcslime.tarr_growth.hit": {
+    "subtitle": "subtitles.mcslime.tarr_growth.hit",
+    "sounds": [
+      "mcslime:block/tarr_growth/wash_01",
+      "mcslime:block/tarr_growth/wash_02",
+      "mcslime:block/tarr_growth/wash_03",
+      "mcslime:block/tarr_growth/wash_04",
+      "mcslime:block/tarr_growth/wash_05",
+      "mcslime:block/tarr_growth/wash_06",
+      "mcslime:block/tarr_growth/wash_07"
+    ]
+  },
+  "block.mcslime.core_intake.accept": {
+    "subtitle": "subtitles.mcslime.core_intake.accept",
+    "sounds": [
+      "mcslime:world/core_intake_accept_01",
+      "mcslime:world/core_intake_accept_02",
+      "mcslime:world/core_intake_accept_03"
+    ]
+  },
+  "block.mcslime.core_intake.reject": {
+    "subtitle": "subtitles.mcslime.core_intake.reject",
+    "sounds": [
+      "mcslime:world/core_intake_reject_01"
+    ]
+  },
+  "block.mcslime.core_sprinkler.start": {
+    "subtitle": "subtitles.mcslime.core_sprinkler.start",
+    "sounds": [
+      "mcslime:world/core_sprinkler_start_01",
+      "mcslime:world/core_sprinkler_start_02"
+    ]
+  },
+  "block.mcslime.core_sprinkler.run": {
+    "subtitle": "subtitles.mcslime.core_sprinkler.run",
+    "sounds": [
+      "mcslime:world/core_sprinkler_run_01"
+    ]
+  },
+  "block.mcslime.core_barrier.rise": {
+    "subtitle": "subtitles.mcslime.core_barrier.rise",
+    "sounds": [
+      "mcslime:world/core_barrier_rise_01"
+    ]
+  },
+  "block.mcslime.core_barrier.block": {
+    "subtitle": "subtitles.mcslime.core_barrier.block",
+    "sounds": [
+      "mcslime:world/core_barrier_block_01",
+      "mcslime:world/core_barrier_block_02"
+    ]
+  },
+  "block.mcslime.core_barrier.open": {
+    "subtitle": "subtitles.mcslime.core_barrier.open",
+    "sounds": [
+      "mcslime:world/core_barrier_open_01"
+    ]
+  },
+  "block.mcslime.core_fight.won": {
+    "subtitle": "subtitles.mcslime.core_fight.won",
+    "sounds": [
+      "mcslime:world/core_fight_won_01"
+    ]
+  },
+  "block.mcslime.unstable_wall.open": {
+    "subtitle": "subtitles.mcslime.unstable_wall.open",
+    "sounds": [
+      "mcslime:world/unstable_wall_open_01"
+    ]
+  },
+  "block.mcslime.unstable_wall.close": {
+    "subtitle": "subtitles.mcslime.unstable_wall.close",
+    "sounds": [
+      "mcslime:world/unstable_wall_close_01"
+    ]
+  },
+  "block.mcslime.unstable_wall.hum": {
+    "subtitle": "subtitles.mcslime.unstable_wall.hum",
+    "sounds": [
+      "mcslime:world/unstable_wall_loop"
+    ]
+  },
+  "block.mcslime.stabilizing_gate.hum": {
+    "subtitle": "subtitles.mcslime.stabilizing_gate.hum",
+    "sounds": [
+      "mcslime:world/stabilizing_gate_loop"
+    ]
+  },
+  "block.mcslime.light_beam.hum": {
+    "subtitle": "subtitles.mcslime.light_beam.hum",
+    "sounds": [
+      "mcslime:world/light_beam_loop"
+    ]
+  },
+  "block.mcslime.energy_link.disconnect": {
+    "subtitle": "subtitles.mcslime.energy_link.disconnect",
+    "sounds": [
+      "mcslime:world/energybeam_disconnect_01"
+    ]
+  },
+  "block.mcslime.rainbow_flames.start": {
+    "subtitle": "subtitles.mcslime.rainbow_flames.start",
+    "sounds": [
+      "mcslime:world/prisma_barrier_start"
+    ]
+  },
+  "block.mcslime.rainbow_flames.loop": {
+    "subtitle": "subtitles.mcslime.rainbow_flames.loop",
+    "sounds": [
+      "mcslime:world/rainbow_flames_loop"
+    ]
+  },
+  "block.mcslime.rainbow_flames.end": {
+    "subtitle": "subtitles.mcslime.rainbow_flames.end",
+    "sounds": [
+      "mcslime:world/rainbow_flames_end_01"
+    ]
+  },
+  "block.mcslime.rainbow_flames.burn": {
+    "subtitle": "subtitles.mcslime.rainbow_flames.burn",
+    "sounds": [
+      "mcslime:world/rainbow_flames_burn_01",
+      "mcslime:world/rainbow_flames_burn_02",
+      "mcslime:world/rainbow_flames_burn_03"
+    ]
+  },
   "block.mcslime.hydro_turret.fire": {
     "subtitle": "subtitles.mcslime.hydro_turret.fire",
     "sounds": [
@@ -1835,13 +1998,15 @@
   "block.mcslime.tarr_growth.wash": {
     "subtitle": "subtitles.mcslime.block.tarr_growth.wash",
     "sounds": [
-      "mcslime:block/tarr_growth/wash_01",
-      "mcslime:block/tarr_growth/wash_02",
-      "mcslime:block/tarr_growth/wash_03",
-      "mcslime:block/tarr_growth/wash_04",
-      "mcslime:block/tarr_growth/wash_05",
-      "mcslime:block/tarr_growth/wash_06",
-      "mcslime:block/tarr_growth/wash_07"
+      "mcslime:block/tarr_growth/large_hit_01",
+      "mcslime:block/tarr_growth/large_hit_02",
+      "mcslime:block/tarr_growth/large_hit_03",
+      "mcslime:block/tarr_growth/large_hit_04",
+      "mcslime:block/tarr_growth/large_hit_05",
+      "mcslime:block/tarr_growth/large_hit_06",
+      "mcslime:block/tarr_growth/large_hit_07",
+      "mcslime:block/tarr_growth/large_hit_08",
+      "mcslime:block/tarr_growth/large_hit_09"
     ]
   },
   "entity.mcslime.phosphor_slime.sizzle": {
