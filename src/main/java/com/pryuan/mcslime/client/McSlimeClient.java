@@ -65,6 +65,12 @@ public class McSlimeClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(McSlimeMod.MODID, "position_tiled"),
                 com.pryuan.mcslime.client.model.PositionTiledBlockModel.Unbaked.MAP_CODEC));
+        // the wall round a round gem door, copied from the stone beside it: blockstate "type": "mcslime:gem_door_wall"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                McSlimeMod.id("gem_door_wall"), com.pryuan.mcslime.client.model.GemDoorWallModel.Unbaked.MAP_CODEC));
+        // a door that does not fill its hole, with the stone beside it in the corners: blockstate "type": "mcslime:door_in_wall"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                McSlimeMod.id("door_in_wall"), com.pryuan.mcslime.client.model.DoorInWallModel.Unbaked.MAP_CODEC));
         // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
                 McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));
@@ -185,6 +191,7 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
@@ -213,6 +220,10 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.SwayingPlants::onRightClickBlock);   // bone meal: the next stage shows at once
+        // the fruit trees' leaves and trunks take their shape from each other (HIGH: before SwayingPlants takes the fruit's models apart)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.tree.FruitTrees::onRegisterStandalone);
+        modEventBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.pryuan.mcslime.client.render.tree.FruitTrees::onModifyBakingResult);
+        com.pryuan.mcslime.client.render.tree.WildTrees.register(modEventBus);   // the wild trees' leaves likewise, outside the labyrinth
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
@@ -486,6 +497,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
                 com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
+        );
+        // tower D's round gem door while its stone turns and goes down (textures/models, 2026-12-24)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GEM_DOOR.get(),
+                com.pryuan.mcslime.client.render.LabyrinthTowerGemDoorRenderer::new
         );
         // Player-crafted teleporters & home portals: spinning base ring + color-matched translucent warped teleport sphere
         event.registerBlockEntityRenderer(

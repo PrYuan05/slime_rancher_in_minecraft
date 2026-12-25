@@ -32,12 +32,15 @@ import org.jspecify.annotations.Nullable;
 /**
  * SR2 plort door: an unmineable stone slab, {@link PlortDoorBlockEntity#width()} x {@link PlortDoorBlockEntity#height()}
  * blocks (5 x 5 in the story caves, 3 x 3 in the labyrinth) with a round seal and a plort diamond, that sinks into the
- * floor once its linked {@link PlortStatueBlock} set or Gordo flag unlocks in {@code ProgressionSavedData}. This block
+ * floor once its linked {@link PlortStatueBlock} set or Gordo flag unlocks in {@code ProgressionSavedData}: a quarter
+ * turn first, then down ({@link GemDoorMove}), its round hole stays, and only then can anyone get through. This block
  * is the bottom-centre cell; the rest of the slab is {@link PlortDoorPartBlock} cells it places itself. The whole slab
  * is drawn by {@code PlortDoorRenderer}. {@link #AXIS} is the axis the slab spans.
  */
 public class PlortDoorBlock extends Block implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    /** Unlocked, but the stone is still on its way down: nobody gets through yet. Doors opened in older saves lack it. */
+    public static final BooleanProperty MOVING = BooleanProperty.create("moving");
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
     public PlortDoorBlock(BlockBehaviour.Properties properties) {
@@ -48,12 +51,13 @@ public class PlortDoorBlock extends Block implements EntityBlock {
                 .noOcclusion());
         registerDefaultState(stateDefinition.any()
                 .setValue(OPEN, false)
+                .setValue(MOVING, false)
                 .setValue(AXIS, Direction.Axis.X));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(OPEN, AXIS);
+        builder.add(OPEN, MOVING, AXIS);
     }
 
     @Override
@@ -90,14 +94,19 @@ public class PlortDoorBlock extends Block implements EntityBlock {
         return RenderShape.INVISIBLE;   // PlortDoorRenderer draws the slab
     }
 
+    /** Whether the way is free. */
+    public static boolean free(BlockState state) {
+        return state.getValue(OPEN) && !state.getValue(MOVING);
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+        return free(state) ? Shapes.empty() : Shapes.block();
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? Shapes.empty() : Shapes.block();
+        return free(state) ? Shapes.empty() : Shapes.block();
     }
 
     @Override

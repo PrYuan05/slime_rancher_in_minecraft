@@ -25,7 +25,7 @@ class EmberPowderfallRouteATest {
         ember = ((EmberValley) TerrainKits.Zone.EMBER_VALLEY.field(SEED))
                 .withLayout(ArchipelagoTopology::emberVolcanoT, -950, -1150, -1560, -1060, 150)
                 .withVault(PX, PZ, F);
-        world = ember.sculpt(PX - 44, PZ - 80, PX + 44, PZ + 44, null);
+        world = ember.sculpt(PX - 44, PZ - 80, PX + 44, PZ + 48, null);
     }
 
     private static Mat at(int dx, int y, int dz) {
@@ -53,48 +53,33 @@ class EmberPowderfallRouteATest {
         }
     }
 
-    /**
-     * Positions of the room's statues, door, portal and Gordo (template x, z), turned all four ways around the pivot.
-     * The room turns about its centre jigsaw (template 8, 6), which the jigsaw puts on the pivot.
-     */
-    private static int[][] roomPieces() {
-        // every spot a statue may stand on (the three layouts pick from them), then the door, portal and Gordo
-        int[][] base = java.util.stream.Stream.concat(java.util.Arrays.stream(com.pryuan.mcslime.datagen.StoryStructureBuilder.VAULT_STATUE_SPOTS),
-                java.util.stream.Stream.of(new int[][]{{8, 10}, {8, 12}, {8, 3}})).toArray(int[][]::new);
-        int[][] out = new int[base.length * 4][];
-        for (int i = 0; i < base.length; i++) {
-            int x = base[i][0] - CX, z = base[i][1] - CZ;
-            out[i * 4] = new int[]{x, z};
-            out[i * 4 + 1] = new int[]{-z, x};
-            out[i * 4 + 2] = new int[]{-x, -z};
-            out[i * 4 + 3] = new int[]{z, -x};
-        }
-        return out;
+    /** The room (it keeps its facing, its seal's middle on the pivot): what it holds, seen from the pivot on level {@code y} over the cavern's floor. */
+    private static String room(com.pryuan.mcslime.datagen.StoryStructureBuilder.TemplateGrid g, int dx, int y, int dz) {
+        return g.idAt(g.sx() / 2 + dx, g.sy() - 16 + y, g.sz() / 2 + dz);
     }
 
     @Test
-    void everyPieceOfTheRoomStandsOnFlatRockWithHeadroomWhicheverWayItTurns() {
-        for (int[] p : roomPieces()) {
-            assertTrue(at(p[0], F, p[1]).solid(), "no floor under a room piece at " + p[0] + "," + p[1]);
-            for (int y = F + 1; y <= F + 4; y++) assertEquals(Mat.AIR, at(p[0], y, p[1]), "room piece at " + p[0] + "," + p[1] + " buried at y " + y);
-        }
-    }
-
-    /** The room's floor decor (Gordo light rings, lanterns, amethyst), template x, z: each needs rock under it and air over it. */
-    private static final int[][] ROOM_DECOR = {{5, 3}, {11, 3}, {8, 0}, {8, 6}, {6, 1}, {10, 1}, {6, 5}, {10, 5},
-            {6, 12}, {10, 12}, {3, 7}, {13, 7}};
-    /** The room's centre jigsaw (template x, z): the point it turns about, put on the pivot. */
-    private static final int CX = 8, CZ = 6;
-
-    @Test
-    void theRoomsDecorAndLightsLandOnTheBareStageWhicheverWayItTurns() {
-        for (int[] p : ROOM_DECOR) {
-            int x = p[0] - CX, z = p[1] - CZ;
-            for (int[] q : new int[][]{{x, z}, {-z, x}, {-x, -z}, {z, -x}}) {
-                assertTrue(at(q[0], F, q[1]).solid(), "no floor under room decor at " + q[0] + "," + q[1]);
-                assertEquals(Mat.AIR, at(q[0], F + 1, q[1]), "room decor at " + q[0] + "," + q[1] + " lands in " + at(q[0], F + 1, q[1]));
+    void theRoomFitsTheCavernAndTheIceCaveUnderItStaysInsideTheRock() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        var g = com.pryuan.mcslime.datagen.StoryStructureBuilder.gridForTest("ev_waterfall_vault", 0);
+        int half = g.sx() / 2, deep = g.sy() - 16, open = 0;
+        for (int dx = -half; dx <= half; dx++) for (int dz = -half; dz <= half; dz++) {
+            // the chamber: rock under everything the room lays on the floor, nothing of the cavern's rock over it or round the Gordo
+            boolean laid = room(g, dx, 0, dz) != null;
+            if (laid) for (int y = 1; y <= 7; y++) assertFalse(at(dx, F + y, dz).solid(), "the cavern's rock stands in the room at " + dx + ",+" + y + "," + dz);
+            for (int y = 1; y <= 9; y++) if (room(g, dx, y, dz) != null && Math.hypot(dx, dz) < 13 && !room(g, dx, y, dz).contains("infested_stone") && y < 8)
+                assertFalse(at(dx, F + y, dz).solid(), "a room piece is buried at " + dx + ",+" + y + "," + dz);
+            // the ice cave: every open cell of it, and three blocks more all round and over it, lies in the cliff's own rock
+            for (int y = -deep + 1; y < 0; y++) {
+                if (!"minecraft:cave_air".equals(room(g, dx, y, dz))) continue;
+                open++;
+                for (int[] d : new int[][]{{0, 0, 0}, {3, 0, 0}, {-3, 0, 0}, {0, 0, 3}, {0, 0, -3}, {0, 3, 0}}) {
+                    if (Math.hypot(dx + d[0], dz + d[2]) < 13.5 && y + d[1] > 0) continue;   // the chamber over the shaft
+                    assertTrue(at(dx + d[0], F + y + d[1], dz + d[2]).solid(), "the ice cave breaks out of the rock at " + dx + "," + y + "," + dz);
+                }
             }
         }
+        assertTrue(open > 6000, "the ice cave is only " + open + " blocks of room");
     }
 
     @Test
@@ -104,7 +89,7 @@ class EmberPowderfallRouteATest {
         java.util.List<int[]> lights = new java.util.ArrayList<>();
         for (int dx = -40; dx <= 40; dx++)
             for (int dz = -EmberValley.VAULT_FACE - 2; dz <= 40; dz++)
-                for (int y = F; y <= F + 12; y++)
+                for (int y = F; y <= F + EmberValley.VAULT_ROOF + 1; y++)
                     if (at(dx, y, dz) == Mat.CAVE_LIGHT) lights.add(new int[]{dx, y, dz});
                     else assertTrue(at(dx, y, dz) != Mat.SHROOMLIGHT, "a glow block is scattered in the vault cave");
         int floor = 0, lit = 0, worst = 0;
@@ -162,7 +147,7 @@ class EmberPowderfallRouteATest {
         for (int dx = -16; dx <= 16; dx += 2) {
             for (int dz = -14; dz <= 16; dz += 2) {
                 int y = F + 1;
-                while (y <= F + 12 && !at(dx, y, dz).solid()) y++;
+                while (y <= F + EmberValley.VAULT_ROOF + 1 && !at(dx, y, dz).solid()) y++;
                 roofs.add(y);
             }
         }
@@ -216,11 +201,13 @@ class EmberPowderfallRouteATest {
                     way = !s.get(dx + bl, floor + 1, dz - a).solid() && !s.get(dx + bl, floor + 2, dz - a).solid();
                 assertTrue(way, "the passage behind the door is shut " + a + " north" + at);
             }
-            // the rock cave's Boom statues: every spot they may stand on has rock under it and head room over it
-            if (kind == 0) for (int[] p : com.pryuan.mcslime.datagen.StoryStructureBuilder.ROCK_STATUE_SPOTS) {
-                int x = dx - 8 + p[0], z = dz + p[1];
-                assertTrue(s.get(x, floor, z).solid(), "no floor under statue spot " + p[0] + "," + p[1] + at);
-                for (int y = floor + 1; y <= floor + 3; y++) assertFalse(s.get(x, y, z).solid(), "statue spot " + p[0] + "," + p[1] + " buried" + at);
+            // the rock cave's Boom statues, 3 x 3 x 3: rock under their seats, room for them, over them and before them
+            if (kind == 0) for (int[][] row : com.pryuan.mcslime.datagen.StoryStructureBuilder.ROCK_STATUES) for (int[] p : row) {
+                for (int i = -1; i <= 1; i++) for (int k = -1; k <= 3; k++) {
+                    int x = dx - 8 + p[0] + i, z = dz + p[2] + k;
+                    assertTrue(s.get(x, floor, z).solid(), "no floor under the statue at " + p[0] + "," + p[2] + at);
+                    for (int y = p[1]; y <= p[1] + 3; y++) assertFalse(s.get(x, floor + y, z).solid(), "the statue at " + p[0] + "," + p[2] + " is buried at " + i + ",+" + y + "," + k + at);
+                }
             }
         }
     }
@@ -229,7 +216,7 @@ class EmberPowderfallRouteATest {
     void theCaveNeverBreaksThroughTheMesaTop() {
         for (int dx = -30; dx <= 30; dx++) {
             for (int dz = -EmberValley.VAULT_FACE + 1; dz <= 28; dz++) {
-                for (int y = F + 11; y < ember.vaultMesaTop(); y++) {
+                for (int y = F + EmberValley.VAULT_ROOF; y < ember.vaultMesaTop(); y++) {
                     if (Math.abs(dx) <= 3 && dz <= -EmberValley.VAULT_FACE + 3) continue;   // spring channel
                     if (Math.abs(dx) <= 25 && Math.abs(dz) <= 25)
                         assertTrue(at(dx, y, dz).solid(), "roof hole at " + dx + "," + y + "," + dz);
@@ -244,6 +231,7 @@ class EmberPowderfallRouteATest {
         for (int dx = -3; dx <= 3; dx++) {
             assertEquals(Mat.WATER, at(dx, top, lip + EmberValley.SPRING_BACK), "no spring at dx " + dx);
             for (int dz = lip; dz < lip + EmberValley.SPRING_BACK; dz++) assertEquals(Mat.AIR, at(dx, top, dz), "channel blocked");
+            for (int dz = lip; dz <= lip + EmberValley.SPRING_BACK; dz++) assertEquals(Mat.SMOOTH_SANDSTONE, at(dx, top - 1, dz), "soil in the channel: a crop would grow there and hold the water back");
             for (int y = ember.vaultBowlTop() + 1; y <= top; y++) assertFalse(at(dx, y, lip - 1).solid(), "curtain column blocked at y " + y);
             assertEquals(Mat.WATER, at(dx, ember.vaultBowlTop(), lip - 1), "no plunge pool under the curtain at dx " + dx);
         }

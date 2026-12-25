@@ -80,7 +80,7 @@ class StoryDoorsTest {
             var g = StoryStructureBuilder.gridForTest(id, v);
             List<int[]> doors = g.cellsOf("mcslime:plort_door[");
             List<int[]> seals = g.cellsOf("mcslime:vault_seal_core");
-            for (int[] s : g.cellsOf("mcslime:plort_statue")) {
+            for (int[] s : g.cellsOf("mcslime:plort_statue[")) {
                 String gate = g.nbtAt(s[0], s[1], s[2]).getStringOr("GateId", "");
                 int[] seal = seals.stream().filter(c -> gate.equals(g.nbtAt(c[0], c[1], c[2]).getStringOr("GateId", ""))).findFirst().orElse(null);
                 if (seal != null) {   // the vault: no door, the statues stand round its floor seal and face it
@@ -99,7 +99,12 @@ class StoryDoorsTest {
                 assertTrue(got.contains("facing=" + want), id + " layout " + v + ": statue at " + Arrays.toString(s) + " is " + got
                         + ", its door faces " + want + " on its side");
                 double lateral = alongX ? s[0] + 0.5 - (door[0] + 0.5) : s[2] + 0.5 - (door[2] + 0.5);
-                assertTrue(Math.abs(lateral) > 2.5, id + " layout " + v + ": statue at " + Arrays.toString(s) + " stands in the way through its door");
+                if (s[1] >= door[1] + 6) {   // on a shelf over the door (the rock cavern's middle Boom): the way under it stays open, as high as the door
+                    for (int across = -1; across <= 1; across++) for (int h = 0; h <= 4; h++) {
+                        String c = g.idAt(alongX ? door[0] + across : s[0], door[1] + h, alongX ? s[2] : door[2] + across);
+                        assertTrue(open(c), id + " layout " + v + ": " + c + " under the statue over the door at " + Arrays.toString(s) + " blocks the way, " + h + " up");
+                    }
+                } else assertTrue(Math.abs(lateral) > 2.5, id + " layout " + v + ": statue at " + Arrays.toString(s) + " stands in the way through its door");
                 // and the facing is the door's normal (not along the wall)
                 assertTrue(alongX ? want.equals("north") || want.equals("south") : want.equals("east") || want.equals("west"));
                 statues++;

@@ -22,13 +22,13 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The lowest middle cell of a {@link LabyrinthRoundDoorBlock}'s front: when the leaf began to sink, and the cells' way open as it goes. */
+/** The lowest middle cell of a {@link LabyrinthRoundDoorBlock}'s front, also of a {@link LabyrinthBronzeDoorBlock}'s: when the leaf began to sink, and the cells' way open as it goes. */
 public class LabyrinthRoundDoorBlockEntity extends BlockEntity {
-    /** How long the leaf sinks, in ticks, and how far, in blocks: until its top is level with the tube's floor. */
+    /** How long the leaf sinks, in ticks, and how far the round door's does, in blocks: until its top is level with the tube's floor. */
     public static final int SINK = 46;
     public static final float DEPTH = 5.25F;
-    /** How high the shut leaf's top is over the door's middle, in blocks. */
-    private static final float TOP = 45.5F / 16.0F;
+    /** How high the round door's shut leaf reaches over the door's middle, in blocks. */
+    static final float TOP = 45.5F / 16.0F;
     private static final long NOT_YET = -1L;
     private long start = NOT_YET;
 
@@ -36,19 +36,27 @@ public class LabyrinthRoundDoorBlockEntity extends BlockEntity {
         super(McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(), pos, state);
     }
 
-    /** How far down the leaf is {@code ticks} after it began, in blocks: it moves as the copper gate does. */
+    /** How far down the round door's leaf is {@code ticks} after it began, in blocks: it moves as the copper gate does. */
     public static float depth(float ticks) {
         return LabyrinthCopperGateBlockEntity.depth(ticks * LabyrinthCopperGateBlockEntity.SINK / SINK) * DEPTH / LabyrinthCopperGateBlock.HEIGHT;
     }
 
     /** The lowest row the leaf has left when it is {@code depth} blocks down, counted from the door's middle; over 2 while there is none. */
     static int clearFrom(float depth) {
-        return depth >= DEPTH - 1e-3F ? -LabyrinthRoundDoorBlock.SIZE / 2 : Mth.ceil(TOP - depth + 0.5F);
+        return clearFrom(depth, TOP, DEPTH);
+    }
+
+    static int clearFrom(float depth, float top, float drop) {
+        return depth >= drop - 1e-3F ? -LabyrinthRoundDoorBlock.SIZE / 2 : Mth.ceil(top - depth + 0.5F);
+    }
+
+    private float drop() {
+        return getBlockState().getBlock() instanceof LabyrinthRoundDoorBlock door ? door.drop() : DEPTH;
     }
 
     /** How far down it is now, in blocks. */
     public float depthNow(float partialTick) {
-        return level == null || start == NOT_YET ? 0.0F : depth(level.getGameTime() - start + partialTick);
+        return level == null || start == NOT_YET ? 0.0F : depth(level.getGameTime() - start + partialTick) * drop() / DEPTH;
     }
 
     /** The front's middle cell, the door's place. */
@@ -66,7 +74,8 @@ public class LabyrinthRoundDoorBlockEntity extends BlockEntity {
     }
 
     void serverTick(ServerLevel level) {
-        set(level, clearFrom(start == NOT_YET ? DEPTH : depthNow(0.0F)), Gate.OPEN);
+        if (!(getBlockState().getBlock() instanceof LabyrinthRoundDoorBlock door)) return;
+        set(level, clearFrom(start == NOT_YET ? door.drop() : depthNow(0.0F), door.top(), door.drop()), Gate.OPEN);
     }
 
     /** Sets the cells of the row {@code from} (counted from the door's middle) and of all over it. This cell comes last: open, it ticks no more. */

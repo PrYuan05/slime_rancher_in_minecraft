@@ -68,20 +68,28 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
+                    || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
+                    || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -195,20 +203,28 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
+                    || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
+                    || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -647,8 +663,12 @@ public final class StageCaptureHelper {
             tickStageWaterFix(mc, server, t);        // overworld water / node fix: before-after (MCSLIME_CAPTURE_SEED=777, MCSLIME_WF_TAG, MCSLIME_WF_SPOTS)
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
+        } else if (OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE)) {
+            OverworldPortalsStage.tick(mc, server, t);   // the overworld portals' great rings (MCSLIME_CAPTURE_SEED=777)
         } else if ("night_audit".equals(CAPTURE_STAGE)) {
             NightAuditStage.tick(mc, server, t);     // 夜間檢查 session：故事結構以外的生成物（MCSLIME_CAPTURE_SEED=777）
+        } else if (TreeLeavesStage.STAGE.equals(CAPTURE_STAGE)) {
+            TreeLeavesStage.tick(mc, server, t);     // trees, leaves, wood and small plants (MCSLIME_CAPTURE_SEED=777, MCSLIME_TL_PARTS／TAG／SPOTS)
         } else if ("overworld_light".equals(CAPTURE_STAGE)) {
             OverworldLightStage.tick(mc, server, t); // 光影 session：主世界柔光＋god rays（MCSLIME_CAPTURE_SEED=777，MCSLIME_OWL_TIME／TAG／EXTRA）
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
@@ -665,6 +685,10 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
+        } else if ("gem_doors".equals(CAPTURE_STAGE)) {
+            GemDoorsStage.tick(mc, server, t);   // the plort doors and tower D's, shut, turning, sinking, open (MCSLIME_CAPTURE_STAGE=gem_doors)
+        } else if ("pipe_parts".equals(CAPTURE_STAGE)) {
+            PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
@@ -677,6 +701,8 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("corner_slab".equals(CAPTURE_STAGE)) {
+            CornerSlabStage.tick(mc, server, t);   // the round corner slab on a round low wall (MCSLIME_CAPTURE_STAGE=corner_slab)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
@@ -687,6 +713,12 @@ public final class StageCaptureHelper {
             MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
+        } else if ("tarr_look".equals(CAPTURE_STAGE)) {
+            TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
+        } else if ("crystal_rock".equals(CAPTURE_STAGE)) {
+            CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
+        } else if ("bronze_door".equals(CAPTURE_STAGE)) {
+            BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
             RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
@@ -8591,6 +8623,56 @@ public final class StageCaptureHelper {
     }
 
     /**
+     * The two big barred Shadow doors of real bars (MCSLIME_SHOT_SETS=vault_doors_3d), the Water Hub's vault and the Sky's: shut from the
+     * front, from both sides, sun, boss and foot from near by, from behind and twice from 8 blocks (a hair apart, to see whether anything
+     * flickers), then opened, which leaves the vault's upper half and nothing of the Sky's.
+     */
+    private static void vaultDoors3dShots() {
+        java.util.List<double[]> shots = new java.util.ArrayList<>();
+        java.util.List<String> names = new java.util.ArrayList<>();
+        var mechs = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs();
+        String[] ids = {"labyrinth:shadow_vault_water_hub", com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.SKY_SUNDIAL};
+        int[][] fronts = {{1, 0}, {0, -1}};
+        // out from the door, aside and up of the camera, then aside and up of what it looks at
+        java.util.Map<String, double[]> views = new java.util.LinkedHashMap<>();
+        views.put("shut_front", new double[]{7, 0, 2.6, 0, 3.0});
+        views.put("shut_left", new double[]{2.8, 2.3, 2.0, -0.4, 3.2});
+        views.put("shut_right", new double[]{2.8, -2.3, 2.0, 0.4, 3.2});
+        views.put("shut_sun", new double[]{2.0, 0.6, 3.7, 0, 4.7});
+        views.put("shut_boss", new double[]{1.7, -0.6, 3.1, 0, 3.4});
+        views.put("shut_foot", new double[]{2.1, 0.9, 1.6, -0.9, 0.4});
+        views.put("shut_behind", new double[]{-3.0, 0.8, 2.0, 0, 3.2});
+        views.put("shut_far", new double[]{8, 1.5, 2.6, 0, 3.0});
+        views.put("shut_far_beside", new double[]{8, 1.62, 2.63, 0, 3.0});
+        views.put("open_front", views.get("shut_front"));
+        views.put("open_left", views.get("shut_left"));
+        views.put("open_boss", views.get("shut_boss"));
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            var cells = mechs.stream().filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR && m.id().equals(id)).toList();
+            if (cells.isEmpty()) continue;
+            double x = cells.stream().mapToInt(m -> m.x()).average().orElseThrow() + 0.5, z = cells.stream().mapToInt(m -> m.z()).average().orElseThrow() + 0.5;
+            int y = cells.stream().mapToInt(m -> m.y()).min().orElseThrow(), fx = fronts[i][0], fz = fronts[i][1];
+            for (var v : views.entrySet()) {
+                boolean open = v.getKey().startsWith("open");
+                if (i == 1 && open && !v.getKey().equals("open_front")) continue;
+                double[] w = v.getValue();
+                shots.add(lookAt(x + w[0] * fx - w[1] * fz, y + w[2], z + w[0] * fz + w[1] * fx, x - w[3] * fz, y + w[4], z + w[3] * fx));
+                String name = "vd3_" + (i == 0 ? "vault_" : "sky_") + v.getKey();
+                names.add(name);
+                ZONE_PREP.put(name, lv -> {
+                    for (var m : cells) {
+                        BlockPos p = new BlockPos(m.x(), m.y(), m.z());
+                        lv.setBlock(p, lv.getBlockState(p).trySetValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN, open), 2);
+                    }
+                });
+            }
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+    }
+
+    /**
      * L6 Strand court, the jump route tried as a player would (MCSLIME_STRAND_JUMP=sprint, walk or both, with
      * MCSLIME_CAPTURE_STAGE=labyrinth_l1): a survival player 4.5 blocks short of the island's bloom, facing up the route,
      * holds forward (and sprint) and nothing else; every landing is logged with the block under it ([STRAND]), and
@@ -8714,6 +8796,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("sr2_bld", arg -> sr2BuildingShots(arg));   // one SR2 building alone in the sky (scripts/sr2/sr2_building.py --nbt): "sr2_bld:switchroom 37 91 54"
         SHOT_SETS.put("plort_statues", arg -> plortStatueShots());   // every plort statue of the map, by the gate it opens
         SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
+        SHOT_SETS.put("vault_doors_3d", arg -> vaultDoors3dShots());   // textures/models 2026-12-24: the Water Hub's vault door and the Sky's, of real bars, shut and open
         SHOT_SETS.put("placement_check25", arg -> placementCheck25Shots());   // the same for the other 25 kinds: brass rings, a bloom, a water gate walked through and taken away
     }
 
@@ -10924,13 +11007,12 @@ public final class StageCaptureHelper {
                 .withRift(px, pz, 0, rot).riftWorld(tx, tz);
     }
 
-    /** World y of the Gordo caves' floor block. */
-    private static final int M3_GC_FLOOR = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.GORDO_CAVES_FLOOR_Y;
+    /** World y of the ground the Ringtail Gordo sits on (its terrace; it used to be the Gordo caves' floor). */
+    private static final int M3_GC_FLOOR = 72;
 
-    /** World (x, z) of a template point of the Gordo caves room, as the bound Starlight kit places it. */
+    /** World (x, z) of a point about the Ringtail Gordo, which sat at (14, 11) of its old cave room and sits at 944, 876 now. */
     private static double[] m3GordoCaves(double tx, double tz) {
-        var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
-        return ss == null ? new double[]{58 * 16 + tx, 54 * 16 + tz} : ss.gordoCavesWorld(tx, tz);
+        return new double[]{944.5 + tx - 14, 876.5 + tz - 11};
     }
 
     private static float m3Yaw(double fx, double fz, double tx, double tz) {

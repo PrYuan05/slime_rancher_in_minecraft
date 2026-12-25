@@ -70,7 +70,7 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
     // --- its cells
 
     /** How many cells a part lies right of the door's middle as one sees it from the front, over it and behind it. */
-    private static int right(int part) {
+    static int right(int part) {
         return part % SIZE - SIZE / 2;
     }
 
@@ -78,7 +78,7 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
         return SIZE / 2 - part / SIZE % SIZE;
     }
 
-    private static int behind(int part) {
+    static int behind(int part) {
         return part / (SIZE * SIZE);
     }
 
@@ -169,6 +169,15 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
     }
 
     // --- opening
+
+    /** How high the shut leaf's top is over the door's middle, and how far down the leaf goes, in blocks. */
+    protected float top() {
+        return LabyrinthRoundDoorBlockEntity.TOP;
+    }
+
+    protected float drop() {
+        return LabyrinthRoundDoorBlockEntity.DEPTH;
+    }
 
     /** Opens the shut door that the cell at {@code pos} is part of. False if there is none, or not all of it. */
     public static boolean open(ServerLevel level, BlockPos pos) {
