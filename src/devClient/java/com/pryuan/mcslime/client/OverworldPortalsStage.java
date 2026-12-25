@@ -54,7 +54,7 @@ final class OverworldPortalsStage {
 
     private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24));
 
-    /** A view of the rock country in Ember Valley or Starlight Strand (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
+    /** A view of the rock country in Ember Valley, Starlight Strand or the Rainbow Fields (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
     private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}
 
     private static final List<View> VIEWS = List.of(
@@ -67,7 +67,10 @@ final class OverworldPortalsStage {
             new View("ss_far", false, 1000, 75, 640, 1130, 90, 720), new View("ss_cliffs", true, 1060, 5, 800, 1150, 104, 716),
             new View("ss_dome", true, 1112, 3, 742, 1144, 116, 712), new View("ss_air", false, 1290, 140, 900, 1130, 82, 710),
             new View("ss_ridge", true, 1305, 4, 985, 1366, 76, 1035), new View("ss_south", true, 905, 6, 1300, 1000, 98, 1210),
-            new View("ss_foot", true, 1140, 3, 830, 1140, 96, 720));
+            new View("ss_foot", true, 1140, 3, 830, 1140, 96, 720),
+            new View("rf_far", true, 95, 24, -150, 250, 98, -275), new View("rf_foot", true, 150, 3, -262, 262, 92, -270),
+            new View("rf_ridge", true, 190, 3, -130, 120, 80, -175), new View("rf_south", true, 60, 14, 215, 150, 84, 315),
+            new View("rf_east", true, 255, 8, 70, 345, 88, 95), new View("rf_air", false, 60, 150, -90, 260, 80, -280));
 
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
