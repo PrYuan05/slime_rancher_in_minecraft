@@ -3,7 +3,7 @@
 每條線是一串圓弧。線的截面拆成幾條平行的細條（側邊、兩片斜面、頂面），每條細條各自算到真正的交點才停：
 轉折處兩條線的細條一對一碰頭，像木框的斜切接頭，不會錯開、不會有一截多伸出來；細線的端頭都收在粗框底下。
 數字的單位：曲線用方塊（x 以窗的中線為 0，y 是高度，地面 7），截面用像素；高度從玻璃那一面量起。
-銅的截面、線條和顏色照圖 119 的乙（圓框 labyrinth_brass_ring_d* 之後也換成這一種）。
+銅的截面和線條照圖 119 的乙，顏色是定案的淡青銅，和 labyrinth_bronze_ring.png 同一組九色（圓框 labyrinth_brass_ring_d* 也換成這一種）。
 
 輸出：models/block/gigi_window/*.json、blockstates/labyrinth_gigi_window.json、LabyrinthGigiWindowCells.java。
 從 repo 根目錄執行：python -I docs/art_spec_v7/labyrinth/gen_gigi_window.py [--write]
@@ -235,7 +235,7 @@ def model(c):
 
 
 # ---------------------------------------------------------------- 貼圖：圖 119 的乙（偏淡的銅）
-PALE = dict(groove='#74402f', deep='#8f523a', dark='#a86647', low='#bb7a53', warm='#c5875d', mid='#d1976a', light='#e8b684', shine='#f6d3a4', olive='#9d8c65')
+PALE = dict(groove='#8a5440', deep='#9a6049', dark='#ad6e50', low='#bb7b56', warm='#c4875f', mid='#cf966b', light='#dfab7d', shine='#e9be95', olive='#aa8c66')
 TONES = ('groove', 'deep', 'dark', 'low', 'warm', 'mid', 'light', 'shine')
 ROWS = {'steep': ('low', 'warm'), 'flat': ('mid', 'light'), 'one3': ('warm', 'mid', 'light'), 'one2': ('mid', 'light'), 'flat_': ('mid', 'low'), 'steep_': ('low', 'dark'),
         'one3_': ('mid', 'low', 'dark'), 'one2_': ('low', 'dark'), 'c2': ('mid', 'warm'), 'c4': ('dark', 'mid', 'warm', 'dark'), 'c7': ('dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark')}
