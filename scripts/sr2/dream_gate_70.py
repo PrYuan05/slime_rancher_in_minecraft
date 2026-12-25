@@ -22,25 +22,28 @@ X0, Z0 = -77, -82                                                # the door's mi
 FEET, LOW = 138, 134                                             # before the door, on the terrace
 RING = 141                                                       # the row of the middle of the rings round the door
 FLOOR = (X0 + .5, -79.5)                                         # the middle of the round bronze floor
-PILLAR, STAND = (-91, -60), 142                                  # the light's pillar and one's feet on it, and on the ledge in the hill across
-SOURCE, PROJECTOR, ORB = (-91, STAND, -61), (-67, STAND, -61), (-68, FEET + 1, -73)
+PILLAR, UP, DOWN = (-91, -61), 147, 138                          # the light's pillar, and one's feet on it before and after it has come down
+SOURCE, ORB = (PILLAR[0], UP, PILLAR[1]), (-68, FEET + 1, -73)
+PROJECTOR, AIM = (-77, 135, -64), (1, -1)                        # on the stairs, facing northeast: one of the places from which the light reaches the receiver
+LEDGE = 142                                                      # feet on the ledge in the hill across
+SOLVED = {}                                                      # what check() finds: where a projector opens the door, and which way it faces
 DOOR = 'src/main/java/com/pryuan/mcslime/block/StrandBeamDoorData.java'
 
 
 def room(x, y, z):
-    """where the pathway's hills make way: for the gate and its stairs, and for the ledge the projector stands on"""
+    """where the pathway's hills make way: for the gate and its stairs, and for a ledge across from the pillar"""
     if y < LOW or not -100 <= x <= -57 or not -90 <= z <= -48:
         return False
     if z <= -66:
         return x < (-61 if z <= -70 else -63)
     if x >= -70 and z <= -57:
-        return y >= STAND and x <= -64
+        return y >= LEDGE and x <= -64
     return x < -70 - .8 * max(0, z + 57)
 
 
 def level_of(y):
     """how the ground looks where room() has cut a hill off"""
-    return LILAC if y + 1 in (LOW, STAND) else ROCK
+    return LILAC if y + 1 in (LOW, LEDGE) else ROCK
 
 
 # --- 1 ground, floor and stairs ---
@@ -175,18 +178,32 @@ def stones():
                 G[x, y, z] = LILAC
 
 
-def light():
-    """DreamlandEntryEmitter: the round pillar with a hole in it that the light stands on; 5 lower than SR2's, for our beams catch hold over 16 blocks and 20 degrees only"""
+def pillar(feet, into):
+    """DreamlandEntryEmitter: a shaft, a ring one sees through, two steps and the round top the light stands on, one's feet on it at `feet`. What would be in the ground is left out"""
+    held = dict(G)
+    G.clear()
     x0, z0 = PILLAR
-    c = (x0 + .5, z0 + .5)
-    kit.rounded(disc(c, 2.6), LOW, COPPER, COPPER + '_round_corner')
-    kit.rounded(disc(c, 1.5), LOW + 1, SMOOTH, L + 'sky_round_corner')
+    c, corner = (x0 + .5, z0 + .5), L + 'sky_round_corner'
+    for y in span(LOW + 1, feet - 9):
+        kit.rounded(disc(c, 1.5), y, SMOOTH, corner)
     for a in span(-2, 2):
         for h in span(-2, 2):
             for t in (-1, 0, 1):
                 if 1.2 < np.hypot(a, h) < 2.6:
-                    G[x0 + a, LOW + 4 + h, z0 + t] = SMOOTH
-    kit.rounded(disc(c, 3.3), STAND - 1, SMOOTH, L + 'sky_round_corner')
+                    G[x0 + a, feet - 6 + h, z0 + t] = SMOOTH
+    for y, r in ((feet - 3, 1.5), (feet - 2, 2.6), (feet - 1, 3.3)):
+        kit.rounded(disc(c, r), y, SMOOTH, corner)
+    into.update({p: v for p, v in G.items() if p[1] > LOW})
+    G.clear()
+    G.update(held)
+    return into
+
+
+def light():
+    """the pillar as it stands at first. RisingRoute lets it down with the light on it (dream_lifts_70.py): only then a projector can catch the light"""
+    c = (PILLAR[0] + .5, PILLAR[1] + .5)
+    kit.rounded(disc(c, 2.6), LOW, COPPER, COPPER + '_round_corner')
+    G.update(pillar(UP, {}))
 
 
 def plants():
@@ -232,24 +249,59 @@ def fields():
 
 # --- the light's way, checks, files ---
 
-def beams():
-    """the cells the light goes through: from the pillar straight to the projector, from there to the receiver"""
-    lens = lambda p: np.array(add(p, (0, 1, 0)), float) + .5
-    out = []
-    for a, b in ((SOURCE, PROJECTOR), (PROJECTOR, ORB)):
-        a, b = lens(a), lens(b)
-        for t in np.linspace(0, 1, 400):
-            q = tuple(np.floor(a + t * (b - a)).astype(int).tolist())
-            if q not in out:
-                out.append(q)
-    return out
+def lens(p):
+    """where the light leaves or meets a device whose lower half stands at p"""
+    return add(p, (0, 1, 0))
+
+
+def hard(p):
+    return p in G and not any(w in G[p] for w in kit.THROUGH)
+
+
+def cells(a, b):
+    """what a straight line from the middle of a to the middle of b goes through"""
+    a, b = np.array(a, float) + .5, np.array(b, float) + .5
+    n = int(np.linalg.norm(b - a) * 16)
+    return list(dict.fromkeys(tuple(np.floor(a + (b - a) * i / n).astype(int).tolist()) for i in range(n + 1)))
+
+
+def meets(a, step, b, back=None):
+    """does a beam from lens a along `step` end at lens b? RadiantBeamNetwork and BeamSnap: straight on over 48 blocks, or within 16 blocks and 20 degrees;
+    `back`: which way a projector at b throws it on, for that takes no beam from the front"""
+    d = np.array(b) - a
+    for i in range(1, 49):
+        q = tuple((np.array(a) + np.array(step) * i).tolist())
+        if q == b:
+            return True
+        if hard(q) or step[0] and step[2] and hard((q[0], q[1], q[2] - step[2])) and hard((q[0] - step[0], q[1], q[2])):
+            break
+    long = float(np.linalg.norm(d))
+    if not 0 < long <= 16 or d @ step / (long * np.linalg.norm(step)) < np.cos(np.radians(20)) - 1e-9 or back and d @ back < 0:
+        return False
+    return not any(hard(q) for q in cells(a, b) if q not in (a, b))
+
+
+def solutions(feet):
+    """({places where a projector gets the light when the pillar's top is at `feet`}, {those from which it reaches the receiver: which way it faces})"""
+    source, orb, east = lens((SOURCE[0], feet, SOURCE[2])), lens(ORB), (1, 0, 0)
+    ground = lambda p: G.get(add(p, (0, -1, 0)), '')
+    lit, solved = set(), {}
+    for p in box((-125, -45), (LOW, UP + 12), (-100, -30)):
+        if hard(p) or hard(lens(p)) or not (ground(p) in FULL or 'slab' in ground(p) or 'round_corner' in ground(p)) or not meets(source, east, lens(p)):
+            continue
+        lit.add(p)
+        ways = [(a, 0, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and meets(source, east, lens(p), (a, 0, b)) and meets(lens(p), (a, 0, b), orb)]
+        if ways:
+            solved[p] = [(a, b) for a, _, b in ways]
+    return lit, solved
 
 
 def build():
     random.seed(8)
     kit.measured(NAME)
     kit.beside('dream_pathway', lambda x, y, z: -106 <= x <= -44 and -104 <= z <= -40)
-    KEEP.update(beams(), [add(p, (0, h, 0)) for p in (SOURCE, PROJECTOR, ORB) for h in (0, 1)], box((-71, -65), (STAND, STAND + 1), (-61, -61)))
+    KEEP.update(cells(lens((SOURCE[0], DOWN, SOURCE[2])), lens(PROJECTOR)), cells(lens(PROJECTOR), lens(ORB)), [add(p, (0, h, 0)) for p in (PROJECTOR, ORB) for h in (0, 1)])
+    KEEP.update((x, y, z) for x, z in disc((PILLAR[0] + .5, PILLAR[1] + .5), 3.8) for y in span(LOW + 1, UP + 2))              # it moves
     terrace()
     floor()
     gate()
@@ -268,19 +320,31 @@ def build():
 
 def check():
     kit.stands()
-    for p in beams():
-        assert p not in G or any(w in G[p] for w in kit.THROUGH), ('in the way of the light', p, G[p])
-    d = np.array(add(ORB, (0, 1, 0)), float) - add(PROJECTOR, (0, 1, 0))
-    off = np.degrees(np.arccos(-d[2] / np.linalg.norm(d)))
-    assert np.linalg.norm(d) <= 16 and off <= 20, ('the beam does not take hold of the receiver', np.linalg.norm(d), off)
-    log['the last beam: blocks'], log['and degrees off'] = round(float(np.linalg.norm(d)), 1), round(float(off), 1)
     for x in span(X0 - 2, X0 + 2):
         assert all((x, y, z) not in G for y in span(FEET, FEET + 4) for z in span(-83, -81)), ('the door has no room', x)
-    seen, lost = kit.reach((-90, LOW, -57))
-    for what, (x, y, z) in {'the door': (X0, FEET, -78), 'the receiver': (-70, FEET, -73)}.items():
-        ok = any(abs(q[0] - x) < 2 and abs(q[2] - z) < 2 and abs(q[1] - y) <= .5 for q in seen)
-        log[f"{'one can walk to' if ok else 'NO WAY TO'} {what}"] += 1
-    log['places one can walk to'], log['with no way back'] = len(seen), len(lost)
+    up, down = pillar(UP, {}), pillar(DOWN, {})
+    assert down == {(x, y - UP + DOWN, z): v for (x, y, z), v in up.items() if y - UP + DOWN > LOW}, 'not the same piece moved down'
+    held = dict(G)
+    for state, feet, stands in (('up', UP, up), ('down', DOWN, down)):
+        for p in up:
+            del G[p]
+        assert not [p for p in {*stands, (SOURCE[0], feet, SOURCE[2]), lens((SOURCE[0], feet, SOURCE[2]))} if p in G], ('something where the pillar goes', state)
+        G.update(stands)
+        seen, lost = kit.reach((-90, LOW, -55))
+        for what, (x, y, z) in {'the door': (X0, FEET, -78), 'the receiver': (-70, FEET, -73)}.items():
+            ok = any(abs(q[0] - x) < 2 and abs(q[2] - z) < 2 and abs(q[1] - y) <= .5 for q in seen)
+            log[f"pillar {state}: {'one can walk to' if ok else 'NO WAY TO'} {what}"] += 1
+        lit, solved = solutions(feet)
+        walk = {(x, int(np.ceil(y)), z) for x, y, z in seen}
+        log[f'pillar {state}: places one can walk to'], log[f'pillar {state}: with no way back'] = len(seen), len(lost)
+        log[f'pillar {state}: places where a projector gets the light'], log[f'pillar {state}: from which it opens the door'] = len(lit), len(solved)
+        if state == 'up':
+            assert not solved, ('the door opens before the pillar has come down', solved)       # only on its own top a projector gets the light then
+        else:
+            assert AIM in solved.get(PROJECTOR, ()) and len(solved) >= 6 and all(p in walk for p in solved), ('the puzzle has no way', solved)
+            SOLVED.update(solved)
+        G.clear()
+        G.update(held)
 
 
 def lists():
@@ -294,9 +358,11 @@ def lists():
             {'kind': 'plort_door（光束門，labyrinthDoor）', 'sr2_node': 'Constructs/labyrinthDoor', 'at': (X0, FEET, Z0), 'block': 'mcslime:plort_door[axis=x]', 'width': 5, 'height': 5, 'bronze': True,
              'gate_id': 'labyrinth:dream_gate', 'place_note': '門框 strand_beam_door 已經在 nbt 裡，門的前後兩面都有。'},
             {'kind': 'light_source（光源，DreamlandEntryEmitter）', 'sr2_node': 'Hub_B Constructs/DreamlandEntryEmitter', 'at': SOURCE, 'sr2_centre_mod': [-90.2, 148.3, -59.0], 'block': 'mcslime:light_source[facing=east]',
-             'place_note': 'SR2 朝東北 45 度，我們的只能朝四個方向，所以朝東。柱子比 SR2 矮 5 格：光只會吸附 16 格、20 度內的機關，照原高打不到受光球。'},
+             'moved_by': f'RisingRoute：柱子連光源往下降 {UP - DOWN} 格，腳高 {UP} → {DOWN}。兩種狀態的方塊見 scripts/sr2/dream_lifts.json（dream_gate）。',
+             'place_note': 'SR2 朝東北 45 度，我們的只能朝四個方向，所以朝東。這裡寫的是還沒降下來的位置。'},
             {'kind': 'light_orb（受光球，labyrinthReceiver）', 'sr2_node': 'Constructs/energyBeam_receiver', 'at': ORB, 'sr2_centre_mod': [-66.8, 138.6, -74.4], 'block': 'mcslime:light_orb[activated=false]', 'opens': '光束門',
-             'solution': {'radiant_projector': list(PROJECTOR), 'note': f'光從柱子往東射到對面山壁的岩架（腳高 {STAND}）。玩家飛上岩架，把投影器放在光線上（x -70..-65、z -61），朝北，光會自己吸到受光球。整條線離線檢查過是空的。'}},
+             'solution': {'radiant_projector': list(PROJECTOR), 'facing': '東北', 'every_place': [list(p) for p in sorted(SOLVED)],
+                          'note': f'柱子在上面（腳高 {UP}）時，光從頭頂射過去，只有柱頂接得到，也轉不到受光球。降下來（{DOWN}）之後，把投影器放在樓梯上，朝東北，光會自己吸過去，再吸到受光球。every_place 是解得開的每一格，都走得到。'}},
         ],
         'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '右後方的大方塊 labyBlock_Cube03': '被大拱和入口庭院擋住，等第 3 棟一起看'},
         'decor': {'先用代替品的': '壁畫上的浮雕花紋（現在是銅環和凹凸）、睡臉（用銅的半磚刻的）、牆上的紫藤（現在是紫色葉子加垂下的 dream_wisteria）'}}

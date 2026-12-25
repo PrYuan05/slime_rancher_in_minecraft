@@ -3,7 +3,7 @@ the main court's drum, open to it below. A round, broken drum; round it three ha
 and the terrace with the curved bridge to the geyser over it; the wide garden in the north; and on top the gallery, as long as two drums, under
 one glass roof. Garlands of purple leaves go from it to the buildings round it.
 
-Feet: terraces 147, 153, 159; the ledge inside and the button's room 162; the geyser's bridge 169; garden and south balcony 176; gallery 194.
+Feet: terraces 147, 153, 159; the ledge inside and the button's room 162; the geyser's bridge 169, and 162 once the button has let it down; garden and south balcony 176; gallery 194.
 From the garden to the gallery one goes over the tree's crown (12 blocks a flight). What the game puts there is in dream_central_tower_mechs.json.
 
 The broken walls are SR2's own (dream_central_tower_rocks.npz: dream_measure.py ... dream_central_tower "labyBuildingCylinder_Broken").
@@ -30,6 +30,7 @@ EAST, FRONT, WEST = (-123.5, -138.5), (-139.5, -129.5), (-151.5, -143.5)        
 ROOM, JET, BEND = (-126.5, -138.5), (-113.5, -147.5), (-123.5, -143.5)
 STAIRS = (((-130.7, -133.2), 0, 113, 147), ((-146.5, -135.4), 72, 196, 153))
 BUTTON = (-126, 162, -142)
+UP, DOWN = 169, 162                                              # feet on the bridge and the round floor with the geyser, before and after the button
 HOLE_M, HOLE_B = 11.7, 10.7                                      # the two wells in the gallery's floor
 
 
@@ -189,6 +190,7 @@ def terraces():
 def room():
     """the button's room: a round floor half in the drum, a round wall with two doors on the outside, a thick round roof one walks on"""
     bowl(ROOM, 6.4, 162, 5)
+    bowl(ROOM, 6.75, 162, 5, room=lambda x, z: far(x, z, M) > 12.4)                # outside the drum as far out as the bridge comes when it is down: no gap between them
     for x, z in disc(ROOM, 6.1):
         if far(x, z, ROOM) > 5.05 and far(x, z, M) > 12.2:
             t = bearing(x, z, ROOM)
@@ -210,16 +212,45 @@ def room():
                 G[x, y, z] = SMOOTH
 
 
-def bridge():
-    """the round floor with the geyser, and a quarter of a ring to it"""
+def bridge_cells(feet, into):
+    """CenterTower_Geyser, the piece that comes down with the button: the round floor for the geyser and a quarter of a ring to it, one's feet on them at `feet`.
+    Where the room's roof is, up there, the ring leaves it out; two columns more lead to the room's eastern door"""
+    held = dict(G)
+    G.clear()
     for x, z in disc(BEND, 10.7):
         r = far(x, z, BEND)
-        if r > 7.9 and 0 <= bearing(x, z, BEND) <= 96:
-            for y in (167, 168):
-                G.setdefault((x, y, z), COPPER if y == 168 and (r > 9.8 or r < 8.8) else SMOOTH)
-            KEEP.update((x, y, z) for y in span(169, 171))
-    bowl(JET, 3.8, 169, 2.6)
-    KEEP.update((x, y, z) for x, z in disc(JET, 2.2) for y in span(169, 182))
+        if r > 7.9 and 0 <= bearing(x, z, BEND) <= 96 and far(x, z, ROOM) > 7:
+            for y in (feet - 2, feet - 1):
+                G[x, y, z] = COPPER if y == feet - 1 and (r > 9.8 or r < 8.8) else SMOOTH
+    lay([(-120, -138), (-119, -138)], (feet - 2, feet - 1), SMOOTH)
+    bowl(JET, 3.8, feet, 2.6)
+    into.update(G)
+    G.clear()
+    G.update(held)
+    return into
+
+
+def bridge():
+    """as it stands at first; RisingRoute lets it down (dream_lifts_70.py)"""
+    for p, v in bridge_cells(UP, {}).items():
+        G.setdefault(p, v)
+    KEEP.update((x, y, z) for x, z in disc(BEND, 10.7) if far(x, z, BEND) > 7.9 and 0 <= bearing(x, z, BEND) <= 96 for y in span(UP, UP + 2))
+    KEEP.update((x, y, z) for x, z in disc(JET, 2.2) for y in span(UP, 182))
+
+
+def make_way():
+    """no leaves where the bridge goes down, nor in one's way on it when it is down"""
+    down = bridge_cells(DOWN, {})
+    way = {(x, y, z) for x, y, z in down for y in span(y, y + UP - DOWN)} | {(x, y, z) for x, h, z in down if h == DOWN - 1 for y in span(DOWN, DOWN + 2)}
+    way -= set(bridge_cells(UP, {}))
+    for p in sorted(p for p in way if p in G and p not in kit.NEAR):
+        assert any(w in G[p] for w in ('canopy', 'leaves', 'wisteria')), ('in the way of the bridge', p, G[p])
+        del G[p]
+        log["leaves out of the bridge's way"] += 1
+        h = add(p, (0, -1, 0))
+        while 'wisteria' in G.get(h, ''):                        # what hung from it
+            del G[h]
+            h = add(h, (0, -1, 0))
 
 
 def stairs():
@@ -430,6 +461,7 @@ def build():
     hang(ropes)
     sand()
     plants()
+    make_way()
     fields()
 
 
@@ -446,13 +478,19 @@ def fly(start, goal, climb=12, reach=34):
     return None
 
 
+def same(a, b):
+    """the same block whatever the order of its properties"""
+    cut = lambda s: (s.split('[')[0], frozenset(s.partition('[')[2].rstrip(']').split(',')))
+    return cut(a) == cut(b)
+
+
 def check():
     kit.stands()
     free = kit.outdoors()
     print('pits', [p for p in kit.check_pits.pits(G) if free(p[1])][:8])
     for name, start, goals in (('from the lowest terrace', (-120, 147, -138), {'the second': (-139, 153, -126), 'the third': (-155, 159, -144), 'the floor inside': (-145, 162, -144)}),
                                ('in the button\'s room', (-127, 162, -137), {'the button': (BUTTON[0], 162, BUTTON[2] + 4), 'the eastern door': (-121, 162, -141)}),
-                               ('on its roof', (-122, 169, -134), {'the geyser': (-114, 169, -145)}),
+                               ('on its roof', (-122, 169, -134), {'the floor for the geyser': (-114, 169, -145)}),
                                ('in the garden', (-134, 176, -165), {'the northern bowl': (-134, 176, -174)}),
                                ('on the gallery', (-138, 194, -130), {'the far end': (-128, 194, -175), 'the middle': (-135, 194, -152)})):
         seen, lost = kit.reach(start)
@@ -461,10 +499,28 @@ def check():
             near = [q for q in seen if abs(q[0] - x) < 3 and abs(q[2] - z) < 3 and abs(q[1] - y) <= 1]
             log[f"{name} one can walk to {what}{' and back' if any(q not in lost for q in near) else ''}" if near else f'NO WAY {name} to {what}'] += 1
     for a, b, start, goal in (("the main court's ring", 'the lowest terrace', (-110, 135, -139), (-121, 147, -139)), ("the small tower's foot", 'the second terrace', (-152, 143, -126), (-139, 153, -126)), ('the floor inside', "the button's room", (-145, 162, -144), (-128, 162, -139)),
-                              ("the button's room", 'its roof', (-128, 162, -139), (-122, 169, -134)), ('the geyser', 'the garden', (-114, 169, -145), (-123, 176, -161)),
+                              ("the button's room", 'its roof', (-128, 162, -139), (-122, 169, -134)), ('the bridge', 'the garden', (-114, 169, -145), (-123, 176, -161)),
                               ('the garden', 'the south balcony', (-134, 176, -152), (-133, 176, -131)), ('the garden', "the tree's crown", (-134, 176, -161), (-128, 185, -162)),
                               ("the tree's crown", 'the gallery', (-128, 186, -162), (-133, 194, -152))):
         log[f'flight from {a} to {b}: {fly(start, goal)} blocks'] += 1
+    held, up, down = dict(G), bridge_cells(UP, {}), bridge_cells(DOWN, {})      # after the button
+    jet = [(int(np.floor(JET[0])) + a, int(np.floor(JET[1])) + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    assert all((x, y - UP + DOWN, z) in down for x, y, z in up) and len(up) == len(down)
+    assert all(same(G[p], v) for p, v in up.items()), 'the bridge does not stand there'
+    for p in up:
+        del G[p]
+    for p in [p for p in G if p[1] == UP and (p[0], UP - 1, p[2]) in up]:       # pebbles
+        del G[p]
+    assert not [p for p in down if p in G], ('something where the bridge comes down', [(p, G[p]) for p in down if p in G][:6])
+    G.update(down)
+    assert not [(x, y, z) for x, z in jet for y in span(DOWN, DOWN + 22) if (x, y, z) in G], 'something over the geyser'
+    seen, lost = kit.reach((-127, 162, -137))
+    near = [q for q in seen if abs(q[0] - jet[4][0]) < 3 and abs(q[2] - jet[4][1]) < 3 and q[1] == DOWN]
+    assert near and any(q not in lost for q in near), "no way from the button's room to the geyser and back"
+    log["bridge down: one can walk from the button to the geyser and back"] += 1
+    log[f"bridge down: flight from the geyser to the garden after a throw of 14: {fly((jet[4][0], DOWN + 14, jet[4][1]), (-123, 176, -161), 1)} blocks"] += 1
+    G.clear()
+    G.update(held)
     print('loose pieces', [(n, p, G[p]) for n, p in kit.pieces()[:20] if p not in kit.NEAR])
     odd = [p for p in kit.bumps() if p not in kit.NEAR]
     print('single blocks that stick out', len(odd), [(p, G[p].split('_')[-1]) for p in odd[:40]])
@@ -475,7 +531,7 @@ def lists():
     jet = (int(np.floor(JET[0])), 169, int(np.floor(JET[1])))
     return {
         'sr2_cell': 'zoneLabyrinthDreamland/cellSkyBridges_CentralTower',
-        'build_note': 'scripts/sr2/dream_central_tower_70.py。站在主庭院（第 6 棟）的圓筒頂上，圓心一樣，從 y 148 接上去，裡面上下相通；花園底下接主庭院那根柱子（柱頂 161）。腳高：三個露台 147、153、159，裡面的斷地板和開關室 162，噴泉橋 169，花園和南陽台 176，頂樓 194。',
+        'build_note': 'scripts/sr2/dream_central_tower_70.py。站在主庭院（第 6 棟）的圓筒頂上，圓心一樣，從 y 148 接上去，裡面上下相通；花園底下接主庭院那根柱子（柱頂 161）。腳高：三個露台 147、153、159，裡面的斷地板和開關室 162，噴泉橋 169（按鈕按下後降到 162，兩種狀態見 scripts/sr2/dream_lifts.json），花園和南陽台 176，頂樓 194。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。先放主庭院、入口庭院、小塔 A、開關小屋，再放這一棟（長藤蔓搭在它們的牆上）。',
         'joints': {'下': '主庭院圓筒的牆頂 y 147。走法在外面：主庭院外圈（腳高 135）飛 12 格到東邊的露台 147。兩棟的圓筒裡面相通，但是中間沒有落腳處，從裡面飛不上來。',
                    '西': '小塔 A 的底（腳高 143）飛到南邊的露台 153。', '北': '兩條長藤蔓伸到小庭院（第 11 棟），蓋那一棟時要有牆讓它們搭著。',
@@ -483,9 +539,10 @@ def lists():
         'mechs': [
             {'kind': 'labyrinth_floor_button（地面圓按鈕）', 'sr2_node': 'Constructs/labySwitchSimple_0', 'at': BUTTON, 'sr2_centre_mod': [-123.0, 161.9, -139.6], 'facing': 'north',
              'block': 'mcslime:labyrinth_floor_button[facing=north,press=up]', 'cells': '4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。',
-             'links_to': '不確定。同一個場景間裡只有噴泉那一組（Constructs/CenterTower_Geyser：彎橋、圓台、噴泉），可能是按了才出現。先當成一直都在，對過錄影再改。'},
-            {'kind': 'labyrinth_geyser_small（小噴泉）', 'sr2_node': 'Constructs/CenterTower_Geyser/labyGeyser', 'at': jet, 'sr2_centre_mod': [-113.8, 169.4, -147.2],
-             'block': 'mcslime:labyrinth_geyser_small[cell=4,patina=false]', 'cells': '3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)。', 'target_y': 180, 'links_to': '送到花園（176）的高度。'}],
+             'middle_mod': [BUTTON[0] + 2, BUTTON[1], BUTTON[2] + 2], 'flag': 'switch:dream_central_tower_bridge',
+             'links_to': f'彎橋、圓台和噴泉（Constructs/CenterTower_Geyser）往下降 {UP - DOWN} 格，降到這一間的門口。', 'flag_note': '推測：SR2 的檔案沒寫按鈕開什麼，錄影裡也沒有拍到；同一個場景間裡只有這一組會動。'},
+            {'kind': 'labyrinth_geyser_small（小噴泉）', 'skip_on_map': True, 'placed_by': f'RisingRoute（Sink）：腳高 {UP}，按鈕按下後跟著圓台降到 {DOWN} 才開始噴。放進地圖時不要另外放。', 'sr2_node': 'Constructs/CenterTower_Geyser/labyGeyser', 'at': jet, 'sr2_centre_mod': [-113.8, 169.4, -147.2],
+             'block': 'mcslime:labyrinth_geyser_small[cell=4,patina=false]', 'cells': '3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)。', 'links_to': f'一般小噴泉推 21.7 格，從 {DOWN} 到得了花園（176）；要 14 格以上。'}],
         'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '穩定場 StabilizingFieldSpawner（球，直徑 2.8）': node('StabilizingFieldSpawner'), '危險告示牌 objSign01': node('objSign01')},
         'decor': {'先用代替品的': '長藤蔓用紫色葉子一格一格接起來，SR2 是連續的粗藤；牆上碎掉的石塊 labyBlock_debris 沒放'}}
 
