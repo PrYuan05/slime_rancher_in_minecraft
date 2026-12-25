@@ -70,9 +70,13 @@ public final class WildTrees {
         Map<BlockState, Integer> made = new IdentityHashMap<>();
         for (Supplier<? extends Block> log : LOGS) for (BlockState state : log.get().getStateDefinition().getPossibleStates()) made.put(state, LeafShape.Cells.LOG);
         for (Leaves l : LEAVES) for (BlockState state : l.block.get().getStateDefinition().getPossibleStates())
-            made.put(state, LeafShape.Cells.LEAF | (state.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.FLAME ? LeafShape.Cells.FLAME : 0)
-                    | tone(state) << LeafShape.Cells.TONE);
+            made.put(state, LeafShape.Cells.LEAF | (flame(state) ? LeafShape.Cells.FLAME : 0) | tone(state) << LeafShape.Cells.TONE);
         return kinds = made;
+    }
+
+    /** A flame's long leaves are only in the picture of the eight colours; without a colour it is drawn round. */
+    private static boolean flame(BlockState leaves) {
+        return leaves.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.FLAME && tone(leaves) > 0;
     }
 
     private static int tone(BlockState leaves) {
