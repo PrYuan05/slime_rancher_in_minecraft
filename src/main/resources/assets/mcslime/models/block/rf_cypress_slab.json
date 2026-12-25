@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mcslime:block/rf_cypress_planks",
+    "side": "mcslime:block/rf_cypress_planks",
+    "top": "mcslime:block/rf_cypress_planks"
+  }
+}
