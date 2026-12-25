@@ -111,7 +111,45 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 
 測試：`LabyrinthAmbienceMixTest`（最多三種、越遠越小聲、不會跳、來源消失會安靜、兩個差不多近的不會搶來搶去）、`MechanismSoundsTest`（字幕、標籤裡的方塊都存在、音檔都是單聲道）。
 
+## 第三批：新機關和最後一戰（等使用者聽，還沒進遊戲）
+
+`scripts/audio/build_new_mechanism_sfx.py` 可以重做。試聽檔 `audition_batch3.mp4`（5 分 40 秒，不進 git），2026-12-25 傳給使用者。編號和影片裡一樣，**粗體**是建議。`sounds.json` 還沒有這些事件。
+
+「檔名」表示只有檔名對得上；SR2 的素材裡沒有「哪個東西放哪個檔」的資料。
+
+| 編號 | 用在哪、何時響 | 選擇（SR2 音檔） | 依據 | 現在放什麼 |
+|---|---|---|---|---|
+| 1 | 井底青銅門（PR 299）和圓門打開，2.3 秒 | A `door_laby_heavy_open_01` 原速整段；**B** 同一個檔，中間剪短，「咚」落在門停住時 | 檔名 | `labyrinth_grate_door.move` 快放 1.2 倍，它就是 `door_laby_heavy_open_01` |
+| 2 | 彩虹球開關升起（PR 315），約 2 秒 | **A** `door_laby_pillar_quickrise_01`；B `puzzle_switch_door_slide_01` | **開關專用的 SR2 沒找到**。A 的檔名是石柱快速升起；B 在錄影裡是石柱沉進地板 | `labyrinth_grate_door.move` 快放 1.35 倍 |
+| 3 | 彩虹球開關按過之後降下（PR 315），約 1.7 秒 | **A** `puzzle_switch_activate_close_02`；B 和 2B 同一個 | A 檔名是機關開關啟動、關上，不確定 | 同上 |
+| 4 | 石橋（PR 311）和水工廠步道（PR 328）升起：開始、過程（循環）、到定位 | **A** `door_laby_pillar_dreamlands_release` 拆三段；B `door_laby_terrarium_goldroom_pillar_01` 拆三段 | **橋和步道專用的 SR2 沒找到**。兩個都是迷宮石柱移動 | 沒有聲音 |
+| 5 | 按下彩虹球、長路露出來，疊在石橋聲音下面 | **`door_laby_cloudreveal_01`** | 檔名。SR2 這時雲海會降；我們的不會，所以可放可不放 | 沒有聲音 |
+| 6 | 焦油團長出來（PR 313，以下到 16 都是） | **`tarrgrowth_spawn_01`、`02`** 輪流 | 檔名 | `tarr.infect` |
+| 7 | 焦油團被水噴到，還沒沖掉 | **`tarrgrowth_hit_01`～`07`** 輪流 | 檔名 | 沒有聲音 |
+| 8 | 焦油團沖掉；紅屏障被水噴到 | **`tarrgrowth_large_hit_01`～`09`** 輪流 | **沖掉專用的 SR2 沒找到**，這是同一組裡更大的一聲 | 沖掉放 `tarr_growth.wash`，它就是 `tarrgrowth_hit_01`～`07`；紅屏障沒有聲音 |
+| 9 | 投入口投對 | **`core_hydroshower_filled_01`～`03`** 輪流 | 檔名 | `vacpack.hit_plort` |
+| 10 | 投錯彈回 | **`gadget_hydroshower_error`** | 檔名，是道具版花灑的，不確定 | 沒有聲音 |
+| 11 | 花灑打開 | **A** `hydro_shower_activate_01`、`02`；B `gadget_hydroshower_activate` | 檔名 | `ranch.sprinkler` |
+| 12 | 花灑出水，循環 10 秒 | **A** `hydro_shower_loop_01`；B `hydro_shower_loop_02` | 檔名 | 沒有聲音 |
+| 13 | 第二段開始，屏障升起 | **`tarrgrowth_large_shield_up_01`** | 檔名 | `prisma_barrier.start` 降低音高 |
+| 14 | 花灑沒開時噴屏障 | **`tarrgrowth_large_shield_reflect_01`、`02`** 輪流 | 檔名 | 沒有聲音 |
+| 15 | 花灑開了，屏障變紅 | **`tarrgrowth_large_shield_down_01`** | 檔名 | 沒有聲音 |
+| 16 | 打贏 | **A** `laby_core_boss_victory_fanfare`；B 再疊 `core_stabilize_01` | 檔名。**屏障消失專用的 SR2 沒找到**，最後一下直接接勝利 | 沒有聲音 |
+| 17 | 站在不穩定牆旁邊，循環 | **A** `discordantwall_idle_01`；B `discordantwall_idle_02` | SR2 把這種牆叫 Discordant Wall | 沒有聲音 |
+| 18 | 不穩定牆打開、關起來 | **`discordantwall_harmonize_01`、`discordantwall_discord_01`** | 檔名，哪個是開哪個是關是推的 | `unstable_wall.crumble`，是 `slimegate_crumble` 的聲音 |
+| 19 | 站在穩定門旁邊，循環 | **A** `stabilizinggate_idle_01`；B `stabilizinggate_idle_03` | 檔名 | 沒有聲音；物品穿過去的聲音已經有了 |
+| 20 | 光束接上接收器、斷掉 | **`energybeam_connect_01`、`energybeam_disconnect_01`** | 檔名 | 沒有聲音 |
+| 21 | 光束亮著，循環 | **A** `energybeam_laser_active_01`，放在發射器；B `energybeam_node_active_01`，放在被照到的投射器。可以都要 | 檔名 | 沒有聲音 |
+| 22 | 彩虹火焰燒起來、持續、熄掉 | **`prisma_barrier_start`、`loop`、`end`** | SR2 場景檔把火焰叫 PrismaBarrier | 沒有聲音 |
+| 23 | 碰到彩虹火焰被彈開 | **`player_damage_prisma_01`～`03`** 輪流 | 檔名，不確定 | 原版受傷聲 |
+
+- 音量：機關 -20 LUFS，靠近才聽得到的循環 -30，火焰的循環 -26，花灑出水 -24，被水噴到 -22，勝利 -18。
+- 檢查過：61 個檔都是單聲道、頭尾沒有爆音、循環接縫的跳動不比聲音本身大。
+- `core_stabilize_01`、`laby_core_boss_victory_fanfare` 原檔是立體聲，這裡先混成單聲道；確定要用時勝利聲可以保留立體聲。
+- 拿 284 個候選檔和使用者兩段 SR2 錄影比過，新確認的只有 `puzzle_switch_door_slide_01`（分數 99）。最後一戰、火焰、不穩定牆在錄影的聲音裡都沒有可靠的對應。
+- 會連續觸發的（7、8、14）接進遊戲時要限制次數，不然水一直噴會疊成一片。
+
 ## 查過、不要用錯的
-- `puzzle_switch_door_slide_01` 不當銅柵拱門的開門聲。錄影裡它和球形開關的啟動聲在同一刻響、一樣大聲（12-20 03:07 那段的 16.9 秒），推測是開關自己的蓋子在滑動，不確定。
+- `puzzle_switch_door_slide_01` 不當銅柵拱門的開門聲。錄影裡它和球形開關的啟動聲在同一刻響（12-20 03:07 那段的 16.9 秒）。2026-12-25 逐格看過：那一刻開關旁邊的三根石柱沉進地板，約 2 秒，開關本身沒有動。之前寫「是開關自己的蓋子」是錯的。
 - `environment_geyser_01`～`02` 不是開始噴的聲音，是 20 秒左右的連續環境聲。SR2 沒有另外的開始聲檔名；持續聲淡入就是開始。
 - 地圖全息的持續聲：沒有對應的檔名，先不加。
