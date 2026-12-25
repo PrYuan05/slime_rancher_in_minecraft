@@ -19,9 +19,8 @@ SIDE, BEND, X0, Z = 8, 35, 4, 11               # the wide sheet: three strips of
 THIN, LEAN = 6, 20                             # the thin one: two strips of 6 px, turned back by 20
 
 
-def picture(kind):
-    rnd = random.Random(7 if kind == 'sand' else 11)
-    ramp, water = (SANDS, False) if kind == 'sand' else (WATERS, True)
+def water():
+    rnd = random.Random(11)
     slow, fast = np.zeros((16, W)), np.zeros((16, W), bool)
     tone = [rnd.choice((1, 2, 2, 3, 3, 4)) for _ in range(W)]
     for x in range(W):                         # long streaks: a column keeps its tone and leaves it for a run of 4 to 9 px
@@ -30,7 +29,7 @@ def picture(kind):
         for i in range(n):
             slow[(y0 + i) % 16, x] += rnd.choice((-1, 1)) if i == 0 else 0
             slow[(y0 + i) % 16, x] = slow[(y0 + i - 1) % 16, x] if i else slow[y0, x]
-    for _ in range(15 if water else 12):       # what falls faster: bright grains, foam
+    for _ in range(15):                        # what falls faster: foam
         x, y0, n = rnd.randrange(X0, W - X0), rnd.randrange(16), rnd.randrange(2, 6)
         for i in range(n):
             fast[(y0 + i) % 16, x] = True
@@ -43,7 +42,34 @@ def picture(kind):
                 if x in ragged and (a - ragged[x][0]) % 16 < ragged[x][1]:
                     continue
                 t = 5 if fast[b, x] else int(np.clip(slow[a, x], 0, 4))
-                out[f * W + y, x] = *ramp[t], (255 if not water else 225 if t == 5 else 150 + 14 * t)
+                out[f * W + y, x] = *WATERS[t], 225 if t == 5 else 150 + 14 * t
+    return Image.fromarray(out)
+
+
+def sand():
+    """loose sand: short runs of 2 to 4 px, close in the middle and thin at the edges, half of them falling twice as fast. Long streaks on a full sheet look like bark"""
+    rnd = random.Random(5)
+    layers = [np.full((16, W), -1), np.full((16, W), -1)]
+    for x in range(X0, W - X0):
+        edge = min(x - X0, W - 1 - X0 - x)                       # 0 at the edge, 11 in the middle
+        share = min(.88, .16 + .10 * edge)                        # how much of the column is sand
+        for k, l in enumerate(layers):
+            y = rnd.randrange(16)
+            end = y + 16
+            while y < end:
+                n = min(rnd.randrange(2, 5), end - y)
+                if rnd.random() < (share if k == 0 else .22 * share):
+                    c = rnd.choice((1, 2, 2, 3, 3, 4) if k == 0 else (4, 5, 5))
+                    for i in range(n):
+                        l[(y + i) % 16, x] = c
+                y += n
+    out = np.zeros((W * FRAMES, W, 4), np.uint8)
+    for f in range(FRAMES):
+        for y in range(W):
+            for x in range(W):
+                t = max(layers[0][(y - f * STEP) % 16, x], layers[1][(y - f * STEP * 2) % 16, x])
+                if t >= 0:
+                    out[f * W + y, x] = *SANDS[t], 255
     return Image.fromarray(out)
 
 
@@ -111,13 +137,15 @@ def main():
         os.makedirs(f'{root}{A}textures/{d}', exist_ok=True)
     parts = {(part, thin): els(thin) for thin in (False, True) for part, els in (('fall', lambda t: sheet(0, 16, t)), ('foot', lambda t: sheet(0, 16, t)), ('crack', lambda t: sheet(0, 16, t) + sheet(16, 30, t)), ('lip', lip))}
     for kind in ('sand', 'water'):
-        name, states, p = f'labyrinth_{kind}_stream', {}, picture(kind)
+        name, states, p = f'labyrinth_{kind}_stream', {}, sand() if kind == 'sand' else water()
         t = f'mcslime:block/{name}'
         p.save(f'{root}{A}textures/block/{name}.png')
         dump(f'textures/block/{name}.png.mcmeta', {'animation': {'width': W, 'height': W, 'frametime': 1}})
         for (part, thin), els in parts.items():
             m = f'{name}_{part}' + '_thin' * thin
             els = els + (sheet(-14, 0, thin) if kind == 'sand' else sheet(-2, 0, thin)) if part == 'foot' else els
+            if kind == 'sand':  # as light as the sand it falls on: a side in the game's own shade is half as dark again
+                els = [e | {'shade': False} for e in els]
             dump(f'models/block/{m}.json', {'render_type': 'minecraft:translucent' if kind == 'water' else 'minecraft:cutout', 'ambientocclusion': False,
                                                       'textures': {'particle': t, 's': t}, 'elements': els})
             for facing, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270)):
