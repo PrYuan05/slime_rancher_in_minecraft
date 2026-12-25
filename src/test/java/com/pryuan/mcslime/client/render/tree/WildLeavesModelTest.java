@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -20,13 +21,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** The labyrinth's leaves stay the model they were (user, 2026-12-25), and outside it no leaf is lost on the way to the screen. */
+/** The leaves on the labyrinth's walls and floors stay the cubes they were, with blades on their free sides (user, 2026-12-25), and outside it no leaf is lost on the way to the screen. */
 class WildLeavesModelTest {
     private static final Object KEY = new Object();
+    /** Stone wherever one looks: a leaf block in it has no free side for a blade to come out of. */
+    private static final BlockAndTintGetter STONE = (BlockAndTintGetter) Proxy.newProxyInstance(WildLeavesModelTest.class.getClassLoader(), new Class<?>[] {BlockAndTintGetter.class},
+            (level, asked, with) -> asked.getName().equals("getBlockState") ? Blocks.STONE.defaultBlockState() : null);
 
     /** The block's own model: notes that it was asked, and puts down one part. */
     private static final class Old implements BlockStateModel {
@@ -71,19 +76,18 @@ class WildLeavesModelTest {
     }
 
     @Test
-    void inTheLabyrinthItIsTheOldModel() {
+    void inTheLabyrinthItIsTheOldModelAndNothingElseWhereNoSideIsFree() {
         for (boolean dense : new boolean[] {false, true}) {
             Old old = new Old();
             WildLeavesModel model = new WildLeavesModel(old, null, dense, false, () -> false);
             List<BlockStateModelPart> parts = new ArrayList<>();
             RandomSource random = RandomSource.create(1);
-            model.collectParts(null, BlockPos.ZERO, null, random, parts);
+            model.collectParts(STONE, BlockPos.ZERO, null, random, parts);
             assertEquals(1, old.asked);
             assertEquals(1, parts.size());
             assertSame(old.part, parts.getFirst());
-            assertSame(KEY, model.createGeometryKey(null, BlockPos.ZERO, null, random));
+            assertNull(model.createGeometryKey(null, BlockPos.ZERO, null, random), "its blades go by its place");
             assertEquals(5, model.materialFlags(null, BlockPos.ZERO, null));
-            assertNull(new WildLeavesModel(old, null, dense, false, () -> true).createGeometryKey(null, BlockPos.ZERO, null, random));
         }
     }
 
