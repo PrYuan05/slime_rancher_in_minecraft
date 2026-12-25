@@ -10371,6 +10371,8 @@ public final class StageCaptureHelper {
                     if (p.equals(at) && st.getBlock() instanceof com.pryuan.mcslime.block.PortalSwitchBlock) lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, false), 2);
                     if (st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthFloorButtonBlock)
                         lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.PRESS, com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.Press.UP), 2);
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.WaterworksGateBlock)
+                        lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.WaterworksGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
                     if (!(st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthCopperGateBlock)) continue;
                     lv.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
                     lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthCopperGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
@@ -10582,6 +10584,8 @@ public final class StageCaptureHelper {
         });
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
         if (l1) tickBldPress(mc, server, name, local);
+        if (l1 && name.contains("_bld_") && local >= 300 && local < 360 && local % 20 == 19)   // how fast it runs with the camera at rest
+            McSlimeMod.LOGGER.info("[FPS] {} {} frames a second, heap {} MB", name, mc.getFps(), (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20);
         // lamp blooms open for a player nearby; the spectator camera does not count, so open them for the shot
         if (local == 330 && name.contains("lamp_bloom")) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
