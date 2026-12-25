@@ -25,9 +25,18 @@ public final class LeafShape {
     /** What stands in a cell. */
     public interface Cells {
         int OPEN = 0, LEAF = 1, LOG = 2, SOLID = 3;
+        /** The bits that say which of those it is; a {@link Style#WILD} leaf has two more things to say: */
+        int KIND = 7;
+        /** it is a labyrinth cypress' ({@code TreeLeavesBlock.Crown.FLAME}), */
+        int FLAME = 8;
+        /** and, from this bit on, its colour: how far up a labyrinth tree it is, 1 (the foot, blue) to {@link #TONES} (the top, green), or 0. */
+        int TONE = 4;
 
         int at(int x, int y, int z);
     }
+
+    /** The colours of a labyrinth tree from its foot to its top: a crown picture each, {@link #ACROSS} beside each other. */
+    public static final int TONES = 8, ACROSS = 4;
 
     /**
      * The orchards' trees, a few hundred leaves each, or the wild ones, up to nineteen thousand: those have one larger blade a
@@ -83,7 +92,8 @@ public final class LeafShape {
         return Math.sqrt(x * x + 0.64 * y * y + z * z);
     }
 
-    private final Cells cells;
+    /** What stands there, and all that the cells say of it. */
+    private final Cells cells, raw;
     private final boolean wild;
     /** How far a leaf block is felt; beyond 2.4 blocks less than a fiftieth is left of it, and the wild trees have many. */
     private final double cut;
@@ -100,8 +110,9 @@ public final class LeafShape {
     }
 
     public LeafShape(Cells cells, Style style) {
-        this.cells = cells;
+        this.raw = cells;
         this.wild = style == Style.WILD;
+        this.cells = wild ? (x, y, z) -> cells.at(x, y, z) & Cells.KIND : cells;
         this.cut = wild ? 2.4 : CUT;
     }
 
@@ -270,6 +281,44 @@ public final class LeafShape {
 
     /** The leaf block's own faces, or an empty list when it is shut in on all sides. {@code seed}: the block's own, always the same. */
     public List<Face> faces(int x, int y, int z, long seed) {
+        int own = wild ? raw.at(x, y, z) : 0;
+        List<Face> out;
+        if ((own & Cells.FLAME) != 0) {
+            out = new ArrayList<>();
+            flame(out, x, y, z);
+        } else {
+            out = shape(x, y, z, seed);
+        }
+        return tone(x, y, z) == 0 ? out : toned(out, x, y, z);
+    }
+
+    private int tone(int x, int y, int z) {
+        return wild ? raw.at(x, y, z) >> Cells.TONE : 0;
+    }
+
+    /**
+     * SR2's labyrinth trees go from blue to green. Every leaf is all of one colour, that of its own height give or take one: the colours
+     * mix leaf by leaf, without a line across the tree.
+     */
+    private List<Face> toned(List<Face> faces, int x, int y, int z) {
+        int own = tone(x, y, z), above = tone(x, y + 1, z), below = tone(x, y - 1, z);
+        double up = above > 0 ? above - own : below > 0 ? own - below : 0, down = below > 0 ? own - below : up;
+        Random q = new Random(seed(x, y, z) * 0x9E3779B97F4A7C15L ^ 0x1B873593L);
+        List<Face> out = new ArrayList<>(faces.size());
+        for (Face f : faces) {
+            double h = (f.at[1] + f.at[4] + f.at[7] + f.at[10]) / 4 - y - 0.5, most = f.twoSided ? 0.95 : 0.6;
+            int tone = (int) Math.min(TONES, Math.max(1, Math.round(own + h * (h > 0 ? up : down) + uniform(q, -most, most)))) - 1;
+            float[] uv = f.uv.clone();
+            for (int c = 0; c < 4; c++) {
+                uv[c * 2] += tone % ACROSS * 128;
+                uv[c * 2 + 1] += tone / ACROSS * 128;
+            }
+            out.add(new Face(f.at, uv, f.normal, f.tone, f.twoSided, f.wood));
+        }
+        return out;
+    }
+
+    private List<Face> shape(int x, int y, int z, long seed) {
         List<Face> out = new ArrayList<>();
         if (shut(x, y, z)) return out;
         if (wild) seed = seed(x, y, z);
@@ -632,5 +681,157 @@ public final class LeafShape {
     private static void norm(double[] a) {
         double l = Math.sqrt(dot(a, a)) + 1e-12;
         for (int i = 0; i < 3; i++) a[i] /= l;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the labyrinth's cypress
+
+    /** One layer of a cypress' crown: how wide it is (the radius of a disc of as many blocks), and its blocks. */
+    private record Layer(double r, List<int[]> cells) {}
+
+    /** How many layers over and under a block its leaves look at. */
+    private static final int NEAR = 7;
+    private final Map<Long, Layer> layers = new HashMap<>();
+
+    /** Leaves of a cypress, or the trunk they stand round. */
+    private boolean cypress(int x, int y, int z) {
+        int c = raw.at(x, y, z);
+        return (c & Cells.FLAME) != 0 || (c & Cells.KIND) == Cells.LOG && crown(x, y, z);
+    }
+
+    /** The blocks of a cypress joined to this one in its layer, no farther than {@code reach} to each side. */
+    private List<int[]> joined(int x, int y, int z, int reach) {
+        List<int[]> all = new ArrayList<>();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        all.add(new int[]{x, z});
+        seen.add(key(x, 0, z));
+        for (int i = 0; i < all.size(); i++) for (int f = 0; f < 4; f++) {
+            int a = all.get(i)[0] + OUT[f][0], b = all.get(i)[1] + OUT[f][2];
+            if (Math.abs(a - x) <= reach && Math.abs(b - z) <= reach && seen.add(key(a, 0, b)) && cypress(a, y, b)) all.add(new int[]{a, b});
+        }
+        return all;
+    }
+
+    /** The layer round the trunk's upright {@code ax, az}, or null where the crown has none. */
+    private Layer layer(int ax, int y, int az) {
+        Layer known = layers.get(key(ax, y, az));
+        if (known != null) return known;
+        if (!cypress(ax, y, az)) return null;
+        List<int[]> all = joined(ax, y, az, 4);
+        all.sort(Arrays::compare);
+        Layer l = new Layer(Math.sqrt(all.size() / Math.PI), all);
+        layers.put(key(ax, y, az), l);
+        return l;
+    }
+
+    /** The middle (x, z) of the cypress a leaf belongs to: every layer of its crown is the same all round (mod_trees.py sees to that). */
+    private int[] stem(int x, int y, int z) {
+        double a = 0, b = 0;
+        List<int[]> all = joined(x, y, z, 8);
+        for (int[] c : all) {
+            a += c[0];
+            b += c[1];
+        }
+        return new int[]{(int) Math.round(a / all.size()), (int) Math.round(b / all.size())};
+    }
+
+    /** SR2's cypress: a flame round its trunk, widest low down, its leaves pointing up. */
+    private void flame(List<Face> out, int x, int y, int z) {
+        int[] stem = stem(x, y, z);
+        int ax = stem[0], az = stem[1], low = y, high = y;
+        Layer own = layer(ax, y, az);
+        while (low > y - NEAR && layer(ax, low - 1, az) != null) low--;          // farther away than that it changes nothing here
+        while (high < y + NEAR && layer(ax, high + 1, az) != null) high++;
+        double[] r = new double[high - low + 4];                                // one for each layer, and one more at each end
+        for (int j = low; j <= high; j++) r[j - low + 1] = layer(ax, j, az).r;
+        r[0] = r[1] * 0.45;
+        r[high - low + 2] = -0.12;
+        double[] s = r.clone();
+        for (int i = 1; i <= high - low + 1; i++) s[i] = (r[i - 1] + 2 * r[i] + r[i + 1]) / 4;
+        final int foot = low;
+        final double cx = ax + 0.5, cz = az + 0.5, tipY = high + 1.12;
+        java.util.function.DoubleUnaryOperator rad = h -> {
+            double p = Math.min(Math.max(h - foot + 0.5, 0), s.length - 1.001);
+            return Math.max(0.03, s[(int) p] + (s[(int) p + 1] - s[(int) p]) * (p - (int) p));
+        };
+        // the dark body, by the layer's leaf next to its middle
+        int[] mid = null;
+        for (int[] c : own.cells) if (leaf(c[0], y, c[1]) && (mid == null || Math.hypot(c[0] - ax, c[1] - az) < Math.hypot(mid[0] - ax, mid[1] - az))) mid = c;
+        if (mid != null && mid[0] == x && mid[1] == z) {
+            double[] hs = y == low ? new double[]{y + 0.12, y + 0.62, y + 1} : new double[]{y, y + 1};
+            for (int i = 0; i + 1 < hs.length; i++) {
+                double a = y == low && i == 0 ? 0.08 : Math.max(0.05, rad.applyAsDouble(hs[i]) - (y == low && i == 1 ? 0.30 : 0.19)), b = y == high ? 0.04 : Math.max(0.05, rad.applyAsDouble(hs[i + 1]) - (y == low && i == 0 ? 0.30 : 0.19));
+                body(out, cx, cz, hs[i], a, hs[i + 1], b);
+            }
+        }
+        Random q = new Random((y & 15) * 341873128712L + (ax & 15) * 31L + (az & 15) * 132897987541L);      // as seed(): two sections agree
+        int lay = high - low + 1, full = Math.min(28, 11 + 3 * lay), n = Math.max(6, (int) Math.round(2 * Math.PI * rad.applyAsDouble(y + 0.5) * 1.25));
+        double first = q.nextDouble() * 6.28;
+        for (int row = y == low ? -1 : 0; row < 1; row++) for (int k = 0; k < n; k++) {
+            double way = first + (k + 0.5 * row + uniform(q, -0.12, 0.12)) * 2 * Math.PI / n, sin = Math.sin(way), cos = Math.cos(way);
+            double h0 = y + (row < 0 ? 0.08 : uniform(q, 0.05, 0.45)), r0 = row < 0 ? 0.16 : Math.max(0.07, rad.applyAsDouble(h0) - 0.24), h1, r1, out1 = uniform(q, 0.10, 0.24);
+            int pick = q.nextInt(3), len = full - q.nextInt(4), px;
+            double light = uniform(q, 0.96, 1.04), lean = uniform(q, -0.09, 0.09);
+            if (row < 0) {                                                      // the underside: out from the trunk, and up round the edge
+                h1 = y + uniform(q, 0.62, 0.9);
+                r1 = rad.applyAsDouble(h1) + out1 * 0.8;
+                light -= 0.08;
+            } else {
+                h1 = h0 + len / 16.0;
+                r1 = rad.applyAsDouble(h1) + out1;
+                if (h1 > tipY - 0.55) {                                         // up there they close to a point
+                    h1 = Math.min(h1, tipY - uniform(q, 0, 0.5));
+                    r1 = 0.02 + 0.22 * (tipY - h1);
+                }
+            }
+            if (y == high) {
+                if (k > 3) continue;
+                way = first + k * Math.PI / 2;
+                sin = Math.sin(way);
+                cos = Math.cos(way);
+                pick = 3;
+                h0 = y + 0.04 + 0.05 * k;
+                r0 = 0.10;
+                h1 = tipY + 0.28 - 0.07 * k;
+                r1 = 0.015;
+                lean = 0;
+            }
+            double[] root = {cx + sin * r0, h0, cz + cos * r0};
+            int[] at = null;
+            for (int[] c : own.cells) if (leaf(c[0], y, c[1]) && (at == null || Math.hypot(c[0] + 0.5 - root[0], c[1] + 0.5 - root[2]) < Math.hypot(at[0] + 0.5 - root[0], at[1] + 0.5 - root[2]) - 1e-9)) at = c;
+            if (at == null || at[0] != x || at[1] != z) continue;
+            root[0] = Math.min(Math.max(root[0], x + 0.03), x + 0.97);          // every blade is rooted in its block
+            root[2] = Math.min(Math.max(root[2], z + 0.03), z + 0.97);
+            double[] along = {cx + sin * r1 - root[0], h1 - h0, cz + cos * r1 - root[2]}, side = {cos, 0, -sin};
+            px = Math.min(28, (int) Math.round(Math.sqrt(dot(along, along)) * 16));
+            norm(along);
+            double over = dot(along, side);
+            for (int a = 0; a < 3; a++) along[a] -= side[a] * over;
+            norm(along);
+            double c1 = Math.cos(lean), s1 = Math.sin(lean);
+            double[] across = new double[3], up = new double[3], lit = {sin * 0.85, 0.42, cos * 0.85};
+            for (int a = 0; a < 3; a++) {
+                across[a] = side[a] * c1 - along[a] * s1;
+                up[a] = along[a] * c1 + side[a] * s1;
+            }
+            norm(lit);
+            int u = pick == 3 ? 108 : 50 + 16 * pick, w = 15;
+            float[] p = new float[12];
+            for (int c = 0; c < 4; c++) for (int a = 0; a < 3; a++) p[c * 3 + a] = (float) (root[a] + across[a] * (c == 0 || c == 3 ? -w : w) / 32.0 + (c < 2 ? up[a] * px / 16.0 : 0));
+            float t1 = (float) light, t0 = 0.84F * t1;
+            out.add(new Face(p, new float[]{u, 60, u + w, 60, u + w, 60 + px, u, 60 + px}, four(lit), new float[]{t1, t1, t0, t0}, true, false));
+        }
+    }
+
+    /** Eight sides round the middle, from one height to another. */
+    private static void body(List<Face> out, double cx, double cz, double h0, double r0, double h1, double r1) {
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4, b = a + Math.PI / 4, m = a + Math.PI / 8, slope = r0 - r1, high = h1 - h0;
+            float[] at = {(float) (cx + Math.sin(a) * r1), (float) h1, (float) (cz + Math.cos(a) * r1), (float) (cx + Math.sin(b) * r1), (float) h1, (float) (cz + Math.cos(b) * r1),
+                    (float) (cx + Math.sin(b) * r0), (float) h0, (float) (cz + Math.cos(b) * r0), (float) (cx + Math.sin(a) * r0), (float) h0, (float) (cz + Math.cos(a) * r0)};
+            double[] n = {Math.sin(m) * high, slope, Math.cos(m) * high};
+            norm(n);
+            float top = len(at, 0, 1), foot = len(at, 3, 2), tall = (float) Math.min(31, Math.hypot(high, slope) * 16), u = (k & 1) * 8;
+            out.add(new Face(at, new float[]{u, 42, u + top, 42, u + foot, 42 + tall, u, 42 + tall}, four(n), new float[]{0.70F, 0.70F, 0.70F, 0.70F}, false, false));
+        }
     }
 }

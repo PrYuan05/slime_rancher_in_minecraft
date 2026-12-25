@@ -29,7 +29,7 @@ GARDEN, NORTH, SOUTH = (-131.5, -160.5), (-133.5, -171.5), (-133.5, -132.5)
 EAST, FRONT, WEST = (-123.5, -138.5), (-139.5, -129.5), (-151.5, -143.5)        # the terraces at 147, 153, 159
 ROOM, JET, BEND = (-126.5, -138.5), (-113.5, -147.5), (-123.5, -143.5)
 STAIRS = (((-130.7, -133.2), 0, 113, 147), ((-146.5, -135.4), 72, 196, 153))
-BUTTON = (-126, 162, -142)
+BUTTON = (-125, 162, -142)                                       # its north-west lower corner; the middle, (-123, -140), is where SR2 has it
 UP, DOWN = 169, 162                                              # feet on the bridge and the round floor with the geyser, before and after the button
 HOLE_M, HOLE_B = 11.7, 10.7                                      # the two wells in the gallery's floor
 
@@ -198,9 +198,14 @@ def room():
                 gap = min(abs((t - d + 180) % 360 - 180) for d in (-16, 79)) * np.pi / 180 * 5.6
                 if np.hypot(gap, max(0, y - 163)) > 2.7:
                     G[x, y, z] = SMOOTH
+    down = bridge_cells(DOWN, {})
+    for (x, y, z), v in list(G.items()):                         # where the bridge lies against the floor when it is down the floor's edge is square: beside a round one there would be gaps
+        if 'round_corner' in v and any((x + a, y, z + b) in down for a, b in FLAT):
+            G[x, y, z] = COPPER if v.startswith(COPPER) else SMOOTH
+            log['square corners at the bridge'] += 1
     for x, z in ((-121, -137), (-123, -134)):                    # labyTrim_box01: the two copper bars on the wall between the doors
         lay([(x, z)], span(162, 166), COPPER)
-    for x, z in ((-128, -135), (-124, -135), (-123, -137), (-124, -142)):                    # labyrinthPillar02, slim ones beside the doors
+    for x, z in ((-128, -135), (-124, -135), (-123, -137), (-124, -143)):                    # labyrinthPillar02, slim ones beside the doors
         for y in span(162, 166):
             G.setdefault((x, y, z), L + 'sky_smooth_wall')
     disk = disc(ROOM, 6.9)
@@ -514,6 +519,8 @@ def check():
     assert not [p for p in down if p in G], ('something where the bridge comes down', [(p, G[p]) for p in down if p in G][:6])
     G.update(down)
     assert not [(x, y, z) for x, z in jet for y in span(DOWN, DOWN + 22) if (x, y, z) in G], 'something over the geyser'
+    taken = [p for p in box((BUTTON[0], BUTTON[0] + 3), (162, 163), (BUTTON[2], BUTTON[2] + 3)) if p in G]
+    assert not taken, ('in the button', taken)
     seen, lost = kit.reach((-127, 162, -137))
     near = [q for q in seen if abs(q[0] - jet[4][0]) < 3 and abs(q[2] - jet[4][1]) < 3 and q[1] == DOWN]
     assert near and any(q not in lost for q in near), "no way from the button's room to the geyser and back"
