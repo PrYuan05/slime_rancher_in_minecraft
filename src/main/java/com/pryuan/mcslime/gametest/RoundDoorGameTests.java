@@ -140,7 +140,7 @@ final class RoundDoorGameTests {
         List<Vec3> heard = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
             if (e.getLevel() == level && e.getSound() != null && e.getPosition().distanceTo(Vec3.atCenterOf(c)) < 20
-                    && e.getSound().value() == McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get()) heard.add(e.getPosition());
+                    && e.getSound().value() == McSlimeSounds.LABYRINTH_BRONZE_DOOR_OPEN.get()) heard.add(e.getPosition());
         };
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, ear);
         for (Door d : List.of(one, two)) door().cells(d.middle, d.facing).forEach((p, s) -> level.setBlock(p, s, 3));
