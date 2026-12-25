@@ -1,0 +1,41 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/labyrinth_slime_face",
+  "face": "mcslime:block/labyrinth_slime_face"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    9
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.0,
+      4.0,
+      10.0,
+      6.0
+     ],
+     "texture": "#face"
+    },
+    "down": {
+     "uv": [
+      14.0,
+      0.0,
+      16.0,
+      0.875
+     ],
+     "texture": "#face"
+    }
+   }
+  }
+ ]
+}
