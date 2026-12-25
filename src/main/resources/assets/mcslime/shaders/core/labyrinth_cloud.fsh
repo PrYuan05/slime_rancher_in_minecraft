@@ -12,6 +12,7 @@
 // valleys stay clear; past the texture's window they fade out instead of drawing unmasked.
 
 #include <minecraft:globals.glsl>
+#include <minecraft:oit.glsl>
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
@@ -21,7 +22,9 @@ layout(location = 1) in vec4 vertexColor;
 layout(location = 2) in vec3 relPos;
 layout(location = 3) in vec3 sliceInfo;
 
+#ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
+#endif
 
 const float MASK_LO_BOTTOM = 0.6;
 const float MASK_LO_TOP = 0.74;
@@ -65,6 +68,12 @@ void main() {
     if (top < minTop || edge <= 0.0) {
         discard;
     }
+    #ifdef OIT
+    // with the video setting "improved transparency" the cloud blocks hide nothing behind them: drop what is inside a mound
+    if (float(CameraBlockPos.y) + relPos.y - CameraOffset.y < top) {
+        discard;
+    }
+    #endif
     float density = texture(Sampler0, texCoord0).a;
     float towardSun = texture(Sampler0, texCoord0 + SUN_UV).a;
     float slope = clamp((density - towardSun) * SLOPE_GAIN, -1.0, 1.0);
@@ -90,5 +99,14 @@ void main() {
     body *= mix(vec3(1.0), CAST_TINT * (1.0 - CAST_SHADE), shadeUp);
     lining *= 1.0 - shadeUp;
     vec3 lit = min(vertexColor.rgb * LINING_GAIN * mix(MOON_LINING, SUN_LINING, day), vec3(1.0));
-    fragColor = vec4(mix(body, lit, lining), a);
+    vec4 color = vec4(mix(body, lit, lining), a);
+
+    // with "improved transparency" the game draws each slice three times: how deep and how thick, then its colour
+    #ifdef OIT_ALPHA_ONLY
+    executeAlphaOnlyPhase(gl_FragCoord.z, color.a);
+    #elif defined(OIT_ACCUMULATE)
+    fragColor = sampleColorForAccumulation(color);
+    #else
+    fragColor = color;
+    #endif
 }
