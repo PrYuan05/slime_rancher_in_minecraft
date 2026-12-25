@@ -1,0 +1,190 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "edge": "mcslime:block/labyrinth_pipe_kit_edge",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
+ },
+ "elements": [
+  {
+   "from": [
+    -6.1258,
+    2.25,
+    3.1581
+   ],
+   "to": [
+    9.0742,
+    8.25,
+    12.8419
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      10.5,
+      13.3,
+      12.0
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      1.1581,
+      3.8,
+      3.579
+     ],
+     "texture": "#pipe"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      4.421,
+      3.8,
+      6.8419
+     ],
+     "texture": "#pipe"
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.4742,
+     5.25,
+     8.0
+    ],
+    "x": -180.0,
+    "y": -90.0,
+    "z": 0.0
+   }
+  },
+  {
+   "from": [
+    3.5581,
+    2.25,
+    3.1581
+   ],
+   "to": [
+    18.7581,
+    8.25,
+    12.8419
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0.0,
+      10.5,
+      3.8,
+      12.0
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      3.579,
+      3.8,
+      6.0
+     ],
+     "texture": "#pipe"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      2.0,
+      3.8,
+      4.421
+     ],
+     "texture": "#pipe"
+    }
+   },
+   "rotation": {
+    "origin": [
+     11.1581,
+     5.25,
+     8.0
+    ],
+    "x": -180.0,
+    "y": -90.0,
+    "z": 0.0
+   }
+  },
+  {
+   "from": [
+    3.5,
+    0.0,
+    4.5
+   ],
+   "to": [
+    19.5,
+    3.5,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.75,
+      0.0,
+      4.75,
+      0.875
+     ],
+     "texture": "#edge"
+    },
+    "east": {
+     "uv": [
+      13.25,
+      0.0,
+      15.0,
+      0.875
+     ],
+     "texture": "#edge"
+    },
+    "south": {
+     "uv": [
+      0.75,
+      0.0,
+      4.75,
+      0.875
+     ],
+     "texture": "#edge"
+    },
+    "west": {
+     "uv": [
+      13.25,
+      0.0,
+      15.0,
+      0.875
+     ],
+     "texture": "#edge"
+    },
+    "up": {
+     "uv": [
+      0.75,
+      5.25,
+      4.75,
+      7.0
+     ],
+     "texture": "#edge"
+    },
+    "down": {
+     "uv": [
+      0.75,
+      5.25,
+      4.75,
+      7.0
+     ],
+     "texture": "#edge"
+    }
+   },
+   "rotation": {
+    "origin": [
+     11.5,
+     1.75,
+     8.0
+    ],
+    "x": -180.0,
+    "y": -90.0,
+    "z": 0.0
+   }
+  }
+ ]
+}

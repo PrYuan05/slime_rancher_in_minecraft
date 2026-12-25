@@ -16,7 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The labyrinth's round parts built by scripts/sr2 (pillars, geyser, bridge arches). */
 class LabyrinthRoundPartsTest {
     private static final List<String> OURS = List.of("labyrinth_pillar_tapered", "labyrinth_pillar_ringed", "labyrinth_pillar_tapered_small", "labyrinth_pillar_ringed_small",
-            "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small", "labyrinth_round_lining", "labyrinth_waterworks_lining");
+            "labyrinth_geyser", "labyrinth_bridge_arch", "labyrinth_geyser_small", "labyrinth_round_lining", "labyrinth_waterworks_lining",
+            "portal_switch");
 
     private static Path assets() {
         for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
@@ -58,6 +59,15 @@ class LabyrinthRoundPartsTest {
         }
     }
 
+    /** Ours in the project folder, the game's own ("minecraft:block/pink_stained_glass") in Minecraft's jar, where there is one. */
+    private static boolean hasTexture(String name) {
+        if (name.startsWith("minecraft:")) {
+            var jar = CoplanarFacesTest.jar();
+            return jar == null || jar.getEntry("assets/minecraft/textures/" + name.substring(10) + ".png") != null;
+        }
+        return Files.exists(assets().resolve("textures/" + name.replace("mcslime:", "") + ".png"));
+    }
+
     /** The trims' models stand in their blockstate file, one for each part; the game refuses an element without a face. */
     @Test
     void everyTrimHasAModelAndEveryElementAFace() throws IOException {
@@ -70,6 +80,6 @@ class LabyrinthRoundPartsTest {
                 if (e.getAsJsonObject().getAsJsonObject("faces").isEmpty()) empty.add(i);
         assertTrue(empty.isEmpty(), "parts with an element without a face: " + empty);
         for (var t : root.getAsJsonObject("textures").entrySet())
-            assertTrue(Files.exists(assets().resolve("textures/" + t.getValue().getAsString().replace("mcslime:", "") + ".png")), "no texture " + t);
+            assertTrue(hasTexture(t.getValue().getAsString()), "no texture " + t);
     }
 }

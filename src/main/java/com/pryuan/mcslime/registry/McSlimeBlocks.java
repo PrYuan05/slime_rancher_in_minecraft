@@ -414,6 +414,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    /** The same machine for places whose ceiling is four blocks high (sheet 100). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock.Small> LABYRINTH_STABILIZING_GATE_SMALL = BLOCKS.registerBlock("labyrinth_stabilizing_gate_small",
+            p -> new com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock.Small(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthStabilizingGateBlock::light)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstablePortalBlock> UNSTABLE_PORTAL =
             BLOCKS.registerBlock("unstable_portal", com.pryuan.mcslime.block.UnstablePortalBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.UnstableWallBlock> UNSTABLE_WALL =
@@ -1179,6 +1184,19 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.WallSeat(pipeKit(p, MapColor.COLOR_GRAY)));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_ROUND_SUPPORT = BLOCKS.registerBlock("labyrinth_pipe_med_round_support",
             p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.RoundSupport(pipeKit(p, MapColor.COLOR_GRAY)));
+    // 2026-12-25: what the round pipes still lacked: T joint, window and torn end (3 wide), bend and T (5 wide), bend (1 wide)
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_TEE = BLOCKS.registerBlock("labyrinth_pipe_med_tee",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Tee(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_WINDOW = BLOCKS.registerBlock("labyrinth_pipe_med_window",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Window(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_MED_BURST = BLOCKS.registerBlock("labyrinth_pipe_med_burst",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Burst(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_LARGE_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_large_elbow",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.LargeElbow(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeKitBlock> LABYRINTH_PIPE_LARGE_TEE = BLOCKS.registerBlock("labyrinth_pipe_large_tee",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.LargeTee(pipeKit(p, MapColor.COLOR_GRAY)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeThinElbowBlock> LABYRINTH_PIPE_THIN_ELBOW = BLOCKS.registerBlock("labyrinth_pipe_thin_elbow",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeThinElbowBlock(pipeKit(p, MapColor.COLOR_GRAY)));
 
     private static net.minecraft.world.level.block.state.BlockBehaviour.Properties pipeKit(net.minecraft.world.level.block.state.BlockBehaviour.Properties p, MapColor color) {
         return p.mapColor(color).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()
@@ -1249,6 +1267,9 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_wide_round_corner_slab",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The coping on a round parapet, between {@link #LABYRINTH_SKY_SMOOTH_SLAB}s. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_round_corner_slab",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 8, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
     /** A quarter of a round arch 3 blocks in radius, in the pale brick's own stone: two over a doorway 6 blocks wide. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWideArchCornerBlock> LABYRINTH_PALE_WIDE_ARCH_CORNER = BLOCKS.registerBlock("labyrinth_pale_wide_arch_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthWideArchCornerBlock(p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).noOcclusion()));
@@ -1397,6 +1418,12 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperTrimBlock> LABYRINTH_COPPER_TRIM = BLOCKS.registerBlock("labyrinth_copper_trim",
             p -> new com.pryuan.mcslime.block.LabyrinthCopperTrimBlock(p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.COPPER).noOcclusion().noLootTable()));
+
+    /** SR2's solid bronze door in its stone arch, the way out of the switch room's well, for the same hole as the round door. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock> LABYRINTH_BRONZE_DOOR = BLOCKS.registerBlock("labyrinth_bronze_door",
+            p -> new com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     /** Tower D's round gem door for a 5 x 5 hole in a wall two blocks thick: opens when its three statues are fed (user 2026-12-24: 「都照 SR2 改」). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlock> LABYRINTH_TOWER_GEM_DOOR = BLOCKS.registerBlock("labyrinth_tower_gem_door",
             p -> new com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlock(p.mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
@@ -1412,6 +1439,10 @@ public final class McSlimeBlocks {
                             .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), kind)));
         }
     }
+    /** The great ring lying round an overworld story portal, one piece a cell; no item, the structures alone use it (user 2026-12-25). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalRingBlock> PORTAL_RING = BLOCKS.registerBlock("portal_ring",
+            p -> new com.pryuan.mcslime.block.PortalRingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     /** The rock of the long road's big crystals, six steps from the foot to the tip, each lighter than the one below (docs/art_spec_v7/labyrinth/paint_crystal_rock.py). */
     public static final java.util.List<DeferredBlock<Block>> LABYRINTH_CRYSTAL_ROCK =
@@ -1422,10 +1453,24 @@ public final class McSlimeBlocks {
                 p -> new Block(p.mapColor(onMaps[i]).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)))).toList();
     }
 
+    /** The blue ice of the Terrarium's last halls: walls and tunnels; solid, not slippery, no glow (docs/art_spec_v7/labyrinth/paint_glacier_ice.py). */
+    public static final DeferredBlock<Block> LABYRINTH_GLACIER_ICE = BLOCKS.registerSimpleBlock("labyrinth_glacier_ice",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS));
+    /** The same ice darker: the outer walls and the top of the cave of the Terrarium's last two buildings. */
+    public static final DeferredBlock<Block> LABYRINTH_DEEP_GLACIER_ICE = BLOCKS.registerSimpleBlock("labyrinth_deep_glacier_ice",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS));
+
     /** The sloping tube, vaults, arches, bent glass and round beds of the Waterworks, one piece a cell; no item, the structures alone use it. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock> LABYRINTH_WATERWORKS_LINING = BLOCKS.registerBlock("labyrinth_waterworks_lining",
             p -> new com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock::light)));
+    /** The unseen, solid body round an overworld plort statue as big as SR2's; no item, the structures alone place it (user 2026-12-25). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatuePartBlock> PLORT_STATUE_PART =
+            BLOCKS.registerBlock("plort_statue_part", com.pryuan.mcslime.block.PlortStatuePartBlock::new);
+
+    /** The Labyrinth's portal switch: SR2's ball on its foot. Pressed, it sinks into the ground and its lids shut (docs/art_spec_v7/labyrinth/build_rising_switch.py). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> LABYRINTH_PORTAL_SWITCH =
+            BLOCKS.registerBlock("labyrinth_portal_switch", p -> new com.pryuan.mcslime.block.PortalSwitchBlock(p.noLootTable(), true));
 
     private McSlimeBlocks() {}
 }

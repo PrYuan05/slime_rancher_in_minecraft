@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick","g_labyrinth_indigo_brick":"mcslime:block/labyrinth_indigo_brick"},"elements":[{"from":[15,0,12],"to":[16,16,16],"faces":{"up":{"uv":[15,12,16,16],"texture":"#g_labyrinth_indigo_brick","cullface":"up"}}}]}

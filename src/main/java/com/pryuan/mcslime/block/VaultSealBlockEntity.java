@@ -47,8 +47,8 @@ public class VaultSealBlockEntity extends BlockEntity {
 
     public void configure(String gateId, int top, double radius) {
         this.gateId = gateId == null ? "gate:default" : gateId;
-        this.top = Mth.clamp(top, 2, 16);
-        this.radius = Mth.clamp(radius, 0.5, 4.5);
+        this.top = Mth.clamp(top, 2, 20);
+        this.radius = Mth.clamp(radius, 0.5, 6.5);
         setChanged();
     }
 
@@ -95,7 +95,8 @@ public class VaultSealBlockEntity extends BlockEntity {
         sunk++;
         sl.playSound(null, pos.getX() + 0.5, y, pos.getZ() + 0.5, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 1.2F, 0.55F);
         if (done()) {   // resting on the core: the geyser in its middle is the way back up
-            sl.setBlock(pos.above(), McSlimeBlocks.GEYSER.get().defaultBlockState(), Block.UPDATE_ALL);
+            // the plain geyser throws about 9.8 blocks up; a deeper seal needs the strong one (about 22)
+            sl.setBlock(pos.above(), (top > 8 ? McSlimeBlocks.GORDO_GEYSER.get() : McSlimeBlocks.GEYSER.get()).defaultBlockState(), Block.UPDATE_ALL);
             sl.playSound(null, pos.above(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.5F, 0.8F);
         }
     }
@@ -125,8 +126,8 @@ public class VaultSealBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         gateId = in.getStringOr("GateId", "gate:default");
-        top = Mth.clamp(in.getIntOr("Top", 7), 2, 16);
-        radius = Mth.clamp(in.getIntOr("Radius10", 25) / 10.0, 0.5, 4.5);
+        top = Mth.clamp(in.getIntOr("Top", 7), 2, 20);
+        radius = Mth.clamp(in.getIntOr("Radius10", 25) / 10.0, 0.5, 6.5);
         sunk = in.getIntOr("Sunk", 0);
         clock = in.getIntOr("Clock", 0);
     }

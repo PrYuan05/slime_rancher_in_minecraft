@@ -34,7 +34,8 @@ TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 RIB = 'copper_rib'                                                    # the raised middle of a copper band: the metal, its broad faces a tone brighter
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
-         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)}}   # the maze's smooth stone as the game shades it on each side
+         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)},
+         **{f'glass_{c}': f'minecraft:block/{c}_stained_glass' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
 PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
@@ -226,7 +227,7 @@ def place(G, only=None, solid=(), quarter=False):
     """{cell: block state} for all that waits. G: cells taken (solid: cells that may not be drawn from either; quarter: a pane that would have to share a
     bar's cell, and make the bar as clear as glass, is cut in four first)"""
     held, lost, mixed = {}, [], 0
-    clear = lambda piece: piece[3] == 'glass'
+    clear = lambda piece: piece[3].startswith('glass')
     todo = sorted(WAITING, key=clear)
     for piece in todo:                             # the glass last: a cell with glass in it is drawn as glass, all of it, so it gets cells of its own
         mid, axes, half = piece[:3]
@@ -251,7 +252,7 @@ def place(G, only=None, solid=(), quarter=False):
         held.setdefault(c, []).append(piece)
     WAITING.clear()
     if mixed:
-        print('trims: panes in one cell with bars:', mixed)
+        print('trims: panes in one cell with bars:', mixed, [c for c, ps in held.items() if 0 < sum(map(clear, ps)) < len(ps)][:20])
     if lost:
         print('trims: pieces inside the walls, not drawn:', len(lost), sorted(lost)[::max(1, len(lost) // 40)])
     return {c: state(c, ps) for c, ps in held.items()}
@@ -301,7 +302,7 @@ def spin(e):
 def apart(els):
     """no two faces in one plane, or they flicker: one of two bars is made a quarter pixel thinner there. Two bars of one colour may share a
     plane, but not in a cell with glass in it, where the game draws everything as glass"""
-    clear = [any(f['texture'] == '#glass' for f in e['faces'].values()) for e in els]
+    clear = [any(f['texture'].startswith('#glass') for f in e['faces'].values()) for e in els]
     left = set()
     for _ in range(60):
         seen, hit = [], None
@@ -354,7 +355,7 @@ def write():
         f.write('[\n' + ',\n'.join(json.dumps(t) for t in b) + '\n]\n')
     masks = [mask(json.loads(t)) for t in b]
     tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass') for t in TONES},
-           **{m: 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
+           **{m: name if ':' in name else 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
     seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
     with open(os.path.join(RES, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\n') as f:

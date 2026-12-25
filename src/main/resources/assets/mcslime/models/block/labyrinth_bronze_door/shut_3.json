@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/labyrinth_bronze_door", "particle": "mcslime:block/labyrinth_bronze_door"},
+ "elements": [
+  {"from": [-2.47241, 0.78907, 18.2], "to": [12.72449, 8.58907, 18.8], "rotation": {"origin": [5.12604, 4.68907, 18.5], "axis": "z", "angle": -22.5}, "faces": {"south": {"uv": [10.7438, 3.7625, 11.6937, 4.7375], "texture": "#0"}}},
+  {"from": [-1.13681, 7.13042, 16.46849], "to": [15.25356, 11.57785, 17.46849], "rotation": {"origin": [7.05837, 9.35413, 16.96849], "x": -44.519, "y": 0, "z": -22.5}, "faces": {"south": {"uv": [9.6128, 4.972, 10.6372, 5.528], "texture": "#0"}}}
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "building": "terr_tower",
+ "origin_mod_y100": [
+  389,
+  140,
+  -79
+ ],
+ "size": [
+  65,
+  95,
+  66
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_JungleRoom_Building",
+ "build_note": "scripts/sr2/terr_tower_70.py。叢林大樓屋頂上的高塔、開著圓拱的房間、西南邊的高牆和二樓平台。形狀照 SR2 模型檔，顏色照使用者的錄影（play4/seg_010，18–24 秒、57–59 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "下": "疊在第 12 棟叢林大樓一樓（terr_jungle）的屋頂上。",
+  "東": "二樓平台腳高 153，東邊玻璃窗外（451, 153, −53）是第 14 棟的按鈕 D。",
+  "開著圓拱的房間": "腳高 159，要用噴射背包飛上去；兩邊都開著，走得下來。"
+ },
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（Shadow Plort 收集台）",
+   "sr2_node": "objLabyShadowPlortCollector_bronze",
+   "block": "mcslime:shadow_plort_collector",
+   "note": "在圓拱房間裡，靠著塔的圓石座上（石座高 0.45，收集台可放低半格）。",
+   "struct": [
+    26,
+    20,
+    39
+   ],
+   "mod": [
+    415,
+    160,
+    -40
+   ]
+  }
+ ]
+}
