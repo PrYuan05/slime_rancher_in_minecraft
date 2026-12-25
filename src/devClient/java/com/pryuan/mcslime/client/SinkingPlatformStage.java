@@ -36,16 +36,16 @@ final class SinkingPlatformStage {
 
     /** From the building's own coordinates (origin_mod_y100) to where it stands here. */
     private static final BlockPos BY = new BlockPos(160, 30, 100), ORB = new BlockPos(-100, 113, -29);
-    private static final Vec3 SIDE = new Vec3(-80, 124.5, -22), MIDDLE = new Vec3(-97, 121, -35), GARDEN = new Vec3(-97.5, 114.62, -19.5);
+    private static final Vec3 SIDE = new Vec3(-94.5, 122.5, -18.5), MIDDLE = new Vec3(-97, 121, -35), BEHIND = new Vec3(-92.5, 122.5, -50.5);
     private static final Cow[] COWS = new Cow[2];
 
     private static final ShotList SHOTS = new ShotList("sinking_platform_",
             new Shot("01_before_from_the_side", 260, 1, 0, CameraType.FIRST_PERSON, false, s -> { build(s); see(s, SIDE, MIDDLE); }, (s, i) -> {}),
-            Shot.late("02_before_from_the_garden", 60, s -> see(s, GARDEN, MIDDLE)),
+            Shot.late("02_before_from_behind", 60, s -> see(s, BEHIND, MIDDLE)),
             Shot.late("03_before_the_geyser_sleeps", 60, s -> see(s, new Vec3(-92.5, 130.5, -30), new Vec3(-97, 127, -35))),
             new Shot("film_1_sinks", 60, 34, 2, CameraType.FIRST_PERSON, false, s -> { cows(s); see(s, SIDE, MIDDLE.add(0, -1.5, 0)); }, (s, i) -> { if (i == 3) light(s); }),
             Shot.late("04_after_from_the_side", 60, s -> see(s, SIDE, MIDDLE.add(0, -1.5, 0))),
-            Shot.late("05_after_from_the_garden", 60, s -> see(s, GARDEN, MIDDLE.add(0, -2, 0))),
+            Shot.late("05_after_from_behind", 60, s -> see(s, BEHIND, MIDDLE.add(0, -2, 0))),
             Shot.late("06_after_the_geyser_spouts", 80, s -> see(s, new Vec3(-92.5, 121.5, -30), new Vec3(-97, 120, -35))));
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }

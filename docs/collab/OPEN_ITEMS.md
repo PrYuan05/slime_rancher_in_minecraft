@@ -66,4 +66,5 @@
 
 ## 水工廠第 4b 棟（下層隧道 B）
 - **按按鈕升起的步道**：程式做好了（`RisingRoute.WATERWORKS_PIT`），還沒放上地圖。放的時候在 `RisingRoutes.ON_THE_MAP` 加 `WATERWORKS_PIT.moved(位移)`。改了 `ww_lower_b_70.py` 的步道，要重跑 `scripts/sr2/ww_lower_b_walkway.py`。
+- **夢境兩座往下沉的圓台**：程式做好了（`RisingRoute.DREAM_PATHWAY`、`DREAM_LIGHTHOUSE_GATE`），還沒放上地圖。放的時候在 `RisingRoutes.ON_THE_MAP` 加 `.moved(位移)`，步道的受光球 `GateId` 設成 `gate:dream_pathway_platform`，兩座的小噴泉不用另外放。燈塔大門那顆按鈕開的是圓台還是門，SR2 看不出來，是推論。降下來的速度（每格 4 tick）和聲音（柵門的聲音放慢）也是自己訂的，SR2 沒拍到。
 - **天花板按鈕**：水柱、射出的東西、跳起來碰、右鍵都按得到。按下去之後外觀不變（圓盤下沉、亮圈要新的圓弧零件）。
