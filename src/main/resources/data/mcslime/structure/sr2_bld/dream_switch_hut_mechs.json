@@ -32,7 +32,7 @@
    "facing": "north",
    "block": "mcslime:labyrinth_floor_button[facing=north,press=up]",
    "cells": "4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。",
-   "links_to": "燈塔大門（第 20 棟）的門。SR2 的燈塔大門有兩扇門 labyrinthDoor_simple 和一顆 labyPortalSwitch_button；蓋那一棟時再對錄影確認。",
+   "links_to": "燈塔大門（第 20 棟）。SR2 把這顆按鈕算在燈塔大門那一格裡。推論：按下去，草地中間的噴泉圓台 Platform_A 從 156 降到 150；鋼柵門由兩顆受光球開。也可能相反，不確定。",
    "struct": [
     11,
     45,
