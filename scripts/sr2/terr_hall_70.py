@@ -21,6 +21,7 @@ import dream_kit as kit
 import terr_gate_70 as gate
 import terr_kit as terr
 import terr_wall_70 as wall
+import terr_trees as trees
 from dream_kit import BLUE, G, HERE, L, LILAC, LOG_ as log, MOSS, SMOOTH, STEEL, TEAL, add, disc, far
 from terr_gate_70 import CLEAR, grow, polygon, rim
 from terr_wall_70 import GLASS, POPPY, UP, ring, round_level
@@ -477,19 +478,20 @@ def tank(circle, back, y0, plants):
     for (x, z), kind in plants:
         if (x, z) not in cells:
             x, z = min(cells, key=lambda q: np.hypot(q[0] - x, q[1] - z))
-        if kind == 'cypress':
-            G[x, y0, z] = kit.LOG % 'y'
-            for h in range(1, 5):
-                for a, b in ((0, 0), *kit.FLAT) if h < 3 else ((0, 0),):
-                    if (x + a, z + b) in cells:
-                        kit.leaf((x + a, y0 + h, z + b), TEAL)
-        else:
-            for h in range(2):
-                G[x, y0 + h, z] = kit.LOG % 'y'
-            for a, b in disc((x + .5, z + .5), 1.6):
-                for h in (2, 3):
-                    if (a, b) in cells and (h == 2 or abs(a - x) + abs(b - z) < 2):
-                        kit.leaf((a, y0 + h, b), BLUE)
+        with trees.place('cypress' if kind == 'cypress' else 'ball', (x, y0, z), 5, 1.6 if kind == 'cypress' else 3.7):
+            if kind == 'cypress':
+                G[x, y0, z] = kit.LOG % 'y'
+                for h in range(1, 5):
+                    for a, b in ((0, 0), *kit.FLAT) if h < 3 else ((0, 0),):
+                        if (x + a, z + b) in cells:
+                            kit.leaf((x + a, y0 + h, z + b), TEAL)
+            else:
+                for h in range(2):
+                    G[x, y0 + h, z] = kit.LOG % 'y'
+                for a, b in disc((x + .5, z + .5), 1.6):
+                    for h in (2, 3):
+                        if (a, b) in cells and (h == 2 or abs(a - x) + abs(b - z) < 2):
+                            kit.leaf((a, y0 + h, b), BLUE)
     for x, z in cells:
         if (x, y0, z) not in G:
             G[x, y0, z] = TEAL if (x * 5 + z * 3) % 7 == 0 else TUFT
@@ -620,18 +622,19 @@ def plants():
         if at is None:
             log['no place for a tree'] += 1
             continue
-        big = p['size'][0] > 3.4
-        for h in range(3 if not big else 4):
-            G[at[0], at[1] + h, at[2]] = kit.LOG % 'y'
-        r, lo = (2.2, 155) if big else (1.6, 154)
-        for a, b in disc((at[0] + .5, at[2] + .5), r + .1):
-            for h in range(lo, lo + (4 if big else 3)):
-                v = (h + .5 - lo - (1.4 if big else 1.1)) / (2.4 if big else 1.8)
-                if (far(a, b, (at[0] + .5, at[2] + .5)) / (r + .3)) ** 2 + v * v < 1 and abs(off(b)) < 9.6:
-                    kit.leaf((a, h, b), BLUE)
+        with trees.round_tree(p, parts):
+            big = p['size'][0] > 3.4
+            for h in range(3 if not big else 4):
+                G[at[0], at[1] + h, at[2]] = kit.LOG % 'y'
+            r, lo = (2.2, 155) if big else (1.6, 154)
+            for a, b in disc((at[0] + .5, at[2] + .5), r + .1):
+                for h in range(lo, lo + (4 if big else 3)):
+                    v = (h + .5 - lo - (1.4 if big else 1.1)) / (2.4 if big else 1.8)
+                    if (far(a, b, (at[0] + .5, at[2] + .5)) / (r + .3)) ** 2 + v * v < 1 and abs(off(b)) < 9.6:
+                        kit.leaf((a, h, b), BLUE)
         log['blue trees'] += 1
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: 'Mini' not in p['path'] and not 361 < p['mid'][0] < 370):
-        kit.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), min(8, max(4, round(p['size'][1]))), min(2.6, p['size'][0]))
+        trees.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), min(8, max(4, round(p['size'][1]))), min(2.6, p['size'][0]), p['size'])
     for p in parts(r'fieldsBush0\d(_0)?(_LOD0)?', lambda p: 'Mini' not in p['path']):
         if (abs(p['mid'][2] - CZ) > 3 or p['mid'][0] > 335) and not 359 < p['mid'][0] < 374:
             kit.bush((int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .4)), int(np.floor(p['mid'][2]))), max(p['size'][0], p['size'][2]))
@@ -730,6 +733,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())

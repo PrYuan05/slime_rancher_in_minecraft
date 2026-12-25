@@ -18,6 +18,7 @@ import numpy as np
 import copper_trim as trim
 import dream_kit as kit
 import terr_kit as terr
+import terr_trees as trees
 from dream_kit import G, HERE, L, LOG_ as log, MOSS, PAVING, SMOOTH, TEAL, add, bearing, disc, far, parts, rounded
 from terr_kit import COPPER
 
@@ -533,7 +534,7 @@ def plants():
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: 'display1' not in p['path']):
         if 'wallPlanter' in p['path'] or 116 < p['lo'][1] < 118:
             continue
-        kit.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), max(4, round(p['size'][1])), min(p['size'][0], p['size'][2]))
+        trees.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), max(4, round(p['size'][1])), min(p['size'][0], p['size'][2]))
     for p in parts(r'fieldsBush0\d(_0)?(_LOD0)?', lambda p: 'display1' not in p['path'] and 'Hanging' not in p['path']):
         kit.bush((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), max(p['size'][0], p['size'][2]))
     cells = [p for p, v in list(G.items()) if v == MOSS]
@@ -636,6 +637,7 @@ def check(door):
 
 def main():
     door = build()
+    trees.swap(NAME, lists(door)['mechs'])
     print(dict(log))
     check(door)
     kit.write(NAME, lists(door))

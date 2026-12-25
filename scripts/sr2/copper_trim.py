@@ -362,9 +362,13 @@ def write():
     masks = [mask(json.loads(t)) for t in b]
     tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass', 'reef') for t in TONES},
            **{m: name if ':' in name else 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
+    state = os.path.join(RES, 'blockstates', NAME + '.json')
+    if os.path.exists(state):                                            # the pictures another building's script has named (ice_smooth's) stay
+        was = json.load(open(state, encoding='utf-8'))['textures']
+        tex = {k: tex.get(k, v) for k, v in was.items()} | tex
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
     seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
-    with open(os.path.join(RES, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\n') as f:
+    with open(state, 'w', encoding='utf-8', newline='\n') as f:
         f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
     full = 300                                                           # rows to a string: Java takes 65535 characters in one

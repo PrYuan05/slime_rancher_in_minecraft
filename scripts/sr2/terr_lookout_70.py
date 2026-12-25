@@ -19,6 +19,7 @@ import dream_kit as kit
 import terr_hall_70 as hall
 import terr_play_70 as play
 import terr_weeds_70 as weeds
+import terr_trees as trees
 from dream_kit import G, LOG_ as log, MOSS, ROCK, SMOOTH
 from terr_gazebo_70 import LIGHTS, SLAB
 from terr_hall_70 import TUFT, X, Z, parts
@@ -426,7 +427,7 @@ def stones():
 def plants():
     for p in parts('FieldsTree02'):
         q = tuple(int(np.floor(v)) for v in (p['mid'][0], TOP, p['mid'][2]))
-        kit.cypress(q, round(p['size'][1]), min(p['size'][0], p['size'][2]))
+        trees.cypress(q, round(p['size'][1]), min(p['size'][0], p['size'][2]))
     for p in parts(r'(rockFields0[3-9]|rockFieldsGrp0\d)', lambda p: p['lo'][1] > 160):
         big = max(p['size'][0], p['size'][2])
         kit.boulder('boulder_group' if big > 2.2 else 'pebbles', (int(np.floor(p['mid'][0])), TOP, int(np.floor(p['mid'][2]))), 2)
@@ -531,6 +532,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())
