@@ -47,7 +47,7 @@ final class PipeWaterGameTests {
     private PipeWaterGameTests() {}
 
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-    /** Water needs 5 ticks a block; no tank is more than 11 across. */
+    /** Water needs 5 ticks a block; no tank is more than 13 across. */
     private static final int WAIT = 70;
 
     private static List<Block> pipes() {
@@ -64,7 +64,7 @@ final class PipeWaterGameTests {
      */
     static void states(GameTestHelper helper) {
         List<Block> pipes = pipes();
-        if (pipes.size() != 23) { helper.fail("23 kinds of pipe expected, " + pipes.size() + " found"); return; }
+        if (pipes.size() != 29) { helper.fail("29 kinds of pipe expected, " + pipes.size() + " found"); return; }
         CollisionContext cow = CollisionContext.of(helper.makeMockPlayer(GameType.SURVIVAL));
         int count = 0, closed = 0;
         for (Block block : pipes) {
@@ -232,7 +232,7 @@ final class PipeWaterGameTests {
         run(helper, tanks, 0);
     }
 
-    /** The nine pieces, put down by hand on the floor, on a ceiling and on a wall each way; under water and half out of it. */
+    /** The pieces, put down by hand on the floor, on a ceiling and on a wall each way; under water and half out of it. */
     static void pieces(GameTestHelper helper, int first, int last) {
         ServerLevel world = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 60, 0));
@@ -250,11 +250,13 @@ final class PipeWaterGameTests {
                     Map<BlockPos, BlockState> cells = found(world, c, block);
                     if (cells.isEmpty()) { helper.fail(block + " does not go on the " + face + " side looking " + look); return; }
                     if (!turns.add(cells.values().iterator().next().getValue(LabyrinthPipeKitBlock.TURN))) continue;
+                    int half = LabyrinthPipeKitBlock.halfWidth(block);
                     Set<BlockPos> plugs = new HashSet<>();
                     cells.forEach((p, s) -> {
                         for (Direction d : Direction.values()) {
                             BlockPos mid = LabyrinthPipeKitBlock.openEnd(s, p, d);
-                            if (mid != null) plug(plugs, mid.relative(d), d);
+                            if (mid != null) plug(plugs, mid.relative(d), d, half);
+                            if (mid != null && block == McSlimeBlocks.LABYRINTH_PIPE_MED_BURST.get()) plug(plugs, mid.relative(d, -3), d, half);     // its torn mouth is no opening
                         }
                     });
                     if (block == McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get()) slantedEnd(world, cells, plugs);
@@ -271,12 +273,12 @@ final class PipeWaterGameTests {
                                 BlockPos low = next.offset(axis == Direction.Axis.X ? 0 : -1, axis == Direction.Axis.Y ? 0 : -1, axis == Direction.Axis.Z ? 0 : -1);
                                 for (int part = 0; part < 8; part++) cells.put(LabyrinthPipeMedBlock.partPos(low, axis, part), McSlimeBlocks.LABYRINTH_PIPE_MED.get().defaultBlockState()
                                         .setValue(LabyrinthPipeMedBlock.AXIS, axis).setValue(LabyrinthPipeMedBlock.PART, part));
-                                plug(plugs, next.relative(d), d);
+                                plug(plugs, next.relative(d), d, 1);
                             }
                         });
                         pipe = closed(name, cells, plugs);
                     }
-                    if (pipe.hollow.isEmpty() || pipe.hollow.size() > 40) { helper.fail(name + ": its hollow has " + pipe.hollow.size() + " cells"); return; }
+                    if (pipe.hollow.isEmpty() || pipe.hollow.size() > (half == 1 ? 40 : 100)) { helper.fail(name + ": its hollow has " + pipe.hollow.size() + " cells"); return; }
                     tanks.add(new Tank(pipe, false));
                     tanks.add(new Tank(pipe, true));
                 }
@@ -309,7 +311,7 @@ final class PipeWaterGameTests {
             cells.forEach((p, s) -> {
                 for (Direction d : Direction.values()) {
                     BlockPos mid = LabyrinthPipeKitBlock.openEnd(s, p, d);
-                    if (mid != null) plug(plugs, mid.relative(d), d);
+                    if (mid != null) plug(plugs, mid.relative(d), d, 1);
                 }
             });
             Closed pipe = closed(name, cells, plugs);
@@ -325,8 +327,8 @@ final class PipeWaterGameTests {
         return found(world, c, block).keySet().stream().filter(p -> world.getBlockState(p.above()).isAir()).max(Comparator.comparingInt(BlockPos::getY)).orElse(c);
     }
 
-    private static void plug(Set<BlockPos> plugs, BlockPos mid, Direction out) {
-        int x = out.getAxis() == Direction.Axis.X ? 0 : 1, y = out.getAxis() == Direction.Axis.Y ? 0 : 1, z = out.getAxis() == Direction.Axis.Z ? 0 : 1;
+    private static void plug(Set<BlockPos> plugs, BlockPos mid, Direction out, int half) {
+        int x = out.getAxis() == Direction.Axis.X ? 0 : half, y = out.getAxis() == Direction.Axis.Y ? 0 : half, z = out.getAxis() == Direction.Axis.Z ? 0 : half;
         BlockPos.betweenClosed(mid.offset(-x, -y, -z), mid.offset(x, y, z)).forEach(p -> plugs.add(p.immutable()));
     }
 

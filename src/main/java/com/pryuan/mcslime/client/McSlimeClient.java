@@ -68,6 +68,9 @@ public class McSlimeClient {
         // the wall round a round gem door, copied from the stone beside it: blockstate "type": "mcslime:gem_door_wall"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 McSlimeMod.id("gem_door_wall"), com.pryuan.mcslime.client.model.GemDoorWallModel.Unbaked.MAP_CODEC));
+        // a door that does not fill its hole, with the stone beside it in the corners: blockstate "type": "mcslime:door_in_wall"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
+                McSlimeMod.id("door_in_wall"), com.pryuan.mcslime.client.model.DoorInWallModel.Unbaked.MAP_CODEC));
         // things that glow all over (unstable food and plorts): item definition "type": "mcslime:evenly_lit"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterItemModelsEvent e) -> e.register(
                 McSlimeMod.id("evenly_lit"), com.pryuan.mcslime.client.model.EvenlyLitItemModel.Unbaked.MAP_CODEC));
@@ -188,6 +191,7 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
@@ -498,6 +502,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),
                 com.pryuan.mcslime.client.render.LabyrinthRoundDoorRenderer::new
         );
+        // the leaf of a water gate in the Waterworks' tower
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GATE.get(),
+                com.pryuan.mcslime.client.render.LabyrinthTowerGateRenderer::new
+        );
         // tower D's round gem door while its stone turns and goes down (textures/models, 2026-12-24)
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_TOWER_GEM_DOOR.get(),
@@ -516,6 +525,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.GREY_LABYRINTH_PORTAL.get(),
                 com.pryuan.mcslime.client.render.PlayerTeleporterRenderer::forGreyLabyrinthPortal
+        );
+        // the food put into a Gordo snare, on its plate (textures/models, 2026-12-25)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.GORDO_SNARE.get(),
+                com.pryuan.mcslime.client.render.GordoSnareRenderer::new
         );
     }
 
@@ -591,6 +605,7 @@ public class McSlimeClient {
         EnvironmentAudioClient.onClientTick();
         GeyserSoundClient.onClientTick();
         LabyrinthAmbienceClient.onClientTick();
+        FlameSoundClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));

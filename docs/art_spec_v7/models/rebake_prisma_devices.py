@@ -1,5 +1,7 @@
 """第三批其餘的 Prisma 機關改用工法 H（2026-12-09，使用者：「你的材質請用新工具 tools/ssbrush_baker.py」）。
 
+2026-12-25 起，獎盃 prisma_core_trophy 改由 docs/art_spec_v7/labyrinth/build_ornaments.py 產生；再跑這支會蓋回舊的樣子。
+
 幾何不動（第三批 build_prisma_models.py 的模型），只把貼圖換成零重疊 UV＋原版式著色（vanilla_paint）：
 - 主控台、獎盃（＋物品模型）、穩定閘門、不穩定牆、日晷門（關／開）、能量導管（中心＋各方向的管，關／開）。
 - 動畫貼圖的面（.mcmeta：screen、gem、field、rainbow、dial、tarr、導管開啟時的 pipe）保留原 UV 與貼圖，不打包。

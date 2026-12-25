@@ -1,0 +1,108 @@
+{
+ "variants": {
+  "ends=down_east,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow"
+  },
+  "ends=down_north,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "y": 270
+  },
+  "ends=down_south,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "y": 90
+  },
+  "ends=down_west,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "y": 180
+  },
+  "ends=north_east,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 270
+  },
+  "ends=north_west,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 90,
+   "y": 180
+  },
+  "ends=south_east,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 90
+  },
+  "ends=south_west,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 90,
+   "y": 90
+  },
+  "ends=up_east,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 180
+  },
+  "ends=up_north,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 180,
+   "y": 270
+  },
+  "ends=up_south,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 180,
+   "y": 90
+  },
+  "ends=up_west,ring=false": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow",
+   "x": 180,
+   "y": 180
+  },
+  "ends=down_east,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring"
+  },
+  "ends=down_north,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "y": 270
+  },
+  "ends=down_south,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "y": 90
+  },
+  "ends=down_west,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "y": 180
+  },
+  "ends=north_east,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 270
+  },
+  "ends=north_west,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 90,
+   "y": 180
+  },
+  "ends=south_east,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 90
+  },
+  "ends=south_west,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 90,
+   "y": 90
+  },
+  "ends=up_east,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 180
+  },
+  "ends=up_north,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 180,
+   "y": 270
+  },
+  "ends=up_south,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 180,
+   "y": 90
+  },
+  "ends=up_west,ring=true": {
+   "model": "mcslime:block/labyrinth_pipe_kit/thin_elbow_ring",
+   "x": 180,
+   "y": 180
+  }
+ }
+}

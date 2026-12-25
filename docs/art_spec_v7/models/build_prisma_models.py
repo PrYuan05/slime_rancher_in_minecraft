@@ -1,5 +1,7 @@
 """Prisma／Grey Labyrinth 機關：非立方體模型＋零件貼圖。第三批，2026-12-08。
 
+2026-12-25 起，獎盃 prisma_core_trophy 改由 docs/art_spec_v7/labyrinth/build_ornaments.py 產生；再跑這支會蓋回舊的樣子。
+
 照 SR2 遊戲畫面（docs/collab/models_review/sr2_prisma_reference.png）重做，工法 G：
 整數元素、16 texel／格、自動 UV（16×16 貼圖時 UV＝元素座標 1:1），旋轉只用 ±22.5°、不開 rescale。
 會動的部分：

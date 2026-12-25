@@ -390,6 +390,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LIGHT_ORB_ITEM = ITEMS.registerSimpleBlockItem("light_orb", McSlimeBlocks.LIGHT_ORB);
     public static final DeferredItem<BlockItem> STABILIZING_GATE_ITEM = ITEMS.registerSimpleBlockItem("stabilizing_gate", McSlimeBlocks.STABILIZING_GATE);
     public static final DeferredItem<BlockItem> LABYRINTH_STABILIZING_GATE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_stabilizing_gate", McSlimeBlocks.LABYRINTH_STABILIZING_GATE);
+    public static final DeferredItem<BlockItem> LABYRINTH_STABILIZING_GATE_SMALL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_stabilizing_gate_small", McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL);
     public static final DeferredItem<BlockItem> UNSTABLE_PORTAL_ITEM = ITEMS.registerSimpleBlockItem("unstable_portal", McSlimeBlocks.UNSTABLE_PORTAL);
     public static final DeferredItem<BlockItem> UNSTABLE_WALL_ITEM = ITEMS.registerSimpleBlockItem("unstable_wall", McSlimeBlocks.UNSTABLE_WALL);
     public static final DeferredItem<BlockItem> HARMONIZER_GOLD_ITEM = ITEMS.registerSimpleBlockItem("harmonizer_gold", McSlimeBlocks.HARMONIZER_GOLD);
@@ -731,6 +732,12 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ROUND_GRATE_ITEM = pipeKit("labyrinth_pipe_med_round_grate", McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_GRATE);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_WALL_SEAT_ITEM = pipeKit("labyrinth_pipe_med_wall_seat", McSlimeBlocks.LABYRINTH_PIPE_MED_WALL_SEAT);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ROUND_SUPPORT_ITEM = pipeKit("labyrinth_pipe_med_round_support", McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_SUPPORT);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_TEE_ITEM = pipeKit("labyrinth_pipe_med_tee", McSlimeBlocks.LABYRINTH_PIPE_MED_TEE);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_WINDOW_ITEM = pipeKit("labyrinth_pipe_med_window", McSlimeBlocks.LABYRINTH_PIPE_MED_WINDOW);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_BURST_ITEM = pipeKit("labyrinth_pipe_med_burst", McSlimeBlocks.LABYRINTH_PIPE_MED_BURST);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_ELBOW_ITEM = pipeKit("labyrinth_pipe_large_elbow", McSlimeBlocks.LABYRINTH_PIPE_LARGE_ELBOW);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_TEE_ITEM = pipeKit("labyrinth_pipe_large_tee", McSlimeBlocks.LABYRINTH_PIPE_LARGE_TEE);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_THIN_ELBOW_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_thin_elbow", McSlimeBlocks.LABYRINTH_PIPE_THIN_ELBOW);
 
     private static DeferredItem<BlockItem> pipeKit(String name, java.util.function.Supplier<? extends net.minecraft.world.level.block.Block> block) {
         return ITEMS.registerItem(name, p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Item(block.get(), p), p -> p.useBlockDescriptionPrefix());
@@ -761,6 +768,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB);
+    public static final DeferredItem<BlockItem> LABYRINTH_SKY_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_PALE_WIDE_ARCH_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pale_wide_arch_corner", McSlimeBlocks.LABYRINTH_PALE_WIDE_ARCH_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_ivy", McSlimeBlocks.LABYRINTH_IVY);
     public static final DeferredItem<BlockItem> LABYRINTH_CRIMSON_IVY_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_crimson_ivy", McSlimeBlocks.LABYRINTH_CRIMSON_IVY);
@@ -793,6 +801,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_FLOOR_BUTTON_RUNE_ITEM = ITEMS.registerItem("labyrinth_floor_button_rune",
             p -> new com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.RuneItem(McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get(), p), p -> p.useBlockDescriptionPrefix());
     public static final DeferredItem<BlockItem> LABYRINTH_ROUND_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_round_door", McSlimeBlocks.LABYRINTH_ROUND_DOOR);
+    public static final DeferredItem<BlockItem> LABYRINTH_BRONZE_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bronze_door", McSlimeBlocks.LABYRINTH_BRONZE_DOOR);
+
     /** Tower D's round gem door and the three gems over it. */
     public static final DeferredItem<BlockItem> LABYRINTH_TOWER_GEM_DOOR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_tower_gem_door", McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR);
     public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_TOWER_GEM_ITEMS = McSlimeBlocks.LABYRINTH_TOWER_GEMS.entrySet().stream()
@@ -838,9 +848,13 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> POMEGRANITE_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POMEGRANITE_LEAVES);
     public static final DeferredItem<BlockItem> PRICKLE_PEAR_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.PRICKLE_PEAR_LEAVES);
     public static final DeferredItem<BlockItem> POLARICHERRY_LEAVES_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.POLARICHERRY_LEAVES);
+    public static final DeferredItem<BlockItem> LABYRINTH_GLACIER_ICE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.LABYRINTH_GLACIER_ICE);
+    public static final DeferredItem<BlockItem> LABYRINTH_DEEP_GLACIER_ICE_ITEM = ITEMS.registerSimpleBlockItem(McSlimeBlocks.LABYRINTH_DEEP_GLACIER_ICE);
 
     public static final java.util.List<DeferredItem<BlockItem>> LABYRINTH_CRYSTAL_ROCK_ITEMS =
             McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
+
+    public static final DeferredItem<BlockItem> LABYRINTH_PORTAL_SWITCH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_portal_switch", McSlimeBlocks.LABYRINTH_PORTAL_SWITCH);
 
     private McSlimeItems() {}
 }

@@ -68,22 +68,36 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
+                    || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
+                    || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
+                    || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
+                    || "labyrinth_ornaments".equals(CAPTURE_STAGE) /* the labyrinth's lamp, medallion, lily pad, plant under glass, trophy */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
+                    || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
@@ -200,22 +214,36 @@ public final class StageCaptureHelper {
                     || "labyrinth_forage".equals(CAPTURE_STAGE) /* labyrinth resources: forage spots */
                     || SkySaveCheckStage.STAGE.equals(CAPTURE_STAGE) /* an old save opened with a new labyrinth map */
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
+                    || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
+                    || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
+                    || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
+                    || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
+                    || "labyrinth_ornaments".equals(CAPTURE_STAGE) /* the labyrinth's lamp, medallion, lily pad, plant under glass, trophy */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
+                    || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "core_fight".equals(CAPTURE_STAGE) /* the last battle, played through */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
@@ -658,6 +686,8 @@ public final class StageCaptureHelper {
             tickStageWaterFix(mc, server, t);        // overworld water / node fix: before-after (MCSLIME_CAPTURE_SEED=777, MCSLIME_WF_TAG, MCSLIME_WF_SPOTS)
         } else if ("review_sea_coast".equals(CAPTURE_STAGE)) {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
+        } else if (OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE)) {
+            OverworldPortalsStage.tick(mc, server, t);   // the overworld portals' great rings (MCSLIME_CAPTURE_SEED=777)
         } else if ("night_audit".equals(CAPTURE_STAGE)) {
             NightAuditStage.tick(mc, server, t);     // 夜間檢查 session：故事結構以外的生成物（MCSLIME_CAPTURE_SEED=777）
         } else if (TreeLeavesStage.STAGE.equals(CAPTURE_STAGE)) {
@@ -680,22 +710,44 @@ public final class StageCaptureHelper {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("gem_doors".equals(CAPTURE_STAGE)) {
             GemDoorsStage.tick(mc, server, t);   // the plort doors and tower D's, shut, turning, sinking, open (MCSLIME_CAPTURE_STAGE=gem_doors)
+        } else if ("pipe_parts".equals(CAPTURE_STAGE)) {
+            PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("sinking_dream".equals(CAPTURE_STAGE)) {
+            SinkingDreamStage.tick(mc, server, t);   // the pillar with the light and the bent bridge (MCSLIME_CAPTURE_STAGE=sinking_dream)
+        } else if ("tower_gates".equals(CAPTURE_STAGE)) {
+            TowerGatesStage.tick(mc, server, t);   // the water gates of the Waterworks' tower (MCSLIME_CAPTURE_STAGE=tower_gates)
+        } else if ("sinking_platform".equals(CAPTURE_STAGE)) {
+            SinkingPlatformStage.tick(mc, server, t);   // the Dreamland's platform that sinks (MCSLIME_CAPTURE_STAGE=sinking_platform)
+        } else if ("waterworks_pit".equals(CAPTURE_STAGE)) {
+            WaterworksPitStage.tick(mc, server, t);   // the walkway that rises in the Waterworks' pit (MCSLIME_CAPTURE_STAGE=waterworks_pit)
+        } else if ("stabilizing_gate_small".equals(CAPTURE_STAGE)) {
+            StabilizingGateStage.tickSmall(mc, server, t);   // the small one, beside the large one and in a low room (MCSLIME_CAPTURE_STAGE=stabilizing_gate_small)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
         } else if ("beam_devices".equals(CAPTURE_STAGE)) {
             BeamDevicesStage.tick(mc, server, t);   // the light puzzle's emitter, projector and receiver (MCSLIME_CAPTURE_STAGE=beam_devices)
+        } else if ("labyrinth_ornaments".equals(CAPTURE_STAGE)) {
+            LabyrinthOrnamentsStage.tick(mc, server, t);   // the labyrinth's lamp, medallion, lily pad, plant under glass, trophy (MCSLIME_CAPTURE_STAGE=labyrinth_ornaments)
         } else if ("rainbow_flames".equals(CAPTURE_STAGE)) {
             RainbowFlamesStage.tick(mc, server, t);   // the walls of rainbow flames in tower C and on a plain floor (MCSLIME_CAPTURE_STAGE=rainbow_flames)
         } else if ("steel_copper".equals(CAPTURE_STAGE)) {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("corner_slab".equals(CAPTURE_STAGE)) {
+            CornerSlabStage.tick(mc, server, t);   // the round corner slab on a round low wall (MCSLIME_CAPTURE_STAGE=corner_slab)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
             KeyIconsStage.tick(mc, server, t);   // key pictures on the message card (MCSLIME_CAPTURE_STAGE=key_icons)
+        } else if ("small_gadgets".equals(CAPTURE_STAGE)) {
+            SmallGadgetsStage.tick(mc, server, t);   // the snares, the turret, the baits and the teleporters (MCSLIME_CAPTURE_STAGE=small_gadgets)
+        } else if ("field_devices".equals(CAPTURE_STAGE)) {
+            SmallGadgetsStage.devices(mc, server, t);   // treasure pods, map data nodes, the guide beacon (MCSLIME_CAPTURE_STAGE=field_devices)
+        } else if ("snare_baits".equals(CAPTURE_STAGE)) {
+            SnareBaitStage.tick(mc, server, t);   // every food on a Gordo snare's plate (MCSLIME_CAPTURE_STAGE=snare_baits)
         } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
             BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {
@@ -710,6 +762,10 @@ public final class StageCaptureHelper {
             TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
         } else if ("crystal_rock".equals(CAPTURE_STAGE)) {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
+        } else if ("bronze_door".equals(CAPTURE_STAGE)) {
+            BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
+        } else if ("portal_switch".equals(CAPTURE_STAGE)) {
+            PortalSwitchStage.tick(mc, server, t);   // the portal switches that rise and sink (MCSLIME_CAPTURE_STAGE=portal_switch)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
             RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
@@ -10998,13 +11054,12 @@ public final class StageCaptureHelper {
                 .withRift(px, pz, 0, rot).riftWorld(tx, tz);
     }
 
-    /** World y of the Gordo caves' floor block. */
-    private static final int M3_GC_FLOOR = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.GORDO_CAVES_FLOOR_Y;
+    /** World y of the ground the Ringtail Gordo sits on (its terrace; it used to be the Gordo caves' floor). */
+    private static final int M3_GC_FLOOR = 72;
 
-    /** World (x, z) of a template point of the Gordo caves room, as the bound Starlight kit places it. */
+    /** World (x, z) of a point about the Ringtail Gordo, which sat at (14, 11) of its old cave room and sits at 944, 876 now. */
     private static double[] m3GordoCaves(double tx, double tz) {
-        var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
-        return ss == null ? new double[]{58 * 16 + tx, 54 * 16 + tz} : ss.gordoCavesWorld(tx, tz);
+        return new double[]{944.5 + tx - 14, 876.5 + tz - 11};
     }
 
     private static float m3Yaw(double fx, double fz, double tx, double tz) {

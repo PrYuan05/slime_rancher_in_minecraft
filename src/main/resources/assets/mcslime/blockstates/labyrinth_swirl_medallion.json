@@ -1,8 +1,8 @@
 {
-  "variants": {
-    "facing=north": {"model": "mcslime:block/labyrinth_swirl_medallion"},
-    "facing=east": {"model": "mcslime:block/labyrinth_swirl_medallion", "y": 90},
-    "facing=south": {"model": "mcslime:block/labyrinth_swirl_medallion", "y": 180},
-    "facing=west": {"model": "mcslime:block/labyrinth_swirl_medallion", "y": 270}
-  }
+ "variants": {
+  "facing=north": {"model": "mcslime:block/labyrinth_swirl_medallion", "y": 180},
+  "facing=east": {"model": "mcslime:block/labyrinth_swirl_medallion", "y": 270},
+  "facing=south": {"model": "mcslime:block/labyrinth_swirl_medallion"},
+  "facing=west": {"model": "mcslime:block/labyrinth_swirl_medallion", "y": 90}
+ }
 }
