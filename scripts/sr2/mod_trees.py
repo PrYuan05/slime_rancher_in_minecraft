@@ -38,7 +38,7 @@ TEAL, BLUE, PINK, VIOLET = ('mcslime:' + n + '_leaves' for n in ('rf_cypress', '
 COBALT = 'mcslime:labyrinth_cobalt_leaves'
 AURORA, SPRUCE, REDWOOD, CHAR = 'mcslime:aurora_pine_leaves', 'mcslime:crimson_spruce_leaves', 'mcslime:pb_spire_leaves', 'mcslime:ember_red_shrub'
 CROWNS = {'mcslime:' + n for n in ('starlight_pink_leaves', 'starlight_blue_leaves', 'starlight_violet_leaves', 'rf_cypress_leaves', 'rf_bonsai_leaves', 'ember_cypress_leaves',
-                                   'ember_red_shrub', 'crimson_spruce_leaves', 'pb_spire_leaves', 'pb_frost_shrub', 'aurora_pine_leaves')}     # the leaf blocks that have the state crown
+                                   'ember_red_shrub', 'crimson_spruce_leaves', 'pb_spire_leaves', 'pb_frost_shrub', 'aurora_pine_leaves', 'labyrinth_cobalt_leaves', 'dream_canopy')}     # the leaf blocks that have the state crown
 Shape = collections.namedtuple('Shape', 'wood leaves first tip high')
 #        kind: (the shapes it may take, its leaves)
 KINDS = {'cypress': (['rf_cypress_tree/straight_1', 'rf_cypress_tree/straight_2'], TEAL),
