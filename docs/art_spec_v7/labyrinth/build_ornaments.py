@@ -40,7 +40,7 @@ BARK = hexes('#5a3038', '#71403d', '#8a5244', '#a4674f', '#bd8061')
 K.MATS.update({'green': (GREEN, -0.6, 3.0, 1.0, 0.35), 'leaf': (LEAF, -0.6, 3.0, 0.5, 0.0), 'brass': (BRASS, 0.2, 3.0, 1.2, 0.35),
                'bronze': (BRONZE, 0.0, 3.0, 0.9, 0.35), 'turf': (TURF, -2.4, 0.0, 0.0, 0.0), 'tree': (TREE, -1.0, 0.0, 0.0, 0.2),
                'bark': (BARK, -1.6, 0.0, 0.0, 0.3), 'glass': (GLASS, -1.6, 0.0, 0.0, 0.0)})
-CLEAR, SHINE = 40, 128                                     # of 255: how much of a pane is there, and of the light on it
+CLEAR, SHINE = 30, 80                                     # of 255: how much of a pane is there, and of the light on it
 MEET = 0.002                                               # px that neighbours round a corner reach past it
 
 
@@ -73,18 +73,19 @@ def wheel(n, r0, r1, z0, z1, mat, faces='south up down east west', tag='', x=8.0
     return out
 
 
-def under(r, mat, tag):
-    """What closes a round foot from below: four bars across each other, STEP apart."""
-    return [bar((8, STEP * (k + 0.5), 8), (2 * r, STEP, 2 * r * math.tan(math.pi / 8)), rot(y=45 * k), mat, 'down', tag) for k in range(4)]
+def under(r, mat, tag, y=0.0, z=8.0, up=False):
+    """What closes a round thing from below at height y (up: from above): four bars across each other, STEP apart."""
+    s = -1 if up else 1
+    return [bar((8, y + s * STEP * (k + 0.5), z), (2 * r, STEP, 2 * r * math.tan(math.pi / 8)), rot(y=45 * k), mat, 'up' if up else 'down', tag) for k in range(4)]
 
 
-def plate(y0, r0, y1, r1, n, k, mat, tag, wide=0.5):
-    """One of n leaning plates that stand round x = z = 8, from height y0 and radius r0 to y1, r1. wide: where along it its
-    width is right (0 the foot, 1 the top): a box has no slanted sides."""
+def plate(y0, r0, y1, r1, n, k, mat, tag, wide=0.5, z=8.0, faces='south'):
+    """One of n leaning plates that stand round x = 8 and z, from height y0 and radius r0 to y1, r1. wide: where along it its
+    width is right (0 the foot, 1 the top): a box has no slanted sides, so it is where the radius is large."""
     ln, lean = math.hypot(y1 - y0, r0 - r1), math.degrees(math.atan2(r0 - r1, y1 - y0))
     m = rot(y=360 / n * k) @ rot(x=-lean)
-    c = rot(y=360 / n * k) @ (np.array([0, (y0 + y1) / 2, (r0 + r1) / 2]) + rot(x=-lean) @ np.array([0, 0, -0.5])) + np.array([8, 0, 8])
-    return bar(c, (2 * (r0 + (r1 - r0) * wide) * math.tan(math.pi / n) + 2 * MEET, ln, 1), m, mat, 'south', tag)
+    c = rot(y=360 / n * k) @ (np.array([0, (y0 + y1) / 2, (r0 + r1) / 2]) + rot(x=-lean) @ np.array([0, 0, -0.5])) + np.array([8, 0, z])
+    return bar(c, (2 * (r0 + (r1 - r0) * wide) * math.tan(math.pi / n) + 2 * MEET, ln, 1), m, mat, faces, tag)
 
 
 def lamp():
@@ -93,14 +94,15 @@ def lamp():
     e = [bar((x, (8.4 + top + side) / 2, z), (2, top + side - 8.4, 2), rot(), 'metal', 'south north east west', 'ring') for x in (5, 11)]
     e[0].seams = e[1].seams = (True, True)
     e += wheel(16, 2, 4, z - 1, z + 1, 'metal', 'south north up down east west', 'ring', y=top, only=range(-3, 4))
-    e += wheel(16, 2.1, 4.3, z - 1.5, z + 1.5, 'metal', 'south north up down east west', 'sleeve', y=low, only=(5, 6, 7, 9, 10, 11))
+    e += wheel(16, 2.1, 4.3, z - 1.5, z + 1.5, 'metal', 'south north up down east west', 'sleeve', y=low, only=(5, 6, 10, 11))
     side = 4.3 * math.tan(math.pi / 16)
     e += [bar((8 + s * 3.25, (low - side + 8.6) / 2, z), (2.1, 8.6 - low + side, 3), rot(), 'metal', 'south north east west up', 'sleeve') for s in (-1, 1)]
     e[-1].seams = e[-2].seams = (False, True)
-    e += ring(8, 1.1, 2.3, 1.3, 5, 'metal', 'south up east west', 'cup', z=z + 0.15, like=(0.0, 0.0, 1.0))
-    e += ring(8, 0.8, 1.8, 0.5, 1.5, 'metal', 'south down east west', 'heel', z=z + 0.15, like=(0.0, 0.0, 1.0))
-    e += [bar((8, 4.4, z + 0.15), (2.4, 0.4, 2.4), rot(), 'metal', 'up', 'cup'), bar((8, 1.2, z + 0.15), (1.8, 0.6, 1.8), rot(), 'metal', 'down', 'heel')]
-    e += [bar((8, 3, (z - 1.6) / 2), (2.4, 2, z - 1.6), rot(), 'metal', 'east west up down', 'arm')]
+    q = z + 0.15
+    e += ring(16, 1.1, 2.3, 1.3, 4.5, 'metal', 'south', 'cup', z=q) + under(2.3, 'metal', 'cup', 1.3, q)
+    e += [plate(4.5, 2.3, 5.2, 1.3, 16, k, 'metal', 'rim', 0.0, q) for k in range(16)] + under(1.3, 'metal', 'rim', 5.2, q, True)
+    e += ring(16, 0.8, 1.8, 0.5, 1.4, 'metal', 'south', 'heel', z=q) + under(1.8, 'metal', 'heel', 0.5, q)
+    e += [bar((8, 3.1, (z - 1.6) / 2), (2.4, 1.8, z - 1.6), rot(), 'metal', 'east west up down', 'arm')]
     e += [El((8, 7.6, z), (2, 6, 2), rot(y=45), 'crystal', 'north south east west', tag='up'),
           bar((8, 10.6, z), (1.6, 1.6, 1.6), rot(y=20) @ rot(x=math.degrees(math.atan(math.sqrt(0.5)))) @ rot(z=45), 'crystal', 'north south east west up down', 'up'),
           bar((8, 10.5, z), (1.9, 0.2, 1.9), rot(y=45), 'crystal', 'up', 'up')]
@@ -108,7 +110,7 @@ def lamp():
     def tone(P, L, N, tags):                               # the light runs along the ring's outer edge
         r = np.hypot(P[..., 0] - 8, P[..., 1] - np.clip(P[..., 1], low, top))
         flat = np.abs(N[..., 2]) > 0.9
-        return np.where(((tags == 'ring') | (tags == 'sleeve')) & flat, np.where(r > 3, 0.9, -0.5), 0) + np.where((tags == 'cup') & (N[..., 1] > 0.9), 0.8, 0)
+        return np.where(((tags == 'ring') | (tags == 'sleeve')) & flat, np.where(r > 3, 0.9, -0.5), 0) + np.where(tags == 'rim', 0.8, 0)
     return Thing('labyrinth_capsule_lamp', e, 1, [((8, y, z), 0.34) for y in (6, 8.5, 11)], seed=3, reach=3.2, extra=tone)
 
 
@@ -117,9 +119,9 @@ def medallion():
     for q in range(4):                                     # the ears stand round a point 5 px from the middle
         x, y = 8 + 5 * math.sin(math.pi / 2 * q), 8 + 5 * math.cos(math.pi / 2 * q)
         for k, w in enumerate((0, 90, 45, -45)):
-            m, ln = rot(z=-90 * q + w), 4 - (w == 0)          # the one along the ear ends under the ring
+            m, ln = rot(z=-90 * q + w), 1.7 if w == 0 else 4    # the one along the ear ends under the disc
             lo, hi = 0.4 * (w == 90), 1.3 - STEP * k
-            e.append(bar(np.array([x, y, (lo + hi) / 2]) + m @ np.array([0, (4 - ln) / 2, 0]), (4 * math.tan(math.pi / 8) + 2 * MEET, ln, hi - lo), m, 'green', 'south up down' + (' north' if w == 90 else ''), 'ear'))
+            e.append(bar(np.array([x, y, (lo + hi) / 2]) + m @ np.array([0, (4 - ln) / 2, 0]), (4 * math.tan(math.pi / 8) + 2 * MEET, ln, hi - lo), m, 'green', 'south up down' + (' north' if w == 90 else '') + (' east west' if k < 3 else ''), 'ear', (0.0, 0.0, 1.0)))
     e += wheel(16, 3.0, 4.5, 0.4, 2.6, 'green', tag='ring')
     e += wheel(8, 0.95, 1.95, 0.6, 2.1, 'green', tag='swirl', only=(-4, -3, -2, -1, 0, 1, 2))
     e += [bar((10.32, 8.2, 1.15), (1.5, 1.0, 1.1), rot(z=-14), 'green', 'south up down', 'swirl', (0.0, 0.0, 1.0))]
@@ -218,7 +220,7 @@ class Pad(Thing):
 
 
 class Jar(Thing):
-    """Its panes are see-through: a plain pale tone with slanted streaks of light on two sides."""
+    """Its panes are see-through: a plain pale tone with one slanted streak of light on two sides."""
     def soft(self, cell, share):
         fine = super().soft((2, 2), 0.24)
         return np.where(np.isin(np.array([e.mat for e in self.els] + [''])[self.cv.owner], ('tree', 'turf')), 1.6 * fine, super().soft(cell, share))
@@ -232,8 +234,8 @@ class Jar(Thing):
                 p = np.pad(P[r.py:r.py + r.ph, r.px:r.px + r.pw], ((1, 1), (1, 1), (0, 0)), mode='edge')
                 along = np.radians((np.degrees(np.arctan2(p[..., 0] - 8, p[..., 2] - 8)) + 180) % 180) * 6.4     # px round the jar, the same on both sides
                 q = along - 2.0 - 0.75 * (p[..., 1] - 3)
-                lit = ((q > 0) & (q < 1.9) | (q > 3.1) & (q < 4.0)) & (p[..., 1] < 14.2) & (p[..., 1] > 4)
-                self.rgba[at][..., 3] = np.where(lit, SHINE, np.round(np.interp(p[..., 1], (9, 12, 16), (CLEAR, CLEAR * 0.6, CLEAR * 0.5))))     # its boxes cannot run to a
+                lit = (q > 0) & (q < 2.2) & (p[..., 1] < 13) & (p[..., 1] > 4)
+                self.rgba[at][..., 3] = np.where(lit, SHINE, np.round(np.interp(p[..., 1], (8, 10), (CLEAR, CLEAR * 0.55))))     # its boxes cannot run to a
                                                                # point: the higher, the less the slits between them may show
                 self.rgba[at][..., :3] = np.where(lit[..., None], (248, 253, 253), (214, 228, 232))
         return self
@@ -244,7 +246,7 @@ def display():
     e = ring(n, 5.0, 7.2, 0, 1.7, 'stone', 'south up east west', 'foot') + under(7.0, 'stone', 'under')
     e += ring(n, 4.6, 6.8, 1.3, 2.6, 'bronze', 'south up east west', 'band', odd=0)
     for k in range(4):                                     # turf, a low mound
-        e.append(bar((8, 2.4 + STEP * k, 8), (11.6, 0.8, 4.7), rot(y=45 * k), 'turf', 'up east west', 'turf'))
+        e.append(bar((8, 2.4 + STEP * k, 8), (11.6, 0.8, 11.6 * math.tan(math.pi / 8) + 2 * MEET), rot(y=45 * k), 'turf', 'up east west', 'turf'))
     e += [bar((8.3, 3.8, 8), (2.4, 1.0, 2.2), rot(y=30), 'bark', 'north south east west up', 'root'), bar((8.1, 5.6, 8), (1.4, 4.4, 1.4), rot(y=30) @ rot(z=7), 'bark', 'north south east west', 'trunk')]
     for y0, y1, half, turn in ((7.0, 8.4, 2.3, 22.5), (8.0, 11.0, 3.5, 0), (8.2, 10.8, 3.5, 45), (10.4, 11.9, 2.9, 22.5), (11.4, 12.6, 1.7, 0)):
         e.append(bar((7.8, (y0 + y1) / 2, 8), (2 * half, y1 - y0, 2 * half), rot(y=turn), 'tree', 'north south east west up down', 'tree'))
@@ -268,17 +270,31 @@ def display():
 def trophy():
     n = 16
     e = ring(n, 3.4, 5.2, 0, 1.8, 'stone', 'south up east west', 'foot') + under(5.05, 'stone', 'under')
-    e += ring(n, 2.0, 4.1, 1.4, 3, 'brass', 'south up east west', 'band', odd=0) + ring(8, 1.0, 2.25, 2.5, 3.6, 'brass', 'south up east west', 'collar', like=(0.0, 0.0, 1.0))
-    e += ring(8, 0.6, 1.45, 2.8, 6.6, 'brass', 'south', 'stem') + ring(8, 1.2, 2.3, 4.2, 5.2, 'brass', 'south up down east west', 'bead', like=(0.0, 0.0, 1.0))
-    e += [plate(*q, 8, k, 'brass', 'cup', 1.0) for q in ((5.9, 1.4, 6.6, 2.8), (6.5, 2.7, 8.0, 3.6)) for k in range(8)] + [bar((8, 7.2, 8), (4.7, 0.6, 4.7), rot(), 'brass', 'up', 'cup')]
-    for q in e:
-        if q.tag == 'cup' and 'south' in q.faces:
-            q.faces = ['south', 'north', 'up']
+    e += ring(n, 2.0, 4.1, 1.4, 3, 'brass', 'south up east west', 'band', odd=0)
+    e += ring(8, 0.6, 1.45, 2.8, 6.6, 'brass', 'south', 'stem')
+    for tag, y0, r0, y1, r1 in (('collar', 2.8, 2.5, 3.8, 1.2), ('bead', 3.9, 1.2, 4.6, 2.3), ('bead', 4.6, 2.3, 5.3, 1.2), ('cup', 5.7, 1.2, 6.6, 2.8), ('cup', 6.6, 2.8, 8.0, 3.6)):
+        e += [plate(y0, r0, y1, r1, 16, k, 'brass', tag, float(r1 > r0), faces='south north up' if y1 == 8.0 else 'south') for k in range(16)]
+    e += [bar((8, 7.2 - STEP * k, 8), (4.3, 0.6, 4.3), rot(y=45 * k), 'brass', 'up', 'floor') for k in range(2)]
     for k in range(4):                                     # four claws hold what floats above
         t = rot(y=45 + 90 * k)
         for lean, h, y, r in ((30, 3, 7.4, 3.9), (-4, 2, 9.9, 5.5)):
-            e.append(bar(t @ (np.array([0, y, r]) + rot(x=lean) @ np.array([0, h / 2, -0.5])) + np.array([8, 0, 8]), (1.4 if lean > 0 else 1.0, h, 1), t @ rot(x=lean), 'brass', 'south north east west up', 'claw'))
+            e.append(bar(t @ (np.array([0, y, r]) + rot(x=lean) @ np.array([0, h / 2, -0.5])) + np.array([8, 0, 8]), (1.4 if lean > 0 else 1.0, h, 1), t @ rot(x=lean), 'brass', 'south north east west up' + (' down' if lean > 0 else ''), 'claw'))
     return Thing('prisma_core_trophy', e, 1, seed=11)
+
+
+def shown(model, flat=False):
+    """How an item is lit and held: its light is painted already, so the inventory lights it from the front (from the side it would be dark twice);
+    in the hands and in a frame its front, or what lies flat its top, looks at the one who sees it."""
+    d, lean = model['display'], 55 if flat else 0
+    pose = lambda turn, scale, up=0, out=0: {'rotation': list(turn), 'translation': [0, up, out], 'scale': [scale] * 3}
+    P = np.concatenate([(np.array(list(np.ndindex(2, 2, 2))) * (np.array(q['to']) - q['from']) + q['from'] - r.get('origin', 0)) @ rot(*(r.get(a, 0) for a in 'xyz')).T
+                        + r.get('origin', 0) - 8 for q in model['elements'] for r in [{k: np.array(v) for k, v in q.get('rotation', {}).items()}]])
+    d['firstperson_righthand'] = d['firstperson_lefthand'] = pose((lean, 315, 0), 0.45, 1)
+    d['thirdperson_righthand'] = d['thirdperson_lefthand'] = pose((75, 225, 0), 0.4, 2.5)
+    turn = (285, 180, 0) if flat else (0, 180, 0)
+    back = float((P @ (rot(x=turn[0]) @ rot(y=turn[1])).T)[:, 2].max())            # the frame's back is 1 px behind the item's middle
+    d['fixed'] = pose(turn, 1.0, out=round(0.8 - back, 2))
+    return {'parent': model['parent'], 'gui_light': 'front', **{k: v for k, v in model.items() if k != 'parent'}}
 
 
 def files():
@@ -295,7 +311,7 @@ def files():
         if t.name == 'giant_lily_pad':
             for part, e in t.cells9().items():
                 out[f'{block}_{part}.json'] = {'ambientocclusion': False, 'render_type': 'minecraft:cutout', 'textures': t.maps(), 'elements': e}
-            out[f'models/item/{t.name}.json'] = t.item(16.0, (30, 25, 0))
+            out[f'models/item/{t.name}.json'] = shown(t.item(16.0, (30, 25, 0)), True)
             continue
         m = t.models((0.0,))[(0, 0)]
         if t.name in ('labyrinth_capsule_lamp', 'labyrinth_swirl_medallion'):
@@ -303,10 +319,10 @@ def files():
                 if 'north' in q['faces'] and q['from'][2] < 0.7:
                     q['faces']['north']['cullface'] = 'north'
             out[f'{block}.json'] = m
-            out[f'models/item/{t.name}.json'] = t.item(15.0, (10, 28, 0))
+            out[f'models/item/{t.name}.json'] = shown(t.item(15.0, (10, 28, 0)))
             out[f'blockstates/{t.name}.json'] = {'variants': {f'facing={d}': {'model': f'mcslime:block/{t.name}', **({'y': y} if y else {})} for d, y in (('north', 180), ('east', 270), ('south', 0), ('west', 90))}}
             continue
-        m = {'parent': 'minecraft:block/block', **m}
+        m = {'parent': 'minecraft:block/block', 'gui_light': 'front', **m}
         for q in m['elements']:                               # the foot's underside goes when it stands on a whole block
             if set(q['faces']) == {'down'}:
                 q['faces']['down']['cullface'] = 'down'

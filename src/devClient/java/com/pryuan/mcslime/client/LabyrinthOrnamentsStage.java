@@ -83,7 +83,9 @@ final class LabyrinthOrnamentsStage {
                     McSlimeBlocks.TERRARIUM_DISPLAY.get(), McSlimeBlocks.PRISMA_CORE_TROPHY.get());
             for (int i = 0; i < things.size(); i++) p.getInventory().setItem(i, new ItemStack(things.get(i)));
             p.getInventory().setSelectedSlot(slot);
-            see(s, new Vec3(9.5, 2.4, 6.5), new Vec3(9.5, 2.6, 0));
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> mc.player.getInventory().setSelectedSlot(slot));   // the window chooses the slot, not the server
+            see(s, new Vec3(10.5, 2.4, 3.0), new Vec3(10.5, 2.6, 0));
         }, (s, i) -> {});
     }
 
