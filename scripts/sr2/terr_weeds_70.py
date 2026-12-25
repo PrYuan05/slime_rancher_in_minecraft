@@ -266,7 +266,7 @@ def ends():
         for y0, y1, r in ((147, 147.6, 1.15), (147.6, 148.2, .95), (148.2, 150.1, .78), (150.1, 151.9, .78), (151.9, 152.5, .95), (152.5, 153.3, 1.15)):
             for a in range(4):
                 d = np.array([np.cos(a * np.pi / 4), 0, np.sin(a * np.pi / 4)])
-                trim.box(p + UP * (y0 + y1) / 2, d, np.cross(UP, d), UP, (r * .924, r * .383, (y1 - y0) / 2), 'stone', (1, 1, 1, 1, 1, 1) if a == 0 else (1, 1, 1, 1, 0, 0))
+                trim.box(p + UP * (y0 + y1) / 2, d, np.cross(UP, d), UP, (r * .924, r * .383, (y1 - y0) / 2), 'stone', (1, 1, 1, 1, 1, 1))
         q = p - NE * .86 + UP * 149.4                                                        # the lamp on it
         trim.arc(q, SE * .26, UP * .5, -NE, 0, 360, .14, .24, 'steel', step=.6)
         trim.box(q, SE, UP, -NE, (.2, .42, .08), 'lamp')
@@ -316,7 +316,7 @@ def ruins():
     for y0, y1, r in ((150, 151.6, .7), (151.6, 153.2, .7), (153.2, 153.7, .9), (153.7, 154.2, 1.1)):
         for a in range(4):
             d = np.array([np.cos(a * np.pi / 4), 0, np.sin(a * np.pi / 4)])
-            trim.box(c + UP * (y0 + y1) / 2, d, np.cross(UP, d), UP, (r * .924, r * .383, (y1 - y0) / 2), 'stone', (1, 1, 1, 1, 1, 1) if a == 0 else (1, 1, 1, 1, 0, 0))
+            trim.box(c + UP * (y0 + y1) / 2, d, np.cross(UP, d), UP, (r * .924, r * .383, (y1 - y0) / 2), 'stone', (1, 1, 1, 1, 1, 1))
     trim.arc((386.4, 153.6, -82.6), X * 3.5, UP * 3.5, -Z, 62, 180, 1.4, 1.0, 'stone', step=1.3)
     for kind, q in (('boulder', (383, 150, -86)), ('boulder_tall', (384, 150, -84)), ('boulder', (389, 150, -86)), ('boulder_group', (386, 150, -86)), ('boulder_group', (386, 149, -90)), ('boulder_group', (383, 148, -97))):
         kit.boulder(kind, q, 1)
