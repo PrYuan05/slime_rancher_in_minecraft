@@ -31,13 +31,18 @@ import org.joml.Vector3f;
  * whose tops run towards the ring, a golden haze before and behind the ring, and small stars round it. The still stone and bronze are block models.
  */
 public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<LabyrinthStabilizingGateBlockEntity, LabyrinthStabilizingGateRenderer.RenderState> {
-    /** What turns, a quarter of its size, its middle at 8 8 8 px (docs/art_spec_v7/labyrinth/build_stabilizing_gate.py). */
-    private static final String RING = "labyrinth_stabilizing_gate_ring", GOLD = "labyrinth_stabilizing_gate_gold", ROLLER = "labyrinth_stabilizing_gate_roller";
-    private static final Identifier RINGS = PixelBoxes.blockTexture(RING), ROLLERS = PixelBoxes.blockTexture(ROLLER),
-            HAZE = McSlimeMod.id("textures/effect/labyrinth_stabilizing_gate_light.png"), STAR = McSlimeMod.id("textures/effect/labyrinth_stabilizing_gate_star.png");
+    /** What turns, a quarter of its size, its middle at 8 8 8 px (docs/art_spec_v7/labyrinth/build_stabilizing_gate.py). Either gate has parts of its own. */
+    private record Turning(String ring, String gold, String roller, Identifier rings, Identifier rollers) {
+        private static Turning of(String gate) {
+            return new Turning(gate + "_ring", gate + "_gold", gate + "_roller", PixelBoxes.blockTexture(gate + "_ring"), PixelBoxes.blockTexture(gate + "_roller"));
+        }
+    }
+
+    private static final Turning LARGE = Turning.of("labyrinth_stabilizing_gate"), SMALL = Turning.of("labyrinth_stabilizing_gate_small");
+    private static final Identifier HAZE = McSlimeMod.id("textures/effect/labyrinth_stabilizing_gate_light.png"), STAR = McSlimeMod.id("textures/effect/labyrinth_stabilizing_gate_star.png");
     /** Blocks a px of those parts. */
     private static final float SIZE = 4.0F / 16.0F;
-    /** In blocks: the ring's middle over the floor, a roller's axle under it and before the ring; the haze before the ring, and half its width. */
+    /** In blocks, at the large gate: the ring's middle over the floor, a roller's axle under it and before the ring; the haze before the ring, and half its width. */
     private static final float MIDDLE = 46.5F / 16.0F, AXLE = -3.0F / 16.0F, BEFORE = 18.0F / 16.0F, HAZE_BEFORE = 11.7F / 16.0F, HAZE_WIDE = 4.0F;
     /** After so many ticks all is again as it was. In this time the ring turns ten times and the haze three, a degree and 0.3 a tick; every star comes 75 times. */
     static final int ROUND = 3600;
@@ -50,6 +55,8 @@ public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<Lab
 
     public static class RenderState extends BlockEntityRenderState {
         public Direction facing = Direction.SOUTH;
+        /** How large the gate is against the large one. */
+        public float scale = 1;
         public float time;
         /** The light at the ring, the front roller and the back one. */
         public final int[] light = new int[3];
@@ -62,7 +69,8 @@ public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<Lab
 
     @Override
     public AABB getRenderBoundingBox(LabyrinthStabilizingGateBlockEntity be) {
-        return new AABB(be.getBlockPos()).inflate(4, 0, 4).expandTowards(0, 5.5, 0);
+        float scale = LabyrinthStabilizingGateBlock.size(be.getBlockState()).scale;
+        return new AABB(be.getBlockPos()).inflate(4 * scale, 0, 4 * scale).expandTowards(0, 5.5 * scale, 0);
     }
 
     @Override
@@ -76,23 +84,25 @@ public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<Lab
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         if (be.getLevel() == null) return;
         state.facing = be.getBlockState().getValue(LabyrinthStabilizingGateBlock.FACING);
+        state.scale = LabyrinthStabilizingGateBlock.size(be.getBlockState()).scale;
         state.time = be.getLevel().getGameTime() % ROUND + partialTick;
         BlockPos middle = be.getBlockPos();
-        state.light[0] = LightCoordsUtil.getLightCoords(be.getLevel(), middle.above(4));
+        state.light[0] = LightCoordsUtil.getLightCoords(be.getLevel(), middle.above(Math.round(4 * state.scale)));
         state.light[1] = LightCoordsUtil.getLightCoords(be.getLevel(), middle.above().relative(state.facing));
         state.light[2] = LightCoordsUtil.getLightCoords(be.getLevel(), middle.above().relative(state.facing, -1));
     }
 
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        PartModel ring = PartModel.get(RING), gold = PartModel.get(GOLD), roller = PartModel.get(ROLLER);
+        Turning turning = s.scale < 1 ? SMALL : LARGE;
+        PartModel ring = PartModel.get(turning.ring), gold = PartModel.get(turning.gold), roller = PartModel.get(turning.roller);
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
         poseStack.rotateDegrees(Axis.YP, -s.facing.toYRot());                                       // its front is at +z
         poseStack.pushPose();
-        poseStack.translate(0, MIDDLE, 0);
+        poseStack.translate(0, MIDDLE * s.scale, 0);
         poseStack.rotateDegrees(Axis.ZP, s.time);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(RINGS), (pose, vc) -> {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(turning.rings), (pose, vc) -> {
             turned(ring, pose, vc, false, s.time, 0.84F, 1.0F, s.light[0]);
             turned(gold, pose, vc, false, s.time, 1.0F, 1.0F, LightCoordsUtil.FULL_BRIGHT);
         });
@@ -101,16 +111,16 @@ public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<Lab
             float turn = side > 0 ? -s.time : 180 + s.time;
             int light = s.light[side > 0 ? 1 : 2];
             poseStack.pushPose();
-            poseStack.translate(0, AXLE, side * BEFORE);
+            poseStack.translate(0, AXLE * s.scale, side * BEFORE * s.scale);
             poseStack.rotateDegrees(Axis.XP, turn);
-            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(ROLLERS), (pose, vc) -> turned(roller, pose, vc, true, turn, 0.72F, 1.0F, light));
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(turning.rollers), (pose, vc) -> turned(roller, pose, vc, true, turn, 0.72F, 1.0F, light));
             poseStack.popPose();
         }
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(HAZE), (pose, vc) -> {
-            for (int side = -1; side <= 1; side += 2) haze(pose, vc, side * HAZE_BEFORE, (side > 0 ? 0 : 77) - 0.3F * s.time);
+            for (int side = -1; side <= 1; side += 2) haze(pose, vc, s.scale, side * HAZE_BEFORE * s.scale, (side > 0 ? 0 : 77) - 0.3F * s.time);
         });
         poseStack.popPose();
-        Vector3f middle = new Vector3f(0.5F, MIDDLE, 0.5F), out = camera.pos.subtract(Vec3.atLowerCornerOf(s.blockPos)).toVector3f().sub(middle);
+        Vector3f middle = new Vector3f(0.5F, MIDDLE * s.scale, 0.5F), out = camera.pos.subtract(Vec3.atLowerCornerOf(s.blockPos)).toVector3f().sub(middle);
         if (out.length() < STARS_SEEN) {
             Vector3f right = camera.orientation.transform(new Vector3f(1, 0, 0)), up = camera.orientation.transform(new Vector3f(0, 1, 0));
             collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(STAR), (pose, vc) -> {
@@ -135,11 +145,11 @@ public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<Lab
     }
 
     /** The golden haze: a pane {@code z} before the ring's middle, turned by {@code degrees}. */
-    private static void haze(PoseStack.Pose pose, VertexConsumer vc, float z, float degrees) {
+    private static void haze(PoseStack.Pose pose, VertexConsumer vc, float scale, float z, float degrees) {
         float sin = Mth.sin(degrees * Mth.DEG_TO_RAD), cos = Mth.cos(degrees * Mth.DEG_TO_RAD);
         for (int i = 0; i < 4; i++) {
-            float x = i > 1 ? HAZE_WIDE : -HAZE_WIDE, y = i == 0 || i == 3 ? HAZE_WIDE : -HAZE_WIDE;
-            shining(pose, vc, x * cos - y * sin, MIDDLE + x * sin + y * cos, z, i > 1 ? 1 : 0, y > 0 ? 0 : 1, 255);
+            float wide = HAZE_WIDE * scale, x = i > 1 ? wide : -wide, y = i == 0 || i == 3 ? wide : -wide;
+            shining(pose, vc, x * cos - y * sin, MIDDLE * scale + x * sin + y * cos, z, i > 1 ? 1 : 0, y > 0 ? 0 : 1, 255);
         }
     }
 
@@ -150,8 +160,8 @@ public class LabyrinthStabilizingGateRenderer implements BlockEntityRenderer<Lab
         float t = (age - life * EVERY) / SHINES;
         if (t > 1) return;
         int seed = (int) s.blockPos.asLong() * 31 + life % (ROUND / EVERY) * 97 + (k + 1) * 7919;
-        float turn = random(seed) * Mth.TWO_PI, far = random(seed + 1), before = -1.4F + 3.3F * random(seed + 2);
-        far = far < 0.4F ? 1.0F + 2.0F * far : 1.8F + 2.5F * (far - 0.4F);
+        float turn = random(seed) * Mth.TWO_PI, far = random(seed + 1), before = s.scale * (-1.4F + 3.3F * random(seed + 2));
+        far = s.scale * (far < 0.4F ? 1.0F + 2.0F * far : 1.8F + 2.5F * (far - 0.4F));
         Direction front = s.facing, side = front.getCounterClockWise();
         float x = far * Mth.sin(turn), y = far * Mth.cos(turn) + 0.25F * t;
         Vector3f at = new Vector3f(middle).add(side.getStepX() * x + front.getStepX() * before, y, side.getStepZ() * x + front.getStepZ() * before)

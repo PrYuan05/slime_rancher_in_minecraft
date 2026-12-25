@@ -35,7 +35,7 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 | Starlight | Angler（`link:ss_angler_cave`） | C | 洞內間歇泉（上方封頂） | 間歇泉噴上高處岩棚 |
 | Starlight | Hunter（`link:ss_hunter_cave`） | C | 洞穴後方的捷徑隧道 | 隧道通往洞外 |
 | Starlight | Flutter（`link:ss_flutter_rift`） | A | 裂縫前 | 光束機關，同 Boom → Waterworks |
-| Powderfall | Saber（`link:pb_saber_return`） | B | 開闊處，坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 C） |
+| Powderfall | Saber（`link:pb_saber_return`） | B | 溫泉西邊的懸崖高台上（`pb_saber_spring`），坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 C） |
 
 另外兩隻在灰色迷宮（其他 session 的維度，這裡只記錄）：Twin、Sloomber 是 B 型（Sloomber 回出生高原）。
 
@@ -47,10 +47,10 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 | 2 | A | `overworld_to_starlight`（Cotton 山腳遺跡台） | `starlight_from_overworld`（`ss_starlight_arrival`，Starlight 的岩台遺跡） | `switch:rf_starlight_portal` | 按 Cotton 洞底的開關 |
 | 3 | A | `labyrinth_lava_overworld`（Boom 大廳的斷拱前） | `labyrinth_lava_dim` | `gate:ev_labyrinth_beam` | 光束打進接收器 |
 | 4 | A | `labyrinth_water_overworld`（Flutter 裂縫後） | `labyrinth_water_dim` | `gate:ss_labyrinth_beam` | 光束打進接收器 |
-| 5 | 雕像 | `ember_to_powderfall`（寶庫） | `powderfall_to_ember`（Saber 區） | `gate:ev_waterfall_vault` | 寶庫三座雕像都餵過（例外：Powderfall 的回程與雕像同一個旗標） |
+| 5 | 雕像 | `ember_to_powderfall`（寶庫） | `powderfall_to_ember`（山頂的抵達冰洞，`pb_saber_return`） | `gate:ev_waterfall_vault` | 寶庫三座雕像都餵過（例外：Powderfall 的回程與雕像同一個旗標） |
 | 6 | B | `shortcut_ember_tabby`（Tabby 岩台） | `niche_ember`（高原壁龕 A） | `link:ev_tabby_return` | 打爆 Tabby |
 | 7 | B | `shortcut_starlight`（Gordo 洞群） | `niche_starlight`（高原壁龕 B） | `link:ss_ringtail_return` | 打爆 Ringtail |
-| 8 | B | `shortcut_saber`（Powderfall） | `niche_saber`（高原壁龕 C） | `link:pb_saber_return` | 打爆 Saber |
+| 8 | B | `shortcut_saber`（溫泉西邊的懸崖高台，`pb_saber_spring`） | `niche_saber`（高原壁龕 C） | `link:pb_saber_return` | 打爆 Saber |
 
 - Ember 的抵達點從 Rock 洞搬出來，放在 Ember 盆地的天然岩台上（`ev_ember_arrival`，區塊約 (-52, -30)）；Starlight 的抵達點同樣（`ss_starlight_arrival`，區塊約 (52, 50)）。
 - 每個 `Pad` 的 fallback 座標都更新到新位置；`findPad` 會在 fallback 附近 3 個區塊內找實際的傳送門，並優先停在 3 × 3 的中間那格。

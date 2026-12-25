@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 5,
+    "chunk_z": -88,
+    "locate_y": 62
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_pb_map_node",
+      "weight": 1
+    }
+  ]
+}

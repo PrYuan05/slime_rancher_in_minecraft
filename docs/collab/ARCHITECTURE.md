@@ -115,8 +115,10 @@
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
   | 開關房井底的青銅門（同樣的洞；石拱框和門檻，門板沉進地裡） | `LabyrinthBronzeDoorBlock` | `build_bronze_door.py` |
+  | 會升降的傳送門開關：主世界 `portal_switch`（白石立方體）、迷宮 `labyrinth_portal_switch`（SR2 的球） | `PortalSwitchBlock` | `build_rising_switch.py` |
   | 寶石門（圓石盤，5×5 和 3×3）、塔 D 的寶石圓門和它的三顆指示寶石 | `PlortDoorBlock`、`LabyrinthTowerGemDoorBlock`、`LabyrinthTowerGemBlock` | `build_gem_doors.py` |
   | 核心長路大水晶的岩面 `labyrinth_crystal_rock_1`～`_6`（從底到尖一階一階變亮，六張共用一份花紋） | 一般方塊，4×4 格一張圖 | `paint_crystal_rock.py` |
+  | 溫室後段冰廳的藍冰 `labyrinth_glacier_ice`（牆和冰洞，六面同一張圖；不滑、不透明、不發光）和同花紋的深色版 `labyrinth_deep_glacier_ice`（最後兩棟的外牆和洞頂） | 一般方塊，8×8 格一張圖 | `paint_glacier_ice.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
@@ -140,6 +142,9 @@
     - 會往下沉的圓台用 `RisingRoute.Sink`（夢境步道 `DREAM_PATHWAY` 127 → 118、燈塔大門 `DREAM_LIGHTHOUSE_GATE` 156 → 150、大門光源柱 `DREAM_GATE` 147 → 138、中央塔彎橋 `DREAM_CENTRAL_TOWER` 169 → 162），程式在 `Sinking`。結構檔是還沒解開的樣子，前兩座由 `scripts/sr2/sinking_platforms.py` 從整棟裡切出來，後兩座是天空區組的 `*_lift_raised`（`scripts/sr2/dream_lifts_70.py`）；解開後整座往下移，低於 `low` 的縮進地裡（彎橋是懸空的，`low` 給降完的最低點，整塊都看得到）。柱子上的光源跟著降，光束每降一格重算一次；光源由地圖照機關檔放在高處。旗標不管從哪裡亮（按鈕、受光球的 `GateId`）都會動；區塊沒載入或中途關伺服器，載入後直接換成降好的樣子。圓台上的小噴泉由路線自己放，降到定位前是睡著的（`LabyrinthGeyserBlockEntity.asleep`），**地圖不要再放一座**。測試是 `SinkingGameTests`，拍照是 `sinking_platform`。
     - 水工廠主塔的四扇水閘用 `RisingRoute.Gate`（`WATERWORKS_TOWER`）。路線載入時把下片 `LabyrinthTowerGateBlock` 放進建築開著的四分之一圓，按鈕按了就沉進地板、整個消失；玻璃和大弧是建築的，不動。擋人的是空格裡的屏障，跟著門片一排排拿掉。零件由 `docs/art_spec_v7/labyrinth/gen_tower_gate.py` 產生，弧線的圓心和半徑跟著 `ww_tower_70.py` 的 `face_lines`、`gate_middle`，那邊改了這邊要一起改。出口平台用 `RisingRoute.Slide`：建築檔是伸出後的樣子（`sr2_bld/ww_tower_platform`，跟主塔的建築一起來），一格一格從牆面出來，前面的人會被往外推；16 號圓門是一般的 `Door`。測試是 `TowerGateGameTests` 和 `SinkingGameTests.outOfTheWall`，拍照是 `tower_gates`（要有 `sr2_bld/ww_tower`）。
   - 不能挖的地方：`mechanic/KeptPlaces`。用範圍判斷，挖、放方塊、水桶、睡蓮、斧頭剝皮、真空槍吸、爆炸、活塞、終界使者都擋，創造模式除外；模組自己改方塊（門、升起的步道）不受影響。長路的範圍是 `CORE_ROAD`，放進地圖時在 `ON_THE_MAP` 填 `moved(CORE_ROAD, 位移)`。
+- 傳送門開關佔 1×1、高 2 格（上面那格是 `PortalSwitchTopBlock`），石台寬 3 格。`lift` 有 `up`（預設，舊存檔和舊擺法都是它）、`rising`、`sinking`、`down`（藏在蓋子下面，按不到、不擋路）。
+  - 要先藏著，就在結構裡放 `lift=down`。升起的方法有三種：`PortalSwitchBlock.rise(level, pos)`、紅石訊號、方塊實體的 `RiseOn`（進度旗標，例如 `link:rf_cotton_portal`，解鎖後 2 秒內升起）。
+  - 迷宮的按下後亮 1 秒就沉下去，不再升起；主世界的按下後一直站著。時間都在 `PortalSwitchBlockEntity`；移動中的部分由 `PortalSwitchRenderer` 畫。拍照場地是 `PortalSwitchStage`（`MCSLIME_CAPTURE_STAGE=portal_switch`）。
 - 寶石門先右轉 90° 再沉進地面，總長 4.3 秒，時間都在 `GemDoorMove`。石盤頂面沉過哪一排、哪一排才放行；圓洞的門框留著，四個角是實心的。門框的顏色跟旁邊的岩石走（`DoorRockTint.frame`）。
   - 舊版本已經打開的門沒有門框，整個門口照舊是空的（nbt 沒有 `Hole`）。1×1 的舊門和星光海岸的銅柵門不轉，直接沉。
 - 塔 D 的寶石圓門跟圓門一樣佔 5×5×2、`part` 編號相同，但按鈕和紅石開不了。part 22 那格記 `GateId`；三座雕像的 `PartId` 是 `twin`、`sloomber`、`shadow`，餵了哪座就亮哪顆寶石，三座都餵過門才開。寶石的位置用 `LabyrinthTowerGemBlock.Kind.at(門的中心, facing)` 算。
@@ -223,6 +228,7 @@
   - 迷宮穩定門（`labyrinth_stabilizing_gate`）：走得過去的大穩定門，圓環和前後兩個滾筒會一直轉。穿過圓環的玩家和掉落物都會做 `PrismaStabilizing.stabilize`。鎖寶藏室的薄膜是另一個方塊（`stabilizing_gate`），沒有改。
     - 一座 98 格：寬 9、前後 5、高 6，地板要平。蓋建築時用 `LabyrinthStabilizingGateBlock.cells(中間那格, 正面朝向)` 拿到每一格的狀態；中間那格是最底層的正中央，會轉的東西都由它的方塊實體畫。
     - 樣子由 `docs/art_spec_v7/labyrinth/build_stabilizing_gate.py` 產生（`--check` 只檢查）。格子表 `WIDE` 在產生器和方塊裡各有一份，要一起改；`LabyrinthStabilizingGateTest` 會核對。
+    - 小號（`labyrinth_stabilizing_gate_small`，`LabyrinthStabilizingGateBlock.Small`）：同一座機器做成 0.698 倍，給天花板只有 4 格高的地方。54 格：寬 7、前後 5、高 4，放法一樣（`cells(中間那格, 正面朝向)`）。兩個大小不同的數字都在 `LabyrinthStabilizingGateBlock.Size`，產生器一次產生兩個大小，貼圖各畫各的（都是 16 texel／格）。拍照：`MCSLIME_CAPTURE_STAGE=stabilizing_gate_small`。
   - 整個都會發亮的物品：物品檔用 `"type": "mcslime:evenly_lit"`（`EvenlyLitItemModel`，每一面一樣亮，不多畫），模型的每個方塊加 `"light_emission": 15`（晚上也亮），兩個都要。活的不穩定母雞是 `SRChickenRenderer.GlowingHenModel`。
 - `LabyrinthSlimeSpawner`：從 `McSlimeEvents` 的 level tick 呼叫。夜晚看主島時鐘。不穩定史萊姆帶 `mcslime.unstable` 標籤。
 - `AnchorPointSource`：用 L1 的 `spawnAnchorsNear()` 當生成點。

@@ -5,25 +5,20 @@ outer edge is left out: from there one falls off the building anyway.
 Run: python -I scripts/sr2/check_pits.py <name or .nbt> ...      exit code 1 when there is one
 """
 import sys, os, collections
+import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_building
 
-SOFT = ('vine', 'tuft', 'short_grass', 'lantern', 'chain', 'pendant', 'wall_gear', 'carpet', 'ivy')
+SOFT = ('vine', 'tuft', 'short_grass', 'lantern', 'chain', 'pendant', 'wall_gear', 'carpet', 'ivy', 'petals')
 FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
-def flood(p, following):
-    seen, todo = {p}, [p]
-    while todo:
-        for r in following(todo.pop()):
-            if r not in seen:
-                seen.add(r)
-                todo.append(r)
-    return seen
-
-
-def pits(blocks):
-    solid = {p for p, v in blocks.items() if ':water' not in v and not any(w in v for w in SOFT)}
+def pits(blocks, whole=False):
+    """[(cells, the first, a place one falls in from, cells in water)]; with `whole` [every cell of the pit]"""
+    hard = {v for v in set(blocks.values()) if ':water' not in v and not any(w in v for w in SOFT)}
+    solid = {p for p, v in blocks.items() if v in hard}
     low = min(p[1] for p in blocks)
     stand = {(x, y + 1, z) for x, y, z in solid if (x, y + 1, z) not in solid and (x, y + 2, z) not in solid}
     steps, back, edge = {}, collections.defaultdict(list), set()
@@ -41,11 +36,11 @@ def pits(blocks):
                     to.append((u, h, w))
         for q in to:
             back[q].append((x, y, z))
-    group = {}
-    for p in stand:
-        if p not in group:
-            for r in flood(p, steps.__getitem__) & flood(p, lambda q: back[q]):
-                group[r] = p
+    cells = sorted(stand)                                                    # places one can walk between both ways are one group
+    at = {p: i for i, p in enumerate(cells)}
+    pairs = np.array([(at[p], at[q]) for p in cells for q in steps[p]], int).reshape(-1, 2)
+    _, label = connected_components(csr_matrix((np.ones(len(pairs), bool), pairs.T), (len(cells),) * 2), connection='strong')
+    group = {p: int(g) for p, g in zip(cells, label)}
     members = collections.defaultdict(list)
     for p, g in group.items():
         members[g].append(p)
@@ -53,7 +48,7 @@ def pits(blocks):
     for g, cells in members.items():
         come = [p for q in cells for p in back[q] if group[p] != g and len(members[group[p]]) > 100]
         if come and len(cells) <= 100 and not edge & set(cells) and all(group[r] == g for p in cells for r in steps[p]):
-            out.append((len(cells), min(cells), come[0], sum(':water' in blocks.get(p, '') for p in cells)))
+            out.append(sorted(cells) if whole else (len(cells), min(cells), come[0], sum(':water' in blocks.get(p, '') for p in cells)))
     return sorted(out, reverse=True)
 
 

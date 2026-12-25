@@ -281,6 +281,7 @@
     "mcslime:labyrinth_copper_pendant_flower",
     "mcslime:labyrinth_copper_pendant_loop",
     "mcslime:labyrinth_stabilizing_gate",
+    "mcslime:labyrinth_stabilizing_gate_small",
     "mcslime:labyrinth_floor_button",
     "mcslime:labyrinth_big_bell",
     "mcslime:labyrinth_big_bell_part",
@@ -301,6 +302,8 @@
     "mcslime:labyrinth_crystal_rock_4",
     "mcslime:labyrinth_crystal_rock_5",
     "mcslime:labyrinth_crystal_rock_6",
+    "mcslime:labyrinth_glacier_ice",
+    "mcslime:labyrinth_deep_glacier_ice",
     "mcslime:labyrinth_waterworks_lining",
     "mcslime:plort_statue_part"
   ]

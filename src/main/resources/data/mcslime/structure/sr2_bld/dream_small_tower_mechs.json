@@ -1,0 +1,118 @@
+{
+ "building": "dream_small_tower",
+ "origin_mod_y100": [
+  -178,
+  100,
+  -137
+ ],
+ "size": [
+  28,
+  86,
+  44
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland/cellSkyBridges_SmallTowerA",
+ "build_note": "scripts/sr2/dream_small_tower_70.py。圓塔中心格 (-166, -111)。照 SR2 要用飛行背包上去：草台 143 → 白石台 145 → 山頂 155 → 陽台 163 → 塔頂 171，每段不超過 12 格（JetpackBoosterItem.BASE_CLIMB）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。先放 dream_main_court，再放這一棟。",
+ "joints": {
+  "東北": "主庭院的山坡（腳高約 142）接草台 143。",
+  "西": "開關小屋（第 6 棟）在 9 格外，用飛的。"
+ },
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（寶石收集器）",
+   "sr2_node": "objLabyShadowPlortCollector / ShadowPlortDial",
+   "sr2_centre_mod": [
+    -166.0,
+    158.1,
+    -112.8
+   ],
+   "facing": "south",
+   "block": "mcslime:shadow_plort_collector[claimed=false,facing=south,fill=0,small=true]",
+   "links_to": "待查（和塔 C 的收集器一樣）",
+   "struct": [
+    12,
+    58,
+    24
+   ],
+   "mod": [
+    -166,
+    158,
+    -113
+   ]
+  },
+  {
+   "kind": "labyrinth_stabilizing_gate（穩定門）",
+   "sr2_node": "Constructs/StabilizingGate",
+   "sr2_centre_mod": [
+    -165.8,
+    172.3,
+    -110.3
+   ],
+   "facing": "west",
+   "block": "mcslime:labyrinth_stabilizing_gate[facing=west]",
+   "place_note": "9 寬（沿 z）、5 深、6 高，整塊放（LabyrinthStabilizingGateBlock.CELLS）。地方已經留空。",
+   "struct": [
+    12,
+    71,
+    26
+   ],
+   "mod": [
+    -166,
+    171,
+    -111
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [
+   [
+    -170.7,
+    157.0,
+    -107.4
+   ],
+   [
+    -166.2,
+    163.7,
+    -99.9
+   ],
+   [
+    -166.2,
+    163.8,
+    -99.9
+   ],
+   [
+    -165.4,
+    171.4,
+    -117.9
+   ],
+   [
+    -165.4,
+    171.5,
+    -117.9
+   ]
+  ],
+  "史萊姆生成點": [],
+  "穩定場 StabilizingFieldSpawner（球，直徑 2.8）": [
+   [
+    -166.2,
+    160.3,
+    -109.7
+   ],
+   [
+    -164.0,
+    147.1,
+    -122.7
+   ],
+   [
+    -156.8,
+    157.2,
+    -103.9
+   ]
+  ]
+ },
+ "decor": {
+  "先用代替品的": "池子用原版的水（SR2 是深色的水）；天花板的四瓣燈沒放"
+ }
+}
