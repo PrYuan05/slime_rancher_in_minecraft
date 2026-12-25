@@ -124,7 +124,7 @@ public final class LabyrinthSkyAndFogRenderer {
      * blue-lavender by the rim, where the sky dome's own floor carries on. Pillars and walkways stand in front of it
      * (depth-tested); the puff layers draw over it. From inside the clouds the cloud-dive mist takes over.
      */
-    private static void renderSkyCloudFloor(SubmitNodeCollector collector, PoseStack poseStack, double cx, double cy, double cz, float share) {
+    static void renderSkyCloudFloor(SubmitNodeCollector collector, PoseStack poseStack, double cx, double cy, double cz, float share) {
         float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y;
         float dy = (float) (y - cy);
         if (dy > -0.5F) return;   // at or under the cloud tops
@@ -132,7 +132,7 @@ public final class LabyrinthSkyAndFogRenderer {
         if (alpha <= 0.005F) return;
         float step = (FLOOR_RADIUS * 2.0F) / FLOOR_GRID;
         float x0 = (float) cx - FLOOR_RADIUS, z0 = (float) cz - FLOOR_RADIUS;
-        submitAfterTerrain(collector, -1, poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
+        submitAfterTerrain(collector, FLOOR, poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
             for (int gx = 0; gx < FLOOR_GRID; gx++) {
                 for (int gz = 0; gz < FLOOR_GRID; gz++) {
                     float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
@@ -155,14 +155,17 @@ public final class LabyrinthSkyAndFogRenderer {
         vc.addVertex(pose, x, y, z).setColor(c[0], c[1], c[2], alpha * edge * LabyrinthSkyLighting.cloudFloorAlpha(dist));
     }
 
+    /** The orders of what {@link #submitAfterTerrain} queues: the cloud sea, then the radiant beams over it. Particles are at 0, after them. */
+    static final int FLOOR = -4, SLICES = -3, BEAMS = -2, BEAM_SPOTS = -1;
+
     /**
      * Queues custom geometry in vanilla's after-translucent-terrain phase (where particles draw), not the translucent
      * custom-geometry phase before it: the cloud blocks are translucent terrain, so anything drawn before them over
      * the sea is painted over. With improved transparency (OIT) every phase is the same, so the plain submit is kept.
-     * The lower order draws first. The floor and the puffs may not share one: within an order the game takes the render
-     * types as its hash map holds them, differently each time it starts. Particles are at 0, after the puffs.
+     * The lower order draws first. No two of these may share one: within an order the game takes the render types as its
+     * hash map holds them, differently each time it starts.
      */
-    private static void submitAfterTerrain(SubmitNodeCollector collector, int order, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
+    static void submitAfterTerrain(SubmitNodeCollector collector, int order, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
                                            SubmitNodeCollector.CustomGeometryRenderer renderer) {
         if (collector instanceof net.minecraft.client.renderer.SubmitNodeStorage storage) {
             storage.order(order).afterTerrain.submit(new net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit(poseStack.last().copy(), type, renderer));
@@ -178,7 +181,7 @@ public final class LabyrinthSkyAndFogRenderer {
      * toward the arches). One submit, so the sheets are depth-sorted together. Only over the cloud blocks' mounds
      * ({@link LabyrinthCloudTops}), so the sheets cover just the window around the camera that it maps.
      */
-    private static void renderSkyCloudStack(SubmitNodeCollector collector, PoseStack poseStack, double cx, double cy, double cz,
+    static void renderSkyCloudStack(SubmitNodeCollector collector, PoseStack poseStack, double cx, double cy, double cz,
                                             float radius, float tileSize, float share, float uScroll, float vScroll, float blend) {
         float[] tint = cloudTint(uScroll, blend);
         float[] haze = LabyrinthSkyLighting.cloudHazeRgb(cy);
@@ -187,7 +190,7 @@ public final class LabyrinthSkyAndFogRenderer {
         float step = (radius * 2.0F) / grid;
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
-        submitAfterTerrain(collector, 0, poseStack, LabyrinthSkyDome.cloudSliceType(TEX_CLOUD_SEA), (pose, vc) -> {
+        submitAfterTerrain(collector, SLICES, poseStack, LabyrinthSkyDome.cloudSliceType(TEX_CLOUD_SEA), (pose, vc) -> {
             for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
                 float h = LabyrinthCloudLight.sliceH(i);
                 float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(i);

@@ -3,17 +3,44 @@ package com.pryuan.mcslime.client.dimension;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.client.render.RainbowFlames;
+import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
+import com.pryuan.mcslime.mechanic.disruption.FlameWall;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 /**
  * Draws the radiant beams like SR2's: one straight band that always faces the player, an orange glow with a yellow core
@@ -22,6 +49,10 @@ import java.util.List;
  * <p>
  * One band only, and nothing written to the depth buffer: glow and core used to be separate bands crossing on the same
  * planes, which hid each other pixel by pixel and flickered (user 2026-12-23).
+ * <p>
+ * Without "improved transparency" the game draws what is see-through in steps: custom geometry, the see-through blocks, which do write depth, then
+ * particles. Drawn in the first step, a beam is painted over by a cloud or a window behind it; drawn after the blocks, it is hidden by a window
+ * before it. So a beam is drawn after the blocks, all but the parts that stand behind something see-through ({@link #veiled}): those come first.
  */
 public final class RadiantBeamRenderer {
     /** 16 strips of 16 pixels: 4 along half a linked beam (end to middle), 12 along an open one. See docs/art_spec_v7/beam. */
@@ -44,28 +75,59 @@ public final class RadiantBeamRenderer {
     static final double BESIDE = 0.6D, INSIDE = 0.12D;
     private static final double GLOW_RADIUS = 0.55D, FAR = 256.0D;
 
+    /** What may stand before a beam is looked up again when the eye has moved so many blocks, and after so many ms. */
+    static final double LOOKS_FROM = 1.0D;
+    private static final long LOOKS_AFTER = 250L;
+    /** No farther than this does the view bob from the eye of a walking player. */
+    private static final double BOBS = 0.12D;
+    private static final Vec3 ABOUT = new Vec3(WIDEST, WIDEST, WIDEST);
+    /** The sheets of the labyrinth's cloud sea, which are no blocks: from the lower plain one to the tops of the Sky's puffs. */
+    private static final AABB CLOUDS = new AABB(-3.0E7D, 28.0D, -3.0E7D,
+            3.0E7D, LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(LabyrinthCloudLight.SLICES - 1), 3.0E7D);
+    /** The see-through part of a block by its state, as the models {@link #readFrom} have it: none, all of its cell, or a box in or about it. */
+    private static final Map<BlockState, AABB> SEE_THROUGH = new IdentityHashMap<>();
+    static final AABB NONE = new AABB(0, 0, 0, 0, 0, 0), WHOLE = new AABB(0, 0, 0, 1, 1, 1);
+    private static @Nullable Object readFrom;
+
     private RadiantBeamRenderer() {}
 
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         long now = net.minecraft.util.Util.getMillis();
-        List<RadiantBeamClient.Leg> legs = RadiantBeamClient.legs(Minecraft.getInstance().level, now);
+        Minecraft mc = Minecraft.getInstance();
+        List<RadiantBeamClient.Leg> legs = RadiantBeamClient.legs(mc.level, now);
         if (legs.isEmpty()) return;
 
         Vec3 cam = event.getLevelRenderState().cameraRenderState.pos;
-        PoseStack poseStack = event.getPoseStack();
-        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        boolean inSteps = !mc.gameRenderer.useImprovedTransparency();
+        for (var leg : legs) look(inSteps ? mc.level : null, leg, cam, now);
+        submit(event.getSubmitNodeCollector(), event.getPoseStack(), legs, cam, now, inSteps);
+    }
+
+    static void submit(SubmitNodeCollector collector, PoseStack poseStack, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, boolean inSteps) {
         float flow = (now % 80000L) / 1000.0F * FLOW % TILE;
-        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(TEX_BEAM, true), (pose, vc) -> {
-            for (var leg : legs) band(vc, pose, leg.seg, cam, leg.shown(now), flow);
-        });
-        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(TEX_SPOTS, true), (pose, vc) -> {
-            for (var leg : legs) {
-                fromInside(vc, pose, leg.seg, cam, leg.shown(now));
-                if (leg.seg.end().isWall()) glow(vc, pose, leg.seg, cam, leg.shown(now));
-                else if (leg.seg.end() == End.LINK && leg.ring && now - leg.born < RadiantBeamClient.RING_MS)
-                    ring(vc, pose, leg.seg.tip().subtract(cam), (now - leg.born) / (float) RadiantBeamClient.RING_MS);
-            }
-        });
+        RenderType band = RenderTypes.beaconBeam(TEX_BEAM, true), spots = RenderTypes.beaconBeam(TEX_SPOTS, true);
+        if (inSteps) {
+            LabyrinthSkyAndFogRenderer.submitAfterTerrain(collector, LabyrinthSkyAndFogRenderer.BEAMS, poseStack, band, (pose, vc) -> bands(vc, pose, legs, cam, now, flow, false));
+            LabyrinthSkyAndFogRenderer.submitAfterTerrain(collector, LabyrinthSkyAndFogRenderer.BEAM_SPOTS, poseStack, spots, (pose, vc) -> spots(vc, pose, legs, cam, now, false));
+            if (legs.stream().allMatch(leg -> leg.veils.isEmpty())) return;
+        }
+        collector.submitCustomGeometry(poseStack, band, (pose, vc) -> bands(vc, pose, legs, cam, now, flow, inSteps));
+        collector.submitCustomGeometry(poseStack, spots, (pose, vc) -> spots(vc, pose, legs, cam, now, inSteps));
+    }
+
+    /** The bands of all beams: the parts behind something see-through, or the others. */
+    private static void bands(VertexConsumer vc, PoseStack.Pose pose, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, float flow, boolean veiled) {
+        for (var leg : legs) band(vc, pose, leg.seg, cam, leg.shown(now), flow, veiled ? leg.veiled : rest(leg.veiled));
+    }
+
+    private static void spots(VertexConsumer vc, PoseStack.Pose pose, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, boolean veiled) {
+        for (var leg : legs) {
+            Spots to = new Spots(vc, pose, cam, leg.veils, veiled);
+            fromInside(to, leg.seg, cam, leg.shown(now));
+            if (leg.seg.end().isWall()) glow(to, leg.seg, cam, leg.shown(now));
+            else if (leg.seg.end() == End.LINK && leg.ring && now - leg.born < RadiantBeamClient.RING_MS)
+                ring(to, leg.seg.tip().subtract(cam), (now - leg.born) / (float) RadiantBeamClient.RING_MS);
+        }
     }
 
     /** How wide a beam is, {@code t} of its way along. */
@@ -118,13 +180,13 @@ public final class RadiantBeamRenderer {
         return end == End.LINK ? Math.min(3, (int) (Math.min(t, 1.0D - t) * LINK_PARTS)) : 4 + Math.min(OPEN_PARTS - 1, (int) (t * OPEN_PARTS));
     }
 
-    private static void band(VertexConsumer vc, PoseStack.Pose pose, BeamSegment seg, Vec3 cam, float shown, float flow) {
+    /** Draws these parts of a beam: from, to, from, to. A cut between two of them does not change its shape. */
+    static void band(VertexConsumer vc, PoseStack.Pose pose, BeamSegment seg, Vec3 cam, float shown, float flow, double[] parts) {
         Vec3 from = seg.start().subtract(cam), way = seg.tip().subtract(seg.start());
         double length = way.length();
         if (length < 0.05D || shown <= 0.0F) return;
         Vec3 along = way.scale(1.0D / length);
-        double nearest = net.minecraft.util.Mth.clamp(-from.dot(along), 0.0D, length);
-        if (from.add(along.scale(nearest)).lengthSqr() > FAR * FAR) return;
+        if (isFar(from, along, length)) return;
         // square to the beam and to the look at it: the same all along a straight line
         Vec3 side = along.cross(from.scale(-1.0D));
         double narrow = beside(side.length());   // a flat band covers the screen from close by and has no side from the line itself
@@ -136,20 +198,30 @@ public final class RadiantBeamRenderer {
             double t0 = cuts[i], t1 = cuts[i + 1];
             int strip = strip(seg.end(), (t0 + t1) / 2.0D);
             float u0 = strip / 16.0F + 1.0E-4F, u1 = (strip + 1) / 16.0F - 1.0E-4F;
-            float v0 = (float) ((t0 * length - flow) / TILE), v1 = (float) ((t1 * length - flow) / TILE);
-            float a0 = shown * (t0 <= fade ? 1.0F : (float) ((1.0D - t0) / (1.0D - fade))), a1 = shown * (t1 <= fade ? 1.0F : (float) ((1.0D - t1) / (1.0D - fade)));
-            Vec3 p = from.add(along.scale(t0 * length)), q = from.add(along.scale(t1 * length));
-            Vec3 w0 = side.scale(narrow * width(seg.end(), t0) * open(t0, length) / 2.0D), w1 = side.scale(narrow * width(seg.end(), t1) * open(t1, length) / 2.0D);
-            // counter-clockwise as the camera sees it; the beam's other side can never be seen
-            vertex(vc, pose, p.subtract(w0), u0, v0, a0);
-            vertex(vc, pose, p.add(w0), u1, v0, a0);
-            vertex(vc, pose, q.add(w1), u1, v1, a1);
-            vertex(vc, pose, q.subtract(w1), u0, v1, a1);
+            double half0 = narrow * width(seg.end(), t0) * open(t0, length) / 2.0D, half1 = narrow * width(seg.end(), t1) * open(t1, length) / 2.0D;
+            for (int j = 0; j < parts.length; j += 2) {
+                double s0 = Math.max(t0, parts[j]), s1 = Math.min(t1, parts[j + 1]);
+                if (s0 >= s1) continue;
+                float v0 = (float) ((s0 * length - flow) / TILE), v1 = (float) ((s1 * length - flow) / TILE);
+                float a0 = shown * (s0 <= fade ? 1.0F : (float) ((1.0D - s0) / (1.0D - fade))), a1 = shown * (s1 <= fade ? 1.0F : (float) ((1.0D - s1) / (1.0D - fade)));
+                Vec3 p = from.add(along.scale(s0 * length)), q = from.add(along.scale(s1 * length));
+                Vec3 w0 = side.scale(s0 == t0 ? half0 : Mth.map(s0, t0, t1, half0, half1)), w1 = side.scale(s1 == t1 ? half1 : Mth.map(s1, t0, t1, half0, half1));
+                // counter-clockwise as the camera sees it; the beam's other side can never be seen
+                vertex(vc, pose, p.subtract(w0), u0, v0, a0);
+                vertex(vc, pose, p.add(w0), u1, v0, a0);
+                vertex(vc, pose, q.add(w1), u1, v1, a1);
+                vertex(vc, pose, q.subtract(w1), u0, v1, a1);
+            }
         }
     }
 
+    /** Whether a beam is too far from an eye at the origin to be drawn. */
+    private static boolean isFar(Vec3 from, Vec3 along, double length) {
+        return from.add(along.scale(Mth.clamp(-from.dot(along), 0.0D, length))).lengthSqr() > FAR * FAR;
+    }
+
     /** An eye in the beam, or on the line it runs along: a soft glow a few blocks up and down the beam, where its light comes from. */
-    private static void fromInside(VertexConsumer vc, PoseStack.Pose pose, BeamSegment seg, Vec3 cam, float shown) {
+    private static void fromInside(Spots to, BeamSegment seg, Vec3 cam, float shown) {
         Vec3 from = seg.start().subtract(cam), way = seg.tip().subtract(seg.start());
         double length = way.length();
         if (length < 0.05D) return;
@@ -162,13 +234,13 @@ public final class RadiantBeamRenderer {
             double at = net.minecraft.util.Mth.clamp(eye + s * 6.0D, 0.0D, length), far = at - eye;
             if (at == last || Math.abs(far) < 0.7D) continue;
             last = at;
-            facing(vc, pose, from.add(along.scale(at)), along.scale(-Math.signum(far)), width(seg.end(), at / length), shown * (seg.end() == End.AIR && at / length > fadeFrom(seg.end(), length)
+            facing(to, from.add(along.scale(at)), along.scale(-Math.signum(far)), width(seg.end(), at / length), shown * (seg.end() == End.AIR && at / length > fadeFrom(seg.end(), length)
                     ? (float) ((1.0D - at / length) / (1.0D - fadeFrom(seg.end(), length))) : 1.0F));
         }
     }
 
     /** The glow on the wall a beam ends on, flat against it. */
-    private static void glow(VertexConsumer vc, PoseStack.Pose pose, BeamSegment seg, Vec3 cam, float shown) {
+    private static void glow(Spots to, BeamSegment seg, Vec3 cam, float shown) {
         Vec3 way = seg.tip().subtract(seg.start());
         if (way.lengthSqr() < 0.0025D) return;
         Vec3 out = switch (seg.end()) {
@@ -178,34 +250,233 @@ public final class RadiantBeamRenderer {
         };
         Vec3 mid = seg.tip().subtract(cam).add(out.scale(0.03D));
         if (mid.dot(out) >= 0.0D || mid.lengthSqr() > FAR * FAR) return;   // behind the wall
-        facing(vc, pose, mid, out, GLOW_RADIUS, shown);
+        facing(to, mid, out, GLOW_RADIUS, shown);
     }
 
     /** A round glow at {@code mid} that faces the way of {@code out}. */
-    private static void facing(VertexConsumer vc, PoseStack.Pose pose, Vec3 mid, Vec3 out, double radius, float alpha) {
+    private static void facing(Spots to, Vec3 mid, Vec3 out, double radius, float alpha) {
         Vec3 right = (Math.abs(out.y) > 0.9D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(out).normalize().scale(radius);
-        spot(vc, pose, mid, right, out.cross(right).normalize().scale(radius), 0.5F, alpha);
+        to.spot(mid, right, out.cross(right).normalize().scale(radius), 0.5F, alpha);
     }
 
     /** The ring that opens where a beam takes hold of a device, facing the player. */
-    private static void ring(VertexConsumer vc, PoseStack.Pose pose, Vec3 at, float t) {
+    private static void ring(Spots to, Vec3 at, float t) {
         double far = at.length();
         if (far < 0.7D || far > FAR) return;
         Vec3 out = at.scale(-1.0D / far);
         Vec3 right = (Math.abs(out.y) > 0.99D ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(out).normalize();
         double r = 0.5D + 1.3D * t;
-        spot(vc, pose, at.add(out.scale(0.6D)), right.scale(r), out.cross(right).scale(r), 0.0F, (1.0F - t) * 0.9F);
+        to.spot(at.add(out.scale(0.6D)), right.scale(r), out.cross(right).scale(r), 0.0F, (1.0F - t) * 0.9F);
     }
 
-    private static void spot(VertexConsumer vc, PoseStack.Pose pose, Vec3 mid, Vec3 right, Vec3 up, float u, float alpha) {
-        vertex(vc, pose, mid.subtract(right).add(up), u, 0.0F, alpha);
-        vertex(vc, pose, mid.subtract(right).subtract(up), u, 1.0F, alpha);
-        vertex(vc, pose, mid.add(right).subtract(up), u + 0.5F, 1.0F, alpha);
-        vertex(vc, pose, mid.add(right).add(up), u + 0.5F, 0.0F, alpha);
+    /** Takes the spots of one beam: those behind something see-through, or the others. */
+    private record Spots(VertexConsumer vc, PoseStack.Pose pose, Vec3 cam, List<AABB> veils, boolean veiled) {
+        void spot(Vec3 mid, Vec3 right, Vec3 up, float u, float alpha) {
+            Vec3 from = cam.add(mid).subtract(right);
+            if (veils.stream().anyMatch(veil -> behind(cam, BOBS, from, right.scale(2.0D), up, veil) != null) != veiled) return;
+            vertex(vc, pose, mid.subtract(right).add(up), u, 0.0F, alpha);
+            vertex(vc, pose, mid.subtract(right).subtract(up), u, 1.0F, alpha);
+            vertex(vc, pose, mid.add(right).subtract(up), u + 0.5F, 1.0F, alpha);
+            vertex(vc, pose, mid.add(right).add(up), u + 0.5F, 0.0F, alpha);
+        }
     }
 
     private static void vertex(VertexConsumer vc, PoseStack.Pose pose, Vec3 p, float u, float v, float alpha) {
         vc.addVertex(pose, (float) p.x, (float) p.y, (float) p.z).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+    }
+
+    /** Finds the parts of a beam that stand behind something see-through; none without a level. The blocks are only gone through now and then. */
+    private static void look(@Nullable ClientLevel level, RadiantBeamClient.Leg leg, Vec3 eye, long now) {
+        Vec3 start = leg.seg.start(), way = leg.seg.tip().subtract(start), from = start.subtract(eye);
+        double length = way.length();
+        if (level == null || length < 0.05D || isFar(from, way.scale(1.0D / length), length)) {
+            leg.veils = List.of();
+            leg.lookedFrom = null;
+        } else if (leg.lookedFrom == null || leg.lookedFrom.distanceToSqr(eye) > LOOKS_FROM * LOOKS_FROM || now - leg.lookedAt > LOOKS_AFTER) {
+            leg.veils = veils(level, eye, start, way);
+            leg.lookedFrom = eye;
+            leg.lookedAt = now;
+        }
+        leg.veiled = veiled(eye, start, way, way.cross(from).normalize().scale(WIDEST / 2.0D), leg.veils);
+    }
+
+    /** What is see-through and may stand before a beam, as long as the eye stays within {@link #LOOKS_FROM} of this one. */
+    private static List<AABB> veils(ClientLevel level, Vec3 eye, Vec3 start, Vec3 way) {
+        ModelManager models = Minecraft.getInstance().getModelManager();
+        if (readFrom != models.getBlockStateModelSet()) {   // new ones since the resources were loaded again
+            SEE_THROUGH.clear();
+            readFrom = models.getBlockStateModelSet();
+        }
+        List<AABB> veils = new ArrayList<>();
+        if (LabyrinthDimension.isLabyrinth(level)) add(veils, eye, start, way, CLOUDS);
+        for (FlameWall wall : RainbowFlames.burning()) {
+            add(veils, eye, start, way, IntStream.rangeClosed(-4, 4).mapToObj(i -> new AABB(wall.at(wall.width() * i / 8, 0, 0), wall.at(wall.width() * i / 8, 0, wall.height())))
+                    .reduce(AABB::minmax).orElseThrow().inflate(0.5D));
+        }
+        addBlocks(veils, eye, start, way, (x, y, z) -> {
+            LevelChunk chunk = y < level.getMinSectionY() || y > level.getMaxSectionY() ? null : level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+            LevelChunkSection section = chunk == null ? null : chunk.getSection(level.getSectionIndexFromSectionY(y));
+            if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> seeThrough(state) != NONE)) return null;
+            return (i, j, k) -> seeThrough(section.getBlockState(i, j, k));
+        });
+        return veils;
+    }
+
+    private static void add(List<AABB> veils, Vec3 eye, Vec3 start, Vec3 way, AABB box) {
+        if (behind(eye, LOOKS_FROM + BOBS, start, way, ABOUT, box) != null) veils.add(box);
+    }
+
+    /** The see-through parts of the cells in a section of 16 x 16 x 16. */
+    interface Section { AABB part(int x, int y, int z); }
+
+    /** The sections of a level by their place; null where nothing is see-through. */
+    interface Sections { @Nullable Section at(int x, int y, int z); }
+
+    /** Adds the blocks. They are gone through in rows along the beam, and whole ones in a row are one box. */
+    static void addBlocks(List<AABB> veils, Vec3 eye, Vec3 start, Vec3 way, Sections sections) {
+        double reach = 1.0D + Math.max(LOOKS_FROM + BOBS, WIDEST);   // a see-through part may reach a block out of its cell
+        AABB all = new AABB(eye, start).minmax(new AABB(start, start.add(way))).inflate(reach);
+        int[] low = {Mth.floor(all.minX), Mth.floor(all.minY), Mth.floor(all.minZ)}, high = {Mth.floor(all.maxX), Mth.floor(all.maxY), Mth.floor(all.maxZ)};
+        int row = Math.abs(way.y) > Math.max(Math.abs(way.x), Math.abs(way.z)) ? 1 : Math.abs(way.x) >= Math.abs(way.z) ? 0 : 2, a = (row + 1) % 3, b = (row + 2) % 3;
+        Vec3 step = new Vec3(row == 0 ? 1 : 0, row == 1 ? 1 : 0, row == 2 ? 1 : 0);
+        // only cells near the plane of the eye and the beam count
+        Vec3 plane = way.cross(start.subtract(eye)).normalize();
+        double near = (Math.abs(plane.x) + Math.abs(plane.y) + Math.abs(plane.z)) * (0.5D + reach);
+        int[] from = new int[3], to = new int[3], at = new int[3];
+        for (int cx = low[0] >> 4; cx <= high[0] >> 4; cx++) for (int cy = low[1] >> 4; cy <= high[1] >> 4; cy++) for (int cz = low[2] >> 4; cz <= high[2] >> 4; cz++) {
+            AABB cube = new AABB(cx << 4, cy << 4, cz << 4, cx + 1 << 4, cy + 1 << 4, cz + 1 << 4).inflate(1.0D);
+            Section section = behind(eye, LOOKS_FROM + BOBS, start, way, ABOUT, cube) == null ? null : sections.at(cx, cy, cz);
+            if (section == null) continue;
+            for (int i = 0; i < 3; i++) {
+                int corner = (i == 0 ? cx : i == 1 ? cy : cz) << 4;
+                from[i] = Math.max(low[i], corner);
+                to[i] = Math.min(high[i], corner + 15);
+            }
+            for (at[a] = from[a]; at[a] <= to[a]; at[a]++) for (at[b] = from[b]; at[b] <= to[b]; at[b]++) {
+                at[row] = from[row];
+                double first = off(plane, eye, at);
+                at[row] = to[row];
+                double last = off(plane, eye, at);
+                if (Math.min(first, last) > near || Math.max(first, last) < -near) continue;
+                int whole = 0;   // so many whole ones lie right before this cell
+                for (at[row] = from[row]; at[row] <= to[row] + 1; at[row]++) {
+                    AABB part = at[row] > to[row] ? NONE : section.part(at[0] & 15, at[1] & 15, at[2] & 15);
+                    if (part == WHOLE) {
+                        whole++;
+                        continue;
+                    }
+                    if (whole > 0) add(veils, eye, start, way, WHOLE.move(at[0], at[1], at[2]).move(step.scale(-1)).expandTowards(step.scale(1 - whole)));
+                    whole = 0;
+                    if (part != NONE) add(veils, eye, start, way, part.move(at[0], at[1], at[2]));
+                }
+            }
+        }
+    }
+
+    /** How far the middle of a cell lies from a plane through the eye. */
+    private static double off(Vec3 plane, Vec3 eye, int[] cell) {
+        return plane.x * (cell[0] + 0.5D - eye.x) + plane.y * (cell[1] + 0.5D - eye.y) + plane.z * (cell[2] + 0.5D - eye.z);
+    }
+
+    private static AABB seeThrough(BlockState state) {
+        AABB part = SEE_THROUGH.get(state);
+        if (part == null) SEE_THROUGH.put(state, part = readModel(state));
+        return part;
+    }
+
+    /** The part of a cell that the see-through faces of its block or fluid take up. */
+    private static AABB readModel(BlockState state) {
+        ModelManager models = Minecraft.getInstance().getModelManager();
+        if (!state.getFluidState().isEmpty() && models.getFluidStateModelSet().get(state.getFluidState()).layer().translucent()) return WHOLE;
+        BlockStateModel model = models.getBlockStateModelSet().get(state);
+        if (state.getRenderShape() != RenderShape.MODEL || !model.hasMaterialFlag(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, BakedQuad.FLAG_TRANSLUCENT)) return NONE;
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        RandomSource random = RandomSource.create(0L);
+        for (int i = 0; i < 8; i++) model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, state, random, parts);   // some blocks have several models to pick from
+        AABB all = null;
+        for (BlockStateModelPart part : parts) for (int side = -1; side < 6; side++) for (BakedQuad quad : part.getQuads(side < 0 ? null : Direction.from3DDataValue(side))) {
+            if (quad.materialInfo().layer().translucent()) for (int i = 0; i < BakedQuad.VERTEX_COUNT; i++) {
+                Vec3 corner = new Vec3(quad.position(i).x(), quad.position(i).y(), quad.position(i).z());
+                all = all == null ? new AABB(corner, corner) : all.minmax(new AABB(corner, corner));
+            }
+        }
+        return all == null ? NONE : all.equals(WHOLE) ? WHOLE : all;
+    }
+
+    /** The parts of a strip that stand behind any of these boxes, in order and apart from each other: from, to, from, to. */
+    static double[] veiled(Vec3 eye, Vec3 start, Vec3 way, Vec3 half, List<AABB> veils) {
+        List<double[]> found = new ArrayList<>();
+        for (AABB veil : veils) {
+            double[] part = behind(eye, BOBS, start, way, half, veil);
+            if (part != null) found.add(part);
+        }
+        found.sort(Comparator.comparingDouble(part -> part[0]));
+        double[] parts = new double[found.size() * 2];
+        int n = 0;
+        for (double[] part : found) {
+            if (n == 0 || part[0] > parts[n - 1] + 1.0E-4D) {
+                parts[n++] = part[0];
+                parts[n++] = part[1];
+            } else parts[n - 1] = Math.max(parts[n - 1], part[1]);
+        }
+        return Arrays.copyOf(parts, n);
+    }
+
+    /** What these parts leave of the whole; a part without length, where one reaches an end, draws nothing. */
+    static double[] rest(double[] parts) {
+        double[] rest = new double[parts.length + 2];
+        System.arraycopy(parts, 0, rest, 1, parts.length);
+        rest[rest.length - 1] = 1.0D;
+        return rest;
+    }
+
+    /**
+     * The part of a strip that stands behind a box, or in it, as an eye sees it: {from, to}, or null. The strip runs from {@code start} along
+     * {@code way} and reaches {@code half} to both sides; the eye may be up to {@code moves} off along each axis.
+     * <p>
+     * A place between the eye and the strip is eye + p (start - eye) + q way, with q between 0 and p, give or take p half and (1 - p) moves. All
+     * places in the box make a polygon in p and q, and q / p is how far along the strip one looks through them.
+     */
+    static double @Nullable [] behind(Vec3 eye, double moves, Vec3 start, Vec3 way, Vec3 half, AABB box) {
+        Vec3 plane = way.cross(start.subtract(eye));   // of the eye and the strip: most boxes are off it
+        double off = 0.0D, near = 0.0D;
+        for (Direction.Axis axis : Direction.Axis.VALUES) {
+            off += plane.get(axis) * ((box.min(axis) + box.max(axis)) / 2.0D - eye.get(axis));
+            near += Math.abs(plane.get(axis)) * ((box.max(axis) - box.min(axis)) / 2.0D + Math.max(Math.abs(half.get(axis)), moves));
+        }
+        if (Math.abs(off) > near) return null;
+        double[] p = new double[9], q = new double[9], pp = new double[9], qq = new double[9];
+        p[1] = p[2] = q[2] = 1.0D;
+        int n = 3;
+        for (Direction.Axis axis : Direction.Axis.VALUES) for (int face = -1; face <= 1; face += 2) {
+            // inside of this face is where c + a p + b q is not negative
+            double c = face * ((face < 0 ? box.min(axis) : box.max(axis)) - eye.get(axis)) + moves;
+            double a = Math.abs(half.get(axis)) - moves - face * (start.get(axis) - eye.get(axis)), b = -face * way.get(axis);
+            int m = 0;
+            for (int i = 0; i < n; i++) {
+                int j = (i + 1) % n;
+                double here = c + a * p[i] + b * q[i], next = c + a * p[j] + b * q[j];
+                if (here >= 0.0D) {
+                    pp[m] = p[i];
+                    qq[m++] = q[i];
+                }
+                if (here >= 0.0D != next >= 0.0D) {
+                    pp[m] = Mth.lerp(here / (here - next), p[i], p[j]);
+                    qq[m++] = Mth.lerp(here / (here - next), q[i], q[j]);
+                }
+            }
+            if (m == 0) return null;
+            double[] swap = p; p = pp; pp = swap;
+            swap = q; q = qq; qq = swap;
+            n = m;
+        }
+        double from = 1.0D, to = 0.0D;
+        for (int i = 0; i < n; i++) {
+            if (p[i] < 1.0E-6D) return new double[]{0.0D, 1.0D};   // the eye is in the box
+            from = Math.min(from, q[i] / p[i]);
+            to = Math.max(to, q[i] / p[i]);
+        }
+        return new double[]{from, to};
     }
 }

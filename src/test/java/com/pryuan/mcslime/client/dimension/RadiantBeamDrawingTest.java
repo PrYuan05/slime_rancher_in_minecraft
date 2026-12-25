@@ -1,16 +1,32 @@
 package com.pryuan.mcslime.client.dimension;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
+import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -117,5 +133,153 @@ class RadiantBeamDrawingTest {
         RadiantBeamClient.apply(beams(false), 2000);
         assertEquals(1, RadiantBeamClient.legsIn(Level.OVERWORLD, 2050).size());
         assertTrue(RadiantBeamClient.legsIn(Level.OVERWORLD, 2200).isEmpty());
+    }
+
+    private static Vec3 place(Random random, double low, double high) {
+        return new Vec3(low + random.nextDouble() * (high - low), low + random.nextDouble() * (high - low), low + random.nextDouble() * (high - low));
+    }
+
+    private static boolean crosses(Vec3 from, Vec3 to, AABB box) {
+        double enter = 0, leave = 1;
+        for (Direction.Axis axis : Direction.Axis.VALUES) {
+            double way = to.get(axis) - from.get(axis), a = (box.min(axis) - from.get(axis)) / way, b = (box.max(axis) - from.get(axis)) / way;
+            enter = Math.max(enter, Math.min(a, b));
+            leave = Math.min(leave, Math.max(a, b));
+        }
+        return enter <= leave;
+    }
+
+    /** Drawn after the blocks, a beam is gone where something see-through stands before it; drawn before them, it is painted over by what is behind it. */
+    @Test
+    void whatStandsBeforeABeamIsFoundAndNothingElse() {
+        Random random = new Random(7);
+        int before = 0, clear = 0;
+        for (int scene = 0; scene < 1500; scene++) {
+            Vec3 start = place(random, -20, 20), way = place(random, -20, 20), looked = place(random, -25, 25);
+            if (scene % 3 == 0) way = new Vec3(0, 0, way.z);   // most beams run straight
+            if (scene % 3 == 1) way = new Vec3(way.x, 0, way.x);
+            Map<BlockPos, AABB> parts = new HashMap<>();
+            for (int i = 0; i < 1 + scene % 5; i++) {   // round the way from the eye to the beam
+                BlockPos at = BlockPos.containing(looked.lerp(start.add(way.scale(random.nextDouble())), random.nextDouble() * random.nextDouble()).add(place(random, -4, 3)));
+                for (BlockPos cell : BlockPos.betweenClosed(at, at.offset(random.nextInt(3), random.nextInt(3), random.nextInt(3))))
+                    parts.put(cell.immutable(), random.nextBoolean() ? RadiantBeamRenderer.WHOLE : new AABB(place(random, -1, 2), place(random, -1, 2)));   // up to a block out of its cell
+            }
+            Set<Long> sections = new HashSet<>();
+            parts.keySet().forEach(cell -> sections.add(SectionPos.asLong(cell)));
+            List<AABB> boxes = parts.entrySet().stream().map(part -> part.getValue().move(part.getKey())).toList();
+
+            List<AABB> found = new ArrayList<>();
+            RadiantBeamRenderer.addBlocks(found, looked, start, way, (x, y, z) -> !sections.contains(SectionPos.asLong(x, y, z)) ? null
+                    : (i, j, k) -> parts.getOrDefault(new BlockPos(x * 16 + i, y * 16 + j, z * 16 + k), RadiantBeamRenderer.NONE));
+
+            // the eye may have moved since; straight out of its plane with the beam is the worst
+            Vec3 eye = looked.add((random.nextBoolean() ? way.cross(start.subtract(looked)) : place(random, -1, 1)).normalize().scale(scene % 2 * RadiantBeamRenderer.LOOKS_FROM));
+            Vec3 half = way.cross(start.subtract(eye)).normalize().scale(0.42D);
+            double[] veiled = RadiantBeamRenderer.veiled(eye, start, way, half, found);
+            for (int i = 0; i < 60; i++) {
+                double t = random.nextDouble();
+                Vec3 middle = start.add(way.scale(t)), edge = middle.add(half.scale(random.nextDouble() * 2 - 1));
+                boolean isVeiled = false;
+                for (int j = 0; j < veiled.length; j += 2) isVeiled |= veiled[j] <= t && t <= veiled[j + 1];
+                if (boxes.stream().anyMatch(box -> crosses(eye, edge, box))) {
+                    before++;
+                    assertTrue(isVeiled, "scene " + scene + ": something stands before the beam at " + t);
+                } else if (boxes.stream().noneMatch(box -> crosses(eye, middle, box.inflate(0.43D)))) {
+                    clear++;
+                    assertFalse(isVeiled, "scene " + scene + ": nothing is near the way to the beam at " + t);
+                }
+            }
+        }
+        assertTrue(before > 5000 && clear > 5000, before + " views through something, " + clear + " past everything");
+    }
+
+    /** What is drawn: x, y, z, u, v and alpha of each vertex. */
+    private static final class Drawn implements VertexConsumer {
+        private final List<float[]> vertices = new ArrayList<>();
+
+        @Override public VertexConsumer addVertex(float x, float y, float z) { vertices.add(new float[]{x, y, z, 0, 0, 0}); return this; }
+        @Override public VertexConsumer setColor(float r, float g, float b, float a) { vertices.getLast()[5] = a; return this; }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
+        @Override public VertexConsumer setColor(int color) { return this; }
+        @Override public VertexConsumer setUv(float u, float v) { vertices.getLast()[3] = u; vertices.getLast()[4] = v; return this; }
+        @Override public VertexConsumer setUv1(int u, int v) { return this; }
+        @Override public VertexConsumer setUv2(int u, int v) { return this; }
+        @Override public VertexConsumer setUv3(float u, float v) { return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+        @Override public VertexConsumer setLineWidth(float width) { return this; }
+
+        /** Whether it has every corner of the whole beam, and each of its parts starts where the one before it ends. */
+        private void assertSame(Drawn whole) {
+            for (float[] corner : whole.vertices) assertTrue(vertices.stream().anyMatch(vertex -> Arrays.equals(vertex, corner)), "a corner of the whole beam is missing");
+            List<float[][]> parts = new ArrayList<>();
+            for (int i = 0; i < vertices.size(); i += 4) parts.add(vertices.subList(i, i + 4).toArray(new float[0][]));
+            parts.sort(Comparator.comparingDouble(part -> part[0][4]));
+            for (int i = 0; i + 1 < parts.size(); i++) for (int side = 0; side < 2; side++) for (int k = 0; k < 6; k++)
+                if (k != 3) assertEquals(parts.get(i)[3 - side][k], parts.get(i + 1)[side][k], "part " + (i + 1) + " does not start where the one before it ends");
+        }
+    }
+
+    @Test
+    void aBeamInPartsHasNoGapAndTheSameShape() {
+        Random random = new Random(3);
+        PoseStack.Pose pose = new PoseStack().last();
+        for (int i = 0; i < 300; i++) {
+            End end = End.values()[i % End.values().length];
+            BeamSegment beam = new BeamSegment(SOURCE, SOURCE, end, place(random, 0, 5), place(random, 6, 25));
+            Vec3 eye = place(random, -9, -5);
+            double[] parts = random.doubles(2 * random.nextInt(4)).sorted().toArray();
+            Drawn whole = new Drawn(), cut = new Drawn();
+            RadiantBeamRenderer.band(whole, pose, beam, eye, 0.8F, 2, new double[]{0, 1});
+            RadiantBeamRenderer.band(cut, pose, beam, eye, 0.8F, 2, parts);
+            RadiantBeamRenderer.band(cut, pose, beam, eye, 0.8F, 2, RadiantBeamRenderer.rest(parts));
+
+            assertEquals((RadiantBeamRenderer.cuts(end, beam.start().distanceTo(beam.tip())).length - 1) * 4, whole.vertices.size());
+            cut.assertSame(whole);
+        }
+    }
+
+    private static void drawnIn(FeatureRenderPhase<?> phase, List<String> order, Map<String, Drawn> drawn) {
+        phase.sortInto((node, strict) -> {
+            String what = !(node instanceof CustomFeatureRenderer.Submit submit) ? "particles" : submit.renderType() == LabyrinthSkyDome.floorType() ? "floor"
+                    : submit.renderType().toString().contains("radiant_beam_spots") ? "spots" : submit.renderType().toString().contains("radiant_beam") ? "band" : "puffs";
+            order.add(what);
+            if (what.equals("band") || what.equals("spots")) ((CustomFeatureRenderer.Submit) node).customGeometryRenderer().render(((CustomFeatureRenderer.Submit) node).pose(), drawn.computeIfAbsent(what, w -> new Drawn()));
+        });
+    }
+
+    /** The clouds are see-through blocks, their floor and puffs come after those, and a beam has to come after all of them. */
+    @Test
+    void theBeamsAreDrawnOverTheCloudSea() {
+        RadiantBeamClient.Leg leg = new RadiantBeamClient.Leg(leg(20, End.WALL), 0, false);
+        Vec3 eye = new Vec3(10, 80, 12), start = leg.seg.start(), way = leg.seg.tip().subtract(start);
+        Map<String, Drawn> whole = new HashMap<>();
+        for (AABB pane : new AABB[]{null, new AABB(6, 60, 8, 9, 90, 9), new AABB(12, 60, 8, 40, 90, 9)}) for (boolean improved : new boolean[]{true, false}) {
+            leg.veils = pane == null || improved ? List.of() : List.of(pane);
+            leg.veiled = RadiantBeamRenderer.veiled(eye, start, way, Vec3.ZERO, leg.veils);
+            SubmitNodeStorage game = new SubmitNodeStorage();
+            game.setUseImprovedTransparency(improved);
+            PoseStack pose = new PoseStack();
+            game.submitQuadParticleGroup(new QuadParticleRenderState());   // the game's own come first
+            RadiantBeamRenderer.submit(game, pose, List.of(leg), eye, 1000, !improved);
+            if (!improved) {
+                LabyrinthSkyAndFogRenderer.renderSkyCloudStack(game, pose, eye.x, eye.y, eye.z, 100, 16, 1, 0, 0, 0);
+                LabyrinthSkyAndFogRenderer.renderSkyCloudFloor(game, pose, eye.x, eye.y, eye.z, 1);
+            }
+
+            List<String> first = new ArrayList<>(), afterBlocks = new ArrayList<>();
+            Map<String, Drawn> drawn = new HashMap<>();
+            for (var order : game.getSubmitsPerOrder().values()) drawnIn(improved ? order.oitTranslucent : order.translucentCustomGeometry, first, drawn);
+            if (!improved) for (var order : game.getSubmitsPerOrder().values()) drawnIn(order.afterTerrain, afterBlocks, drawn);
+            first.sort(null);   // these two do not lie over each other
+            if (improved) {
+                assertEquals(List.of("band", "particles", "spots"), first, "all as one, the game sorts it");
+                whole = drawn;
+            } else {
+                assertEquals(pane == null ? List.of() : List.of("band", "spots"), first, "only what stands behind something see-through comes before the blocks");
+                assertEquals(List.of("floor", "puffs", "band", "spots", "particles"), afterBlocks);
+                assertEquals(whole.get("spots").vertices.size(), drawn.get("spots").vertices.size(), "the glow on the wall is drawn once");
+                drawn.get("band").assertSame(whole.get("band"));
+            }
+        }
     }
 }

@@ -9,6 +9,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -33,6 +35,12 @@ public final class RadiantBeamClient {
         /** It took hold of a device while the player was there: a ring opens at its end, with sparks. */
         final boolean ring;
         boolean sparked;
+        /** What is see-through and may stand before it, as {@link RadiantBeamRenderer} found it last, and from where and when. */
+        List<AABB> veils = List.of();
+        @Nullable Vec3 lookedFrom;
+        long lookedAt;
+        /** The parts of its way that stand behind one of those in this frame: from, to, from, to. */
+        double[] veiled = {};
 
         Leg(BeamSegment seg, long born, boolean ring) {
             this.seg = seg;
