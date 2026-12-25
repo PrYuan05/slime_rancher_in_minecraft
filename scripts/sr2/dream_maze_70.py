@@ -149,7 +149,8 @@ def curtain(z, y):
             return GLASS if a < -3 else ''
         d = r(-46.5, 164) if a > -46.5 else y + .5 - 164         # the quarter round in the north: lines one within the other
         if a < -46.5 or a < -36 and d < 10:
-            return GLASS if d < 2.5 or d > 7.2 else COPPER if d > 6.2 and a < -46.5 else SMOOTH
+            edge = r(-47.5, 164.5) if a > -47.5 else y - 164
+            return GLASS if d < 2.5 or edge > 6.2 else COPPER if edge > 5.2 and a < -46.5 else SMOOTH
         if y == 167 and -36 < a < -23:
             return COPPER                                        # the wave in the middle
         if y > 167 and -28 < a and r(-23, 174.4) <= 7.6:
@@ -160,7 +161,7 @@ def curtain(z, y):
         return SMOOTH
     bent = a > -38 and y > 181
     d = r(-38, 181) if bent else a + 38 if a > -38 else y + .5 - 181                                                       # the northern pane in its double frame
-    if a < -30 + .7 * bent and d < 8.6:
+    if a < -29.3 and d < 8.65:
         return GLASS if d < 4.6 else COPPER if (d < 5.6 or d > 7.6) and not bent else SMOOTH
     if y == 183 and -11 < a:
         return COPPER                                            # the low shoulder in the south
@@ -173,9 +174,9 @@ def curtain(z, y):
     return '' if a < -32 or y > 192 else COPPER if a < -31 or y == 192 else GLASS
 
 
-ARCS = ((15, -47, 164, lambda z, y: z > -47 and y > 164), (11, -36, 162, lambda z, y: z <= -36 and y > 164), (15, -23, 174, lambda z, y: z >= -23 and y < 172),
-        (17, -38, 181, lambda z, y: z > -38 and y > 181), (11, -38, 181, lambda z, y: z > -38 and y > 181), (17, -11, 175, lambda z, y: z <= -11 and y > 178),
-        (17, 4, 184, lambda z, y: z < 3 and y > 183), (13, 4, 184, lambda z, y: z < 3 and y > 183), (17, -24, 184, lambda z, y: z <= -24 and y > 184))       # brass rings: width, middle, the part of it
+ARCS = (((13, (-47.5, 164.5), 0, 92), (11, (-35.5, 162.5), 88, 151), (15, (-22.5, 174.5), 268, 339)),                       # brass rings under the beam and
+        ((17, (-37.5, 181.5), 0, 92), (11, (-37.5, 181.5), 0, 92), (17, (-23.5, 184.5), 88, 165), (17, (-10.5, 175.5), 88, 162),    # over it: width, middle, bearings
+         (17, (4.5, 184.5), 100, 180), (13, (4.5, 184.5), 100, 180)))
 
 
 def east_wall():
@@ -185,9 +186,9 @@ def east_wall():
             state = curtain(z, y)
             if state:
                 G[x, y, z] = state
-    for d, z, y, part in ARCS:
+    for arcs in ARCS:
         for side, way in ((x + 1, 'east'), (x - 1, 'west')):
-            kit.ring(d, (side, y, z), way, lambda p: part(p[2], p[1]), FULL | {GLASS, None})
+            kit.bows('x', side, way, arcs)
     for z in span(-57, 2):
         lay([(x + d, z) for d in (1, 2, 3)], span(172, 177), SMOOTH)                    # the beam on the pillars
         lay([(x + d, z) for d in (1, 2, 3)], (178,), COPPER)

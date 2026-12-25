@@ -221,12 +221,15 @@ def window():
                 G.pop((-192, y, z), None)
                 if flat:
                     G[-192, y, z] = COPPER
-    pane = lambda p: G.get((-191, p[1], p[2])) == GLASS
-    for x, way in ((-192, 'west'), (-190, 'east')):
-        for z in ends:
-            kit.ring(11, (x, 148, z), way, lambda p: (p[2] <= ends[0]) if z == ends[0] else (p[2] >= ends[1]), (COPPER, GLASS))
-        for d, y, z in ((13, 144, -241), (11, 155, -236), (11, 143, -218), (13, 150, -220)):
-            kit.ring(d, (x, y, z), way, pane, (GLASS,))
+    for cx, cy in kit.ring_cells(11):                             # the frame is round, so it needs its corners free too
+        if cx in (0, 1, 2, 3, 4, 5):
+            G.pop((-192, 143 + cy, ends[0] - 5 + cx), None)
+            G.pop((-192, 143 + cy, ends[1] + 5 - cx), None)
+    frame = ((11, (-234.5, 148.5), 90, 270), (11, (-223.5, 148.5), -90, 90))
+    bows = ((17, (-240.5, 140.5), 20, 85), (9, (-239.5, 149.5), -33, 56), (15, (-239.5, 149.5), -38, 30),                  # the northern three
+            (11, (-217.5, 145.5), 103, 204), (9, (-222.5, 152.5), 163, 279), (8, (-220, 154), 184, 276))                    # and the southern
+    kit.bows('x', -192, 'west', frame + bows)
+    kit.bows('x', -190, 'east', frame + bows, [(11, side, (ends[0] + 1, ends[1] - 1), (y, y)) for side, y in (('top', 153), ('bottom', 143))])
 
 
 def opening():
