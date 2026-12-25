@@ -77,7 +77,7 @@ public class LabyrinthTowerGateRenderer implements BlockEntityRenderer<Labyrinth
     @Override
     public void submit(RenderState s, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         float down = LabyrinthTowerGateBlock.under(s.tall) + s.depth, floor = 16.0F * down;
-        int colour = ARGB.gray(s.shade.byFace(s.facing));
+        int colour = ARGB.gray(s.shade.byFace(Direction.UP));
         String name = "labyrinth_tower_gate_" + (s.tall ? "tall" : "low");
         PartModel steel = PartModel.large(name), glass = PartModel.large(name + "_glass");
         java.util.function.ToIntFunction<PartModel.Box> light = b -> s.light[Mth.clamp((int) ((b.y0() + b.y1()) / 32 - down), 0, s.light.length - 1)];
