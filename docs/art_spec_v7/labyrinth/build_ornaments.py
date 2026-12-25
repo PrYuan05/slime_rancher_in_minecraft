@@ -40,7 +40,7 @@ BARK = hexes('#5a3038', '#71403d', '#8a5244', '#a4674f', '#bd8061')
 K.MATS.update({'green': (GREEN, -0.6, 3.0, 1.0, 0.35), 'leaf': (LEAF, -0.6, 3.0, 0.5, 0.0), 'brass': (BRASS, 0.2, 3.0, 1.2, 0.35),
                'bronze': (BRONZE, 0.0, 3.0, 0.9, 0.35), 'turf': (TURF, -2.4, 0.0, 0.0, 0.0), 'tree': (TREE, -1.0, 0.0, 0.0, 0.2),
                'bark': (BARK, -1.6, 0.0, 0.0, 0.3), 'glass': (GLASS, -1.6, 0.0, 0.0, 0.0)})
-CLEAR, SHINE = 30, 80                                     # of 255: how much of a pane is there, and of the light on it
+CLEAR, SHINE, FOOT = 56, 130, 120                         # of 255: how much of a pane is there, of a facet that catches the light, and of the glass's thick foot
 MEET = 0.002                                               # px that neighbours round a corner reach past it
 
 
@@ -220,7 +220,7 @@ class Pad(Thing):
 
 
 class Jar(Thing):
-    """Its panes are see-through: a plain pale tone with one slanted streak of light on two sides."""
+    """Its panes are see-through: a plain pale tone; one facet on two sides catches the light from the foot up over the dome, a thin line beside it."""
     def soft(self, cell, share):
         fine = super().soft((2, 2), 0.24)
         return np.where(np.isin(np.array([e.mat for e in self.els] + [''])[self.cv.owner], ('tree', 'turf')), 1.6 * fine, super().soft(cell, share))
@@ -229,15 +229,13 @@ class Jar(Thing):
         super().bake()
         P = self.cv.pos
         for r in self.rects:
+            tag = self.els[r.cube.idx].tag
             if self.els[r.cube.idx].mat == 'glass':
                 at = np.s_[r.py - 1:r.py + r.ph + 1, r.px - 1:r.px + r.pw + 1]
-                p = np.pad(P[r.py:r.py + r.ph, r.px:r.px + r.pw], ((1, 1), (1, 1), (0, 0)), mode='edge')
-                along = np.radians((np.degrees(np.arctan2(p[..., 0] - 8, p[..., 2] - 8)) + 180) % 180) * 6.4     # px round the jar, the same on both sides
-                q = along - 2.0 - 0.75 * (p[..., 1] - 3)
-                lit = (q > 0) & (q < 2.2) & (p[..., 1] < 13) & (p[..., 1] > 4)
-                self.rgba[at][..., 3] = np.where(lit, SHINE, np.round(np.interp(p[..., 1], (8, 10), (CLEAR, CLEAR * 0.55))))     # its boxes cannot run to a
-                                                               # point: the higher, the less the slits between them may show
-                self.rgba[at][..., :3] = np.where(lit[..., None], (248, 253, 253), (214, 228, 232))
+                y = np.pad(P[r.py:r.py + r.ph, r.px:r.px + r.pw, 1], 1, mode='edge'); mid = np.arange(r.pw + 2)[None] == 1 + r.pw // 2
+                lit = (y > 4) & (y < 14) if tag == 'shine' else (y > 5) & (y < 9.4) & mid if tag == 'glint' else np.full(y.shape, tag == 'cap')
+                self.rgba[at][..., 3] = np.where(lit, np.round(np.interp(y, (9.4, 14), (SHINE, SHINE * 0.6))), np.where(y < 3.4, FOOT, CLEAR))
+                self.rgba[at][..., :3] = np.where((lit | (y < 3.4))[..., None], (248, 253, 253), (214, 228, 232))
         return self
 
 
@@ -257,8 +255,8 @@ def display():
     r, y = 6.4, 9.4                                        # the jar: a tube, and half a ball in three steps
     line = [(2.4, r), (y, r)] + [(y + r * math.sin(math.radians(a)), r * math.cos(math.radians(a))) for a in (23, 45, 65, 83)]
     for (y0, r0), (y1, r1) in zip(line, line[1:]):
-        e += [plate(y0, r0, y1, r1, n, k, 'glass', 'pane') for k in range(n)]
-    e.append(bar((8, line[-1][0] - 0.3, 8), (1.5, 0.6, 1.5), rot(y=22.5), 'glass', 'up', 'pane'))
+        e += [plate(y0, r0, y1, r1, n, k, 'glass', {2: 'shine', 4: 'glint'}.get(k % 8, 'pane'), 0.0) for k in range(n)]
+    e.append(bar((8, line[-1][0] - 0.3, 8), (1.5, 0.6, 1.5), rot(y=22.5), 'glass', 'up', 'cap'))
 
     def tone(P, L, N, tags):
         up = np.clip((P[..., 1] - 7.0) / 5.6, 0, 1)
@@ -322,7 +320,8 @@ def files():
             out[f'models/item/{t.name}.json'] = shown(t.item(15.0, (10, 28, 0)))
             out[f'blockstates/{t.name}.json'] = {'variants': {f'facing={d}': {'model': f'mcslime:block/{t.name}', **({'y': y} if y else {})} for d, y in (('north', 180), ('east', 270), ('south', 0), ('west', 90))}}
             continue
-        m = {'parent': 'minecraft:block/block', 'gui_light': 'front', **m}
+        held = {f'firstperson_{side}hand': {'rotation': [0, turn, 0], 'translation': [0, 3, 0], 'scale': [0.4] * 3} for side, turn in (('right', 45), ('left', 225))}
+        m = {'parent': 'minecraft:block/block', 'gui_light': 'front', 'display': held, **m}     # tall things: held 3 px higher than a block, so that more than the top shows
         for q in m['elements']:                               # the foot's underside goes when it stands on a whole block
             if set(q['faces']) == {'down'}:
                 q['faces']['down']['cullface'] = 'down'
