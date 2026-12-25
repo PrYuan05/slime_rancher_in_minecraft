@@ -108,6 +108,7 @@ public class CoplanarFacesTest {
             "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots",
             "block/slime_face/", "block/strand_beam_door/", "part/strand_beam_",
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
+            "block/gigi_window/",
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item
             "block/labyrinth_stabilizing_gate/", "block/labyrinth_stabilizing_gate_small/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
@@ -314,6 +315,23 @@ public class CoplanarFacesTest {
         if (els == null) return out;
         for (int e = 0; e < els.size(); e++) {
             JsonObject el = els.get(e).getAsJsonObject();
+            if (el.has("corners")) {                                       // a triangle, see PartsBlockDefinition
+                double[][] p = new double[3][];
+                for (int i = 0; i < 3; i++) {
+                    p[i] = vec(el.getAsJsonArray("corners").get(i).getAsJsonArray());
+                    for (int k = 0; k < 3; k++) p[i][k] /= 16.0;
+                }
+                double[] a = sub(p[1], p[0]), b = sub(p[2], p[0]);
+                double[] n = {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+                double l = Math.sqrt(dot(n, n));
+                assertTrue(l > 0, "a triangle without a surface in " + model);
+                n = new double[]{n[0] / l, n[1] / l, n[2] / l};
+                String tex = resolve(model, el.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString());
+                assertTrue(oneColour(tex), "a triangle's texture is of one colour: " + tex);
+                boolean glass = clearModel || partAlpha(tex);
+                out.add(new Face(model, e, "triangle", p, n, dot(n, p[0]), tex, true, glass, noAo, false, !glass && opaque(tex)));
+                continue;
+            }
             double[] f = vec(el.getAsJsonArray("from")), t = vec(el.getAsJsonArray("to"));
             double[][] rot = null; double[] org = null;
             if (el.has("rotation")) {
@@ -326,24 +344,18 @@ public class CoplanarFacesTest {
             for (var fe : el.getAsJsonObject("faces").entrySet()) {
                 String d = fe.getKey();
                 double[][] p = corners(d, f, t);
-                int away = cutAway(d, p, t, fe.getValue().getAsJsonObject());
                 double[] n = switch (d) {
                     case "north" -> new double[]{0, 0, -1}; case "south" -> new double[]{0, 0, 1};
                     case "east" -> new double[]{1, 0, 0}; case "west" -> new double[]{-1, 0, 0};
                     case "up" -> new double[]{0, 1, 0}; default -> new double[]{0, -1, 0};
                 };
                 if (rot != null) {
-                    for (int i = 0; i < p.length; i++) p[i] = add(mul(rot, sub(p[i], org)), org);
+                    for (int i = 0; i < 4; i++) p[i] = add(mul(rot, sub(p[i], org)), org);
                     n = mul(rot, n);
                 }
                 for (double[] q : p) for (int i = 0; i < 3; i++) q[i] /= 16.0;
                 JsonObject fo = fe.getValue().getAsJsonObject();
                 String tex = resolve(model, fo.has("texture") ? fo.get("texture").getAsString() : "");
-                if (away >= 0 && tex.endsWith("_cut")) {
-                    List<double[]> left = new ArrayList<>(List.of(p));
-                    left.remove(away);
-                    p = left.toArray(new double[0][]);
-                }
                 boolean glass = clearModel || partAlpha(tex);
                 out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo, fo.has("tintindex"), !glass && opaque(tex)));
             }
@@ -482,19 +494,6 @@ public class CoplanarFacesTest {
             }
         }
         return JAR;
-    }
-
-    /** The corner a "_cut" texture (half a pane, clear from corner to corner) does not reach, the one with its last pixel; -1: the face shows part of its texture. */
-    private static int cutAway(String d, double[][] p, double[] t, JsonObject face) {
-        if (!face.has("uv")) return -1;
-        JsonArray uv = face.getAsJsonArray("uv");
-        int ua = d.equals("east") || d.equals("west") ? 2 : 0, va = d.equals("up") || d.equals("down") ? 2 : 1;
-        boolean uUp = !d.equals("north") && !d.equals("east"), vUp = d.equals("up");
-        for (int i = 0; i < p.length; i++) {
-            double u = uv.get((p[i][ua] == t[ua]) == uUp ? 2 : 0).getAsDouble(), v = uv.get((p[i][va] == t[va]) == vUp ? 3 : 1).getAsDouble();
-            if (u == 16 && v == 16) return i;
-        }
-        return -1;
     }
 
     private static double[][] corners(String d, double[] f, double[] t) {
