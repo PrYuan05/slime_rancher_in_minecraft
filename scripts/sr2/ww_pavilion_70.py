@@ -559,7 +559,7 @@ def lay(last):
         bits[c] |= LYING.get(c, 0)
         if GATE7.back - 1 < c[0] <= GATE7.wall and abs(c[2] + .5 - 244) < 10 and 83 < c[1] < 95:
             bits[c] |= GATE7.bits(c)
-        G[c] = lin.part(L_.els[c], bits[c], 'glass' if c in PANES else 'lamp' if ww_gate.lit(L_.els[c]) else 'wet' if c[1] < SEA and bits[c] != whole else 'stone')
+        G[c] = lin.part(L_.els[c], bits[c], 'glass' if c in PANES or any(f['texture'] == '#pane' for e in L_.els[c] for f in e['faces'].values()) else 'lamp' if ww_gate.lit(L_.els[c]) else 'wet' if c[1] < SEA and bits[c] != whole else 'stone')
         log['cells of round lining'] += 1
         log['of them with nothing drawn'] += not L_.els[c]
     for p, s in G.items():                                    # the pipes' ports: SR2's blue glowing water
