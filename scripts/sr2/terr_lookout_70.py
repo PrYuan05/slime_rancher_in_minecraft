@@ -136,7 +136,7 @@ def treads():
             d, t = np.array([np.cos(a), 0, np.sin(a)]), np.array([-np.sin(a), 0, np.cos(a)])
             for j in range(4):
                 q = r - W + W * 2 * (j + .5) / 4
-                trim.box(np.array([c[0], y + (i + 1) / 2 - .2 + .012, c[1]]) + d * q, d, t, UP, (W / 4 + .02, (q + W / 8) * np.tan(w / 2) + .03, .2), 'stone', (0, 0, 1, 1, 0, 1))
+                trim.box(np.array([c[0], y + (i + 1) / 2 - .2 + .012, c[1]]) + d * q, d, t, UP, (W / 4 + .02, (q + W / 4) * np.tan(w / 2) + .03, .2), 'stone', (0, 0, 1, 1, 0, 1))
 
 
 # --- the garden ---
@@ -338,7 +338,7 @@ def window():
                     p, q = point((a + b) / 2, c), point((a + b) / 2, d)
                     e, f = point(a, (c + d) / 2), point(b, (c + d) / 2)
                     o = outward((p + q) / 2)
-                    trim.pane((p + q) / 2 + o * .012 * ((i + j) % 2 * 2 + (v in (1, 2))), f - e, q - p, o, np.linalg.norm(f - e) + .012, np.linalg.norm(q - p) + .012, 1 / 32,
+                    trim.pane((p + q) / 2 + o * .012 * ((i + j) % 2 * 2 + (v in (1, 2))), f - e, q - p, o, np.linalg.norm(point(b, c) - point(a, c)) + .03, np.linalg.norm(q - p) + .03, 1 / 32,
                               'glass_' + tint[int(field[min(field.shape[0] - 1, int((a + b) / 2 * k)), min(field.shape[1] - 1, int((c + d) / 2 * k))])])
     log['fields'] = str({f: (tint[f], int(size[f])) for f in tint})
     log['panes of the window'] = len([w for w in trim.WAITING if w[3].startswith('glass_')])
