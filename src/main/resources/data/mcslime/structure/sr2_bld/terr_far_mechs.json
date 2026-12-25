@@ -1,0 +1,20 @@
+{
+ "building": "terr_far",
+ "origin_mod_y100": [
+  147,
+  45,
+  -256
+ ],
+ "size": [
+  213,
+  210,
+  191
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "cellTerrarium_GatesOfGold（Mountains/tower1、skyboxWalls）和 cellT_ExteriorWall（Main Nav/backTower、sideBridge、Mountains/tower (1)）；知識大廳屋頂的 labyMiniature_towerRoof02",
+ "build_note": "scripts/sr2/terr_far_70.py。走不到的遠景，只有外皮，裡面是空的。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。最高的塔照 SR2 到 y 261，超過世界上限，塔頂壓扁到 y 255。",
+ "joints": {},
+ "mechs": []
+}

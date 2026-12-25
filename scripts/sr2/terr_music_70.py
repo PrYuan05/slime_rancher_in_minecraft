@@ -110,8 +110,8 @@ def tile(p, q, r, s, into, deep=0):
     if behind[-1]:
         return
     t, h = (q - p + r - s) / 2, (s - p + r - q) / 2
-    wide = (min if abs(n[1]) > .85 else max)(np.linalg.norm(q - p), np.linalg.norm(r - s))     # nearly level ones would lie on their neighbours
-    trim.box(m - n * .0625, t, h, n, (wide / 2 + (0 if deep else .014), np.linalg.norm(h) / 2, .0625), shade(n), (0, 0, 0, 0, 0, 1))
+    wide = (min if deep or abs(n[1]) > .85 else max)(np.linalg.norm(q - p), np.linalg.norm(r - s))     # nearly level ones and quarters would lie on their neighbours
+    trim.box(m - n * .0625, t, h, n, (wide / 2 + (-.0003 if deep else .014), np.linalg.norm(h) / 2 - (.0003 if deep else 0), .0625), shade(n), (0, 0, 0, 0, 0, 1))
 
 
 def turned(c, profile, into, a0=0, a1=360, step=1.5):
