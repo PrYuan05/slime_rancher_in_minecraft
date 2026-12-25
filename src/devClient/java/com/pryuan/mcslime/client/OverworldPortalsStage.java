@@ -54,7 +54,7 @@ final class OverworldPortalsStage {
 
     private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24));
 
-    /** A view of the rock country in Ember Valley, Starlight Strand or the Rainbow Fields (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
+    /** A view of the rock country in Ember Valley, Starlight Strand, the Rainbow Fields or Powderfall Bluffs (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
     private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}
 
     private static final List<View> VIEWS = List.of(
@@ -70,7 +70,11 @@ final class OverworldPortalsStage {
             new View("ss_foot", true, 1140, 3, 830, 1140, 96, 720),
             new View("rf_far", true, 95, 24, -150, 250, 98, -275), new View("rf_foot", true, 150, 3, -262, 262, 92, -270),
             new View("rf_ridge", true, 190, 3, -130, 120, 80, -175), new View("rf_south", true, 60, 14, 215, 150, 84, 315),
-            new View("rf_east", true, 255, 8, 70, 345, 88, 95), new View("rf_air", false, 60, 150, -90, 260, 80, -280));
+            new View("rf_east", true, 255, 8, 70, 345, 88, 95), new View("rf_air", false, 60, 150, -90, 260, 80, -280),
+            // Powderfall Bluffs' snow terraces and huddles of ice blocks
+            new View("pb_west", true, -300, 14, -1405, -404, 78, -1352), new View("pb_blocks", true, -289, 4, -1412, -321, 74, -1385),
+            new View("pb_east", true, 300, 5, -1405, 398, 76, -1348), new View("pb_cliff", true, 262, 3, -1555, 330, 76, -1552),
+            new View("pb_north", true, -300, 10, -1965, -384, 80, -1900), new View("pb_air", false, 240, 150, -1380, 390, 72, -1490));
 
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 

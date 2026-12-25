@@ -4182,13 +4182,171 @@ public final class TerrainKits {
             terraces(pieceRandom(5));
             outcrops(pieceRandom(6));
             snowfieldBlocks();
+            index();
+            return this;
+        }
+
+        private void index() {
             near.clear();
             for (IceSculpture q : skyline) {
                 for (int cx = Math.floorDiv(q.minX, 16); cx <= Math.floorDiv(q.maxX, 16); cx++)
                     for (int cz = Math.floorDiv(q.minZ, 16); cz <= Math.floorDiv(q.maxZ, 16); cz++)
                         near.computeIfAbsent(((long) cx << 32) ^ (cz & 0xffffffffL), k -> new ArrayList<>()).add(q);
             }
+        }
+
+        // ---- the snow terraces (SR2's zoneBluffs: shelf upon shelf of layered ice rock under snow, 7:08:20 of the
+        // walkthrough, with huddles of square ice blocks on them, 7:16:40), see EmberCrags
+
+        private EmberCrags crags;
+        private double[][] cragMountains;
+
+        /** The terraces laid by {@link #withCrags}, or null; for the tests. */
+        EmberCrags crags() {
+            return crags;
+        }
+
+        /**
+         * Lays SR2's snow terraces over the empty snowfields; call after {@link #withSkyline}. The oasis, the skyline's arches and
+         * walls, the glaciers with their ramps and caves, the summit, the aurora bridges and the way in from the south stay clear.
+         *
+         * @param mountains {x, z, foot radius, height over the snowfield}
+         * @param ridges {x, z, radius, from, to (radians), half width, height}
+         * @param share how much of the height at (x, z) is this zone's own, see {@link EmberCrags.Land#share}
+         */
+        public PowderfallBluffs withCrags(double[][] mountains, double[][] ridges, java.util.function.DoubleBinaryOperator share) {
+            skyline.removeIf(q -> q.name().startsWith("block_"));   // laid again below, on the new ground
+            List<IceSculpture> pieces = List.copyOf(skyline);
+            EmberCrags.Land land = new EmberCrags.Land() {
+                @Override
+                public double plateau(double x, double z) {
+                    return snow(x, z);
+                }
+
+                @Override
+                public double toCanyon(double x, double z, boolean slot) {
+                    return 80;   // no gorges in the snow
+                }
+
+                @Override
+                public double room(double x, double z) {
+                    double sd = summitDist(x, z), d = Math.min(200, sd - summitR - 26);
+                    if (sd < summitR + 200) d = Math.min(d, auroraLane(x, z) - 24);
+                    d = Math.min(d, (oasisE(x, z) - 1.42) * Math.min(oasisRx, oasisRz));
+                    if (z > oasisZ) d = Math.min(d, Math.abs(x - oasisX) - 44);   // the way in from the southern landing
+                    for (IceSculpture q : pieces) {
+                        if (d < 5) return d;
+                        double dx = Math.max(0, Math.max(q.minX - x, x - q.maxX)), dz = Math.max(0, Math.max(q.minZ - z, z - q.maxZ));
+                        d = Math.min(d, Math.hypot(dx, dz) - 8);
+                    }
+                    return d < 5 ? d : Math.min(d, toGlacier(x, z) - 5);
+                }
+
+                @Override
+                public double share(double x, double z) {
+                    return share.applyAsDouble(x, z);
+                }
+            };
+            List<EmberCrags.Mountain> ms = new ArrayList<>();
+            for (double[] m : mountains) ms.add(new EmberCrags.Mountain(m[0], m[1], m[2], m[3]));
+            List<EmberCrags.Ridge> rs = new ArrayList<>();
+            for (double[] g : ridges) rs.add(new EmberCrags.Ridge(g[0], g[1], g[2], g[3], g[4], g[5], g[6]));
+            crags = new EmberCrags(seed, land, ms, rs, HEIGHT - 6, false, 0);
+            cragMountains = mountains;
+            iceHuddles(pieceRandom(7), share);
+            snowfieldBlocks();
+            index();
             return this;
+        }
+
+        /** Where the glaciers stand, on a grid {@link #ICE_STEP} apart: 0 not looked at yet, 1 snowfield, 2 glacier (looked up some hundred times a slab). */
+        private final byte[] iceGrid = new byte[ICE_GRID * ICE_GRID];
+        private static final int ICE_STEP = 5, ICE_GRID = 260, ICE_NEAR = 35;
+
+        /** Blocks to the nearest glacier, a cliff's foot included; {@link #ICE_NEAR} or more is far. */
+        private double toGlacier(double x, double z) {
+            int cx = (int) Math.floor((x - summitX) / ICE_STEP), cz = (int) Math.floor((z - summitZ) / ICE_STEP), n = ICE_NEAR / ICE_STEP + 1;
+            double best = 200;
+            for (int i = cx - n; i <= cx + n; i++) for (int j = cz - n; j <= cz + n; j++) {
+                double gx = summitX + i * ICE_STEP, gz = summitZ + j * ICE_STEP, dist = Math.hypot(gx - x, gz - z);
+                if (dist > ICE_NEAR || dist >= best) continue;
+                int k = (j + ICE_GRID / 2) * ICE_GRID + i + ICE_GRID / 2;
+                boolean known = i >= -ICE_GRID / 2 && i < ICE_GRID / 2 && j >= -ICE_GRID / 2 && j < ICE_GRID / 2, ice;
+                if (known && iceGrid[k] != 0) ice = iceGrid[k] == 2;
+                else {
+                    ice = plateauT(gx, gz) > 0.03;
+                    if (known) iceGrid[k] = (byte) (ice ? 2 : 1);   // the same answer whichever thread writes it
+                }
+                if (ice) best = dist;
+            }
+            return best;
+        }
+
+        /** How much the ground differs between the middle and the rim of a circle. */
+        private double uneven(double x, double z, double rad) {
+            double g = ground(x, z), worst = 0;
+            for (int k = 0; k < 8; k++) worst = Math.max(worst, Math.abs(ground(x + rad * Math.cos(k * Math.PI / 4), z + rad * Math.sin(k * Math.PI / 4)) - g));
+            return worst;
+        }
+
+        /**
+         * SR2's huddles of square ice blocks: a big one (12-18 wide, as tall), leaning a little, with smaller ones pressed
+         * round it. Every terrace mountain has one at its foot and, where it is broad enough, one on a high shelf.
+         */
+        private void iceHuddles(SplittableRandom rnd, java.util.function.DoubleBinaryOperator share) {
+            int n = 0;
+            for (double[] m : cragMountains) for (int high = 0; high < 2; high++) for (int tries = 0; tries < 40; tries++) {
+                double a = rnd.nextDouble() * Math.PI * 2, d = m[2] * (high == 0 ? range(rnd, 0.85, 1.25) : range(rnd, 0, 0.55));
+                double x = m[0] + Math.cos(a) * d, z = m[1] + Math.sin(a) * d, half = high == 0 ? range(rnd, 6, 9) : range(rnd, 4, 6);
+                double g = ground(x, z);
+                if (high == 0 ? g > plain(x, z) + 0.5 : g < plain(x, z) + 7) continue;
+                if (plateauT(x, z) > 0.02 || oasisE(x, z) < 1.4 || summitDist(x, z) < summitR + 52 || auroraLane(x, z) < 46) continue;
+                if (z > oasisZ && Math.abs(x - oasisX) < 50 || plain(x, z) < base + 1 || nearSkyline(x, z, 28) || uneven(x, z, half + 2) > 2.5) continue;
+                boolean coast = false;   // the world takes the zone's height in full there: not on the slope down to the sea
+                for (int k = 0; k < 8 && !coast; k++) coast = share.applyAsDouble(x + 24 * Math.cos(k * Math.PI / 4), z + 24 * Math.sin(k * Math.PI / 4)) < 0.9;
+                if (coast) continue;
+                IceSculpture s = new IceSculpture("huddle_" + (++n));
+                double yaw = rnd.nextDouble() * Math.PI, tilt = Math.toRadians(range(rnd, 4, 13)) * (rnd.nextBoolean() ? 1 : -1);
+                s.block(x, Math.floor(g) - 3, z, half, half * range(rnd, 0.95, 1.15) + 1, half * range(rnd, 0.85, 1), yaw, tilt);
+                int more = 3 + rnd.nextInt(3);
+                for (int i = 0; i < more; i++) {
+                    double b = half * range(rnd, 0.32, 0.6), at = yaw + (i + range(rnd, 0.1, 0.9)) * 2 * Math.PI / more, off = half * 1.12 + b * range(rnd, 0.7, 1.1);
+                    double bx = x + Math.cos(at) * off, bz = z + Math.sin(at) * off, bg = ground(bx, bz);
+                    if (Math.abs(bg - g) > 4) continue;
+                    s.block(bx, Math.floor(bg) - 2, bz, b, b * range(rnd, 0.8, 1.2) + 1, b * range(rnd, 0.85, 1), yaw + range(rnd, -0.6, 0.6), Math.toRadians(range(rnd, -14, 14)));
+                }
+                skyline.add(s.finish());
+                break;
+            }
+        }
+
+        /** True where a block of the open snow (up to 9 from its middle to a corner) would touch a huddle. */
+        private boolean nearHuddle(double x, double z) {
+            for (IceSculpture q : skyline) if (q.name().startsWith("huddle_") && x > q.minX - 11 && x < q.maxX + 11 && z > q.minZ - 11 && z < q.maxZ + 11) return true;
+            return false;
+        }
+
+        /** The rock of a terrace: layered ice rock with a thin, gently dipping seam of blue frozen stone every nine blocks. */
+        private Mat terraceRock(int x, int y, int z, double[] bed) {
+            if (bed[0] != x || bed[1] != z) {   // the seams' height: once a column
+                bed[0] = x;
+                bed[1] = z;
+                bed[2] = 10 * n2.fbm(x + 77, z - 31, 70, 2);
+            }
+            return Math.floorMod((int) Math.floor(y + bed[2]), 9) < 2 ? Mat.FROZEN_STONE : Mat.PACKED_ICE;
+        }
+
+        /** True on a frozen pond: ovals of bare cracked ice, 14-26 across, on level snow (SR2 has them on its shelves). */
+        boolean frozenPond(double x, double z) {
+            int gx = (int) Math.floor(x / 88), gz = (int) Math.floor(z / 88);
+            for (int cx = gx - 1; cx <= gx + 1; cx++) for (int cz = gz - 1; cz <= gz + 1; cz++) {
+                SplittableRandom r = new SplittableRandom(seed * 0x9E3779B97F4A7C15L ^ 71 * 0xC2B2AE3D27D4EB4FL ^ cx * 0x165667B19E3779F9L ^ cz * 0x27D4EB2F165667C5L);
+                if (r.nextDouble() > 0.6) continue;
+                double px = (cx + range(r, 0.2, 0.8)) * 88, pz = (cz + range(r, 0.2, 0.8)) * 88, a = r.nextDouble() * Math.PI, rx = range(r, 8, 13), rz = rx * range(r, 0.55, 0.8);
+                double dx = x - px, dz = z - pz, u = (dx * Math.cos(a) + dz * Math.sin(a)) / rx, v = (dz * Math.cos(a) - dx * Math.sin(a)) / rz;
+                if (u * u + v * v < 1 + 0.35 * n2.fbm(x, z, 9, 1)) return true;
+            }
+            return false;
         }
 
         private SplittableRandom pieceRandom(int piece) {
@@ -4225,9 +4383,10 @@ public final class TerrainKits {
                     double x = cx * 34 + r.nextDouble() * 34, z = cz * 34 + r.nextDouble() * 34;
                     if (wallT(x, z) > 0.05 || oasisE(x, z) < 1.3 || summitDist(x, z) < summitR + 34 || auroraLane(x, z) < 16) continue;
                     if (plain(x, z) < base + 1) continue;   // the shore
+                    if (crags != null && (nearHuddle(x, z) || ground(x, z) > plain(x, z) && uneven(x, z, 4) > 1.5)) continue;   // on the terraces only where it is level
                     boolean big = r.nextDouble() < 0.4;
                     double a = big ? range(r, 4, 6) : range(r, 2, 3.5), hy = big ? range(r, 3.5, 5) : range(r, 1.5, 3);
-                    double yaw = r.nextDouble() * Math.PI, g = Math.floor(plain(x, z)) - 1;
+                    double yaw = r.nextDouble() * Math.PI, g = Math.floor(ground(x, z)) - 1;
                     IceSculpture q = new IceSculpture("block_" + (++k)).block(x, g, z, a, hy, a * range(r, 0.8, 1.0), yaw, 0);
                     if (big && r.nextDouble() < 0.5) {
                         double b = a * range(r, 0.45, 0.6);
@@ -4686,7 +4845,9 @@ public final class TerrainKits {
         }
 
         double ground(double x, double z) {
-            return ROUTE_A ? plain(x, z) : forms.over(x, z, plain(x, z));
+            double h = plain(x, z);
+            if (!ROUTE_A) return forms.over(x, z, h);
+            return crags == null ? h : Math.max(h, crags.apply(x, z, h));
         }
 
         @Override
@@ -4699,13 +4860,22 @@ public final class TerrainKits {
         Sculpt prepare(int x0, int z0, int x1, int z1, Sculpt.Feather feather) {
             Sculpt s = new Sculpt(x0, z0, x1, z1, HEIGHT, -1, seed).feather(feather);
             int[] at = {Integer.MIN_VALUE, Integer.MIN_VALUE};
-            boolean[] steps = {false}, oasis = {false};
+            boolean[] steps = {false}, oasis = {false}, pond = {false};
+            EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
+            double[] bed = {Double.NaN, 0, 0};
             s.ground(this::ground, c -> {
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
                     at[0] = c.x;
                     at[1] = c.z;
                     steps[0] = landform(c.x, c.z) == Landforms.Kind.STAIRS || glacierSteps(c.x, c.z);
                     oasis[0] = oasisE(c.x, c.z) < 1.0;
+                    pond[0] = crags != null && c.slope < 0.7 && oasisE(c.x, c.z) > 1.4 && plateauT(c.x, c.z) < 0.01 && plain(c.x, c.z) > base + 1
+                            && summitDist(c.x, c.z) > summitR + 20 && auroraLane(c.x, c.z) > 26 && frozenPond(c.x, c.z);
+                }
+                if (pond[0] && c.depth == 0) return Mat.CRACKED_GROUND_ICE;
+                if (crags != null) {   // a terrace: snow on every shelf and over its rim, the layered rock in its walls
+                    crags.column(rocks, c.x, c.z, this::plain);
+                    if (crags.rockFor(rocks, c.y) != null) return c.depth < 2 ? Mat.SNOW_BLOCK : terraceRock(c.x, c.y, c.z, bed);
                 }
                 if (steps[0] && c.depth <= 1) return c.depth == 0 ? Mat.CRACKED_GROUND_ICE : Mat.GLACIER_STONE;
                 if (oasis[0]) {   // thawed ground: ruby grass (the biome tints it red) over warm brown earth
@@ -4725,8 +4895,13 @@ public final class TerrainKits {
                 if (c.depth <= 3) return Mat.PACKED_ICE;
                 return c.hash() < 0.15 ? Mat.GLACIER_STONE : Mat.FROZEN_STONE;
             });
+            if (crags != null) s.volume((x, y, z, g) -> {   // creases between the rounded layers
+                crags.column(rocks, x, z, this::plain);
+                return crags.open(rocks, y) ? Mat.AIR : null;
+            });
             // ice caves inside the glacier plateaus; they break out where the cliff face cuts through them
-            s.volume((x, y, z, g) -> iceCave(x, y, z, g) ? Mat.AIR : null);
+            CaveColumns caves = new CaveColumns(x0, z0, x1, z1);
+            s.volume((x, y, z, g) -> caves.at(x, y, z, g) ? Mat.AIR : null);
             // steaming hot springs in the oasis, rimmed with pale travertine
             forCells(s, 30, 10, 0x5B1, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.55) return;
@@ -4759,10 +4934,49 @@ public final class TerrainKits {
 
         /** The ice caves inside the glacier plateaus. */
         boolean iceCave(int x, int y, int z, double g) {
-            if (wallT(x, z) < 0.45) return false;
-            double sl = snow(x, z);
+            return wallT(x, z) >= 0.45 && iceCave(x, y, z, g, snow(x, z));
+        }
+
+        private boolean iceCave(int x, int y, int z, double g, double sl) {
             if (y < Math.floor(sl) + 1 || y > sl + 12 || y >= g - 2) return false;
             return n.noise(x / 20.0, y / 8.0, z / 20.0) + 0.3 * n2.noise(x / 8.0, y / 5.0, z / 8.0) - 0.14 * caveRough(x, y, z) > 0.30;
+        }
+
+        /**
+         * {@link #iceCave} for one piece of land: a column's glacier, snow line and height are worked out once instead of for
+         * every block of it (that was three quarters of the zone's generation time).
+         */
+        private final class CaveColumns {
+            private static final int MARGIN = 8;
+            private final int x0, z0, w, d;
+            /** The column's snow line; NaN not looked at yet, -infinity no glacier and so no cave. */
+            private final double[] line, top;
+
+            CaveColumns(int x0, int z0, int x1, int z1) {
+                this.x0 = x0 - MARGIN;
+                this.z0 = z0 - MARGIN;
+                w = x1 - x0 + 1 + 2 * MARGIN;
+                d = z1 - z0 + 1 + 2 * MARGIN;
+                line = new double[w * d];
+                top = new double[w * d];
+                java.util.Arrays.fill(line, Double.NaN);
+                java.util.Arrays.fill(top, Double.NaN);
+            }
+
+            /** {@code g}: the column's height where the caller has it, or NaN for {@link #ground}. */
+            boolean at(int x, int y, int z, double g) {
+                int i = x - x0, j = z - z0;
+                if (i < 0 || j < 0 || i >= w || j >= d) return iceCave(x, y, z, Double.isNaN(g) ? ground(x, z) : g);
+                int k = j * w + i;
+                double sl = line[k];
+                if (Double.isNaN(sl)) line[k] = sl = wallT(x, z) < 0.45 ? Double.NEGATIVE_INFINITY : snow(x, z);
+                if (sl == Double.NEGATIVE_INFINITY) return false;
+                if (Double.isNaN(g)) {
+                    if (Double.isNaN(top[k])) top[k] = ground(x, z);
+                    g = top[k];
+                }
+                return iceCave(x, y, z, g, sl);
+            }
         }
 
         /**
@@ -4791,8 +5005,8 @@ public final class TerrainKits {
 
         @Override
         void decorate(Sculpt s) {
-            java.util.Map<Long, Double> tops = new java.util.HashMap<>();
-            CaveAir ice = (x, y, z) -> iceCave(x, y, z, tops.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> ground(x, z)));
+            CaveColumns columns = new CaveColumns(s.x0, s.z0, s.x1, s.z1);
+            CaveAir ice = (x, y, z) -> columns.at(x, y, z, Double.NaN);
             skinCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, this::pbCave);
             lightCave(s, s.x0, s.x1, s.z0, s.z1, 1, s.height - 2, ice, 4);   // soft light with no visible source (6 apart was dim)
             caveIcicles(s, ice);
@@ -4839,7 +5053,7 @@ public final class TerrainKits {
                         boolean roof = above == Mat.FROZEN_STONE || above == Mat.GLACIER_STONE
                                 || above == Mat.PACKED_ICE || above == Mat.SNOW_BLOCK;
                         // a hidden light under the roof, not a froglight set into it (no glow blocks scattered over cave rock)
-                        if (s.get(x, y, z) == Mat.AIR && roof && Noise.hash01(seed ^ 64, x, y, z) < 0.05) {
+                        if (s.get(x, y, z) == Mat.AIR && roof && Noise.hash01(seed ^ 64, x, y, z) < 0.05 && (crags == null || ground(x, z) <= plain(x, z))) {
                             s.set(x, y, z, Mat.CAVE_LIGHT);
                         }
                     }

@@ -126,6 +126,14 @@ public final class ArchipelagoTerrain {
     private static final double[][] FIELDS_RIDGES = {{205, -60, 128, -2.5, -0.9, 12, 13}, {205, -60, 135, 0.15, 1.15, 12, 12},
             {60, -200, 80, 2.4, 4.4, 11, 11}, {110, 230, 62, 0.7, 2.6, 11, 11}, {-60, 230, 70, -2.6, -1.2, 10, 9}};
 
+    /** SR2's snow terraces on Powderfall's empty snowfields, east and west of the hot springs and round the summit: {x, z, foot radius, height over the snow}. */
+    private static final double[][] BLUFFS_MOUNTAINS = {
+            {-396, -1552, 88, 34}, {-404, -1352, 74, 26}, {372, -1552, 90, 32}, {398, -1348, 74, 28}, {-384, -1900, 74, 26}, {172, -1930, 62, 24},
+            {412, -1880, 66, 22}, {-176, -1650, 52, 18}, {186, -1655, 54, 20}, {-190, -1290, 46, 15}, {196, -1284, 46, 15}, {-330, -1650, 50, 16}};
+
+    /** Curved snow ridges between them: {x, z, radius, from, to, half width, height}. */
+    private static final double[][] BLUFFS_RIDGES = {{-400, -1450, 74, 2.0, 4.3, 11, 13}, {392, -1450, 74, -1.1, 1.0, 11, 13}, {-300, -1900, 66, -1.2, 0.9, 10, 11}, {300, -1880, 60, 1.8, 3.9, 10, 11}};
+
     private ArchipelagoTerrain() {}
 
     /** Binds the fields to the world seed; call when the overworld loads, before chunks generate. */
@@ -175,7 +183,8 @@ public final class ArchipelagoTerrain {
                 // reached at night by aurora bridges
                 .withSummit(8, -1720, 108 - BASE_Y, 92)
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
-                .withSkyline();
+                .withSkyline()
+                .withCrags(BLUFFS_MOUNTAINS, BLUFFS_RIDGES, share(Zone.POWDERFALL_BLUFFS));
         int[][] rings = portalRings(seed);
         for (TerrainKits.Field f : fields) if (f != null) f.withPortalRings(rings);
         bound = new Bound(seed, fields);
