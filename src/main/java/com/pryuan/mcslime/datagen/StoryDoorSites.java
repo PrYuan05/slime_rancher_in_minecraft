@@ -43,6 +43,28 @@ final class StoryDoorSites {
     private StoryDoorSites() {}
 
     static TemplateGrid build(String id, int layout) {
+        return mirrored(plan(id, layout));
+    }
+
+    /**
+     * The sites are written down as one draws them from the front, x+ to the right. Seen from outside, a template's front
+     * (toward z-) has x+ on its left, so each is turned over left for right: SR2's statues then stand on their own side.
+     */
+    private static TemplateGrid mirrored(TemplateGrid g) {
+        TemplateGrid out = new TemplateGrid(g.sx(), g.sy(), g.sz());
+        for (int[] c : g.cellsOf("")) {
+            String id = g.idAt(c[0], c[1], c[2]);
+            if (id.startsWith("mcslime:plort_statue_part[x=")) {
+                int at = "mcslime:plort_statue_part[x=".length();
+                id = id.substring(0, at) + (2 - (id.charAt(at) - '0')) + id.substring(at + 1);
+            } else if (id.contains("facing=east")) id = id.replace("facing=east", "facing=west");
+            else if (id.contains("facing=west")) id = id.replace("facing=west", "facing=east");
+            out.set(g.sx() - 1 - c[0], c[1], c[2], id, g.nbtAt(c[0], c[1], c[2]));
+        }
+        return out;
+    }
+
+    private static TemplateGrid plan(String id, int layout) {
         return switch (id) {
             case "ev_batty_door" -> battyCliff(layout);
             case "ev_angler_door" -> anglerRuin(layout);
