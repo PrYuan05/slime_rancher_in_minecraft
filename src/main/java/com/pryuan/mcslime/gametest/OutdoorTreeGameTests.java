@@ -1,6 +1,8 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.block.CypressLeavesBlock;
 import com.pryuan.mcslime.block.OutdoorTreeBlock;
+import com.pryuan.mcslime.block.TreeLeavesBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.world.terrain.TreeShapes;
 import net.minecraft.core.BlockPos;
@@ -182,6 +184,31 @@ final class OutdoorTreeGameTests {
             }
             helper.assertTrue(wood > 1 && (leaves > 10 || wood > 20), sapling + " grew only " + wood + " wood and " + leaves + " leaves");
         }
+        helper.succeed();
+    }
+
+    /** The labyrinth's trees gave the leaves two more states. What an old save or building holds has neither, and stays what it was: no crown, no colour. */
+    static void leavesOfOldSaves(GameTestHelper helper) {
+        int blocks = 0;
+        for (Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (!(block instanceof TreeLeavesBlock)) continue;
+            blocks++;
+            for (String falls : new String[] {"true", "false", null}) {
+                var old = new net.minecraft.nbt.CompoundTag();
+                old.putString("Name", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString());
+                if (falls != null) {
+                    var states = new net.minecraft.nbt.CompoundTag();
+                    states.putString("falls", falls);
+                    old.put("Properties", states);
+                }
+                BlockState read = BlockState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, old).getOrThrow();
+                helper.assertTrue(read == block.defaultBlockState().setValue(com.pryuan.mcslime.block.LeafFall.FALLS, "true".equals(falls)), "an old save's " + old + " became " + read);
+                helper.assertTrue(read.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.NONE, read + " has a crown");
+                helper.assertTrue(read.getValueOrElse(CypressLeavesBlock.TONE, 0) == 0, read + " has a colour");
+            }
+        }
+        helper.assertTrue(blocks >= 11, "only " + blocks + " kinds of wild leaves");
+        helper.assertTrue(McSlimeBlocks.RF_CYPRESS_LEAVES.get() instanceof CypressLeavesBlock, "the cypress leaves have no colours");
         helper.succeed();
     }
 

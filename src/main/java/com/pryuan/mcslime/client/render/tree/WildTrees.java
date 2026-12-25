@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.client.render.tree;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.CypressLeavesBlock;
 import com.pryuan.mcslime.block.OutdoorTreeBlock;
 import com.pryuan.mcslime.block.TreeLeavesBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
@@ -27,7 +28,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The trees of the four zones (all but the palms), whose leaves take their shape from the trunk and the leaves round them. The Grey
- * Labyrinth's buildings use the same leaf blocks as bushes and hangings: in that dimension they all keep their old look.
+ * Labyrinth's buildings use the same leaf blocks as bushes and hangings: in that dimension they keep their old look, all but the leaves
+ * that are marked as a tree's ({@link TreeLeavesBlock#CROWN}).
  */
 public final class WildTrees {
     private WildTrees() {}
@@ -52,20 +54,29 @@ public final class WildTrees {
             McSlimeBlocks.RF_BONSAI_LOG, McSlimeBlocks.EV_AMBER_LOG, McSlimeBlocks.EV_CHARWOOD_LOG, McSlimeBlocks.CRIMSON_SPRUCE_LOG, McSlimeBlocks.REDWOOD_LOG,
             McSlimeBlocks.AURORA_PINE_LOG);
 
-    /** Read from many threads, never changed once made. */
-    private static volatile Map<Block, Integer> kinds;
+    /** The colours of the labyrinth's trees, {@link LeafShape#TONES} crown pictures in one. */
+    private static final StandaloneModelKey<BlockStateModelPart> TONES = new StandaloneModelKey<>(() -> McSlimeMod.MODID + ":labyrinth_tree_crown");
+
+    /** What {@link LeafShape.Cells} says of each state of these leaves and logs. Read from many threads, never changed once made. */
+    private static volatile Map<BlockState, Integer> kinds;
 
     private static Leaves leaves(String name, Supplier<? extends Block> block) {
         return new Leaves(name, block, new StandaloneModelKey<>(() -> McSlimeMod.MODID + ":" + name + "_crown"));
     }
 
-    private static Map<Block, Integer> kinds() {
-        Map<Block, Integer> known = kinds;
+    private static Map<BlockState, Integer> kinds() {
+        Map<BlockState, Integer> known = kinds;
         if (known != null) return known;
-        Map<Block, Integer> made = new IdentityHashMap<>();
-        for (Supplier<? extends Block> log : LOGS) made.put(log.get(), LeafShape.Cells.LOG);
-        for (Leaves l : LEAVES) made.put(l.block.get(), LeafShape.Cells.LEAF);
+        Map<BlockState, Integer> made = new IdentityHashMap<>();
+        for (Supplier<? extends Block> log : LOGS) for (BlockState state : log.get().getStateDefinition().getPossibleStates()) made.put(state, LeafShape.Cells.LOG);
+        for (Leaves l : LEAVES) for (BlockState state : l.block.get().getStateDefinition().getPossibleStates())
+            made.put(state, LeafShape.Cells.LEAF | (state.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.FLAME ? LeafShape.Cells.FLAME : 0)
+                    | tone(state) << LeafShape.Cells.TONE);
         return kinds = made;
+    }
+
+    private static int tone(BlockState leaves) {
+        return leaves.hasProperty(CypressLeavesBlock.TONE) ? leaves.getValue(CypressLeavesBlock.TONE) : 0;
     }
 
     public static void register(IEventBus modEventBus) {
@@ -73,9 +84,14 @@ public final class WildTrees {
         modEventBus.addListener(EventPriority.HIGH, WildTrees::onModifyBakingResult);
     }
 
-    /** Whether leaves are shaped in {@code dimension}. */
+    /** Whether leaves that are not marked as a labyrinth tree's are shaped in {@code dimension}. */
     static boolean shaped(@Nullable ResourceKey<Level> dimension) {
         return dimension != LabyrinthDimension.LEVEL;
+    }
+
+    /** The leaves of a labyrinth tree: shaped wherever they are. */
+    static boolean crowned(BlockState leaves) {
+        return leaves.getValue(TreeLeavesBlock.CROWN) != TreeLeavesBlock.Crown.NONE;
     }
 
     private static boolean shapedHere() {
@@ -88,12 +104,12 @@ public final class WildTrees {
      * ({@code Block.shouldRenderFace}). Asked for every hidden face of every block, so the cheap questions come first.
      */
     public static boolean showsWhatIsBehind(BlockState leaves) {
-        return leaves.getBlock() instanceof TreeLeavesBlock && kinds().containsKey(leaves.getBlock()) && shapedHere();
+        return leaves.getBlock() instanceof TreeLeavesBlock && kinds().containsKey(leaves) && (crowned(leaves) || shapedHere());
     }
 
     static int kind(BlockState state) {
         if (state.isAir()) return LeafShape.Cells.OPEN;
-        Integer own = kinds().get(state.getBlock());
+        Integer own = kinds().get(state);
         if (own != null) return own;
         if (state.getBlock() instanceof OutdoorTreeBlock) return LeafShape.Cells.LOG;
         return state.isSolidRender() ? LeafShape.Cells.SOLID : LeafShape.Cells.OPEN;
@@ -101,28 +117,33 @@ public final class WildTrees {
 
     private static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
         for (Leaves l : LEAVES) event.register(l.crown, SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/" + l.name + "_crown")));
+        event.register(TONES, SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/labyrinth_tree_crown")));
     }
 
     private static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
         CrownCells.clear();
         Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
+        BakedQuad.MaterialInfo tones = FruitTrees.leaf(event.getBakingResult().standaloneModels().get(TONES));
+        if (tones == null) McSlimeMod.LOGGER.error("[WildTrees] no crown picture for the labyrinth's trees: they stay cubes");
         for (Leaves l : LEAVES) {
             BakedQuad.MaterialInfo leaf = FruitTrees.leaf(event.getBakingResult().standaloneModels().get(l.crown));
             if (leaf == null) {
                 McSlimeMod.LOGGER.error("[WildTrees] no crown picture for {}: it stays a cube", l.name);
                 continue;
             }
-            for (BlockState state : l.block.get().getStateDefinition().getPossibleStates())
-                models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, leaf, s.canOcclude(), WildTrees::shapedHere));
+            for (BlockState state : l.block.get().getStateDefinition().getPossibleStates()) {
+                BakedQuad.MaterialInfo own = tone(state) > 0 ? tones : leaf;
+                if (own != null) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, own, s.canOcclude(), crowned(s) ? () -> true : WildTrees::shapedHere));
+            }
         }
     }
 
     /** As {@link FruitTrees#onBlockChanged}, for these trees: a log or leaf put down or taken away. */
     public static void onBlockChanged(BlockPos pos, BlockState was, BlockState now, FruitTrees.SectionDirty sections) {
-        if (was.getBlock() != now.getBlock() && (shapes(was) || shapes(now)) && shapedHere()) FruitTrees.redraw(pos, sections);
+        if ((was.getBlock() != now.getBlock() || kind(was) != kind(now)) && (shapes(was) || shapes(now))) FruitTrees.redraw(pos, sections);
     }
 
     private static boolean shapes(BlockState state) {
-        return state.getBlock() instanceof OutdoorTreeBlock || kinds().containsKey(state.getBlock());
+        return state.getBlock() instanceof OutdoorTreeBlock || kinds().containsKey(state);
     }
 }
