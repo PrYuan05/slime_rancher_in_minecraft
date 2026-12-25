@@ -53,6 +53,8 @@ final class RingtailTerrace {
         }
         StoryStructureBuilder.nodeRuin(g, 44, BASE + 1, 40, "node:starlight_coast", new double[]{44.5, 36.5, 2.6}, new double[]{47.5, 40.5, 2.6});
         tree(g, 31, CZ + 11, 1);
+        // round shrubs as in SR2: either side of the niche and at the terrace's edge
+        for (double[] b : new double[][]{{17.5, CZ - 9.5, 2.4, 3.4, 0}, {18, CZ + 10, 2.0, 2.6, 0}, {31.5, CZ - 10.5, 2.2, 2.6, 1}}) shrub(g, b);
         plants(g);
         return g;
     }
@@ -167,6 +169,18 @@ final class RingtailTerrace {
             String was = g.idAt(x, y, z);
             if (was == null || StoryStructureBuilder.isOpen(was))
                 g.set(x, y, z, c[3] < 0 ? "mcslime:starlight_blue_leaves" : "mcslime:ss_umbrella_tree[facing=" + new String[]{"north", "east", "south", "west"}[turn] + ",part=" + c[3] + "]");
+        }
+    }
+
+    /** A round shrub {x, z, radius, height, 1 a pink one} on the terrace's grass. */
+    private static void shrub(TemplateGrid g, double[] b) {
+        for (int x = (int) (b[0] - b[2]); x <= b[0] + b[2]; x++) for (int z = (int) (b[1] - b[2]); z <= b[1] + b[2]; z++) {
+            double e = Math.hypot(x - b[0], z - b[1]) / b[2];
+            if (e >= 1) continue;
+            String over = g.idAt(x, TOP + 1, z);
+            if (!SKIN.top().equals(g.idAt(x, TOP, z)) || over != null && !StoryStructureBuilder.isOpen(over)) continue;
+            int high = Math.max(1, (int) Math.round(b[3] * Math.sqrt(1 - e * e)));
+            for (int q = 1; q <= high; q++) g.set(x, TOP + q, z, b[4] == 1 ? "mcslime:starlight_pink_leaves" : "mcslime:starlight_blue_leaves");
         }
     }
 
