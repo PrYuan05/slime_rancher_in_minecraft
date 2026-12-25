@@ -31,7 +31,7 @@ import java.util.List;
 final class MessagePopupStage {
     private MessagePopupStage() {}
 
-    private static final int START = 100, STEP = 90, SHOW = 40, GRAB = 65;
+    private static final int START = 100, STEP = 90, SHOW = 40, GRAB = 65, EARLY = 20;   // EARLY: so that the message also leaves before the next picture
     private static final BlockPos FLOOR = new BlockPos(0, 170, 0);
 
     private static final Component LONG = Component.literal("Unstable resources block warping. Drop them, or stabilize plorts at a Stabilizing Gate.");
@@ -60,11 +60,12 @@ final class MessagePopupStage {
             new Shot("inventory_after", false, false, false, SHORT, With.INVENTORY), new Shot("hidden_after", false, false, false, SHORT, With.HIDDEN),
             new Shot("spectator_after", false, false, false, SHORT, With.SPECTATOR),
             // 2026-12-26: clear of the boss bar while it slides, and of the game's notices in the corner
-            new Shot("tank_empty", false, true, false, TANK_EMPTY, With.NOTHING), new Shot("weather", false, true, false, TANK_EMPTY, With.WEATHER),
+            new Shot("tank_empty", false, true, false, TANK_EMPTY, With.NOTHING),
             new Shot("boss_slides", false, true, false, WON, With.BOSS_SLIDES), new Shot("boss_target", false, true, false, WON, With.BOSS_AND_TARGET),
             new Shot("notice", false, true, false, LONG_ZH, With.NOTICE), new Shot("notice_later", false, true, false, LONG_ZH, With.NOTICE_LATER),
             new Shot("notices_change", false, true, false, LONG_ZH, With.NOTICES_CHANGE), new Shot("small_two_notices", false, true, false, WON, With.SMALL_TWO_NOTICES),
-            new Shot("small_three_notices", false, true, false, WON, With.SMALL_THREE_NOTICES), new Shot("small_boss_target", false, true, false, LONG_ZH, With.SMALL_BOSS_AND_TARGET));
+            new Shot("small_three_notices", false, true, false, WON, With.SMALL_THREE_NOTICES), new Shot("small_boss_target", false, true, false, LONG_ZH, With.SMALL_BOSS_AND_TARGET),
+            new Shot("weather", false, true, false, TANK_EMPTY, With.WEATHER));   // the last: the weather's card stays longer than a picture
 
     private static final List<String> NOTICES = List.of("story/mine_stone", "story/upgrade_tools", "story/smelt_iron", "story/lava_bucket", "story/enter_the_nether");
     private static final java.util.regex.Pattern Y = java.util.regex.Pattern.compile("slide ([0-9.]+), x [-0-9.]+, y ([-0-9.]+)");
@@ -157,13 +158,13 @@ final class MessagePopupStage {
         }
         Shot shot = SHOTS.get(i);
         if (local == 0) prepare(mc, server, shot);
-        if (local == SHOW) show(mc, shot);
+        if (local == (shot.with == With.BOSS_SLIDES ? EARLY : SHOW)) show(mc, shot);
         if (shot.with == With.NOTICE && local == SHOW - 15) notice(mc, server, 0);
         if (shot.with == With.NOTICE_LATER && local == SHOW + 12) notice(mc, server, 0);
         if (shot.with == With.NOTICE_LATER && local == SHOW + 11) picture(mc, "message_popup_notice_later_just_before.png");
         if (shot.with == With.SMALL_TWO_NOTICES && local == SHOW - 15) for (int n = 0; n < 2; n++) notice(mc, server, n);
         if (shot.with == With.SMALL_THREE_NOTICES && local == SHOW - 15) for (int n = 0; n < 3; n++) notice(mc, server, n);
-        if (shot.with == With.BOSS_SLIDES && local > SHOW && local <= SHOW + 10) picture(mc, String.format("message_popup_slide_%02d.png", local - SHOW));
+        if (shot.with == With.BOSS_SLIDES && (local == EARLY + 2 || local == EARLY + 5 || local == EARLY + 55 || local == EARLY + 58)) picture(mc, String.format("message_popup_slide_%02d.png", local - EARLY));
         if (shot.with == With.NOTICES_CHANGE) {   // one or two of them come and go every few ticks
             int since = local - SHOW;
             if (since == 9) { following = true; lastY = Float.NaN; lastStep = longest = 0.0F; turns = 0; }
@@ -182,7 +183,7 @@ final class MessagePopupStage {
             Screenshot.grab(mc.gameDirectory, String.format("message_popup_%02d_%s.png", i + 1, shot.name), mc.gameRenderer.mainRenderTarget(), 1,
                     msg -> McSlimeMod.LOGGER.info("[MessagePopup] {}", msg.getString()));
         }
-        if (local == GRAB + 5) clear(mc, server, shot);
+        if (local == (shot.with == With.BOSS_SLIDES ? STEP - 5 : GRAB + 5)) clear(mc, server, shot);
     }
 
     private static void show(Minecraft mc, Shot shot) {
