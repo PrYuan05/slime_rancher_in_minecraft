@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.block;
 
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -138,7 +139,7 @@ public class UnstableWallBlock extends Block {
             level.setBlock(p, level.getBlockState(p).setValue(OPEN, open), Block.UPDATE_ALL);
             level.sendParticles(ParticleTypes.WITCH, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.04);
         }
-        level.playSound(null, start, com.pryuan.mcslime.registry.McSlimeSounds.UNSTABLE_WALL_CRUMBLE.get(), SoundSource.BLOCKS, 1.0F, open ? 0.95F : 0.7F);
+        level.playSound(null, BlockPos.containing(box.getCenter()), (open ? McSlimeSounds.UNSTABLE_WALL_OPEN : McSlimeSounds.UNSTABLE_WALL_CLOSE).get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         return change.size();
     }
 

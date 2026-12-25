@@ -1,0 +1,4 @@
+{
+ "parent": "mcslime:block/teleporter_shell",
+ "textures": {"0": "mcslime:block/teleporter_1", "particle": "mcslime:block/teleporter_1"}
+}
