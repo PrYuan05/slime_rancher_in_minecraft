@@ -21,12 +21,14 @@ public final class TreeShapes {
             return this != SS_GREAT;
         }
 
-        /** 這種樹的各個樹形。 */
-        /** 有幾種樹形。 */
+        /** 野外和樹苗會長的樹形有幾種。排在最後的 {@code straight_} 是灰色迷宮柏樹用的直樹幹，不算在內。 */
         public int count() {
-            return shapes().length;
+            int n = shapes().length;
+            while (shapes()[n - 1].name.startsWith("straight_")) n--;
+            return n;
         }
 
+        /** 這種樹的各個樹形，連迷宮的直樹幹。 */
         Shape[] shapes() {
             if (shapes == null) load();
             return shapes;

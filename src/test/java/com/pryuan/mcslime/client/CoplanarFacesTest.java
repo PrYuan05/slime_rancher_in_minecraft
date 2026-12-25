@@ -106,7 +106,7 @@ public class CoplanarFacesTest {
             // Starlight Strand's labyrinth entrance 2026-12-23: the pale arches' round edge, the mushrooms, the tree, the roots
             "block/strand_arch/", "block/strand_bell_shrooms/", "block/strand_shelf_shroom/", "block/strand_tree/", "block/strand_roots/",
             "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots",
-            "block/strand_beam_door/", "part/strand_beam_",
+            "block/slime_face/", "block/strand_beam_door/", "part/strand_beam_",
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item

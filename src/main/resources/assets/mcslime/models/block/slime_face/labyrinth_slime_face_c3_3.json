@@ -1,0 +1,137 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/labyrinth_slime_face",
+  "face": "mcslime:block/labyrinth_slime_face"
+ },
+ "elements": [
+  {
+   "from": [
+    15,
+    0,
+    12
+   ],
+   "to": [
+    16,
+    1,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      7.875,
+      6.125,
+      8.0
+     ],
+     "texture": "#face"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    12
+   ],
+   "to": [
+    1,
+    1,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.875,
+      7.875,
+      8.0,
+      8.0
+     ],
+     "texture": "#face"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    0,
+    9
+   ],
+   "to": [
+    15,
+    1,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.125,
+      7.875,
+      7.875,
+      8.0
+     ],
+     "texture": "#face"
+    },
+    "down": {
+     "uv": [
+      14.125,
+      0.0,
+      15.875,
+      0.875
+     ],
+     "texture": "#face"
+    },
+    "east": {
+     "uv": [
+      14.375,
+      0.0,
+      15.25,
+      0.125
+     ],
+     "texture": "#face"
+    },
+    "west": {
+     "uv": [
+      14.375,
+      0.0,
+      15.25,
+      0.125
+     ],
+     "texture": "#face"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    1,
+    9
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      6.0,
+      8.0,
+      7.875
+     ],
+     "texture": "#face"
+    },
+    "down": {
+     "uv": [
+      14.0,
+      0.0,
+      16.0,
+      0.875
+     ],
+     "texture": "#face"
+    }
+   }
+  }
+ ]
+}
