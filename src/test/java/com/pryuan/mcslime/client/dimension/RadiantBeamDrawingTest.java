@@ -363,13 +363,13 @@ class RadiantBeamDrawingTest {
                 String what = device.entity.getBlockState() + " at " + glass + ": ";
                 assertEquals(2, behind.length, what + "found once");
                 int seenThrough = 0;
-                for (int k = 0; k <= 400; k++) {
-                    double t = k / 400.0D;
+                for (int k = 0; k <= 4000; k++) {
+                    double t = k / 4000.0D;
                     if (!crosses(eye, start.add(way.scale(t)), glass)) continue;
                     seenThrough++;
                     assertTrue(behind[0] <= t && t <= behind[1], what + "stands before the beam at " + t);
                 }
-                if (Math.abs(way.x) < 40) assertEquals(401, seenThrough, what + "all of the short beam is seen through it");
+                if (Math.abs(way.x) < 40) assertEquals(4001, seenThrough, what + "all of the short beam is seen through it");
                 else assertTrue(seenThrough > 0 && behind[0] > 0.02D && behind[1] < 0.98D, what + "does not reach the ends of the long one");
             }
             assertEquals(0, behind(device, eye, eye.lerp(middle.add(-5, 0, 0), 0.8D), new Vec3(8, 0, 0)).length, device.entity.getBlockState() + " stands behind a beam 3 blocks before it");
