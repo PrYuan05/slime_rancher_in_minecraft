@@ -2,7 +2,7 @@ package com.pryuan.mcslime.block;
 
 /** Written by scripts/sr2/ww_lining.py from ww_lining_parts.txt: the parts of {@link LabyrinthWaterworksLiningBlock}. New ones come at the end only. */
 final class LabyrinthWaterworksLiningData {
-    static final int COUNT = 15594;
+    static final int COUNT = 15600;
     /** 17 signs a part: 64 bits for its 4 px cubes, x + 4 y + 16 z, set where it is solid; then 0 stone, 1 glass, 2 stone with a lamp, 3 stone under water. Six parts a line. */
     static final String[] PARTS = {
             "000000000000111117777ffffffffffff100000000000011111000000000000111110000000000001111100000000000011111",
@@ -2524,21 +2524,22 @@ final class LabyrinthWaterworksLiningData {
             "00000000000000000000000000000000000077007700330011011ff00ff00ff00770337733ff33ff11ff088880000000000000",
             "8888000000000000088888888cccceeee000000000000088880cccceeeeffffffff00000000000008888000000000000088880",
             "cccceeeeeeeeeeee0eeeeeeeeeeeecccc0ffffffffffffffff0ffffffffffffffff0888888888888cccc000000000000000000",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0",
-            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000ffffffffffffffff000000000000000000",
+            "00000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000",
+            "00000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000",
+            "00000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000",
+            "00000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000ffffffffffffffff0",
+            "0000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "0000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "0000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "0000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
             "ffffffffffffffff0ffffffffffffffff000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "0000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000",
+            "ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff00000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
             "ffffffffffffffff0000000000000000000000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0",
             "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0111111111111333300000000000000000000000000000000000",
             "333311111111111100000000000000000000000000000000000000000000000000001111111111113333000000000000000000",

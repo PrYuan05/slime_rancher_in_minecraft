@@ -17,8 +17,8 @@ SIDES = ('north', 'south', 'east', 'west')
 UP = np.array((0, 1., 0))
 
 
-def free(L_, m, Q, size, faces, look=None, cell=None):
-    """a loose piece. m: its middle, px; Q: columns are its own x, y, z; size: whole px; look: by which point its cell is sought (px); cell: that one and no other. True if it has a place"""
+def free(L_, m, Q, size, faces, look=None, cell=None, own=False):
+    """a loose piece. m: its middle, px; Q: columns are its own x, y, z; size: whole px; look: by which point its cell is sought (px); cell: that one and no other; own: as light as a face that looks up, not in the game's shade. True if it has a place"""
     m, size = np.array(m, float), np.array(size, int)
     look = m if look is None else np.array(look, float)
     c0 = np.floor(look / 16).astype(int)
@@ -31,7 +31,7 @@ def free(L_, m, Q, size, faces, look=None, cell=None):
         lo = r3(o - size / 2)
         on = [i for i in range(3) if abs(a[i]) > 1e-3]
         turn = {} if not on else {'rotation': {'origin': r3(o), 'axis': 'xyz'[on[0]], 'angle': a[on[0]]}} if len(on) == 1 else {'rotation': {'origin': r3(o), **{'xyz'[i]: a[i] for i in range(3)}}}
-        L_.els[c].append({'from': lo, 'to': r3(np.array(lo) + size), **turn, 'shade_direction_override': 'up', 'faces': faces})
+        L_.els[c].append({'from': lo, 'to': r3(np.array(lo) + size), **turn, **({'shade_direction_override': 'up'} if own else {}), 'faces': faces})
         return True
     L_.lost.append(tuple(int(v) for v in c0) if cell is None else cell)
     return False
@@ -104,15 +104,14 @@ def twig(L_, x, y, z, out, rnd):
 
 
 def leaf(L_, p, d, out, long, rnd):
-    """a broad blade in three flats, bending over. d: the way it starts, out: the way it bends"""
+    """a broad blade in five flats, bending over to a point. d: the way it starts, out: the way it bends"""
     p, d, out = np.array(p, float), norm(d), np.array(out, float)
     side = norm(np.cross(d, out))
-    n = max(3, round(long * 16 / 3))
-    for i, w in enumerate((4, 6, 3)):
-        Q = np.stack([side, d, np.cross(side, d)], 1)
-        free(L_, (p + d * n / 32) * 16, Q, (w, n + (i < 2), 0), {f: small(w, n + 1, LEAF, 5 - w // 2, 5 * i) for f in ('north', 'south')}, p * 16)
+    n = max(2, round(long * 16 / 5))
+    for i, w in enumerate((3, 5, 5, 3, 1)):
+        free(L_, (p + d * n / 32) * 16, np.stack([side, d, np.cross(side, d)], 1), (w, n + (i < 4), 0), {f: small(w, n + 1, LEAF, 5 - w // 2, 3 * i) for f in ('north', 'south')}, p * 16)
         p = p + d * n / 16
-        d = norm(d + (0, -.42 * (i + 1) * .6, 0) + out * .12)
+        d = norm(d + (0, -.08 * (i + 1), 0) + out * .06)
 
 
 # --- rods, poles, nets
@@ -180,7 +179,7 @@ def band(L_, c, r, a0, a1, y, inward, high=6, deep=3, k=None):
             front = r * 16 + (-d1 if inward else d1)
             w = int(np.ceil(2 * front * np.tan(turn / k / 2) - .02))
             tex = (lambda u, v: big(u, v, STEEL, i * 23, 40)) if not up else (lambda u, v: {'uv': [4, 4, 5, 5], 'texture': '#steel_light'})
-            free(L_, at + n * (d0 + d1) / 2 + UP * up, Q, (w, h, d1 - d0), {'south': tex(w, h), 'up': tex(w, d1 - d0), 'down': tex(w, d1 - d0)}, at + n * 3)
+            free(L_, at + n * (d0 + d1) / 2 + UP * up, Q, (w, h, d1 - d0), {'south': tex(w, h), 'up': tex(w, d1 - d0), 'down': tex(w, d1 - d0)}, at + n * 3, own=True)
 
 
 def spout(L_, c, n):
@@ -249,7 +248,7 @@ def pour(L_, c, n, top, face=7, back=6, low=58.125, foot=59):
             mid = m + (right * (STRIP / 2 * k) + across * (STRIP / 2 * k) if k else 0)
             u, v = (X0 + STRIP * (k + 1)) / 2, s % 16 / 2
             uv = [u, v, u + STRIP / 2, v + l / 2]
-            free(L_, mid, np.stack([across, -d, np.cross(across, -d)], 1), (STRIP, l, 0), {'south': {'uv': uv, 'texture': WATER}, 'north': {'uv': [uv[2], uv[1], uv[0], uv[3]], 'texture': WATER}}, cell=cell)
+            free(L_, mid, np.stack([across, -d, np.cross(across, -d)], 1), (STRIP, l, 0), {'south': {'uv': uv, 'texture': WATER}, 'north': {'uv': [uv[2], uv[1], uv[0], uv[3]], 'texture': WATER}}, cell=cell, own=True)
         s += l
     return cells
 
@@ -284,7 +283,7 @@ def sand_on(runs, streams, open_, els):
                 o = np.array(e['rotation']['origin']) if 'rotation' in e else np.zeros(3)
                 m = A @ ((lin.about('y', e['rotation']['angle']) if 'rotation' in e else np.eye(3)) @ ((a + b) / 2 - o) + o - 8) + 8
                 L_ = lin.Lining({(x, y, z)})
-                assert free(L_, m + np.array((x, y, z)) * 16, Q, b - a, {f: {**v, 'texture': SAND} for f, v in e['faces'].items()}, cell=(x, y, z))
+                assert free(L_, m + np.array((x, y, z)) * 16, Q, b - a, {f: {**v, 'texture': SAND} for f, v in e['faces'].items()}, cell=(x, y, z), own=True)
                 out += L_.els[x, y, z]
             run['columns_mod'][0][3] = y
             if top < 16:
