@@ -412,6 +412,11 @@ def lamp_cells():
     return out
 
 
+def lit(els):
+    """a cell with only the copper ring in it does not shine"""
+    return any(f['texture'] == GLOW for e in els for f in e['faces'].values())
+
+
 def grate(L_, x, y, r):
     """SR2's round grate in the south wall: a ring, an S in it"""
     c, w, s = np.array((x, y, 267.)), np.array((1., 0, 0)), np.array((0, 0, -1.))
@@ -501,7 +506,7 @@ def lay(last):
     for c in stone:
         if c in PANES:
             bits[c] = PANES[c]
-        G[c] = lin.part(L_.els[c], bits[c], 'glass' if c in PANES else 'lamp' if c in shine else 'wet' if c[1] < SEA and bits[c] != whole else 'stone')
+        G[c] = lin.part(L_.els[c], bits[c], 'glass' if c in PANES else 'lamp' if c in shine and lit(L_.els[c]) else 'wet' if c[1] < SEA and bits[c] != whole else 'stone')
         log['cells of round lining'] += 1
         log['of them with nothing drawn'] += not L_.els[c]
     for p, s in G.items():                                    # the pipes' ports: SR2's blue glowing water
