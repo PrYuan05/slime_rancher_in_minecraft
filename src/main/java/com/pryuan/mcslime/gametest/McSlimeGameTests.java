@@ -1357,6 +1357,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
+        register(event, env, emptyStructure, "unstable_wall_sound", FN_UNSTABLE_WALL_SOUND.key());
+        register(event, env, emptyStructure, "radiant_beam_sound", FN_RADIANT_BEAM_SOUND.key());
+        register(event, env, emptyStructure, "rainbow_flames_sound", FN_RAINBOW_FLAMES_SOUND.key());
         register(event, env, emptyStructure, "water_gate_sound", FN_WATER_GATE_SOUND.key());
         register(event, env, emptyStructure, "slime_behaviour_boom", FN_SLIME_BEHAVIOUR_BOOM.key());
         register(event, env, emptyStructure, "slime_behaviour_rock", FN_SLIME_BEHAVIOUR_ROCK.key());
@@ -4127,6 +4130,15 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WHEEL_DOOR_SOUND =
             TEST_FUNCTIONS.register("wheel_door_sound", () -> MechanismSoundGameTests::wheelDoor);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_UNSTABLE_WALL_SOUND =
+            TEST_FUNCTIONS.register("unstable_wall_sound", () -> MechanismSoundGameTests::unstableWall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RADIANT_BEAM_SOUND =
+            TEST_FUNCTIONS.register("radiant_beam_sound", () -> MechanismSoundGameTests::radiantBeam);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RAINBOW_FLAMES_SOUND =
+            TEST_FUNCTIONS.register("rainbow_flames_sound", () -> RainbowFlameGameTests::heardOnce);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATER_GATE_SOUND =
             TEST_FUNCTIONS.register("water_gate_sound", () -> MechanismSoundGameTests::waterGate);
