@@ -37,7 +37,8 @@ KINDS = {
     'ev_charwood_tree': ('ev_charwood_log', 'charwood', ['ash_1', 'ash_2']),
     'ss_umbrella_tree': ('ss_mangrove_wood', 'strand', ['umbrella_1', 'umbrella_2', 'umbrella_3']),
     'crimson_spruce_tree': ('crimson_spruce_log', 'ice', ['spruce_1', 'spruce_2', 'spruce_3', 'spruce_4']),
-    'rf_cypress_tree': ('rf_cypress_log', 'cypress', ['cypress_1', 'cypress_2', 'cypress_3']),
+    'rf_cypress_tree': ('rf_cypress_log', 'cypress', ['cypress_1', 'cypress_2', 'cypress_3',
+                                                     'straight_1', 'straight_2']),    # the last two: only the labyrinth's (mod_trees.py)
     'ev_amber_tree': ('ev_amber_log', 'amber', ['cypress_1', 'cypress_2', 'cypress_3']),
     'ev_palm_tree': ('ev_palm_log', 'palm', ['palm_1', 'palm_2']),
     'magma_palm_tree': ('magma_palm_log', 'palm', ['palm_3', 'palm_4', 'dwarf_1']),
