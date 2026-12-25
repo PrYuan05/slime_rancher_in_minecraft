@@ -295,7 +295,8 @@ def build(name):
     """{file: what it holds} of one gadget, and a line about it."""
     make, front, tilt, hand = BUILD[name]
     t = make().bake()
-    shown = {'display': R.poses(corners(t) - 8, front, hand, tilt)}
+    flat = tilt > 45                                           # snares and teleporters: seen from above in a frame, tipped towards the eye in the hand
+    shown = {'display': R.poses(corners(t) - 8, front, hand, tilt, **(dict(frame=60, lean=30, lift=4) if flat else dict(lift=2)))}
     pic = PICTURES.get(name, name)
     files = {f'textures/block/{pic}.png': t.rgba, f'models/block/{name}.json': t.model(texture=pic) | shown}
     if name.endswith('_gordo_snare'):
