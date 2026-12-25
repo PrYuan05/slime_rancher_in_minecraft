@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.CoreFightPropBlockEntity;
+import com.pryuan.mcslime.block.CorePlortGaugeBlock;
+import com.pryuan.mcslime.block.CorePlortIntakeBlock;
 import com.pryuan.mcslime.block.CoreSprinklerBlock;
 import com.pryuan.mcslime.block.CoreTarrGrowthBlock;
 import com.pryuan.mcslime.block.CoreWaterStandBlock;
@@ -25,9 +27,11 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -41,6 +45,13 @@ public class CoreFightRenderer implements BlockEntityRenderer<CoreFightPropBlock
             BARRIER_RED = McSlimeMod.id("textures/entity/slime/core_barrier_red.png"), BALL = McSlimeMod.id("textures/effect/core_water_ball.png"),
             RIBBON = McSlimeMod.id("textures/effect/core_water_ribbon.png"), STREAM = McSlimeMod.id("textures/effect/core_water_stream.png"),
             SPRINKLER = McSlimeMod.id("textures/effect/core_sprinkler.png");
+
+    /** No frame round what one aims at: each of these is one thing over many blocks, and the game would frame only the block that is hit, a box askew on the model. */
+    public static void onOutline(ExtractBlockOutlineRenderStateEvent event) {
+        Block b = event.getBlockState().getBlock();
+        if (b instanceof CoreTarrGrowthBlock || b instanceof CorePlortIntakeBlock || b instanceof CorePlortGaugeBlock || b instanceof CoreWaterStandBlock || b instanceof CoreSprinklerBlock)
+            event.setCanceled(true);
+    }
 
     // ---- the growths: a Tarr sunk a little into the floor, SR2's other lumps round it, and oil at its foot
 

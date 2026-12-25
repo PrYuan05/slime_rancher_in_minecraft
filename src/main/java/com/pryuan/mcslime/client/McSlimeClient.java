@@ -149,6 +149,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(MessagePopup::onBossBar);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CoreFightRenderer::onOutline);   // no frame on the last battle's props
         com.pryuan.mcslime.McSlimeClientBridge.install(
                 DervishCycloneSound::playFor,
                 VacpackHandAnimator::triggerShoot);
