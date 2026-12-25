@@ -334,8 +334,8 @@ def crates(L_):
 
 def shells(L_):
     """SR2's heaps on the sand: a large star, a small one, a scallop"""
-    def piece(x, y, z, turn, size, off, picture):
-        Q = lin.about('y', turn)
+    def piece(x, y, z, turn, size, off, picture, down=0):
+        Q = lin.about('y', turn) @ lin.about('x', down)          # its outer end lower: two that lie across each other never share a plane
         m = np.array((x, y, z)) * 16. + Q @ np.array(off, float)
         wide, high, deep = size
         f = {s: {'uv': [4, 4, 4 + (wide if s in ('north', 'south') else deep), 4 + high], 'texture': picture} for s in ('north', 'south', 'east', 'west')} | {'up': {'uv': [4, 4, 4 + wide, 4 + deep], 'texture': picture}}
@@ -344,11 +344,11 @@ def shells(L_):
     def star(x, y, z, turn, r, picture):
         piece(x, y, z, turn, (4, 2, 4) if r > 4 else (2, 2, 2), (0, 1, 0), picture)
         for i in range(5):
-            piece(x, y, z, turn + 72 * i, (2, 1, r - 1), (0, .5, 1 + (r - 1) / 2), picture)
+            piece(x, y, z, turn + 72 * i, (2, 1, r - 1), (0, .5, 1 + (r - 1) / 2), picture, 5)
 
     def scallop(x, y, z, turn):
         for i in range(-2, 3):
-            piece(x, y, z, turn + 24 * i, (2, 3 - abs(i), 5 - abs(i) // 2), (0, (3 - abs(i)) / 2, 3), SHELL)
+            piece(x, y, z, turn + 24 * i, (2, 3 - abs(i), 5 - abs(i) // 2), (0, (3 - abs(i)) / 2, 3), SHELL, 5)
     for x, y, z, i in SHELLS:
         turn = 37 * i + 11
         a, b = np.radians(turn), np.radians(turn + 130)
