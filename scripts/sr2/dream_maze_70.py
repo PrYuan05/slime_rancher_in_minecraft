@@ -131,7 +131,7 @@ def panes():
     """the northern wall: three round panes over the hedge, the outer ones half hidden behind the pillars"""
     rounds = ((-387.5, 161.5), (-404.5, 162.5), (-370.5, 162.5))
     edge = 8.5 - kit.RING_WIDTH[17] / 32
-    what = lambda a, y: GLASS if any(np.hypot(a - c, y - h) < edge for c, h in rounds) else SMOOTH if y < 166 else ''      # stone where two of them part
+    what = lambda a, y: GLASS if any(np.hypot(a - c, y - h) < edge for c, h in rounds) else SMOOTH if y < 163 else ''      # stone where two of them touch; over that one looks out between them
     for x in span(-404, -371):
         lay([(x, NORTH)], span(FEET, 160), SMOOTH)
         for y in span(161, 171):
