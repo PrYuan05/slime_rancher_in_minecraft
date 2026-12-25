@@ -14,6 +14,10 @@ flame on a cypress, round on the others. A cypress and a ball go from blue at th
 rf_cypress_leaves with the state tone, 1 to 8 (CypressLeavesBlock.TONE), worked out here from each tree's own lowest and highest leaf.
 A building whose trees have the mod's trunks already only needs mod_trees.mark(G) before it is saved.
 
+Every trunk is one of the mod's own, never the game's logs. To see that a building keeps to it:
+    python scripts/sr2/mod_trees.py check [file.nbt ...]                    # every structure file, if none is named; exit code 1: a tree on a trunk of the game's
+    assert not [w for w in mod_trees.game_wood(G) if w[0] == 'trunk']       # in a building script, before it is saved
+
     kind        SR2's tree            the mod's                                              high
     cypress     FieldsTree01 to 03    rf_cypress_tree, a straight cone as high as asked       5 to 24
     ball        labyTree01a, b, c     redwood_tree's brown trunk, a round crown             5 to 18
@@ -29,6 +33,7 @@ import collections
 import math
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '../../src/main/java/com/pryuan/mcslime/world/terrain/TreeShapesData.java')
@@ -39,6 +44,9 @@ COBALT = 'mcslime:labyrinth_cobalt_leaves'
 AURORA, SPRUCE, REDWOOD, CHAR = 'mcslime:aurora_pine_leaves', 'mcslime:crimson_spruce_leaves', 'mcslime:pb_spire_leaves', 'mcslime:ember_red_shrub'
 CROWNS = {'mcslime:' + n for n in ('starlight_pink_leaves', 'starlight_blue_leaves', 'starlight_violet_leaves', 'rf_cypress_leaves', 'rf_bonsai_leaves', 'ember_cypress_leaves',
                                    'ember_red_shrub', 'crimson_spruce_leaves', 'pb_spire_leaves', 'pb_frost_shrub', 'aurora_pine_leaves', 'labyrinth_cobalt_leaves', 'dream_canopy')}     # the leaf blocks that have the state crown
+GAME_WOOD = re.compile(r'minecraft:(?:\w+_(?:log|wood|hyphae)|(?:stripped_)?(?:mushroom|crimson|warped)_stem)(?![a-z_])')
+CUBE_LOGS = re.compile(r'mcslime:(?!(?:stripped_)?(?:cuberry|pogofruit|prickle_pear|polaricherry|mint_mango|pomegranite|phase_lemon)_)\w+_(?:log|wood)(?![a-z_])')    # a fruit tree's log has the shape of a trunk
+OLD_WORLDS = {'ss_labyrinth_rift', 'ev_labyrinth_gate'}     # new worlds have the _v2 of these two (StoryStructureBuilder)
 Shape = collections.namedtuple('Shape', 'wood leaves first tip high')
 #        kind: (the shapes it may take, its leaves)
 KINDS = {'cypress': (['rf_cypress_tree/straight_1', 'rf_cypress_tree/straight_2'], TEAL),
@@ -130,6 +138,53 @@ def mark(G):
         if 'crown=' not in G[c]:
             G[c] = G[c].split('[')[0] + '[crown=round]'
     return len(own)
+
+
+def game_wood(G, which=None):
+    """the game's own logs, wood and stems in G, piece by piece -> [(what, lowest cell, block, how many)]; what: 'trunk' (it touches leaves: a tree
+    must stand on the mod's own trunk, see plant), 'mushroom' (it touches a mushroom's cap) or 'timber' (posts, beams, stalls).
+    which: a pattern for other blocks to look at than the game's wood"""
+    wood = {c for c, v in G.items() if (which or GAME_WOOD).match(v)}
+    out = []
+    while wood:
+        piece = [wood.pop()]
+        for c in piece:
+            more = [n for n in _near(c) if n in wood]
+            wood.difference_update(more)
+            piece += more
+        round_it = [G[n].split('[')[0] for c in piece for n in _near(c) if n in G]
+        what = 'trunk' if any(v.endswith('_leaves') for v in round_it) else 'mushroom' if any(v.endswith('mushroom_block') for v in round_it) else 'timber'
+        foot = min(piece, key=lambda c: (c[1], c))
+        out.append((what, foot, G[foot].split('[')[0], len(piece)))
+    return sorted(out)
+
+
+def check(paths=()):
+    """looks through structure files (all of them, if none is named) for trees on the game's own trunks -> how many, 0 is right. Trees whose
+    trunk is still a pile of the mod's log cubes are listed too, for whoever swaps them (plant); they are no fault"""
+    sys.path.insert(0, HERE)
+    import check_building
+    data = os.path.join(HERE, '../../src/%s/resources/data/mcslime/structure')
+    paths = paths or sorted(os.path.join(d, f) for part in ('main', 'generated') for d, _, fs in os.walk(data % part) for f in fs if f.endswith('.nbt'))
+    bad = 0
+    for path in paths:
+        root = check_building.read_nbt(path)
+        names = [p.get('Name') or p.get('id') for p in root.get('palette') or root['palettes'][0]]
+        if not any(GAME_WOOD.match(n) or CUBE_LOGS.match(n) for n in names):
+            continue
+        blocks = root['blocks']
+        cells = zip(blocks[0].tolist(), blocks[1].tolist()) if isinstance(blocks, tuple) else ((b['pos'], b['state']) for b in blocks)
+        name = os.path.basename(path)[:-4]
+        G = {tuple(int(v) for v in c): names[i] for c, i in cells}
+        cubes = [w for w in game_wood(G, CUBE_LOGS) if w[0] == 'trunk']
+        if cubes and name not in OLD_WORLDS:
+            print('todo', name, len(cubes), 'on log cubes of the mod:', ', '.join(sorted({w[2] for w in cubes})), 'at', *(w[1] for w in cubes[:4]), '...' if len(cubes) > 4 else '')
+        for what, foot, block, many in game_wood(G):
+            fault = what == 'trunk' and name not in OLD_WORLDS
+            bad += fault
+            print('BAD ' if fault else 'ok  ', name, what, block, 'x', many, 'at', foot, '(kept as it was for old worlds)' if what == 'trunk' and not fault else '')
+    print(len(paths), 'files,', bad, "trees on the game's own trunks")
+    return bad
 
 
 def _pick(kind, high):
@@ -256,6 +311,13 @@ def plant(G, kind, foot, high, facing=None, wide=None, leaves=None, shape=None, 
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['check']:
+        sys.exit(1 if check(sys.argv[2:]) else 0)
+    # an oak's trunk under leaves of the mod is found, a giant mushroom and a post are not taken for trees
+    for top, what in (('mcslime:starlight_blue_leaves[crown=round]', 'trunk'), ('minecraft:red_mushroom_block', 'mushroom'), ('minecraft:glass', 'timber')):
+        post = {**{(0, y, 0): 'minecraft:oak_log[axis=y]' for y in range(4)}, (0, 4, 0): top}
+        assert game_wood(post) == [(what, (0, 0, 0), 'minecraft:oak_log', 4)], what
+    assert not game_wood({(0, 0, 0): 'mcslime:rf_cypress_log[axis=y]', (1, 0, 0): 'minecraft:pumpkin_stem[age=7]', (2, 0, 0): 'minecraft:mangrove_roots'})
     # every kind on a floor of its own: whole, on the ground, its crown on its trunk
     for kind, highs in {'cypress': (5, 6, 8, 11, 15, 22), 'ball': (5, 8, 12, 14, 15, 16), 'stilt': (10,), 'mangrove': (15, 19), 'pine': (12, 19), 'charwood': (10, 14), 'palm': (4, 8), 'redwood': (7, 17)}.items():
         for high in highs:
@@ -263,6 +325,7 @@ if __name__ == '__main__':
             floor = dict(G)
             t = plant(G, kind, (0, 0, 0), high, free=lambda s: kind == 'mangrove' and s == 'minecraft:stone', stands=lambda s: kind == 'mangrove' or solid(s))
             assert t, (kind, high)
+            assert all(re.match(r'mcslime:\w+_tree\[', v) for v in t['wood'].values()) and not game_wood(G), (kind, high)
             tall = max(c[1] for c in (*t['wood'], *t['leaves'])) + 1
             assert kind not in ('cypress', 'ball') or tall == high, (kind, high, tall)
             tones = [int(v.split('tone=')[1][:-1]) for _, v in sorted((c[1], v) for c, v in t['leaves'].items() if 'tone=' in v)]
