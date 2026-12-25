@@ -22,7 +22,8 @@ import dream_kit as kit
 import terr_kit as terr
 import terr_wall_70 as wall
 from sr2_building import PILLAR_CELLS
-from dream_kit import COPPER, G, HERE, L, LOG_ as log, MOSS, PAVING, ROCK, SMOOTH, TEAL, add, disc, far, parts, rounded
+from dream_kit import G, HERE, L, LOG_ as log, MOSS, PAVING, ROCK, SMOOTH, TEAL, add, disc, far, parts, rounded
+from terr_kit import COPPER
 from terr_wall_70 import CORNERS, GLASS, POPPY, UP, ring, round_level, skin
 
 NAME = 'terr_gate'
