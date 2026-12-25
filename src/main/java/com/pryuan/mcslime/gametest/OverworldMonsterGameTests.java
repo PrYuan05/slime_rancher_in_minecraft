@@ -19,11 +19,10 @@ final class OverworldMonsterGameTests {
             for (BlockPos p : BlockPos.betweenClosed(c.offset(-1, 0, -1), c.offset(1, 1, 1))) helper.setBlock(p, Blocks.AIR);
         }
         helper.setBlock(lit.offset(1, 0, 1), Blocks.GLOWSTONE);
-        helper.runAfterDelay(40, () -> {   // the light engine needs a few ticks
-            if (!allowed(helper, dark, EntitySpawnReason.NATURAL)) { helper.fail("a Magma Cube should spawn in the dark"); return; }
-            if (allowed(helper, lit, EntitySpawnReason.NATURAL)) { helper.fail("a Magma Cube should not spawn by itself in the light"); return; }
-            if (!allowed(helper, lit, EntitySpawnReason.SPAWNER)) { helper.fail("a spawner should work in the light"); return; }
-            helper.succeed();
+        helper.succeedWhen(() -> {   // asked again each tick: the light engine works beside the server, and on a busy computer it comes later
+            helper.assertTrue(allowed(helper, dark, EntitySpawnReason.NATURAL), "a Magma Cube should spawn in the dark");
+            helper.assertTrue(!allowed(helper, lit, EntitySpawnReason.NATURAL), "a Magma Cube should not spawn by itself in the light");
+            helper.assertTrue(allowed(helper, lit, EntitySpawnReason.SPAWNER), "a spawner should work in the light");
         });
     }
 
