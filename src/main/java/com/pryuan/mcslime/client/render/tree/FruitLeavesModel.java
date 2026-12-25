@@ -33,7 +33,6 @@ record FruitLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf) i
     private static final Direction[] FACES = {null, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
     /** The sides in {@link LeafShape}'s order. */
     private static final int UP = 4, DOWN = 5;
-    private static final float ATLAS = 128;
 
     /** One fruit or blossom with its stem: its faces, middle and half size. */
     private record Cluster(List<BakedQuad> quads, double[] mid, double[] half) {}
@@ -83,13 +82,14 @@ record FruitLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf) i
     }
 
     private static BakedQuad quad(LeafShape.Face f, BlockPos at, boolean back, BakedQuad.MaterialInfo leaf) {
+        float across = leaf.sprite().contents().width(), down = leaf.sprite().contents().height();   // LeafShape counts in texels
         Vector3f[] p = new Vector3f[4];
         long[] uv = new long[4];
         int[] normal = new int[4], tone = new int[4];
         for (int v = 0; v < 4; v++) {
             int c = back ? v : 3 - v;   // the game goes round a face the other way
             p[v] = new Vector3f(f.at()[c * 3] - at.getX(), f.at()[c * 3 + 1] - at.getY(), f.at()[c * 3 + 2] - at.getZ());
-            uv[v] = UVPair.pack(leaf.sprite().getU(f.uv()[c * 2] / ATLAS), leaf.sprite().getV(f.uv()[c * 2 + 1] / ATLAS));
+            uv[v] = UVPair.pack(leaf.sprite().getU(f.uv()[c * 2] / across), leaf.sprite().getV(f.uv()[c * 2 + 1] / down));
             normal[v] = BakedNormals.pack(f.normal()[c * 3], f.normal()[c * 3 + 1], f.normal()[c * 3 + 2]);
             int t = Math.min(255, Math.round(f.tone()[c] * 255));
             tone[v] = ARGB.color(255, t, t, t);

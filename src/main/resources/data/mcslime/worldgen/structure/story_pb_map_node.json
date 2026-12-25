@@ -1,0 +1,14 @@
+{
+  "type": "mcslime:fixed_template",
+  "biomes": "mcslime:powderfall_bluffs",
+  "offset_x": 10,
+  "offset_z": 12,
+  "processors": "mcslime:story_ruins",
+  "spawn_overrides": {},
+  "start_height": {
+    "absolute": 62
+  },
+  "step": "surface_structures",
+  "template": "mcslime:story/pb_map_node",
+  "terrain_adaptation": "none"
+}

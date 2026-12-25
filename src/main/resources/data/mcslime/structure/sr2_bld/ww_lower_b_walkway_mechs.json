@@ -1,0 +1,113 @@
+{
+ "building": "ww_lower_b_walkway",
+ "sr2_cell": "zoneLabStrandEntranceMain_B/cellWaterWorks_LowerTunnels_B",
+ "origin_mod_y100": [
+  -95,
+  38,
+  145
+ ],
+ "size": [
+  31,
+  31,
+  16
+ ],
+ "scale": 0.7,
+ "scale_note": "使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。",
+ "build_steps": [
+  "python -X utf8 -I scripts/sr2/ww_lower_b_walkway.py（ww_lower_b_70.py 改了步道之後要重跑）"
+ ],
+ "note": "坑裡的升降步道：打中天花板的按鈕才從坑底升起來（RisingRoute.WATERWORKS_PIT）。還沒放進地圖。",
+ "round_note": "labyrinth_waterworks_lining 的圓：at 是軸上一點（mod）、along 是軸的方向、r 半徑、t 是沿 run 軸從哪到哪；half：下半是直的；solid in 表示圓的裡面才是實心；clip：[n, c] 表示只留 n·p < c 的一邊；seen：[從, 到, 位元] 是圓面真的露出來的地方（沿 run 軸每 1/4 格一排，第 i 位是 3.75 + 7.5 i 度），單元測試只看這些點。",
+ "rounds": [
+  {
+   "name": "walkway disc",
+   "at": [
+    -80.0,
+    67.0,
+    151.5
+   ],
+   "along": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "run": "y",
+   "r": 6.5,
+   "t": [
+    67,
+    69
+   ],
+   "half": false,
+   "leg": 6.5,
+   "solid": "in",
+   "clip": [],
+   "seen": [
+    [
+     67.25,
+     68.75,
+     "ff3ff81fff80"
+    ]
+   ]
+  },
+  {
+   "name": "walkway foot",
+   "at": [
+    -80.0,
+    65.0,
+    151.5
+   ],
+   "along": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "run": "y",
+   "r": 5,
+   "t": [
+    65,
+    67
+   ],
+   "half": false,
+   "leg": 5,
+   "solid": "in",
+   "clip": [],
+   "seen": [
+    [
+     65.25,
+     66.75,
+     "ffffffffffff"
+    ]
+   ]
+  },
+  {
+   "name": "walkway column",
+   "at": [
+    -80.0,
+    38.0,
+    151.5
+   ],
+   "along": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "run": "y",
+   "r": 3.5,
+   "t": [
+    38,
+    65
+   ],
+   "half": false,
+   "leg": 3.5,
+   "solid": "in",
+   "clip": [],
+   "seen": [
+    [
+     38.25,
+     64.75,
+     "ffffffffffff"
+    ]
+   ]
+  }
+ ]
+}

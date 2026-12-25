@@ -5,10 +5,15 @@ import com.pryuan.mcslime.block.LabyrinthSoundBlock;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
 import com.pryuan.mcslime.block.LabyrinthWheelDoorBlock;
 import com.pryuan.mcslime.block.LabyrinthWheelDoorBlockEntity;
+import com.pryuan.mcslime.block.LightOrbBlockEntity;
+import com.pryuan.mcslime.block.RadiantProjectorBlock;
+import com.pryuan.mcslime.block.UnstableWallBlock;
+import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -31,7 +36,7 @@ final class MechanismSoundGameTests {
     private MechanismSoundGameTests() {}
 
     /** Where {@code sound} was played within {@code reach} of {@code at}, from now on. */
-    private static List<Vec3> listen(GameTestHelper helper, SoundEvent sound, Vec3 at, double reach, List<Consumer<PlayLevelSoundEvent.AtPosition>> made) {
+    static List<Vec3> listen(GameTestHelper helper, SoundEvent sound, Vec3 at, double reach, List<Consumer<PlayLevelSoundEvent.AtPosition>> made) {
         List<Vec3> out = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> l = e -> {
             if (e.getLevel() == helper.getLevel() && e.getSound() != null && e.getSound().value() == sound && e.getPosition().distanceTo(at) < reach) out.add(e.getPosition());
@@ -100,15 +105,71 @@ final class MechanismSoundGameTests {
         });
     }
 
+    /** An unstable wall is heard once when a Nullifier opens it and once when it comes back, however many blocks it has. */
+    static void unstableWall(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(3, 2, 5), new BlockPos(7, 6, 5))) helper.setBlock(p, McSlimeBlocks.UNSTABLE_WALL.get());
+        BlockPos nullifier = new BlockPos(5, 2, 3);
+        Vec3 middle = Vec3.atCenterOf(helper.absolutePos(new BlockPos(5, 4, 5)));
+        List<Consumer<PlayLevelSoundEvent.AtPosition>> made = new ArrayList<>();
+        List<Vec3> open = listen(helper, McSlimeSounds.UNSTABLE_WALL_OPEN.get(), middle, 8, made), close = listen(helper, McSlimeSounds.UNSTABLE_WALL_CLOSE.get(), middle, 8, made);
+        try {
+            helper.setBlock(nullifier, McSlimeBlocks.NULLIFIER.get());
+            UnstableWallBlock.refreshAround(level, helper.absolutePos(nullifier));
+            helper.assertTrue(open.size() == 1 && close.isEmpty() && open.getFirst().distanceTo(middle) < 0.01, "opening: heard " + open + " and " + close);
+            helper.setBlock(nullifier, Blocks.AIR);
+            UnstableWallBlock.refreshAround(level, helper.absolutePos(nullifier));
+            helper.assertTrue(open.size() == 1 && close.size() == 1, "coming back: heard " + open + " and " + close);
+        } finally {
+            made.forEach(NeoForge.EVENT_BUS::unregister);
+        }
+        helper.succeed();
+    }
+
+    /** A beam is heard when it takes hold of a device and when it loses it, not while it stays; an orb only once it is charged. */
+    static void radiantBeam(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos source = helper.absolutePos(new BlockPos(1, 2, 8)), projector = new BlockPos(7, 2, 8), between = new BlockPos(4, 2, 8);
+        Runnable pulse = () -> RadiantBeamNetwork.traceAndCharge(level, source, Direction.EAST, 5);
+        List<Consumer<PlayLevelSoundEvent.AtPosition>> made = new ArrayList<>();
+        List<Vec3> on = listen(helper, McSlimeSounds.ENERGY_LINK_CONNECT.get(), Vec3.atCenterOf(source), 12, made), off = listen(helper, McSlimeSounds.ENERGY_LINK_DISCONNECT.get(), Vec3.atCenterOf(source), 12, made);
+        try {
+            helper.setBlock(new BlockPos(12, 2, 8), Blocks.STONE);
+            pulse.run();
+            helper.setBlock(projector, McSlimeBlocks.RADIANT_PROJECTOR.get().defaultBlockState().setValue(RadiantProjectorBlock.FACING, Direction.SOUTH));
+            for (int i = 0; i < 3; i++) pulse.run();
+            helper.assertTrue(on.size() == 1 && off.isEmpty(), "taking hold: heard " + on + " and " + off);
+            // a wall as high as what the beam might turn to
+            for (int y = 1; y <= 4; y++) for (int z = 6; z <= 10; z++) helper.setBlock(between.atY(y).offset(0, 0, z - 8), Blocks.STONE);
+            for (int i = 0; i < 3; i++) pulse.run();
+            helper.assertTrue(on.size() == 1 && off.size() == 1, "losing it: heard " + on + " and " + off);
+            BlockPos orb = new BlockPos(3, 2, 8);
+            helper.setBlock(orb, McSlimeBlocks.LIGHT_ORB.get());
+            ((LightOrbBlockEntity) level.getBlockEntity(helper.absolutePos(orb))).setGateId("gate:gametest_beam_sound_" + helper.absolutePos(BlockPos.ZERO).asLong());
+            for (int i = 0; i < 3; i++) pulse.run();
+            helper.assertTrue(on.size() == 1, "an orb that is not charged yet was heard");
+            for (int i = 0; i < 3; i++) pulse.run();
+            helper.assertTrue(on.size() == 2 && off.size() == 1, "an orb charged: heard " + on + " and " + off);
+        } finally {
+            made.forEach(NeoForge.EVENT_BUS::unregister);
+            RadiantBeamNetwork.clearSource(level, source);
+        }
+        helper.succeed();
+    }
+
     /** Which running sound a block in the world makes: its tag's, the one a sound block is set to, or none. */
     static void ambientSources(GameTestHelper helper) {
         BlockPos p = new BlockPos(2, 2, 2);
         Map<Block, LabyrinthAmbientSound> tagged = Map.of(McSlimeBlocks.LABYRINTH_PIPE.get(), LabyrinthAmbientSound.PIPE,
+                McSlimeBlocks.UNSTABLE_WALL.get(), LabyrinthAmbientSound.UNSTABLE_WALL, McSlimeBlocks.LIGHT_SOURCE.get(), LabyrinthAmbientSound.LIGHT_BEAM,
+                McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get(), LabyrinthAmbientSound.STABILIZING_GATE, McSlimeBlocks.STABILIZING_GATE.get(), LabyrinthAmbientSound.STABILIZING_GATE,
+                McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL.get(), LabyrinthAmbientSound.STABILIZING_GATE,
                 McSlimeBlocks.LABYRINTH_PIPE_LARGE.get(), LabyrinthAmbientSound.PIPE, McSlimeBlocks.LABYRINTH_PIPE_THIN.get(), LabyrinthAmbientSound.PIPE_THIN,
                 McSlimeBlocks.LABYRINTH_PIPE_GRATE.get(), LabyrinthAmbientSound.PIPE_GRATE, McSlimeBlocks.LABYRINTH_CAPSULE_LAMP.get(), LabyrinthAmbientSound.LAMP_HUM);
         for (Map.Entry<Block, LabyrinthAmbientSound> e : tagged.entrySet()) {
             if (!heard(e.getKey().defaultBlockState()).equals(List.of(e.getValue()))) { helper.fail(e.getKey() + " makes " + heard(e.getKey().defaultBlockState())); return; }
         }
+        if (!heard(McSlimeBlocks.UNSTABLE_WALL.get().defaultBlockState().setValue(UnstableWallBlock.OPEN, true)).isEmpty()) { helper.fail("an unstable wall that is open makes a sound"); return; }
         if (!heard(Blocks.WATER.defaultBlockState()).isEmpty()) { helper.fail("plain water makes a sound"); return; }
         for (LabyrinthAmbientSound s : LabyrinthAmbientSound.values()) {
             helper.setBlock(p, McSlimeBlocks.LABYRINTH_SOUND.get().defaultBlockState().setValue(LabyrinthSoundBlock.SOUND, s).setValue(LabyrinthSoundBlock.WATERLOGGED, true));

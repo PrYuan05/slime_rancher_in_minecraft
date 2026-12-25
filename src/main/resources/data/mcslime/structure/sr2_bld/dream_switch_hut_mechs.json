@@ -1,0 +1,91 @@
+{
+ "building": "dream_switch_hut",
+ "origin_mod_y100": [
+  -213,
+  105,
+  -147
+ ],
+ "size": [
+  33,
+  63,
+  31
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland/cellSkyBridges_LighthouseGate_SwitchRoom",
+ "build_note": "scripts/sr2/dream_switch_hut_70.py。涼亭的中心在四格交會處 (-200, -134)，這樣 4×4 的圓按鈕才會在正中間。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "東": "小塔 A（第 5 棟）在 9 格外，用飛的。",
+  "西": "花園翼入口（第 7 棟）在 7 格外，腳高多 1，用飛的。",
+  "西南": "燈塔大門（第 20 棟）貼著西邊的圓台，腳高 144。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_floor_button（地面圓按鈕）",
+   "sr2_node": "LighthouseGate_SwitchRoom 的開關",
+   "sr2_centre_mod": [
+    -200.0,
+    150.0,
+    -134.0
+   ],
+   "facing": "north",
+   "block": "mcslime:labyrinth_floor_button[facing=north,press=up]",
+   "cells": "4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。",
+   "links_to": "燈塔大門（第 20 棟）。SR2 把這顆按鈕算在燈塔大門那一格裡。推論：按下去，草地中間的噴泉圓台 Platform_A 從 156 降到 150；鋼柵門由兩顆受光球開。也可能相反，不確定。",
+   "middle_mod": [
+    -200,
+    150,
+    -134
+   ],
+   "flag": "switch:dream_lighthouse_platform",
+   "flag_note": "RisingRoute.DREAM_LIGHTHOUSE_GATE（PR 354）看的是按鈕中心 middle_mod。",
+   "struct": [
+    11,
+    45,
+    11
+   ],
+   "mod": [
+    -202,
+    150,
+    -136
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [],
+  "史萊姆生成點": [],
+  "進度屏障 PrismaBarrier": [
+   [
+    -202.3,
+    149.9,
+    -143.3
+   ],
+   [
+    -202.3,
+    151.3,
+    -143.3
+   ],
+   [
+    -186.6,
+    153.1,
+    -142.9
+   ],
+   [
+    -186.6,
+    154.4,
+    -142.9
+   ]
+  ],
+  "穩定場 StabilizingFieldSpawner（球，直徑 2.8）": [
+   [
+    -200.6,
+    151.6,
+    -133.2
+   ]
+  ]
+ },
+ "decor": {
+  "先用代替品的": "圓頂底下的圓燈用銅環"
+ }
+}

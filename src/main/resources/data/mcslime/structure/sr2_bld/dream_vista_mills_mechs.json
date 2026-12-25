@@ -1,0 +1,19 @@
+{
+ "building": "dream_vista_mills",
+ "origin_mod_y100": [
+  -621,
+  40,
+  -408
+ ],
+ "size": [
+  99,
+  214,
+  100
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland_B/cellSkyBridges_VistaBridge_B_Vista",
+ "build_note": "scripts/sr2/dream_vista_70.py mills：風車田西邊兩座站在圓樓上的風車。遠景，裡面是空的，不能進去。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。和別棟重疊的格子已經拿掉，要在夢境其他棟之後放。會轉的葉片在 nbt 裡（labyrinth_windmill_hub）。",
+ "mechs": []
+}

@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 
 import com.pryuan.mcslime.block.LabyrinthBells;
 import com.pryuan.mcslime.block.LabyrinthBigBellBlock;
+import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +26,7 @@ import java.util.function.Supplier;
 
 /**
  * SR2 shot landings: whatever the Vacpack fires plays a hit sound matching what it is (plort, food, chicken, toy, other)
- * the first time it touches the ground, a wall or water. On its way it rings a great bell that it meets, once.
+ * the first time it touches the ground, a wall or water. On its way it rings a great bell that it meets, once, and presses the targets of the rising ways.
  */
 public final class ShotImpact {
     private static final int MAX_FLIGHT_TICKS = 100;
@@ -73,6 +74,7 @@ public final class ShotImpact {
             if (!e.isAlive() || a > MAX_FLIGHT_TICKS) { it.remove(); continue; }
             if (s.last != null && e.level() instanceof ServerLevel sl) {
                 AABB now = e.getBoundingBox();
+                RisingRoutes.struck(sl, s.last, now);
                 BlockPos bell = LabyrinthBells.struck(sl, s.last, now);
                 if (bell != null) LabyrinthBigBellBlock.ring(sl, bell, Vec3.atCenterOf(bell).subtract(s.last.getCenter()), s.by);
                 s.last = bell == null ? now : null;

@@ -1,0 +1,133 @@
+{
+ "building": "dream_huge_windmill",
+ "origin_mod_y100": [
+  -215,
+  36,
+  -60
+ ],
+ "size": [
+  79,
+  201,
+  79
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub_B/cellHub_HugeWindmill、cellHub_WindmillSecret",
+ "build_note": "scripts/sr2/dream_huge_windmill_70.py。塔中心 (-179.5, -4.5)，密室圓亭中心 (-189.5, -15.5)。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。會轉的葉片在 nbt 裡（labyrinth_windmill_hub，scale=10）。",
+ "joints": {
+  "東": "從步道的花園（第 1 棟，腳高 113）飛過來，落在塔腳的環狀平台（腳高 93，外圈 95）；間歇泉噴到東門（x -158，z -8..-2，門前腳高 119）。",
+  "西北": "密室圓亭，只從大廳進得去（或用飛的）。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_geyser_small（小噴泉）",
+   "sr2_node": "labyGeyser",
+   "sr2_centre_mod": [
+    -153.7,
+    93.4,
+    -9.3
+   ],
+   "block": "mcslime:labyrinth_geyser_small[cell=4,patina=false]",
+   "cells": "3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)；mod／struct 是中心格。",
+   "target_y": 122,
+   "place_note": "噴 29 格高，再往西飄 5 格落在門前。上面 32 格都是空的。",
+   "struct": [
+    61,
+    57,
+    51
+   ],
+   "mod": [
+    -154,
+    93,
+    -9
+   ]
+  },
+  {
+   "kind": "shadow_plort_collector（寶石收集器）",
+   "sr2_node": "objLabyShadowPlortCollector_bronze-AnglerFountain",
+   "sr2_centre_mod": [
+    -195.3,
+    122.8,
+    -20.0
+   ],
+   "facing": "east",
+   "block": "mcslime:shadow_plort_collector[claimed=false,facing=east,fill=0,small=true]",
+   "cells": "3×3×3；mod／struct 是西北下角，方塊本身放在正中間那格（各加 1）。",
+   "links_to": "待查（SR2 物件名稱有 AnglerFountain）",
+   "struct": [
+    20,
+    86,
+    40
+   ],
+   "mod": [
+    -195,
+    122,
+    -20
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [
+   [
+    -195.9,
+    121.4,
+    -12.7
+   ],
+   [
+    -189.9,
+    121.4,
+    -22.7
+   ]
+  ],
+  "史萊姆生成點": [],
+  "小桌、椅子、園藝工具": [
+   [
+    -193.2,
+    121.7,
+    -15.4
+   ],
+   [
+    -192.4,
+    121.9,
+    -17.5
+   ],
+   [
+    -192.2,
+    121.4,
+    -17.9
+   ],
+   [
+    -192.2,
+    121.8,
+    -17.9
+   ]
+  ],
+  "燈串": [
+   [
+    -199.0,
+    127.2,
+    -13.2
+   ],
+   [
+    -197.5,
+    126.9,
+    -19.5
+   ],
+   [
+    -192.0,
+    127.2,
+    -24.7
+   ]
+  ]
+ },
+ "decor": {
+  "改過的": [
+   "葉片朝正東（SR2 往南偏 25 度），撐葉片的那條半圓柱也跟著轉到東邊。",
+   "塔裡的石環在 SR2 會轉，這裡是三個不動的銅輪，用橫桿接在中間的軸上。",
+   "高處的走道比 SR2 寬一格，站得住人。",
+   "大廳裡倒塌的石塊沒有做（靠在牆邊會很亂）。",
+   "環狀平台的端面轉正，對齊正東西向。"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "building": "core_road_scenery",
+ "sr2_cell": "zoneLabyrinthCorePath",
+ "origin_mod_y100": [
+  -60,
+  20,
+  -560
+ ],
+ "size": [
+  240,
+  190,
+  503
+ ],
+ "scale": 0.7,
+ "scale_note": "使用者：「用 70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)。還沒放進地圖。",
+ "build_steps": [
+  "python -I scripts/sr2/core_road_70.py：讀 core_road_shape.npz（從 SR2 場景量出來的形狀），約 40 秒"
+ ],
+ "note": "路兩邊的大水晶和遠處的石橋、斷柱。只看不走。"
+}

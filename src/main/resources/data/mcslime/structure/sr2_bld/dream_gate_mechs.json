@@ -1,0 +1,171 @@
+{
+ "building": "dream_gate",
+ "origin_mod_y100": [
+  -104,
+  83,
+  -97
+ ],
+ "size": [
+  48,
+  105,
+  45
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland/cellSkyBridgesEntry",
+ "build_note": "scripts/sr2/dream_gate_70.py。SR2 的大門斜 30 度；這裡轉正朝南，門的中間往西移 5 格，正對草台。草台留在 SR2 的位置。笑臉、銅環和光束門才做得圓。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。先放 dream_pathway，再放這一棟。",
+ "joints": {
+  "南": "從步道的噴泉飛過來，草台腳高 134，大約 (-90, -54)。",
+  "北": "光束門後面是入口庭院（第 3 棟），圓地板腳高 138，到 z -89。"
+ },
+ "mechs": [
+  {
+   "kind": "plort_door（光束門，labyrinthDoor）",
+   "sr2_node": "Constructs/labyrinthDoor",
+   "block": "mcslime:plort_door[axis=x]",
+   "width": 5,
+   "height": 5,
+   "bronze": true,
+   "gate_id": "labyrinth:dream_gate",
+   "place_note": "門框 strand_beam_door 已經在 nbt 裡，門的前後兩面都有。",
+   "struct": [
+    27,
+    55,
+    15
+   ],
+   "mod": [
+    -77,
+    138,
+    -82
+   ]
+  },
+  {
+   "kind": "light_source（光源，DreamlandEntryEmitter）",
+   "sr2_node": "Hub_B Constructs/DreamlandEntryEmitter",
+   "sr2_centre_mod": [
+    -90.2,
+    148.3,
+    -59.0
+   ],
+   "block": "mcslime:light_source[facing=east]",
+   "moved_by": "RisingRoute：柱子連光源往下降 9 格，腳高 147 → 138。兩種狀態的方塊見 scripts/sr2/dream_lifts.json（dream_gate）。",
+   "place_note": "SR2 朝東北 45 度，我們的只能朝四個方向，所以朝東。這裡寫的是還沒降下來的位置。",
+   "struct": [
+    13,
+    64,
+    36
+   ],
+   "mod": [
+    -91,
+    147,
+    -61
+   ]
+  },
+  {
+   "kind": "light_orb（受光球，labyrinthReceiver）",
+   "sr2_node": "Constructs/energyBeam_receiver",
+   "sr2_centre_mod": [
+    -66.8,
+    138.6,
+    -74.4
+   ],
+   "block": "mcslime:light_orb[activated=false]",
+   "opens": "光束門",
+   "solution": {
+    "radiant_projector": [
+     -77,
+     135,
+     -64
+    ],
+    "facing": "東北",
+    "every_place": [
+     [
+      -79,
+      135,
+      -64
+     ],
+     [
+      -79,
+      135,
+      -63
+     ],
+     [
+      -78,
+      134,
+      -62
+     ],
+     [
+      -78,
+      135,
+      -64
+     ],
+     [
+      -78,
+      135,
+      -63
+     ],
+     [
+      -78,
+      136,
+      -65
+     ],
+     [
+      -77,
+      135,
+      -64
+     ],
+     [
+      -77,
+      135,
+      -63
+     ],
+     [
+      -77,
+      136,
+      -65
+     ],
+     [
+      -76,
+      135,
+      -64
+     ],
+     [
+      -76,
+      135,
+      -63
+     ],
+     [
+      -76,
+      136,
+      -66
+     ],
+     [
+      -76,
+      136,
+      -65
+     ]
+    ],
+    "note": "柱子在上面（腳高 147）時，光從頭頂射過去，只有柱頂接得到，也轉不到受光球。降下來（138）之後，把投影器放在樓梯上，朝東北，光會自己吸過去，再吸到受光球。every_place 是解得開的每一格，都走得到。"
+   },
+   "struct": [
+    36,
+    56,
+    24
+   ],
+   "mod": [
+    -68,
+    139,
+    -73
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [],
+  "史萊姆生成點": [],
+  "右後方的大方塊 labyBlock_Cube03": "被大拱和入口庭院擋住，等第 3 棟一起看"
+ },
+ "decor": {
+  "先用代替品的": "壁畫上的浮雕花紋（現在是銅環和凹凸）、牆上的紫藤（現在是紫色葉子加垂下的 dream_wisteria）"
+ }
+}

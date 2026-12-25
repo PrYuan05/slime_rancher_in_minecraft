@@ -21,6 +21,7 @@ import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -76,6 +77,16 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
             .withCull(false)
             .build();
 
+    private static final RenderPipeline.Snippet CLOUD_SLICE_SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
+            .withVertexShader(McSlimeMod.id("core/labyrinth_cloud"))
+            .withFragmentShader(McSlimeMod.id("core/labyrinth_cloud"))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withCull(false)
+            .buildSnippet();
     /**
      * The Impossible Sky's cloud sea as a stack of slices ({@link LabyrinthCloudLight}): its own shader shapes each
      * slice's puffs from the texture's density and lights their rims; the normal carries the slice's height and the
@@ -83,19 +94,14 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
      * tops around the camera, so the slices only draw over the cloud blocks' mounds. Translucent, depth-tested, no
      * world fog.
      */
-    public static final RenderPipeline CLOUD_SLICE_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
+    public static final RenderPipeline CLOUD_SLICE_PIPELINE = RenderPipeline.builder(CLOUD_SLICE_SNIPPET)
             .withLocation(McSlimeMod.id("pipeline/labyrinth_cloud_slices"))
-            .withVertexShader(McSlimeMod.id("core/labyrinth_cloud"))
-            .withFragmentShader(McSlimeMod.id("core/labyrinth_cloud"))
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withCull(false)
             .build();
+    /** The slices with the video setting "improved transparency", where the game draws all that is see-through in three steps (OIT). */
+    private static final OitPipelineSet CLOUD_SLICE_OIT =
+            OitPipelineSet.builder(McSlimeMod.id("labyrinth_cloud_slices"), RenderPipeline.builder(CLOUD_SLICE_SNIPPET)).build();
     /**
      * The Impossible Sky's cloud floor: an untextured, vertex-coloured sheet over the cloud blocks, depth-tested so
      * pillars and walkways stand in front of it, and without world fog (the haze would dye the whole sea violet).
@@ -116,7 +122,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
 
     public static RenderType floorType() {
         if (floorType == null) floorType = RenderType.create("mcslime_labyrinth_sky_cloud_floor",
-                RenderSetup.builder(FLOOR_PIPELINE).sortOnUpload().createRenderSetup());
+                RenderSetup.builder(FLOOR_PIPELINE).setOitPipelines(RenderPipelines.OIT_DEBUG_QUADS).sortOnUpload().createRenderSetup());
         return floorType;
     }
 
@@ -124,7 +130,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
 
     public static RenderType cloudSliceType(Identifier texture) {
         return CLOUD_SLICE_TYPES.computeIfAbsent(texture, t -> RenderType.create("mcslime_labyrinth_cloud_slices",
-                RenderSetup.builder(CLOUD_SLICE_PIPELINE).withTexture("Sampler0", t)
+                RenderSetup.builder(CLOUD_SLICE_PIPELINE).setOitPipelines(CLOUD_SLICE_OIT).withTexture("Sampler0", t)
                         .withTexture("Sampler1", LabyrinthCloudTops.TEXTURE).sortOnUpload().createRenderSetup()));
     }
 
@@ -142,6 +148,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
         event.registerPipeline(PIPELINE);
         event.registerPipeline(STAR_PIPELINE);
         event.registerPipeline(CLOUD_SLICE_PIPELINE);
+        event.registerOitPipelineSet(CLOUD_SLICE_OIT);
         event.registerPipeline(FLOOR_PIPELINE);
     }
 

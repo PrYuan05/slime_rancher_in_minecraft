@@ -1,0 +1,11 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/portal_switch_white", "particle": "mcslime:block/portal_switch_white"},
+ "elements": [
+  {"from": [-4, -0.3, 8], "to": [20, 0.7, 11], "shade_direction_override": "up", "faces": {"up": {"uv": [0.375, 3.125, 1.875, 3.5], "texture": "#0"}}},
+  {"from": [-4, -0.3, 11], "to": [20, 0.7, 14], "shade_direction_override": "up", "faces": {"up": {"uv": [2, 3.125, 3.5, 3.5], "texture": "#0"}}},
+  {"from": [-3, -0.3, 14], "to": [19, 0.7, 17], "shade_direction_override": "up", "faces": {"up": {"uv": [8.8125, 3.125, 10.1875, 3.5], "texture": "#0"}}},
+  {"from": [0, -0.3, 17], "to": [16, 0.7, 20], "shade_direction_override": "up", "faces": {"up": {"uv": [10.3125, 3.375, 11.3125, 3.75], "texture": "#0"}}},
+  {"from": [-3, -0.95, 8], "to": [19, 1.05, 10], "shade_direction_override": "up", "faces": {"up": {"uv": [8.125, 5.625, 9.5, 5.875], "texture": "#0"}, "north": {"uv": [1.8125, 5.625, 3.1875, 5.875], "texture": "#0"}, "south": {"uv": [6.625, 5.625, 8, 5.875], "texture": "#0"}}}
+ ]
+}

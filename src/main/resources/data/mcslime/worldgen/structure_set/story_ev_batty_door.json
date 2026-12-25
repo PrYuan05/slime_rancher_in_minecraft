@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -46,
+    "chunk_z": -30,
+    "locate_y": 74
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_batty_door",
+      "weight": 1
+    }
+  ]
+}
