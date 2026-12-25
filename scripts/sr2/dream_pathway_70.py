@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import dream_gate_70 as gate
 import dream_kit as kit
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, COPPER, STEEL, MOSS, ROCK, LOG, FULL, FLAT, add, box, span, disc, far, bearing, lay, parts, cell, spot
 from pipe_lines import Laid
@@ -326,14 +327,15 @@ def lists():
             {'kind': 'light_source（光源，labyrinthEmitter）', 'sr2_node': 'Constructs/energyBeam_emitter', 'at': SOURCE, 'sr2_centre_mod': [-113.2, 112.6, -12.1], 'block': 'mcslime:light_source[facing=north]',
              'place_note': 'SR2 朝 (0.57, -0.82)，也就是北偏東 35 度；我們的只能朝四個方向，所以朝北。光從上半格（y 114）射出去。'},
             {'kind': 'light_orb（受光球，labyrinthReceiver）', 'sr2_node': 'Constructs/energyBeam_receiver', 'at': ORB, 'sr2_centre_mod': [-99.5, 113.2, -29.1], 'block': 'mcslime:light_orb[activated=false]',
-             'opens': '升降台降下來', 'solution': {'radiant_projector': list(PROJECTOR), 'note': '玩家把光源投影器放在這一格，轉向東北（45 度），光就會沿 y 114 射進受光球。整條線離線檢查過是空的。'}},
+             'opens': '升降台降下來', 'gate': 'gate:dream_pathway_platform', 'gate_note': '放進地圖時把受光球的 GateId 設成這個，圓台（RisingRoute.DREAM_PATHWAY）就會降。', 'solution': {'radiant_projector': list(PROJECTOR), 'note': '玩家把光源投影器放在這一格，轉向東北（45 度），光就會沿 y 114 射進受光球。整條線離線檢查過是空的。'}},
             {'kind': 'lift_platform（升降台 DreamlandEntryBooster）', 'sr2_node': 'Constructs/DreamlandEntryBooster', 'at': (LIFT[0], LIFT_UP, LIFT[1]), 'sr2_centre_mod': [-96.6, 127.4, -34.4],
              'state_in_nbt': f'升起（圓台地板的腳高 {LIFT_UP}）', 'after_puzzle': f'降下（腳高 {LIFT_DOWN}）', 'sr2_drop': 9.7,
              'cells_down': '柱子和圓台兩個狀態的方塊由 dream_pathway_70.platform_cells(feet) 算出來：先清掉 x -102..-92、z -40..-30、y 113..127 裡升起的那一組，再放降下的那一組。',
-             'needs': '目前沒有會動的平台；最簡單的做法是謎題解開時換成降下的那一組方塊，之後一直維持。'},
+             'moved_by': 'RisingRoute.DREAM_PATHWAY（PR 354）：降 9 格，噴泉降到定位才噴。圓台改了要重跑 scripts/sr2/sinking_platforms.py。'},
             {'kind': 'labyrinth_geyser_small（小噴泉）', 'sr2_node': 'Constructs/DreamlandEntryBooster/labyGeyser', 'at': (LIFT[0], LIFT_DOWN, LIFT[1]), 'sr2_centre_mod': [-96.5, 127.4, -34.4],
              'block': 'mcslime:labyrinth_geyser_small[cell=4,patina=false]', 'cells': '3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)；mod／struct 是降下以後的中心格。升起時在腳高 ' + str(LIFT_UP) + '，玩家搆不到。',
              'reach_note': '降下以後圓台地板還是比花園高 5 格，要用噴射背包或從旁邊的高石台（腳高 122）跳過去，和 SR2 一樣。',
+             'skip_on_map': True, 'placed_by': 'RisingRoute.DREAM_PATHWAY（PR 354）會自己放這座噴泉。放機關的時候跳過，不然會有兩座。',
              'target_y': 134, 'place_note': '站上去會被噴到大門那一層，再用噴射背包往北飛約 15 格。'},
         ],
         'not_built': {
@@ -348,6 +350,10 @@ def build():
     random.seed(7)
     kit.measured(NAME)
     G.update(kit.rocks(NAME))
+    for x, y, z in [p for p in G if gate.room(*p)]:                                      # building 2 stands here
+        del G[x, y, z]
+        if (x, y - 1, z) in G and not gate.room(x, y - 1, z):
+            G[x, y - 1, z] = gate.level_of(y - 1)
     log['rock cells'] = len(G)
     kit.tidy_grass()
     rock = {p: v for p, v in G.items() if p[1] >= FEET}                                  # the terraces stand on the garden's floor

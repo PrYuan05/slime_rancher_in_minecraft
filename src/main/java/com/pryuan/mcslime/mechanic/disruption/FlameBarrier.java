@@ -2,9 +2,11 @@ package com.pryuan.mcslime.mechanic.disruption;
 
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
@@ -144,6 +146,7 @@ public final class FlameBarrier {
         if (v.bounces.size() >= BOUNCES) v.freeUntil = now + FREE;
         Vec3 back = v.outside, place = wall.from(back), away = wall.at(place.x, place.z + side(wall, back), place.y).subtract(back);
         put(player, back, new Vec3(away.x * AWAY, UP, away.z * AWAY));
+        level.playSound(null, back.x, back.y, back.z, McSlimeSounds.RAINBOW_FLAMES_BURN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         player.hurtServer(level, level.damageSources().magic(), DAMAGE);
     }
 

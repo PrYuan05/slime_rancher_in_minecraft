@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick","pale_60":"mcslime:block/labyrinth_pale_brick_ctm_shade60"},"elements":[{"from":[0.0,2.0,0.0],"to":[16.0,5.0,16.0],"rotation":{"origin":[7.615,3.941,8.0],"axis":"z","angle":69.0},"shade_direction_override":"up","faces":{"down":{"uv":[13.75,6.0,15.75,8.0],"rotation":90,"texture":"#pale_60"}}}]}

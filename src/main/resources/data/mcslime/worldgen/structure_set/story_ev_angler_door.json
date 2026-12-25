@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": -59,
+    "chunk_z": -17,
+    "locate_y": 75
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ev_angler_door",
+      "weight": 1
+    }
+  ]
+}

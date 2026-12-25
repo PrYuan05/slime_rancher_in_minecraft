@@ -85,7 +85,8 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthStabilizingGateBlockEntity>> LABYRINTH_STABILIZING_GATE =
             BLOCK_ENTITIES.register("labyrinth_stabilizing_gate", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.LabyrinthStabilizingGateBlockEntity::new,
-                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get()
+                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get(),
+                    McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL.get()
             ));
 
     /** The unstable portal: where its golden ball is drawn (UnstablePortalRenderer). */
@@ -140,7 +141,8 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PortalSwitchBlockEntity>> PORTAL_SWITCH =
             BLOCK_ENTITIES.register("portal_switch", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.PortalSwitchBlockEntity::new,
-                    McSlimeBlocks.PORTAL_SWITCH.get()
+                    McSlimeBlocks.PORTAL_SWITCH.get(),
+                    McSlimeBlocks.LABYRINTH_PORTAL_SWITCH.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.StoryPortalBlockEntity>> STORY_PORTAL =
@@ -287,11 +289,11 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity>> LABYRINTH_BIG_BELL =
             BLOCK_ENTITIES.register("labyrinth_big_bell", () -> new BlockEntityType<>(com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity::new, McSlimeBlocks.LABYRINTH_BIG_BELL.get()));
 
-    /** The round door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
+    /** The round door's and the bronze door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity>> LABYRINTH_ROUND_DOOR =
             BLOCK_ENTITIES.register("labyrinth_round_door", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity::new,
-                    McSlimeBlocks.LABYRINTH_ROUND_DOOR.get()
+                    McSlimeBlocks.LABYRINTH_ROUND_DOOR.get(), McSlimeBlocks.LABYRINTH_BRONZE_DOOR.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity>> LABYRINTH_TOWER_GEM_DOOR =

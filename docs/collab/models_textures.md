@@ -419,6 +419,9 @@
   - 做法：合回一塊，每個塔一張 `<模型>_panels.png`，照面板實際大小畫（螢幕、進料口、+／− 餵食鈕、喇叭）。柱身和底座不動。
   - 這三種的物品圖示原本是每面都貼平面圖示的方塊，改成縮小的塔（`<id>_item.json`）。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
+  - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。
+  - 2026-12-25 起寶藏艙、地圖資料節點、嚮導晶標改由 [`build_field_devices.py`](../art_spec_v7/facilities/build_field_devices.py) 產生。寶藏艙照 SR2 圖示和實機那顆的上半部，地圖節點照 SR2 的 `model_journalDevice`，嚮導晶標是自己設計的投影台（SR2 沒有）。`build_map_node.py` 不要再執行，`build_ranch_towers.py` 也不要再拿來做寶藏艙。`guide_beacon_top`、`guide_beacon_side`、`pod_window` 三張舊圖現在沒有模型在用，先留著。
+  - 這兩支共用的圓形零件和畫法在 [`round_kit.py`](../art_spec_v7/facilities/round_kit.py)：板子互相搭過去的量（`MEET`）只有 0.002 px，大了邊上會有細線。
   - McSlimeGadgetData 的這兩個模型改成只有 parent，指到手做的 `<id>_shell`。
   - 水砲台新增 `facing`，放下時鏡頭朝向玩家。
   - 誘餌分成三種（使用者：「誘餌 三種可以都做嗎?」）。
@@ -615,6 +618,14 @@
 - `nullifier`：45° 手持裝置（照原版 `spyglass`）：淡紫灰迷宮石握柄、青銅柄頭和箍、青銅托住頂端的抵消晶體。模型從 `item/generated` 改成 `item/handheld`，拿在手上和工具同一個角度。
 - 檢核（`inspect_vanilla_texture.py --kind item`／`handheld`）：留白 [15] 都修掉了；剩下的 [11]、[12] 是多材質混算的色相讀數，雪花的 [14] 是雪花本身的格狀花紋。
 - 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）、`sr2_res_1`～`sr2_res_3`（21 個資源）。
+
+## 迷宮的裝飾（2026-12-25，照 SR2 重做）
+
+- 五樣一次產生：`python -X utf8 docs/art_spec_v7/labyrinth/build_ornaments.py`（`--check` 只比對，`--out <資料夾>` 寫到別處）。燈和圓飾照 `labyLamp01b`、`labyPipeConnectorWall_02`，展示櫃照 `labyPlanter_glass03`，大蓮葉照 `objLabyLilypad01`；獎盃在 SR2 沒有對應的東西，只換黃銅底座，上面的寶石還是程式畫的。
+- `labyrinth_capsule_lamp`、`labyrinth_swirl_medallion`：模型正面朝南，背面在 z＝0 的牆上；方塊狀態的轉向跟舊的不一樣（南 0、西 90、北 180、東 270）。
+- `prisma_core_trophy`：四根爪子的內側離中心要留 4.3 px 以上，不然會碰到轉動的寶石（`PrismaCoreTrophyRenderer`）。
+- 拍照：`MCSLIME_CAPTURE_STAGE=labyrinth_ornaments`。
+- 現在沒有人用、但留著的舊圖：`item/labyrinth_capsule_lamp.png`、`item/labyrinth_swirl_medallion.png`、`block/giant_lily_pad_under.png`、`block/terrarium_display_glass.png`。
 
 ## 手繪定稿的貼圖（2026-12-22）
 

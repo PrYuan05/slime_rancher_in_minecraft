@@ -1,0 +1,168 @@
+{
+ "building": "dream_central_tower",
+ "origin_mod_y100": [
+  -183,
+  137,
+  -206
+ ],
+ "size": [
+  126,
+  74,
+  92
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland/cellSkyBridges_CentralTower",
+ "build_note": "scripts/sr2/dream_central_tower_70.py。站在主庭院（第 6 棟）的圓筒頂上，圓心一樣，從 y 148 接上去，裡面上下相通；花園底下接主庭院那根柱子（柱頂 161）。腳高：三個露台 147、153、159，裡面的斷地板和開關室 162，噴泉橋 169（按鈕按下後降到 162，兩種狀態見 scripts/sr2/dream_lifts.json），花園和南陽台 176，頂樓 194。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。先放主庭院、入口庭院、小塔 A、開關小屋，再放這一棟（長藤蔓搭在它們的牆上）。",
+ "joints": {
+  "下": "主庭院圓筒的牆頂 y 147。走法在外面：主庭院外圈（腳高 135）飛 12 格到東邊的露台 147。兩棟的圓筒裡面相通，但是中間沒有落腳處，從裡面飛不上來。",
+  "西": "小塔 A 的底（腳高 143）飛到南邊的露台 153。",
+  "北": "兩條長藤蔓伸到小庭院（第 11 棟），蓋那一棟時要有牆讓它們搭著。",
+  "上下": "162 → 169 → 176 → 花園那棵樹的樹冠 → 194，每段不超過 12 格（JetpackBoosterItem.BASE_CLIMB）。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_floor_button（地面圓按鈕）",
+   "sr2_node": "Constructs/labySwitchSimple_0",
+   "sr2_centre_mod": [
+    -123.0,
+    161.9,
+    -139.6
+   ],
+   "facing": "north",
+   "block": "mcslime:labyrinth_floor_button[facing=north,press=up]",
+   "cells": "4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。",
+   "middle_mod": [
+    -124,
+    162,
+    -140
+   ],
+   "flag": "switch:dream_central_tower_bridge",
+   "links_to": "彎橋、圓台和噴泉（Constructs/CenterTower_Geyser）往下降 7 格，降到這一間的門口。",
+   "flag_note": "推測：SR2 的檔案沒寫按鈕開什麼，錄影裡也沒有拍到；同一個場景間裡只有這一組會動。",
+   "struct": [
+    57,
+    25,
+    64
+   ],
+   "mod": [
+    -126,
+    162,
+    -142
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser_small（小噴泉）",
+   "skip_on_map": true,
+   "placed_by": "RisingRoute（Sink）：腳高 169，按鈕按下後跟著圓台降到 162 才開始噴。放進地圖時不要另外放。",
+   "sr2_node": "Constructs/CenterTower_Geyser/labyGeyser",
+   "sr2_centre_mod": [
+    -113.8,
+    169.4,
+    -147.2
+   ],
+   "block": "mcslime:labyrinth_geyser_small[cell=4,patina=false]",
+   "cells": "3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)。",
+   "links_to": "一般小噴泉推 21.7 格，從 162 到得了花園（176）；要 14 格以上。",
+   "struct": [
+    69,
+    32,
+    58
+   ],
+   "mod": [
+    -114,
+    169,
+    -148
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱": [
+   [
+    -143.7,
+    161.8,
+    -150.9
+   ],
+   [
+    -143.7,
+    161.9,
+    -150.9
+   ],
+   [
+    -129.1,
+    176.3,
+    -161.8
+   ],
+   [
+    -129.1,
+    176.4,
+    -161.8
+   ],
+   [
+    -126.4,
+    147.0,
+    -135.8
+   ],
+   [
+    -126.4,
+    147.1,
+    -135.8
+   ],
+   [
+    -122.2,
+    162.1,
+    -141.4
+   ],
+   [
+    -122.2,
+    162.2,
+    -141.4
+   ]
+  ],
+  "史萊姆生成點": [
+   [
+    -134.8,
+    176.6,
+    -162.5
+   ],
+   [
+    -131.2,
+    176.6,
+    -156.8
+   ],
+   [
+    -129.8,
+    177.9,
+    -167.8
+   ]
+  ],
+  "穩定場 StabilizingFieldSpawner（球，直徑 2.8）": [
+   [
+    -138.1,
+    165.3,
+    -144.9
+   ],
+   [
+    -129.3,
+    187.0,
+    -161.2
+   ]
+  ],
+  "危險告示牌 objSign01": [
+   [
+    -123.4,
+    176.6,
+    -154.6
+   ],
+   [
+    -123.4,
+    176.8,
+    -154.6
+   ]
+  ]
+ },
+ "decor": {
+  "先用代替品的": "長藤蔓用紫色葉子一格一格接起來，SR2 是連續的粗藤；牆上碎掉的石塊 labyBlock_debris 沒放"
+ }
+}
