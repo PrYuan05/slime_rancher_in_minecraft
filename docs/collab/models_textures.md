@@ -627,6 +627,17 @@
 - 拍照：`MCSLIME_CAPTURE_STAGE=labyrinth_ornaments`。
 - 現在沒有人用、但留著的舊圖：`item/labyrinth_capsule_lamp.png`、`item/labyrinth_swirl_medallion.png`、`block/giant_lily_pad_under.png`、`block/terrarium_display_glass.png`。
 
+## 天空區的淡青銅（2026-12-25，使用者從圖 119b 選的乙）
+
+- 一次產生：`python -X utf8 docs/art_spec_v7/labyrinth/build_sky_bronze.py`（`--check` 只比對，`--to <資料夾>` 寫到別處）。範圍：`labyrinth_sky_copper_band` 全部、`labyrinth_brass_ring_d*`、`labyrinth_brass_band_w*` 和圓框的 12 張物品圖示。
+- 色階在檔案最上面的 `RAMP`。使用者嫌對比太大，所以接縫、亮邊、綠鏽都收過；再改的時候不要比現在重。
+- 圓框是真的圓：沿圓周排直條，隔一條的平脊低 0.2 px（`STEP`），相鄰兩條就不會閃。名字、狀態、佔的格子、碰撞和以前一樣。貼圖只有一張 `labyrinth_bronze_ring`（64×64），每種零件一組橫列（`ROWS`）。別的東西要接在圓框上，用 `bar()` 和 `section()`。
+- 銅鏈和五種吊牌（`build_sky_pendants.py`）從 `RAMP` 拿顏色，只在那支程式裡換；它們不吃遊戲的方向光，所以暗的那一半再壓深，看起來才和牆上的銅邊一樣亮。燈、圓門、銅柵門用的 `sky_kit` 深銅沒有動。
+- 銅格柵：`paint_sky_copper_grate.py --write`、`build_sky_copper_grate_frame.py`，顏色同一組。
+- 溫室的寬條和細條是另一組偏橘的舊金銅（`copper_trim.py`），不是這組。水管上的銅圈也還是舊的黃銅。
+- 現在沒有人用、但留著的舊圖：`block/labyrinth_brass_ring_d*.png`、`block/labyrinth_brass_band_w*.png`、`block/labyrinth_brass_edge.png`。
+- 換掉之前的貼圖和模型備份在主專案的 `.texture_backups/2026-12-25_sky_copper_pale/`。
+
 ## 手繪定稿的貼圖（2026-12-22）
 
 - 11 張作物和 17 張雞的物品圖示還原成 12/9 `b69eb1980` 之前的版本。那次用 `sr2_icons.py --set food / birds` 重畫，蓋掉了原本的圖。

@@ -1,80 +1,10 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "mcslime:block/labyrinth_brass_block",
-    "band": "mcslime:block/labyrinth_brass_band_w7",
-    "edge": "mcslime:block/labyrinth_brass_edge"
-  },
-  "elements": [
-    {
-      "from": [
-        9,
-        0,
-        12
-      ],
-      "to": [
-        16,
-        4,
-        16
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            4,
-            7
-          ],
-          "rotation": 90,
-          "texture": "#band"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            7,
-            4
-          ],
-          "texture": "#edge",
-          "cullface": "south"
-        },
-        "up": {
-          "uv": [
-            3,
-            0,
-            10,
-            4
-          ],
-          "texture": "#edge"
-        },
-        "down": {
-          "uv": [
-            7,
-            0,
-            14,
-            4
-          ],
-          "texture": "#edge"
-        },
-        "east": {
-          "uv": [
-            5,
-            0,
-            9,
-            4
-          ],
-          "texture": "#edge"
-        },
-        "west": {
-          "uv": [
-            9,
-            0,
-            13,
-            4
-          ],
-          "texture": "#edge"
-        }
-      }
-    }
-  ]
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {"particle": "mcslime:block/labyrinth_sky_copper_band", "ring": "mcslime:block/labyrinth_bronze_ring", "back": "mcslime:block/labyrinth_sky_copper_band_top_ctm"},
+ "elements": [
+  {"from": [14.0, 0.0, 11.764], "to": [16.0, 4.236, 16.0], "faces": {"north": {"uv": [0, 1.5, 1.059, 2.0], "texture": "#ring", "rotation": 90}, "south": {"uv": [0, 1.5, 1.059, 2.0], "texture": "#ring", "rotation": 90}, "up": {"uv": [0, 1.5, 1.059, 2.0], "texture": "#ring", "rotation": 90}, "down": {"uv": [0, 1.5, 1.059, 2.0], "texture": "#ring", "rotation": 90}, "east": {"uv": [0, 14.5, 1.059, 15.559], "texture": "#ring"}}},
+  {"from": [9.0, 0.0, 11.764], "to": [11.0, 4.236, 16.0], "faces": {"north": {"uv": [0, 3.75, 1.059, 4.25], "texture": "#ring", "rotation": 90}, "south": {"uv": [0, 3.75, 1.059, 4.25], "texture": "#ring", "rotation": 90}, "up": {"uv": [0, 3.75, 1.059, 4.25], "texture": "#ring", "rotation": 90}, "down": {"uv": [0, 3.75, 1.059, 4.25], "texture": "#ring", "rotation": 90}, "west": {"uv": [0, 14.5, 1.059, 15.559], "texture": "#ring"}}},
+  {"from": [11.0, 0.0, 11.764], "to": [14.0, 4.236, 16.0], "faces": {"north": {"uv": [0, 6.0, 1.059, 6.75], "texture": "#ring", "rotation": 90}, "south": {"uv": [0, 6.0, 1.059, 6.75], "texture": "#ring", "rotation": 90}, "up": {"uv": [0, 6.0, 1.059, 6.75], "texture": "#ring", "rotation": 90}, "down": {"uv": [0, 6.0, 1.059, 6.75], "texture": "#ring", "rotation": 90}}}
+ ]
 }

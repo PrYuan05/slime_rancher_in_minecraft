@@ -54,6 +54,8 @@ public class CoplanarFacesTest {
             "block/teleporter", "block/home_portal", "item/novice_gordo_snare", "item/advanced_gordo_snare", "item/master_gordo_snare", "item/hydro_turret",
             "item/slime_bait", "item/teleporter",
             "block/treasure_pod", "block/map_data_node_", "block/guide_beacon",
+            // textures/models 2026-12-25: the round bronze frames and their straight legs
+            "block/brass_ring/", "block/brass_band/",
             // textures/models 2026-12-21: Tower B's moon ring
             "block/labyrinth_moon_ring", "item/labyrinth_moon_ring",
             // textures/models 2026-12-21: Tower B's wall copper gear ring

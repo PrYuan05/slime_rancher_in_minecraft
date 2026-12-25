@@ -274,7 +274,7 @@
   - 預設只輸出預覽到 `build/previews/<主題>/`，加 `--write` 才寫入。
   - 寫入前用 `backup_then()` 備份。
 - **銅框（#136）**：參數化範例。
-  - Python 端是 `docs/art_spec_v7/labyrinth_brass/paint_brass_frame.py`（`RING_W`），Java 端是 `block/BrassRingMath`（`RING_WIDTH`、`SIZES`），兩邊用同一個整數公式。
+  - Python 端是 `docs/art_spec_v7/labyrinth/build_sky_bronze.py`（`WIDTH`，圓框、直段、圖示和天空區的銅邊），Java 端是 `block/BrassRingMath`（`RING_WIDTH`、`SIZES`），兩邊用同一個整數公式。`labyrinth_brass/paint_brass_frame.py` 只剩銅方塊那一族和 blockstate。
   - 要加新直徑，兩邊各加一項。`BrassRingMathTest` 會比對兩邊。
   - 大框是一格一個方塊，用 `cell` 屬性區分。
 - **迷宮方塊慣例**：

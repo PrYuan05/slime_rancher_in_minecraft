@@ -1,0 +1,374 @@
+"""迷宮天空區的淡青銅：銅邊、銅格柵、圓框、直段和轉角、物品圖示，一次產生。
+
+繪製前設定卡
+1. 這是什麼：天空區、長路、核心大廳牆上的銅邊（一整條連續的包邊），和圓門、圓窗外面的圓框。零件都貼著牆。
+   使用者 2026-12-25 從圖 119b 選乙（「算了你改淡的那版 乙 這版對比太大」），圓框也要更圓（「銅圓框的材質與模型（圓一點）也要調」）。
+2. 特性：包漿的老青銅，半光面。每一塊的接縫、上緣亮邊、綠鏽都收斂，和旁邊的灰石放在一起要柔和。
+   亮度和牆的比例照 SR2：銅邊約是旁邊石頭的 0.8 倍。
+3. 現實參照：老教堂的青銅圓窗框（兩側斜、中間一道平脊），青銅包邊的長條接縫。
+4. 原版基準：block/copper_block（相鄰色階差很小、整片連續）、block/exposed_copper（綠鏽只佔幾格）。
+
+組成
+- labyrinth_sky_copper_band：8×8 格一張（position_tiled），四張輪流，每列高 16 px、每塊長 64 px，接縫位置和以前一樣。
+- labyrinth_brass_ring_d*：真的圓。沿圓周排直條，每條是一段圓管：外側面、一或兩片斜面、中間的平脊。
+  隔一條的平脊低 0.2 px，所以相鄰兩條不會在同一個平面上閃爍。格子、名字、狀態、碰撞都沒有改。
+- labyrinth_brass_band_w*：同一個剖面的直段；inner_* 是兩段直的相交，outer_* 是補在轉角的小方柱。
+- labyrinth_bronze_ring：圓框和直段共用的一張 64×64 貼圖，每一種零件一組橫列，沿著弧走的細線。
+銅鏈和吊牌在 build_sky_pendants.py，色階從這裡拿。
+
+    python -X utf8 docs/art_spec_v7/labyrinth/build_sky_bronze.py [--check]
+"""
+import sys
+from math import acos, atan2, ceil, cos, degrees, hypot, pi, radians, sin, tan
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from sky_kit import ASSETS, euler, rot, save  # noqa: E402
+
+RAMP = {'groove': '#8a5440', 'deep': '#9a6049', 'dark': '#ad6e50', 'low': '#bb7b56', 'warm': '#c4875f', 'mid': '#cf966b', 'light': '#dfab7d', 'shine': '#e9be95',
+        'olive': '#aa8c66'}
+ORDER = ['groove', 'deep', 'dark', 'low', 'warm', 'mid', 'light', 'shine']
+
+
+def picture(tones):
+    """An array of tone names ('' is a hole) as RGBA rows."""
+    rgb = {k: [int(v[i:i + 2], 16) for i in (1, 3, 5)] + [255] for k, v in RAMP.items()} | {'': [0, 0, 0, 0]}
+    return np.array([[rgb[t] for t in row] for row in tones], np.uint8)
+
+
+# ================================================================= the band, 8 x 8 blocks
+N, B = 128, 16
+
+
+def rank(a):
+    return a.ravel().argsort().argsort().reshape(a.shape) / a.size
+
+
+def cloud(seed, wide, high):
+    """Soft patches that wrap at 128 px, evenly spread over 0 .. 1."""
+    gx, gy = N // wide, N // high
+    g = np.random.default_rng(seed).random((gy, gx))
+    y, x = np.meshgrid(np.arange(N) / N * gy, np.arange(N) / N * gx, indexing='ij')
+    j, i = y.astype(int), x.astype(int)
+    v, u = (t * t * (3 - 2 * t) for t in (y - j, x - i))
+    at = lambda b, a: g[b % gy, a % gx]
+    return rank((at(j, i) * (1 - u) + at(j, i + 1) * u) * (1 - v) + (at(j + 1, i) * (1 - u) + at(j + 1, i + 1) * u) * v)
+
+
+def mixed(*parts):
+    return rank(sum(w * c for w, c in parts))
+
+
+def settle(t, where, rounds=4):
+    """No pixel stands alone in its colour."""
+    for _ in range(rounds):
+        near = np.stack([np.roll(t, s, a) for a, s in ((0, 1), (0, -1), (1, 1), (1, -1))])
+        alone = (near != t).all(0) & where
+        if not alone.any():
+            break
+        for y, x in zip(*np.nonzero(alone)):
+            kinds, count = np.unique(near[:, y, x], return_counts=True)
+            t[y, x] = kinds[count.argmax()]
+    return t
+
+
+def seams(row):
+    return [(32 * (row % 2) + 64 * k) % N for k in range(2)]
+
+
+def side(seed):
+    t, x = np.full((N, N), 'low', dtype=object), np.arange(N)
+    blotch = mixed((0.6, cloud(11 + seed, 16, 8)), (0.4, cloud(12 + seed, 8, 4)))
+    stain = mixed((0.55, cloud(23 + seed, 16, 8)), (0.45, cloud(24 + seed, 4, 4)))
+    for row in range(N // B):
+        y, up, lo = row * B, cloud(100 + row + seed, 16, 64)[0], cloud(200 + row + seed, 16, 64)[0]
+        near = np.min([np.minimum((x - s) % N, (s - x) % N) for s in seams(row)], 0)
+        t[y], t[y + 1], t[y + 2] = np.where(up > 0.45, 'shine', 'light'), np.where(up > 0.62, 'light', 'mid'), 'dark'
+        for k in range(3, 12):
+            b, s = blotch[y + k], stain[y + k] + np.clip(1 - near / 7, 0, 1) * 0.13
+            t[y + k] = np.select([s > 0.975, b < 0.17, b > 0.60], ['olive', 'dark', 'warm'], 'low')
+        t[y + 12], t[y + 13], t[y + 14], t[y + 15] = np.where(lo > 0.5, 'light', 'mid'), 'low', 'deep', 'groove'
+    t = settle(t, np.isin(np.arange(N) % B, range(3, 12))[:, None] & np.ones((N, N), bool))
+    for row in range(N // B):
+        y = row * B
+        for s in seams(row):
+            t[y + 2:y + 14, s], t[y:y + 2, s], t[y + 3:y + 12, (s + 1) % N] = 'deep', ['mid', 'low'], 'mid'
+    return t
+
+
+def top():
+    n = mixed((0.4, cloud(31, 32, 16)), (0.35, cloud(37, 16, 8)), (0.25, cloud(43, 8, 4)))
+    stain = mixed((0.5, cloud(41, 8, 8)), (0.5, cloud(42, 4, 4)))
+    t = np.select([n < 0.30, n < 0.80], ['low', 'warm'], 'mid').astype(object)
+    y, x = np.meshgrid(np.arange(N), np.arange(N), indexing='ij')
+    sx, sy = (x + 32 * ((y // 64) % 2)) % 64, y % 64
+    near = np.minimum(np.minimum(sx, 63 - sx), np.minimum(sy, 63 - sy))
+    t[stain + np.clip(1 - near / 6, 0, 1) * 0.05 > 0.992] = 'olive'
+    t = settle(t, np.ones((N, N), bool))
+    t[(sx == 0) | (sy == 0)] = 'light'
+    t[(sx == 63) | (sy == 63)] = 'deep'
+    return t
+
+
+def one(t, ok, want):
+    """The quietest block without a joint: for corners, the item and what flies about when it breaks."""
+    def odd(j, i):
+        b = t[j * B:j * B + B, i * B:i * B + B]
+        return sum(abs((b == k).mean() - v) for k, v in want.items()) + (b[:, 0] != b[:, -1]).sum() * 0.02
+    _, j, i = min((odd(j, i), j, i) for j in range(8) for i in range(8) if ok(j, i))
+    return t[j * B:j * B + B, i * B:i * B + B]
+
+
+def band():
+    s, t = [side(k * 1000) for k in range(4)], top()
+    side1 = one(s[0], lambda j, i: not any(q // B == i or (q + 1) % N // B == i for q in seams(j)), {'dark': 0.12, 'warm': 0.2, 'olive': 0})
+    top1 = one(t, lambda j, i: j % 4 in (1, 2) and (i + 2 * (j // 4)) % 4 in (1, 2), {'low': 0.25, 'mid': 0.1, 'olive': 0})
+    made = {'_ctm': s[0], '_ctm_v1': s[1], '_ctm_v2': s[2], '_ctm_v3': s[3], '': side1, '_top_ctm': t, '_slab_top_ctm': t, '_top': top1, '_slab_top': top1}
+    return {f'textures/block/labyrinth_sky_copper_band{k}.png': picture(v) for k, v in made.items()}
+
+
+# ================================================================= the frames
+WIDTH = {2: 4, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 8, 9: 9, 11: 10, 13: 11, 15: 12, 17: 14}        # BrassRingMath.RING_WIDTH
+STEP = 0.2                                        # neighbours' crests lie this much apart, never in one plane
+FOOT = 2.0                                        # px that stand straight out of the wall
+# the strip's rows from the top: what each part shows across its width, the outer half first
+ROWS = {'out': ['low', 'dark'], 'steep': ['low', 'warm'], 'flat': ['mid', 'light'], 'one3': ['warm', 'mid', 'light'], 'one2': ['mid', 'light'],
+        'flat_': ['mid', 'low'], 'steep_': ['low', 'dark'], 'one3_': ['mid', 'low', 'dark'], 'one2_': ['low', 'dark'], 'in': ['dark', 'deep'],
+        'c2': ['mid', 'warm'], 'c3': ['dark', 'mid', 'dark'], 'c4': ['dark', 'mid', 'warm', 'dark'], 'c5': ['dark', 'warm', 'mid', 'warm', 'dark'],
+        'c6': ['dark', 'warm', 'mid', 'mid', 'warm', 'dark'], 'c7': ['dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark'],
+        'c9': ['warm', 'dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark', 'warm'], 'cap': ['low', 'low', 'low', 'low', 'dark']}
+AT = {k: (sum(len(v) for v in list(ROWS.values())[:i]), len(ROWS[k])) for i, k in enumerate(ROWS)}
+
+
+def strip():
+    """48 px along the arc, and 16 more that repeat its start. Over a long stretch the metal grows a tone lighter or darker; tarnish lies in the crest's grooves."""
+    def line(seed, wide):
+        n, x = 48 // wide, np.arange(48) / wide
+        g, i = np.random.default_rng(seed).random(n), x.astype(int)
+        f = (x - i) ** 2 * (3 - 2 * (x - i))
+        return (g[i % n] * (1 - f) + g[(i + 1) % n] * f).argsort().argsort() / 47
+    t, long = np.full((64, 64), 'low', dtype=object), line(5, 16)
+    for k, (y, n) in AT.items():
+        stain, glint = line(sum(map(ord, k)) + 50, 8), line(sum(map(ord, k)) + 90, 12)
+        for j, tone in enumerate(ROWS[k]):
+            for x in range(48):
+                c = tone
+                if tone in ('warm', 'low') and long[x] < 0.34:
+                    c = ORDER[ORDER.index(tone) - 1]
+                if tone == 'light' and glint[x] > 0.72:
+                    c = 'shine'
+                if tone == 'dark' and k[0] == 'c' and k != 'cap' and stain[x] > 0.80:
+                    c = 'olive'
+                t[y + j, x] = c
+        t[y:y + n, 48:] = t[y:y + n, :16]
+    return picture(t)
+
+
+def section(w):
+    """Half the frame's profile from its edge inwards: (px across, px out) of each leaning plate; the crest's width; the plates' rows."""
+    if w >= 9:
+        a = 2 * cos(radians(66))
+        return [(a, 2 * sin(radians(66))), (2.5 - a, (4 - (2.5 - a) ** 2) ** 0.5)], w - 5, ['steep', 'flat']
+    across, long = (2, 3) if w >= 7 else (1, 2)
+    return [(across, (long * long - across * across) ** 0.5)], w - 2 * across, [f'one{long}']
+
+
+def r3(v):
+    return round(float(v) + 0.0, 3)
+
+
+def bar(els, cx, cy, psi, length, r_out, half, w, odd, s, ends=()):
+    """One straight piece. (cx, cy): the middle of its width in the cell; psi: its turn; length: its outer edge's; half: half the angle it covers (0: a
+    straight leg); odd: its crest stands STEP higher than an even one's; s: where it begins on the strip; ends: 'west' (its left end) and 'east' if closed."""
+    plates, crest, names = section(w)
+    if not odd:
+        plates[-1] = (plates[-1][0], plates[-1][1] - STEP)
+    high, less = FOOT + sum(p[1] for p in plates), 0 if odd else STEP
+    at = lambda rho: 2 * rho * tan(half) if half else length                       # how long a piece must be to meet its neighbours so far from the middle
+
+    def face(name, long, y, rows):
+        a = min(s % 48 + (length - long) / 2, 64 - long)                           # a bar of a large ring may be longer than the 16 px that repeat
+        return {'uv': [r3(a / 4), r3(y / 4), r3((a + long) / 4), r3((y + rows) / 4)], 'texture': '#ring'}
+
+    def box(mid, out, long, across, z0, z1, faces, tilt=0.0):
+        ox, oy = cx - sin(radians(psi)) * mid, cy + cos(radians(psi)) * mid
+        els.append({'from': [r3(ox - long / 2), r3(oy - across), r3(z0)], 'to': [r3(ox + long / 2), r3(oy + across), r3(z1)],
+                    'rotation': {'origin': [r3(ox), r3(oy), r3(16 - out)], **({'x': r3(tilt), 'y': 0, 'z': r3(psi)} if tilt else {'axis': 'z', 'angle': r3(psi)})}, 'faces': faces})
+
+    y, yi, yc = AT['out'][0], AT['in'][0], AT['cap'][0]
+    cap = lambda wide, deep: {'uv': [0, r3(yc / 4), r3(wide / 4), r3((yc + deep) / 4)], 'rotation': 90, 'texture': '#ring'}
+    box(0, 0, length, w / 2, 16 - FOOT, 16 - less, {'up': face('out', length, y, FOOT - less), 'down': face('in', length, yi, FOOT - less),
+                                                    'south': {'uv': [1, 1, r3(1 + length / 8), r3(1 + w / 8)], 'texture': '#back', 'cullface': 'south'}, **{q: cap(w, FOOT) for q in ends if half}})
+    free = () if half else ends                                                    # a leg's end may be seen: its plates have ends of their own, and what closes the rest lies behind them, STEP by STEP
+    x, dep, end, thick = w / 2, FOOT, length, 1.3 if w >= 9 else 0.8 if w >= 7 else 0.5
+    for (dx, dz), k in zip(plates, names):
+        lean, wide, m, d = degrees(atan2(dz, dx)), hypot(dx, dz), x - dx / 2, dep + dz / 2
+        for sign, name, rho in ((1, k, r_out - w / 2 + x), (-1, k + '_', r_out - w / 2 - x + dx)):
+            long, (yk, n) = at(rho), AT[name]
+            box(sign * m, d, long, wide / 2, 16 - d, 16.5 - d, {'north': face(name, long, yk, n)}, sign * lean)
+            if free:
+                box(sign * m, d, end, wide / 2, 16 - d, 16 + thick - d, {q: cap(wide, thick) for q in free}, sign * lean)
+        x, dep, end = x - dx, dep + dz, end - (2 * STEP if free else 0)
+    long, (yk, n), half_up = min(at(r_out - w / 2 + crest / 2) + (0 if odd else 1.2), 16.0), AT[f'c{crest}'], (high + FOOT) / 2
+    top = {q: cap(crest + 0.1, high - half_up) for q in ends}
+    box(0, high, long, crest / 2 + 0.05, 16 - high, 16 - (half_up if ends and half else high - 0.5), {'north': face('c', long, yk, n), **(top if half else {})})
+    if free:
+        box(0, 0, end, w / 2, 16 - FOOT, 16, {q: cap(w, FOOT) for q in free})
+        box(0, high, end, crest / 2 + 0.05, 16 - high, 16 - half_up, top)
+    if ends:                                                                       # two steps under the leaning plates, so that nothing sticks out between cells
+        box(0, half_up, end, (w + crest) / 4, 16 - half_up, 16 - FOOT, {q: cap((w + crest) / 2, half_up - FOOT) for q in ends})
+
+
+def ring_cells(d):
+    """The cells that BrassRingMath gives copper to, (column, row from the bottom)."""
+    r, w = 8 * d, WIDTH[d]
+    ok = lambda x, y: (2 * (r - w)) ** 2 <= (2 * x + 1 - 2 * r) ** 2 + (2 * y + 1 - 2 * r) ** 2 < (2 * r) ** 2
+    return [(a, b) for b in range(d) for a in range(d) if any(ok(a * 16 + i, b * 16 + j) for i in range(16) for j in range(16))]
+
+
+def ring(d):
+    """{cell: elements}. The frame's middle line is cut where it leaves a cell, each run into bars of equal length, an even number round the whole circle."""
+    r, w, n = 8.0 * d, WIDTH[d], 7200
+    rm, a = r - w / 2, (np.arange(n) + 0.5) * 2 * pi / n
+    cx, cy = np.floor((r + rm * np.cos(a)) / 16).astype(int), np.floor((r + rm * np.sin(a)) / 16).astype(int)
+    cut = [i for i in range(n) if (cx[i], cy[i]) != (cx[i - 1], cy[i - 1])]
+    runs = [[i * 2 * pi / n, (cut[(k + 1) % len(cut)] + (n if k == len(cut) - 1 else 0)) * 2 * pi / n, (int(cx[i]), int(cy[i]))] for k, i in enumerate(cut)]
+    k = 0
+    while k < len(runs):                                                           # a run shorter than 3 px goes to the longer one beside it
+        long = runs[k][1] - runs[k][0]
+        if long * rm < 3 and len(runs) > 8:
+            p, q = runs[k - 1], runs[(k + 1) % len(runs)]
+            if p[1] - p[0] > q[1] - q[0]:
+                p[1] += long
+            else:
+                q[0] -= long
+            runs.pop(k)
+            continue
+        k += 1
+    most = 2 * acos(1 - 0.28 / r)                                                  # a bar leaves the circle by no more than 0.28 px
+    parts = [max(1, ceil((b - a) / most - 0.12)) for a, b, _ in runs]
+    if sum(parts) % 2:
+        parts[max(range(len(runs)), key=lambda i: (runs[i][1] - runs[i][0]) / parts[i])] += 1
+    out, odd = {c: [] for c in ring_cells(d)}, 0
+    for (a, b, c), many in zip(runs, parts):
+        for j in range(many):
+            f, h = a + (b - a) * (j + 0.5) / many, (b - a) / many / 2
+            ends = (['west'] if j == 0 else []) + (['east'] if j == many - 1 else [])
+            bar(out[c], 16 - (r + rm * cos(f) - 16 * c[0]), r + rm * sin(f) - 16 * c[1], 90 - degrees(f), 2 * r * tan(h), r, h, w, odd, -rm * (f + h), ends)
+            odd ^= 1
+    return out
+
+
+# the straight legs: turn 0 .. 3 hug the cell's lower, left, upper, right edge as one looks at the front; 'west' is their left end
+LEFT = {0: np.array([1, 0, 0]), 1: np.array([0, 1, 0]), 2: np.array([-1, 0, 0]), 3: np.array([0, -1, 0])}
+OPP = {'east': 'west', 'west': 'east', 'up': 'down', 'down': 'up'}
+NAMES = {(1, 0, 0): 'east', (-1, 0, 0): 'west', (0, 1, 0): 'up', (0, -1, 0): 'down', (0, 0, 1): 'south', (0, 0, -1): 'north'}
+
+
+def leg(turn, w, ends=('west', 'east'), length=16.0, shift=0.0):
+    """A straight piece along that edge; shift: px towards its left end."""
+    x, y, psi = ((8, w / 2, 180), (16 - w / 2, 8, -90), (8, 16 - w / 2, 0), (w / 2, 8, 90))[turn]
+    els = []
+    bar(els, x + LEFT[turn][0] * shift, y + LEFT[turn][1] * shift, psi, length, 0, 0, w, 1, 0, ends)
+    return els
+
+
+def turned(els, q, back):
+    """The elements turned round the cell's middle by q; their backs then lie on the side `back`."""
+    out = []
+    for e in els:
+        r, lo, hi = e['rotation'], np.array(e['from'], float), np.array(e['to'], float)
+        m = rot(x=r.get('x', 0), y=r.get('y', 0), z=r['z'] if 'z' in r else r['angle'])
+        o = np.array(r['origin'], float)
+        c, m2, h = q @ (o + m @ ((lo + hi) / 2 - o) - 8) + 8, q @ m, (hi - lo) / 2
+        a = euler(m2)
+        faces = {k: ({**v, 'cullface': back} if 'cullface' in v else v) for k, v in e['faces'].items()}
+        out.append({'from': [r3(v) for v in c - h], 'to': [r3(v) for v in c + h], 'rotation': {'origin': [r3(v) for v in c], 'x': r3(a[0]), 'y': r3(a[1]), 'z': r3(a[2])}, 'faces': faces})
+    return out
+
+
+def inner(turn, w, way):
+    """Two legs that meet in a corner: a second one runs out along the wall at the left (way 1) or right end of the first."""
+    wall, end = LEFT[turn] * way, 'west' if way > 0 else 'east'
+    first = leg(turn, w, (OPP[end],))
+    axis = np.cross([0, 0, 1], wall)                                               # a quarter turn that lays the back, +z, against that wall
+    q = np.outer(axis, axis) + np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    return first + turned(leg(turn, w, (end,), 16 - FOOT, way * FOOT / 2), q, NAMES[tuple(int(v) for v in wall)])
+
+
+def outer(turn, w, way):
+    """The post in the notch between two legs that meet round a corner: as high towards the free side as towards the front, nowhere lower than the legs' ends, so it hides them."""
+    plates, crest, names = section(w)
+    along, across = LEFT[turn] * -way, {0: np.array([0, 1, 0]), 1: np.array([-1, 0, 0]), 2: np.array([0, -1, 0]), 3: np.array([1, 0, 0])}[turn]
+    start = 8 - 8 * (along + across) + np.array([0, 0, 8])
+    els = []
+
+    def box(v0, v1, high, y, rows, ledges):
+        a, b = start + across * v0, start + across * v1 + (along - np.array([0, 0, 1])) * high
+        front, run = {'uv': [0, r3(y / 4), r3(high / 4), r3((y + rows) / 4)], 'texture': '#ring'}, turn % 2
+        flat = {**front, **({'rotation': 90} if run else {})}
+        faces = {k: dict(flat) for k in ('north', 'south', *(NAMES[tuple(int(v) for v in along * q)] for q in (1, -1)))}       # it stands out past the legs' slopes: all four
+        for side_ in ledges:
+            faces[NAMES[tuple(int(v) for v in across * side_)]] = {'uv': [0, r3(AT['cap'][0] / 4), r3(high / 4), r3((AT['cap'][0] + high) / 4)], 'texture': '#ring'}
+        els.append({'from': [r3(v) for v in np.minimum(a, b)], 'to': [r3(v) for v in np.maximum(a, b)], 'faces': faces})
+
+    v, z = 0.0, FOOT
+    for (dx, dz), k in zip(plates, names):
+        (y, n), (y_, n_) = AT[k], AT[k + '_']
+        box(v, v + dx, z + dz, y, min(n, dx), (-1,))
+        box(w - v - dx, w - v, z + dz, y_, min(n_, dx), (1,))
+        v, z = v + dx, z + dz
+    box(v, w - v, z, *AT[f'c{crest}'], ())
+    return els
+
+
+def model(els):
+    return {'parent': 'minecraft:block/block', 'ambientocclusion': False,
+            'textures': {'particle': 'mcslime:block/labyrinth_sky_copper_band', 'ring': 'mcslime:block/labyrinth_bronze_ring', 'back': 'mcslime:block/labyrinth_sky_copper_band_top_ctm'},
+            'elements': els}
+
+
+def icon(d):
+    """A small ring, a little broader the larger the frame is."""
+    t = np.full((16, 16), '', dtype=object)
+    ro, wide = 7.6, 2.1 + 0.15 * d
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 8, 8 - (y + 0.5)
+            q, lit = hypot(dx, dy), cos(atan2(dy, dx) - radians(135))
+            if ro - wide <= q < ro:
+                k = (ro - q) / wide
+                if k < 0.25 or k > 0.85:
+                    t[y, x] = 'deep' if lit > -0.3 else 'groove'
+                elif k < 0.55:
+                    t[y, x] = 'shine' if lit > 0.8 else 'light' if lit > 0.2 else 'mid' if lit > -0.5 else 'low'
+                else:
+                    t[y, x] = 'mid' if lit > 0.3 else 'low' if lit > -0.5 else 'dark'
+    return picture(t)
+
+
+def files():
+    out = band()
+    out['textures/block/labyrinth_bronze_ring.png'] = strip()
+    for d in WIDTH:
+        made = ring(d)
+        els = [e for v in made.values() for e in v]
+        print(f'd{d}: {len(made)} cells, {len(els)} elements, {sum(len(e["faces"]) for e in els)} faces')
+        out.update({f'models/block/brass_ring/labyrinth_brass_ring_d{d}_c{x}_{y}.json': model(v) for (x, y), v in made.items()})
+        out[f'textures/item/labyrinth_brass_ring_d{d}.png'] = icon(d)
+    for width in range(4, 15):
+        w = width - 1 if width == 13 else width                                    # no ring is 13 px wide: its leg is drawn like the 12 px one
+        for turn in range(4):
+            for shape, els in {'straight': leg(turn, w), 'inner_left': inner(turn, w, 1), 'inner_right': inner(turn, w, -1), 'outer_left': outer(turn, w, 1), 'outer_right': outer(turn, w, -1)}.items():
+                out[f'models/block/brass_band/labyrinth_brass_band_w{width}_t{turn}_{shape}.json'] = model(els)
+    far = max(abs(v - 8) for m in out.values() if isinstance(m, dict) for e in m['elements'] for v in e['from'] + e['to'])
+    assert far <= 24, far
+    return out
+
+
+if __name__ == '__main__':
+    where = Path(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else ASSETS
+    sys.exit(1 if save(files(), where) and '--check' in sys.argv else 0)

@@ -1,79 +1,10 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "mcslime:block/labyrinth_brass_block",
-    "band": "mcslime:block/labyrinth_brass_band_w5",
-    "edge": "mcslime:block/labyrinth_brass_edge"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        11,
-        12
-      ],
-      "to": [
-        4,
-        16,
-        16
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            4,
-            5
-          ],
-          "texture": "#band"
-        },
-        "south": {
-          "uv": [
-            12,
-            0,
-            16,
-            5
-          ],
-          "texture": "#band",
-          "cullface": "south"
-        },
-        "up": {
-          "uv": [
-            12,
-            0,
-            16,
-            4
-          ],
-          "texture": "#edge"
-        },
-        "down": {
-          "uv": [
-            3,
-            0,
-            7,
-            4
-          ],
-          "texture": "#edge"
-        },
-        "east": {
-          "uv": [
-            12,
-            0,
-            16,
-            5
-          ],
-          "texture": "#band"
-        },
-        "west": {
-          "uv": [
-            12,
-            0,
-            16,
-            5
-          ],
-          "texture": "#band"
-        }
-      }
-    }
-  ]
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {"particle": "mcslime:block/labyrinth_sky_copper_band", "ring": "mcslime:block/labyrinth_bronze_ring", "back": "mcslime:block/labyrinth_sky_copper_band_top_ctm"},
+ "elements": [
+  {"from": [0.0, 15.0, 12.268], "to": [3.732, 16.0, 16.0], "faces": {"north": {"uv": [0, 2.25, 0.933, 2.5], "texture": "#ring"}, "south": {"uv": [0, 2.25, 0.933, 2.5], "texture": "#ring"}, "east": {"uv": [0, 2.25, 0.933, 2.5], "texture": "#ring"}, "west": {"uv": [0, 2.25, 0.933, 2.5], "texture": "#ring"}, "up": {"uv": [0, 14.5, 0.933, 15.433], "texture": "#ring"}}},
+  {"from": [0.0, 11.0, 12.268], "to": [3.732, 12.0, 16.0], "faces": {"north": {"uv": [0, 4.5, 0.933, 4.75], "texture": "#ring"}, "south": {"uv": [0, 4.5, 0.933, 4.75], "texture": "#ring"}, "east": {"uv": [0, 4.5, 0.933, 4.75], "texture": "#ring"}, "west": {"uv": [0, 4.5, 0.933, 4.75], "texture": "#ring"}, "down": {"uv": [0, 14.5, 0.933, 15.433], "texture": "#ring"}}},
+  {"from": [0.0, 12.0, 12.268], "to": [3.732, 15.0, 16.0], "faces": {"north": {"uv": [0, 6.0, 0.933, 6.75], "texture": "#ring"}, "south": {"uv": [0, 6.0, 0.933, 6.75], "texture": "#ring"}, "east": {"uv": [0, 6.0, 0.933, 6.75], "texture": "#ring"}, "west": {"uv": [0, 6.0, 0.933, 6.75], "texture": "#ring"}}}
+ ]
 }
