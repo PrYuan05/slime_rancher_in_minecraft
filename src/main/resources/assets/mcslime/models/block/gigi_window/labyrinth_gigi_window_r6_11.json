@@ -1,0 +1,53 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_gigi_window",
+  "ring": "mcslime:block/labyrinth_gigi_window",
+  "back": "mcslime:block/labyrinth_gigi_window_back",
+  "stone": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -3.9857,
+    18.8317,
+    -0.45
+   ],
+   "to": [
+    12.5451,
+    19.9817,
+    14.85
+   ],
+   "rotation": {
+    "origin": [
+     4.2797,
+     19.4067,
+     8
+    ],
+    "axis": "z",
+    "angle": -97.9563
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      0.7,
+      16.0,
+      16.0
+     ],
+     "texture": "#back"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      4.0,
+      16.0,
+      5.15
+     ],
+     "texture": "#back"
+    }
+   }
+  }
+ ]
+}

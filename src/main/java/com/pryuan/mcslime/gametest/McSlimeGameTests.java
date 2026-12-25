@@ -1326,6 +1326,7 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "sinking_platform_by_the_button", FN_SINKING_PLATFORM_BY_THE_BUTTON.key());
         registerLive(event, env, emptyStructure, "sinking_platform_of_an_old_world", FN_SINKING_PLATFORM_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "platform_out_of_the_wall", FN_PLATFORM_OUT_OF_THE_WALL.key());
+        registerLive(event, env, emptyStructure, "platform_without_its_structure", FN_PLATFORM_WITHOUT_ITS_STRUCTURE.key());
         registerLive(event, env, emptyStructure, "sinking_pillar_with_the_light", FN_SINKING_PILLAR_WITH_THE_LIGHT.key());
         registerLive(event, env, emptyStructure, "sinking_bridge", FN_SINKING_BRIDGE.key());
         registerLive(event, env, emptyStructure, "waterworks_tower_gates", FN_TOWER_GATES.key());
@@ -4652,6 +4653,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLATFORM_OUT_OF_THE_WALL =
             TEST_FUNCTIONS.register("platform_out_of_the_wall", () -> PrismaPlortGameTests.logged("platform_out_of_the_wall", SinkingGameTests::outOfTheWall));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLATFORM_WITHOUT_ITS_STRUCTURE =
+            TEST_FUNCTIONS.register("platform_without_its_structure", () -> PrismaPlortGameTests.logged("platform_without_its_structure", SinkingGameTests::withoutItsStructure));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SINKING_PILLAR_WITH_THE_LIGHT =
             TEST_FUNCTIONS.register("sinking_pillar_with_the_light", () -> PrismaPlortGameTests.logged("sinking_pillar_with_the_light", SinkingGameTests::withTheLight));
