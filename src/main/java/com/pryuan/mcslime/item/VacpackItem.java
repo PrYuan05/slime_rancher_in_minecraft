@@ -552,7 +552,8 @@ public class VacpackItem extends Item {
      * goes into the Vacpack as its item. Skips unbreakable blocks, blocks with contents (chests, machines),
      * fluids, and anything the Vacpack has no room for.
      */
-    private static boolean suckBlock(ServerLevel level, Player player, VacpackInventoryModel vac, BlockHitResult hit) {
+    @org.jetbrains.annotations.VisibleForTesting
+    public static boolean suckBlock(ServerLevel level, Player player, VacpackInventoryModel vac, BlockHitResult hit) {
         if (hit.getType() != HitResult.Type.BLOCK || hit.getLocation().distanceTo(player.getEyePosition()) > 5.5D) {
             MINING.remove(player.getUUID());
             return false;
@@ -564,7 +565,7 @@ public class VacpackItem extends Item {
         if (state.isAir() || hardness < 0 || level.getBlockEntity(pos) != null || item == net.minecraft.world.item.Items.AIR
                 || state.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
                         com.pryuan.mcslime.McSlimeMod.id("vacpack_unmineable")))
-                || !player.mayBuild() || !level.mayInteract(player, pos)) {
+                || !player.mayBuild() || !level.mayInteract(player, pos) || com.pryuan.mcslime.mechanic.KeptPlaces.keeps(level, pos, player)) {
             MINING.remove(player.getUUID());
             return false;
         }
