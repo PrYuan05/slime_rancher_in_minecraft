@@ -2050,6 +2050,7 @@
   "block.mcslime.labyrinth_floor_button": "迷宮地面圓按鈕",
   "block.mcslime.labyrinth_floor_button_rune": "迷宮符號地面圓按鈕",
   "block.mcslime.labyrinth_round_door": "迷宮圓門",
+  "block.mcslime.labyrinth_tower_gate": "水工廠主塔水閘",
   "block.mcslime.labyrinth_bronze_door": "迷宮青銅門",
   "block.mcslime.labyrinth_tower_gem_door": "迷宮寶石圓門",
   "block.mcslime.labyrinth_tower_gem_twin": "雙子指示寶石",
@@ -2200,5 +2201,6 @@
   "block.mcslime.polaricherry_fence": "極地櫻桃柵欄",
   "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門",
   "block.mcslime.portal_ring": "古代傳送門石環",
-  "block.mcslime.plort_statue_part": "古代結晶雕像"
+  "block.mcslime.plort_statue_part": "古代結晶雕像",
+  "message.mcslime.guide_beacon.goal.saber_springs": "下一步：從粉雪崖的冰洞下山，到溫泉西邊的高台餵飽劍齒 Gordo，打開回家的傳送門（距離 %s 格）。"
 }

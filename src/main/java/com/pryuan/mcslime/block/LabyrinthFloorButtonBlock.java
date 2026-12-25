@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
@@ -195,7 +196,7 @@ public class LabyrinthFloorButtonBlock extends Block {
         return InteractionResult.SUCCESS;
     }
 
-    /** Presses the button that the cell at {@code pos} is part of and opens the copper gates and round doors near it. False if there is none, or it is down already. */
+    /** Presses the button that the cell at {@code pos} is part of and opens the copper gates and round doors near it, and its route ({@link RisingRoutes}). False if there is none, or it is down already. */
     public static boolean press(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof LabyrinthFloorButtonBlock button) || state.getValue(PRESS) != Press.UP) return false;
@@ -205,6 +206,7 @@ public class LabyrinthFloorButtonBlock extends Block {
         level.playSound(null, middle.getX(), middle.getY() + 1.5, middle.getZ(), McSlimeSounds.LABYRINTH_SWITCH_PRESS.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         McSlimeMod.LOGGER.info("[FloorButton] {} pressed: {} copper gates, {} round doors", middle.toShortString(),
                 LabyrinthCopperGateBlock.openNear(level, middle), LabyrinthRoundDoorBlock.openNear(level, middle));
+        RisingRoutes.pressed(level, middle);
         return true;
     }
 

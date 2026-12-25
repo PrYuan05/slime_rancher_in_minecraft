@@ -121,9 +121,11 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 | 編號 | 何時響 | 事件 | SR2 音檔 | 依據 | 程式位置 |
 |---|---|---|---|---|---|
 | 1 | 圓門下沉，2.3 秒 | `labyrinth_bronze_door.open` | `door_laby_heavy_open_01`，中間剪短，「咚」落在門停住時 | 檔名 | `LabyrinthRoundDoorBlockEntity.sink` |
+| 2 | 會升降的傳送門開關升起 | `portal_switch.rise` | `door_laby_pillar_quickrise_01` | 沒有專用的，最接近 | `PortalSwitchBlockEntity.begin` |
+| 3 | 會升降的傳送門開關按過之後降下 | `portal_switch.sink` | `puzzle_switch_activate_close_02` | 檔名，不確定 | 同上 |
 | 17 | 站在不穩定牆旁邊，循環；被 Nullifier 打開時不響 | `unstable_wall.hum` | `discordantwall_idle_01` | SR2 把這種牆叫 Discordant Wall | 標籤 `ambience/unstable_wall` |
 | 18 | 不穩定牆打開、關起來，從牆的正中間發出 | `unstable_wall.open`、`.close` | `discordantwall_harmonize_01`、`discordantwall_discord_01` | 檔名，哪個是開哪個是關是推的 | `UnstableWallBlock.refresh` |
-| 19 | 站在穩定門旁邊，循環 | `stabilizing_gate.hum` | `stabilizinggate_idle_01` | 檔名 | 標籤 `ambience/stabilizing_gate`（PR 332 的小號門已經先寫進去） |
+| 19 | 站在穩定門旁邊，循環 | `stabilizing_gate.hum` | `stabilizinggate_idle_01` | 檔名 | 標籤 `ambience/stabilizing_gate`（大、小兩種門和道具版） |
 | 20 | 光束接上裝置、斷掉 | `energy_link.connect`（原有）、`energy_link.disconnect` | `energybeam_connect_01`、`energybeam_disconnect_01` | 檔名 | `RadiantBeamNetwork.traceAndCharge` |
 | 21 | 站在光束發射器旁邊，循環 | `light_beam.hum` | `energybeam_laser_active_01` | 檔名 | 標籤 `ambience/light_beam` |
 | 22 | 彩虹火焰燒起來、持續、熄掉 | `rainbow_flames.start`、`.loop`、`.end` | `prisma_barrier_start`、`loop`、`end` | SR2 場景檔把火焰叫 PrismaBarrier | `client/FlameSoundClient` |
@@ -141,8 +143,6 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 | 編號 | PR | 事件（`McSlimeSounds.`） | 在哪裡的哪一刻 | 音量（距離） | 現在放什麼 |
 |---|---|---|---|---|---|
 | 1 | 299、325 | `LABYRINTH_BRONZE_DOOR_OPEN` | 不用改播放的地方：井底青銅門用的就是 `LabyrinthRoundDoorBlockEntity.sink`。合併時這行和它上面兩行註解如果衝突，留 main 的 | 1.5（24 格） | `LABYRINTH_GRATE_DOOR_MOVE` 1.2 倍速 |
-| 2 | 315 | `PORTAL_SWITCH_RISE` | `PortalSwitchBlockEntity.begin(level, way)`，`way == Lift.RISING` | 0.8（16 格） | `LABYRINTH_GRATE_DOOR_MOVE` 1.35 倍速 |
-| 3 | 315 | `PORTAL_SWITCH_SINK` | 同一行，`way == Lift.SINKING` | 0.8（16 格） | 同上 |
 
 **迷宮組**
 
