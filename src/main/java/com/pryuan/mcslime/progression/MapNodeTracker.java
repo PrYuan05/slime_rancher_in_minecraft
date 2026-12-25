@@ -25,7 +25,7 @@ public final class MapNodeTracker {
                     "link:ss_ringtail_return", "objective.mcslime.ss_gordo_caves"),
             new NodeSpec("node:starlight_south", "biome.mcslime.starlight_strand_pink", new BlockPos(1544, 84, 1576),
                     "link:ss_flutter_rift", "objective.mcslime.ss_labyrinth_rift"),
-            new NodeSpec("node:powderfall", "biome.mcslime.powderfall_bluffs", new BlockPos(8, 108, -1720),
+            new NodeSpec("node:powderfall", "biome.mcslime.powderfall_bluffs", new BlockPos(22, 110, -1697),
                     "link:pb_saber_return", "objective.mcslime.pb_saber_return"),
             // Rainbow Fields' own node, in a small ruin just north of the spawn plateau's rim (rf_rainbow_node)
             new NodeSpec("node:rainbow_fields", "biome.mcslime.rainbow_fields", new BlockPos(-11, 73, -59),

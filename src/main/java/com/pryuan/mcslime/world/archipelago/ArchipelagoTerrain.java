@@ -60,6 +60,11 @@ public final class ArchipelagoTerrain {
     static final int[][] DOOR_PADS = {{-46, -30, 72}, {-59, -17, 73}, {57, 45, 64}, {71, 62, 64}, {56, 65, 64}, {85, 86, 64}, {75, 81, 64}, {39, 51, 64}};
     /** The Ringtail's terrace ({@code datagen.RingtailTerrace}): the block x, z of its template's middle and its ground's y. */
     static final int[] RINGTAIL_PAD = {942, 876, 64};
+    /**
+     * The Powderfall summit's level middle ({@code pb_saber_return}: the arrival cave and the Saber Gordo): block x, z, the
+     * ground's y. Unlike the pads it only flattens the topology's own ground, which rolls up into snow hills round it.
+     */
+    static final int[] SUMMIT_PAD = {8, -1720, 108};
     /** Every level pad: block x, z, the ground's y. */
     private static final int[][] PADS = java.util.stream.Stream.concat(java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, p[2]}),
             java.util.stream.Stream.of(RINGTAIL_PAD)).toArray(int[][]::new);
@@ -555,7 +560,10 @@ public final class ArchipelagoTerrain {
             @Override
             public double worldHeight(int x, int z) {
                 int[] pad = doorPad(x, z);
-                return (pad != null ? pad[2] : topologyY(x, z)) - BASE_Y + 1.0;
+                if (pad != null) return pad[2] - BASE_Y + 1.0;
+                double y = topologyY(x, z), d = Math.hypot(x - SUMMIT_PAD[0], z - SUMMIT_PAD[1]);
+                if (d < PAD_END) y = SUMMIT_PAD[2] + (y - SUMMIT_PAD[2]) * smoothstep(PAD_LEVEL, PAD_END, d);
+                return y - BASE_Y + 1.0;
             }
 
             @Override

@@ -1001,28 +1001,30 @@ public final class StoryStructureBuilder implements DataProvider {
      * ice crystal clusters lie scattered round it.
      */
     private static CompoundTag buildPbSaberReturn() {
-        TemplateGrid g = new TemplateGrid(26, 9, 40);   // low: beard_thin carves only the box, so keep it shallow
-        int pcx = 12, pcz = 27, scx = 12, scz = 7;   // 20 apart: neither's edge cuts into the other
+        TemplateGrid g = new TemplateGrid(59, 27, 70);
+        int pcx = PowderfallCave.X, pcz = PowderfallCave.Z, scx = PowderfallCave.X, scz = 62;   // 33 apart: the cave's wall ends short of the Gordo's ring
         // SR2: two great rings, the arrival's full size and the Saber Gordo's three quarters of it
         java.util.Random rs = new java.util.Random(0x5ABE5L);
         ringGround(g, scx, 1, scz, 6.56, 0x5ABE0L, rs);
-        // the arrival from the vault: it shares the vault statues' flag, so whoever arrives finds it already lit
+        // the arrival from the vault, in its ice cave: it shares the vault statues' flag, so whoever arrives finds it already lit
+        PowderfallCave.cave(g, 1);
         portalSite(g, pcx, 1, pcz, portalNbt("portal:powderfall_to_ember", "gate:ev_waterfall_vault",
-                "portal:ember_to_powderfall", "minecraft:overworld", -1024, 80, -1200), 0x5ABE1L, pcx + 0.5, 0.5, new double[]{21.5, 15.5, 4.2});
+                "portal:ember_to_powderfall", "minecraft:overworld", -1024, 80, -1200), 0x5ABE1L, pcx + 0.5, scz + 0.5);
+        PowderfallCave.dress(g, 1);
         portalRing(g, scx, 1, scz, true);
         // the map node in a small ruin between the two, on a patch of ground of its own (the ruin needs a floor to lie on)
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (Math.hypot(dx, dz) < 3.2) {
-            g.set(21 + dx, 0, 15 + dz, RUIN_ROCK);
-            for (int k = 1; k <= 4; k++) if (!isPiece(g.idAt(21 + dx, k, 15 + dz))) g.set(21 + dx, k, 15 + dz, "minecraft:cave_air");
+            g.set(43 + dx, 0, 58 + dz, RUIN_ROCK);
+            for (int k = 1; k <= 4; k++) if (!isPiece(g.idAt(43 + dx, k, 58 + dz))) g.set(43 + dx, k, 58 + dz, "minecraft:cave_air");
         }
-        nodeRuin(g, 21, 1, 15, "node:powderfall", new double[]{pcx + 0.5, pcz + 0.5, 9.4}, new double[]{scx + 0.5, scz + 0.5, 7.4}, new double[]{17.5, 15.5, 2.2});
+        nodeRuin(g, 43, 1, 58, "node:powderfall", new double[]{scx + 0.5, scz + 0.5, 7.4}, new double[]{39.5, 58.5, 2.2});
         // scattered (not in rows): frost shrubs and flowers, snow drifts, little clusters of ice crystals
         java.util.Random r = new java.util.Random(0x5ABE4L);
-        java.util.List<double[]> taken = new ArrayList<>(List.of(new double[]{pcx + 0.5, pcz + 0.5, 9.2}, new double[]{scx + 0.5, scz + 0.5, 7.0},
-                new double[]{21.5, 15.5, 3.4}));
+        java.util.List<double[]> taken = new ArrayList<>(List.of(new double[]{pcx + 0.5, pcz + 0.5, PowderfallCave.OUT + 9}, new double[]{scx + 0.5, scz + 0.5, 7.0},
+                new double[]{43.5, 58.5, 3.4}, new double[]{pcx + 0.5, 51.5, 4.5}));
         int placed = 0;
         for (int tries = 0; tries < 400 && placed < 16; tries++) {
-            int x = 1 + r.nextInt(24), z = 1 + r.nextInt(38), on = Math.max(0, topSolid(g, x, z)) + 1;
+            int x = 1 + r.nextInt(57), z = 42 + r.nextInt(27), on = Math.max(0, topSolid(g, x, z)) + 1;
             if (on > 2 || blocked(taken, x + 0.5, z + 0.5, 1.2)) continue;
             double v = r.nextDouble();
             if (v < 0.25) {   // an ice crystal cluster: a spire with a shorter one leaning beside it
