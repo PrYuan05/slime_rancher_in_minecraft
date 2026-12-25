@@ -3,6 +3,7 @@ package com.pryuan.mcslime.client.dimension;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
 import com.pryuan.mcslime.client.render.CorralZoneClientCache;
@@ -444,6 +445,7 @@ public final class RadiantBeamRenderer {
                     double wide = (gate.getBlock() instanceof LabyrinthWaterGateBlock block && block.isDisc() ? DISC_GLASS : GATE_GLASS) - 0.5D;
                     box = box.intersect(new AABB(device.getBlockPos()).inflate(sideways ? 0 : wide, OUTSIDE, sideways ? wide : 0));
                 }
+                if (device instanceof LabyrinthGeyserBlockEntity) box = box.intersect(new AABB(device.getBlockPos()).inflate(0, OUTSIDE, 0));   // 3 blocks wide, but its water is no wider than its block
                 if (!box.isInfinite()) add(veils, eye, start, way, box);
             }
         }

@@ -373,7 +373,7 @@ class RadiantBeamDrawingTest {
                 else assertTrue(seenThrough > 0 && behind[0] > 0.02D && behind[1] < 0.98D, what + "does not reach the ends of the long one");
             }
             assertEquals(0, behind(device, eye, eye.lerp(middle.add(-5, 0, 0), 0.8D), new Vec3(8, 0, 0)).length, device.entity.getBlockState() + " stands behind a beam 3 blocks before it");
-            Vec3 front = middle.add(0, 0, -14), beside = new Vec3(glass.maxX + (device.renderer instanceof LabyrinthWaterGateRenderer ? 0.5D : 2), middle.y, middle.z);
+            Vec3 front = middle.add(0, 0, -14), beside = new Vec3(glass.maxX + 0.5D, middle.y, middle.z);
             assertEquals(0, behind(device, front, front.lerp(beside, 1.3D), new Vec3(8, 0, 0)).length, device.entity.getBlockState() + " does not stand before a beam beside it");
             Vec3 away = middle.add(0, 0, -device.renderer.getViewDistance() - 20);
             assertEquals(0, behind(device, away, middle.add(-5, 0, 4), new Vec3(10, 0, 0)).length, device.entity.getBlockState() + " is not drawn for an eye so far away");
