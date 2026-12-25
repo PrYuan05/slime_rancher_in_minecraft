@@ -111,7 +111,77 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 
 測試：`LabyrinthAmbienceMixTest`（最多三種、越遠越小聲、不會跳、來源消失會安靜、兩個差不多近的不會搶來搶去）、`MechanismSoundsTest`（字幕、標籤裡的方塊都存在、音檔都是單聲道）。
 
+## 第三批：新機關和最後一戰（使用者選好了，還沒在遊戲裡聽過）
+
+`scripts/audio/build_new_mechanism_sfx.py` 可以重做。試聽檔 `audition_batch3.mp4`（不進 git），2026-12-25 傳給使用者；使用者在協調 session 回「其他照建議」，所以每項都用建議的那個。編號和影片裡一樣。第 5 項（按下彩虹球、長路露出來，`door_laby_cloudreveal_01`）先不放，因為我們的雲海不會降。
+
+「檔名」表示只有檔名對得上；SR2 的素材裡沒有「哪個東西放哪個檔」的資料。事件名稱前面都是 `block.mcslime.`。
+
+### 已經接好的（main 上的機關）
+| 編號 | 何時響 | 事件 | SR2 音檔 | 依據 | 程式位置 |
+|---|---|---|---|---|---|
+| 1 | 圓門下沉，2.3 秒 | `labyrinth_bronze_door.open` | `door_laby_heavy_open_01`，中間剪短，「咚」落在門停住時 | 檔名 | `LabyrinthRoundDoorBlockEntity.sink` |
+| 17 | 站在不穩定牆旁邊，循環；被 Nullifier 打開時不響 | `unstable_wall.hum` | `discordantwall_idle_01` | SR2 把這種牆叫 Discordant Wall | 標籤 `ambience/unstable_wall` |
+| 18 | 不穩定牆打開、關起來，從牆的正中間發出 | `unstable_wall.open`、`.close` | `discordantwall_harmonize_01`、`discordantwall_discord_01` | 檔名，哪個是開哪個是關是推的 | `UnstableWallBlock.refresh` |
+| 19 | 站在穩定門旁邊，循環 | `stabilizing_gate.hum` | `stabilizinggate_idle_01` | 檔名 | 標籤 `ambience/stabilizing_gate`（PR 332 的小號門已經先寫進去） |
+| 20 | 光束接上裝置、斷掉 | `energy_link.connect`（原有）、`energy_link.disconnect` | `energybeam_connect_01`、`energybeam_disconnect_01` | 檔名 | `RadiantBeamNetwork.traceAndCharge` |
+| 21 | 站在光束發射器旁邊，循環 | `light_beam.hum` | `energybeam_laser_active_01` | 檔名 | 標籤 `ambience/light_beam` |
+| 22 | 彩虹火焰燒起來、持續、熄掉 | `rainbow_flames.start`、`.loop`、`.end` | `prisma_barrier_start`、`loop`、`end` | SR2 場景檔把火焰叫 PrismaBarrier | `client/FlameSoundClient` |
+| 23 | 碰到彩虹火焰被彈開，一次一聲 | `rainbow_flames.burn` | `player_damage_prisma_01`～`03` 輪流 | 檔名，不確定 | `FlameBarrier.throwBack` |
+
+- 更正：試聽時的表寫光束接上「沒有聲音」，不對。光球充滿時本來就會響 `energy_link.connect`。現在接到其他裝置也會響；還沒充滿的光球照舊等充滿才響，不會響兩次。
+- 不穩定牆原本用的 `unstable_wall.crumble` 現在沒有地方用，事件和音檔先留著。
+- 彩虹火焰現在地圖上還沒有會燒的牆（`FlameWalls.ON_THE_MAP` 是空的），要等火焰牆放進地圖才聽得到。
+
+### 交接表：等 PR 合併後再接
+聲音、字幕都已經在遊戲裡，只差在那些 PR 的程式裡播放。`level.playSound` 的音量 1 以下傳 16 格，超過 1 是 16 × 音量格。音高一律 1.0，不要再變速；長度都剪好了，不用另外停止。
+
+**材質與模型組**
+
+| 編號 | PR | 事件（`McSlimeSounds.`） | 在哪裡的哪一刻 | 音量（距離） | 現在放什麼 |
+|---|---|---|---|---|---|
+| 1 | 299、325 | `LABYRINTH_BRONZE_DOOR_OPEN` | 不用改播放的地方：井底青銅門用的就是 `LabyrinthRoundDoorBlockEntity.sink`。合併時這行和它上面兩行註解如果衝突，留 main 的 | 1.5（24 格） | `LABYRINTH_GRATE_DOOR_MOVE` 1.2 倍速 |
+| 2 | 315 | `PORTAL_SWITCH_RISE` | `PortalSwitchBlockEntity.begin(level, way)`，`way == Lift.RISING` | 0.8（16 格） | `LABYRINTH_GRATE_DOOR_MOVE` 1.35 倍速 |
+| 3 | 315 | `PORTAL_SWITCH_SINK` | 同一行，`way == Lift.SINKING` | 0.8（16 格） | 同上 |
+
+**迷宮組**
+
+| 編號 | PR | 事件（`McSlimeSounds.`） | 在哪裡的哪一刻 | 音量（距離） | 現在放什麼 |
+|---|---|---|---|---|---|
+| 4 | 311 | `LABYRINTH_BRIDGE_RISE` | `RisingRoutes.rise`，放第 0 排的那一刻（`now.row` 還是 0），每座橋一次，位置在橋中間。「咚」在 2.2 秒；兩座橋是 40 排 2.0 秒和 46 排 2.3 秒 | 3.0（48 格） | 沒有聲音 |
+| 4 | 328 | `LABYRINTH_WALKWAY_RISE` | 同上，`r.towards() == Direction.UP` 的那種，位置在坑的中間。「咚」在 3.1 秒，步道 31 排 × 2 刻 | 2.0（32 格） | 沒有聲音 |
+| 6 | 313 | `TARR_GROWTH_SPAWN` | `CoreFight.growOne`，換掉 `TARR_INFECT` | 1.5（24 格） | `TARR_INFECT` |
+| 7 | 313 | `TARR_GROWTH_HIT` | `CoreFight.growthHit`，`--left[i] > 0` 那段。同一團至少隔 6 刻 | 1.0（16 格） | 沒有聲音 |
+| 8 | 313 | `TARR_GROWTH_WASH` | `growthHit` 沖掉時：**不用改**，事件裡的檔已經換成更大的一聲。另外在 `barrierHit` 紅屏障被噴到時加一次，至少隔 6 刻 | 沖掉 1.5、屏障 1.0 | 沖掉已經有；屏障沒有 |
+| 9 | 313 | `CORE_INTAKE_ACCEPT` | `CoreFight.takeShots`，`fed` 是 `IN` 或 `OPENED`，換掉 `VAC_HIT_PLORT` | 1.0（16 格） | `VAC_HIT_PLORT` |
+| 10 | 313 | `CORE_INTAKE_REJECT` | `takeShots`，`fed` 不是 `IN`、`OPENED`，東西彈回來的那一刻 | 1.0（16 格） | 沒有聲音 |
+| 11 | 313 | `CORE_SPRINKLER_START` | `CoreFight.opened(level, true)`，換掉 `RANCH_SPRINKLER`，位置在大廳中間 | 3.0（48 格） | `RANCH_SPRINKLER` |
+| 12 | 313 | `CORE_SPRINKLER_RUN` | 和 11 同一刻一起播。整段 10 秒，和 `OPEN_TICKS` 200 刻一樣長，自己淡出 | 3.0（48 格） | 沒有聲音 |
+| 13 | 313 | `CORE_BARRIER_RISE` | `CoreFight.startSecondPart`，換掉 `PRISMA_BARRIER_START`（0.7 倍速） | 3.0（48 格） | `PRISMA_BARRIER_START` |
+| 14 | 313 | `CORE_BARRIER_BLOCK` | `CoreFight.barrierHit`，`!score.sprayBarrier()` 那段，位置是水打到的地方。至少隔 8 刻 | 1.0（16 格） | 沒有聲音 |
+| 15 | 313 | `CORE_BARRIER_OPEN` | `opened(level, true)`，和 11 同一刻，屏障變紅 | 3.0（48 格） | 沒有聲音 |
+| 16 | 313 | `CORE_FIGHT_WON` | `CoreFight.won`，在 `end(level)` 之前，位置在大廳中間 | 3.0（48 格） | 沒有聲音 |
+
+- PR 310 疊在 313 上，方法名稱一樣，接一次就好。大廳半徑 44 格，所以整個大廳都要聽到的用 3.0。
+- 第 7、8、14 項要限制次數，因為水會一直噴；上面的間隔是我估的，接好後聽了再調。
+- 石橋離彩虹球開關大約 120 格，站在開關旁邊聽不到。要讓按的人也聽到，可以只對開關附近的玩家另外播一次，位置放在玩家往橋那個方向的 10 格處。這是選項，要不要做還沒問使用者。
+- 開戰那一聲 `PRISMA_BARRIER_START` 沒有列在這次的項目，照舊。
+- 有些機關組自己的測試會聽舊的聲音（像圓門的 `RoundDoorGameTests`），換事件時一起改。
+
+### 最接近的替代聲音
+SR2 裡沒找到專用的，或只能從檔名推：
+- 沒有專用的：2（開關升起，用石柱快速升起）、4（石橋和步道，用迷宮石柱移動拆開重組）、8（焦油團沖掉，用同一組裡更大的一聲）。
+- 不確定：3（開關降下）、10（投錯，是道具版花灑的）、18（哪個是開、哪個是關）、23（被火焰彈開）。
+- 屏障消失：SR2 沒找到，沒有放，最後一下直接接勝利。
+
+### 做法和檢查
+- 音量：機關 -20 LUFS，靠近才聽得到的循環 -30，火焰的循環 -26，花灑出水 -24，勝利 -18。
+- 39 個新檔都是單聲道，頭尾沒有爆音，循環接縫的跳動和聲音本身差不多大。被水噴到用的是模組裡原有的 `tarr_growth/wash_01`～`07`（它就是 `tarrgrowth_hit_01`～`07`），火焰燒起來用原有的 `prisma_barrier_start`，沒有重複放檔。
+- 試聽時石橋和步道是三段分開選，現在各合成一個檔，聽起來和試聽影片裡接起來的那段一樣。
+- 沒選的：1A、2B、3B、4B（`door_laby_terrarium_goldroom_pillar_01`）、11B（`gadget_hydroshower_activate`）、12B（`hydro_shower_loop_02`）、16B（再疊 `core_stabilize_01`）、17B（`discordantwall_idle_02`）、19B（`stabilizinggate_idle_03`）、21B（`energybeam_node_active_01`）。
+- 拿 284 個候選檔和使用者兩段 SR2 錄影比過，新確認的只有 `puzzle_switch_door_slide_01`（分數 99）。最後一戰、火焰、不穩定牆在錄影的聲音裡都沒有可靠的對應。
+
 ## 查過、不要用錯的
-- `puzzle_switch_door_slide_01` 不當銅柵拱門的開門聲。錄影裡它和球形開關的啟動聲在同一刻響、一樣大聲（12-20 03:07 那段的 16.9 秒），推測是開關自己的蓋子在滑動，不確定。
+- `puzzle_switch_door_slide_01` 不當銅柵拱門的開門聲。錄影裡它和球形開關的啟動聲在同一刻響（12-20 03:07 那段的 16.9 秒）。2026-12-25 逐格看過：那一刻開關旁邊的三根石柱沉進地板，約 2 秒，開關本身沒有動。之前寫「是開關自己的蓋子」是錯的。
 - `environment_geyser_01`～`02` 不是開始噴的聲音，是 20 秒左右的連續環境聲。SR2 沒有另外的開始聲檔名；持續聲淡入就是開始。
 - 地圖全息的持續聲：沒有對應的檔名，先不加。

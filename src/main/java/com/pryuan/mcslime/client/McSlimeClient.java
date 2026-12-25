@@ -594,6 +594,7 @@ public class McSlimeClient {
         EnvironmentAudioClient.onClientTick();
         GeyserSoundClient.onClientTick();
         LabyrinthAmbienceClient.onClientTick();
+        FlameSoundClient.onClientTick();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (KEY_VAC_PREV.consumeClick()) {
             ClientPacketDistributor.sendToServer(new McSlimeNetwork.VacpackActionPayload(0));

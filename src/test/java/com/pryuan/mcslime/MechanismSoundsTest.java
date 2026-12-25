@@ -25,7 +25,12 @@ class MechanismSoundsTest {
             "labyrinth_fountain.ambient", "labyrinth_trough.ambient", "labyrinth_pipe.ambient", "labyrinth_pipe_thin.ambient",
             "labyrinth_pipe_grate.ambient", "labyrinth_aquarium.ambient", "labyrinth_lamp.hum", "labyrinth_lamp.swing_large",
             "labyrinth_lamp.swing_small", "labyrinth_waterworks_platform.lower", "labyrinth_bell.switch", "labyrinth_bell.activate",
-            "labyrinth_bell.ring_primary", "labyrinth_bell.ring_secondary"};
+            "labyrinth_bell.ring_primary", "labyrinth_bell.ring_secondary",
+            "labyrinth_bronze_door.open", "portal_switch.rise", "portal_switch.sink", "labyrinth_bridge.rise", "labyrinth_walkway.rise",
+            "tarr_growth.spawn", "tarr_growth.hit", "tarr_growth.wash", "core_intake.accept", "core_intake.reject", "core_sprinkler.start",
+            "core_sprinkler.run", "core_barrier.rise", "core_barrier.block", "core_barrier.open", "core_fight.won", "unstable_wall.open",
+            "unstable_wall.close", "unstable_wall.hum", "stabilizing_gate.hum", "light_beam.hum", "energy_link.connect", "energy_link.disconnect",
+            "rainbow_flames.start", "rainbow_flames.loop", "rainbow_flames.end", "rainbow_flames.burn"};
 
     @Test
     void waterGateSoundsOncePerMove() {

@@ -309,6 +309,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LIGHT_ORB_ITEM.get());
                         out.accept(McSlimeItems.STABILIZING_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_STABILIZING_GATE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_STABILIZING_GATE_SMALL_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_PORTAL_ITEM.get());
                         out.accept(McSlimeItems.UNSTABLE_WALL_ITEM.get());
                         out.accept(McSlimeItems.HARMONIZER_GOLD_ITEM.get());
@@ -485,6 +486,8 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BRONZE_DOOR_ITEM.get());
+
+                        out.accept(McSlimeItems.LABYRINTH_PORTAL_SWITCH_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_TOWER_GEM_DOOR_ITEM.get());
                         McSlimeItems.LABYRINTH_TOWER_GEM_ITEMS.forEach(gem -> out.accept(gem.get()));
                         out.accept(McSlimeItems.LABYRINTH_FLOOR_BUTTON_ITEM.get());

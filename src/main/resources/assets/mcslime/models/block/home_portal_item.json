@@ -1,0 +1,4 @@
+{
+ "parent": "mcslime:block/teleporter_item",
+ "textures": {"0": "mcslime:block/home_portal_item", "particle": "mcslime:block/home_portal_item"}
+}

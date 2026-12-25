@@ -226,6 +226,7 @@
     "mcslime:labyrinth_copper_pendant_loop",
     "mcslime:labyrinth_sound",
     "mcslime:labyrinth_stabilizing_gate",
+    "mcslime:labyrinth_stabilizing_gate_small",
     "mcslime:labyrinth_floor_button",
     "mcslime:labyrinth_big_bell",
     "mcslime:labyrinth_big_bell_part",
@@ -257,6 +258,7 @@
     "mcslime:labyrinth_crystal_rock_6",
     "mcslime:labyrinth_waterworks_lining",
     "mcslime:portal_ring",
-    "mcslime:plort_statue_part"
+    "mcslime:plort_statue_part",
+    "mcslime:labyrinth_portal_switch"
   ]
 }
