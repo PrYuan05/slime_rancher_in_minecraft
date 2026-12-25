@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.client.dimension;
 
+import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
@@ -36,9 +37,12 @@ public final class RadiantBeamClient {
         final boolean ring;
         boolean sparked;
         /** What is see-through and may stand before it, as {@link RadiantBeamRenderer} found it last, and from where and when. */
-        List<AABB> devices = List.of(), blocks = List.of();
+        List<AABB> still = List.of(), blocks = List.of();
+        List<BaseSlimeEntity> shadows = List.of();
         @Nullable Vec3 lookedFrom;
         long lookedAt;
+        /** The ones that do not move and, where it is in this frame, the mist about the Shadow slimes. */
+        List<AABB> devices = List.of();
         /** The parts of its way in this frame, by which of those they stand behind ({@link RadiantBeamRenderer#DEVICES}): from, to, from, to. */
         double[][] parts = {{}, {}, {0, 1}};
 

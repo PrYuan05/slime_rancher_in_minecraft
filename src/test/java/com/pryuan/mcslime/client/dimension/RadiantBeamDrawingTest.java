@@ -1,19 +1,28 @@
 package com.pryuan.mcslime.client.dimension;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
 import com.pryuan.mcslime.client.render.LabyrinthGeyserRenderer;
 import com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer;
+import com.pryuan.mcslime.client.render.SlimeBodyMesh;
+import com.pryuan.mcslime.client.render.SlimeTraitMeshes;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
 import com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone;
 import com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeEntities;
+import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -33,6 +42,7 @@ import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -44,6 +54,8 @@ import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -233,7 +245,7 @@ class RadiantBeamDrawingTest {
         @Override public VertexConsumer addVertex(float x, float y, float z) { vertices.add(new float[]{x, y, z, 0, 0, 0}); return this; }
         @Override public VertexConsumer setColor(float r, float g, float b, float a) { vertices.getLast()[5] = a; return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setColor(int color) { return this; }
+        @Override public VertexConsumer setColor(int color) { vertices.getLast()[5] = (color >>> 24) / 255.0F; return this; }
         @Override public VertexConsumer setUv(float u, float v) { vertices.getLast()[3] = u; vertices.getLast()[4] = v; return this; }
         @Override public VertexConsumer setUv1(int u, int v) { return this; }
         @Override public VertexConsumer setUv2(int u, int v) { return this; }
@@ -282,21 +294,43 @@ class RadiantBeamDrawingTest {
     /** A block entity that draws something see-through by itself, and where. */
     private record Device(BlockEntity entity, BlockEntityRenderer<? extends BlockEntity, ?> renderer, AABB seeThrough) {}
 
-    /** Water gates, whose glass stands in their face and goes up as they open, and geysers. */
-    private static List<Device> devices(BlockPos at) {
+    /** Water gates, whose glass stands in their face and goes up as they open, round ones, and geysers. */
+    private static List<Device> devices(BlockPos at) throws Exception {
         List<Device> devices = new ArrayList<>();
-        for (int up = 0; up <= LabyrinthWaterGateBlockEntity.TRAVEL; up += (int) LabyrinthWaterGateBlockEntity.TRAVEL) {
-            devices.add(new Device(new LabyrinthWaterGateBlockEntity(at, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState()), new LabyrinthWaterGateRenderer(null),
-                    new AABB(at).inflate(LabyrinthWaterGateBlockEntity.HALF, 0, 0).expandTowards(0, LabyrinthWaterGateBlockEntity.HEIGHT - 1, 0).move(0, up, 0)));
-        }
+        AABB shut = glass("gate_upper", 7.5D).minmax(glass("gate_lower", 7.5D)).move(at);
+        for (AABB glass : List.of(shut, shut.move(0, LabyrinthWaterGateBlockEntity.TRAVEL, 0)))
+            devices.add(new Device(new LabyrinthWaterGateBlockEntity(at, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState()), new LabyrinthWaterGateRenderer(null), glass));
+        devices.add(new Device(new LabyrinthWaterGateBlockEntity(at, McSlimeBlocks.LABYRINTH_WATER_DISC.get().defaultBlockState()), new LabyrinthWaterGateRenderer(null), glass("disc", 0.5D).move(at)));
         for (Block geyser : List.of(McSlimeBlocks.LABYRINTH_GEYSER.get(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get())) {
             SubmitNodeStorage game = new SubmitNodeStorage();
             spout(game, geyser);
             Drawn water = new Drawn();
-            game.order(0).translucentCustomGeometry.sortInto((node, strict) -> ((CustomFeatureRenderer.Submit) node).customGeometryRenderer().render(((CustomFeatureRenderer.Submit) node).pose(), water));
+            draw(game, 0, water);
             devices.add(new Device(new LabyrinthGeyserBlockEntity(at, geyser.defaultBlockState()), new LabyrinthGeyserRenderer(null), water.box().move(at)));
         }
         return devices;
+    }
+
+    /** Where the glass of a water gate is by its model, which is drawn 8 times as big, {@code up} over the gate's block and at the back of it. */
+    private static AABB glass(String model, double up) throws Exception {
+        AABB all = null;
+        try (var in = new InputStreamReader(RadiantBeamDrawingTest.class.getResourceAsStream("/assets/mcslime/models/part/labyrinth_water_" + model + "_glass.json"), StandardCharsets.UTF_8)) {
+            for (JsonElement pane : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("elements")) {
+                AABB box = new AABB(corner(pane.getAsJsonObject(), "from"), corner(pane.getAsJsonObject(), "to"));
+                all = all == null ? box : all.minmax(box);
+            }
+        }
+        return all.move(0.5D, up, 1);
+    }
+
+    private static Vec3 corner(JsonObject pane, String which) {
+        JsonArray at = pane.getAsJsonArray(which);
+        return new Vec3(at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble()).scale(8 / 16.0D);
+    }
+
+    /** Draws what the game was given in an order. */
+    private static void draw(SubmitNodeStorage game, int order, Drawn to) {
+        game.order(order).translucentCustomGeometry.sortInto((node, strict) -> ((CustomFeatureRenderer.Submit) node).customGeometryRenderer().render(((CustomFeatureRenderer.Submit) node).pose(), to));
     }
 
     private static void spout(SubmitNodeStorage game, Block geyser) {
@@ -318,7 +352,7 @@ class RadiantBeamDrawingTest {
 
     /** They are drawn before the see-through blocks and write depth: a beam behind them that comes after the blocks is gone. */
     @Test
-    void aGatesGlassAndAGeysersWaterStandBeforeABeam() {
+    void aGatesGlassAndAGeysersWaterStandBeforeABeam() throws Exception {
         for (int i = 0; i < 16; i++) for (Device device : devices(new BlockPos(96 + i, 70, 96 + i * 5 % 16))) {   // wherever in a chunk they are
             AABB glass = device.seeThrough;
             Vec3 middle = glass.getCenter(), corner = new Vec3(glass.maxX, glass.maxY, middle.z).subtract(middle), eye = middle.add(corner.x + 1, 2, -14);
@@ -339,8 +373,44 @@ class RadiantBeamDrawingTest {
                 else assertTrue(seenThrough > 0 && behind[0] > 0.02D && behind[1] < 0.98D, what + "does not reach the ends of the long one");
             }
             assertEquals(0, behind(device, eye, eye.lerp(middle.add(-5, 0, 0), 0.8D), new Vec3(8, 0, 0)).length, device.entity.getBlockState() + " stands behind a beam 3 blocks before it");
+            Vec3 front = middle.add(0, 0, -14), beside = new Vec3(glass.maxX + (device.renderer instanceof LabyrinthWaterGateRenderer ? 0.5D : 2), middle.y, middle.z);
+            assertEquals(0, behind(device, front, front.lerp(beside, 1.3D), new Vec3(8, 0, 0)).length, device.entity.getBlockState() + " does not stand before a beam beside it");
             Vec3 away = middle.add(0, 0, -device.renderer.getViewDistance() - 20);
             assertEquals(0, behind(device, away, middle.add(-5, 0, 4), new Vec3(10, 0, 0)).length, device.entity.getBlockState() + " is not drawn for an eye so far away");
+        }
+    }
+
+    @Test
+    void aGateMayStandEitherWay() {
+        BlockPos at = new BlockPos(100, 70, 100);
+        Device gate = new Device(new LabyrinthWaterGateBlockEntity(at, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState().setValue(LabyrinthWaterGateBlock.FACING, Direction.EAST)), new LabyrinthWaterGateRenderer(null), null);
+        Vec3 middle = Vec3.atCenterOf(at).add(0, 4, 0), eye = middle.add(12, 0, 0), way = new Vec3(0, 0, 80);
+        double[] behind = behind(gate, eye, middle.add(-3, 0, -40), way);
+        assertTrue(behind.length == 2 && behind[0] > 0.4D && behind[1] < 0.6D, "it stands before the beam behind it, as wide as its glass: " + Arrays.toString(behind));
+        assertEquals(0, behind(gate, eye, middle.add(3, 0, -40), way).length, "but not before the one on this side");
+    }
+
+    /** It is wider than the slime's body, moves, and no block entity draws it. */
+    @Test
+    void theMistAboutAShadowSlimeIsFoundWhereItIsDrawn() {
+        Drawn mist = new Drawn();
+        for (int i = 0; i < 120; i++) {
+            SubmitNodeStorage game = new SubmitNodeStorage();
+            SlimeTraitMeshes.submitAll(game, new PoseStack(), SlimeSpecies.SHADOW, null, false, i % 2 == 0, SlimeBodyMesh.Params.REST, 0, i * 0.37F, 0, 0);
+            draw(game, 15, mist);
+        }
+        List<Vec3> seen = new ArrayList<>();
+        for (int i = 0; i < mist.vertices.size(); i += 4) for (int k = 0; k < 25; k++) {
+            float[] at = new float[6];
+            for (int c = 0; c < 6; c++) at[c] = Mth.lerp2(k % 5 / 4.0F, k / 5 / 4.0F, mist.vertices.get(i)[c], mist.vertices.get(i + 1)[c], mist.vertices.get(i + 3)[c], mist.vertices.get(i + 2)[c]);
+            if (at[5] >= 0.1F) seen.add(new Vec3(at[0], at[1], at[2]).scale(1 / 16.0D));   // the game leaves out what is fainter
+        }
+        double wide = seen.stream().mapToDouble(at -> Math.max(Math.abs(at.x), Math.abs(at.z))).max().orElseThrow();   // whichever way one looks at it
+        AABB drawn = seen.stream().map(at -> new AABB(-wide, at.y, -wide, wide, at.y, wide)).reduce(AABB::minmax).orElseThrow();
+        for (var slime : List.of(McSlimeEntities.SHADOW_SLIME.get(), McSlimeEntities.LARGO_SLIME.get())) for (Vec3 back : List.of(Vec3.ZERO, new Vec3(-0.4D, 0.3D, 0.2D))) {
+            AABB body = slime.getDimensions().makeBoundingBox(Vec3.ZERO), found = RadiantBeamRenderer.mist(body, back), all = drawn.minmax(drawn.move(back));
+            assertEquals(all.minmax(found), found, slime + ": all of " + all);
+            assertEquals(all.inflate(0.12D).minmax(found), all.inflate(0.12D), slime + ": and little more, not " + found);
         }
     }
 

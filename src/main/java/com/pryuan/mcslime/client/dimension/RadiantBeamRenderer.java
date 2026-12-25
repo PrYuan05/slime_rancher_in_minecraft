@@ -8,10 +8,12 @@ import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
 import com.pryuan.mcslime.client.render.CorralZoneClientCache;
 import com.pryuan.mcslime.client.render.RainbowFlames;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.entity.slime.BaseSlimeEntity;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.mechanic.disruption.FlameWall;
 import com.pryuan.mcslime.ranch.CorralZoneSavedData;
+import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -54,6 +56,7 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Draws the radiant beams like SR2's: one straight band that always faces the player, an orange glow with a yellow core
@@ -66,7 +69,7 @@ import java.util.stream.IntStream;
  * Without "improved transparency" the game draws what is see-through in steps, whatever stands before what: devices and flames, slimes, the
  * see-through blocks, the cloud sea, particles. Most of it writes depth. A beam drawn before a step is painted over by what is behind it, one drawn
  * after it is hidden by what is before it. So a beam is drawn after the cloud sea, but its parts behind a window before the blocks ({@link #BLOCKS})
- * and those behind something a device draws before the devices ({@link #DEVICES}).
+ * and those behind something a device draws, or the mist about a slime, before the devices ({@link #DEVICES}).
  */
 public final class RadiantBeamRenderer {
     /** 16 strips of 16 pixels: 4 along half a linked beam (end to middle), 12 along an open one. See docs/art_spec_v7/beam. */
@@ -89,7 +92,7 @@ public final class RadiantBeamRenderer {
     static final double BESIDE = 0.6D, INSIDE = 0.12D;
     private static final double GLOW_RADIUS = 0.55D, FAR = 256.0D;
 
-    /** What a part of a beam stands behind: something that devices, flames or corrals draw; only see-through blocks or the cloud sea; nothing. */
+    /** What a part of a beam stands behind: something that devices, flames or corrals draw, or a slime's mist; only see-through blocks or the cloud sea; nothing. */
     static final int DEVICES = 0, BLOCKS = 1, NOTHING = 2;
     /** An order after those of everything else, up to the see-through blocks. A slime takes up to 16. */
     static final int LAST = 100;
@@ -105,6 +108,10 @@ public final class RadiantBeamRenderer {
     private static final double GROUND = 8.0D;
     /** So far from its own chunk may a block entity still draw. */
     private static final double DEVICE_REACH = 16.0D;
+    /** So far to each side of its middle reaches the glass of a water gate, of the rectangular one and of the round one. */
+    private static final double GATE_GLASS = 5.7D, DISC_GLASS = 7.0D;
+    /** So far may a slime get before what stands before a beam is looked up again. */
+    private static final double SLIMES_GET = 4.0D;
     private static final Vec3 ABOUT = new Vec3(WIDEST, WIDEST, WIDEST);
     /** Past the ends of every level. */
     private static final double OUTSIDE = 3.0E7D;
@@ -331,14 +338,19 @@ public final class RadiantBeamRenderer {
         Vec3 start = leg.seg.start(), way = leg.seg.tip().subtract(start), from = start.subtract(eye);
         double length = way.length();
         if (level == null || length < 0.05D || isFar(from, way.scale(1.0D / length), length)) {
-            leg.devices = leg.blocks = List.of();
+            leg.still = leg.blocks = List.of();
+            leg.shadows = List.of();
             leg.lookedFrom = null;
         } else if (leg.lookedFrom == null || leg.lookedFrom.distanceToSqr(eye) > LOOKS_FROM * LOOKS_FROM || now - leg.lookedAt > LOOKS_AFTER) {
-            leg.devices = devices(level, eye, start, way);
+            leg.still = devices(level, eye, start, way);
             leg.blocks = blocks(level, eye, start, way);
+            leg.shadows = level.getEntitiesOfClass(BaseSlimeEntity.class, new AABB(eye, start).minmax(new AABB(start, start.add(way))).inflate(SLIMES_GET),
+                    slime -> slime.hasSpecies(SlimeSpecies.SHADOW));
             leg.lookedFrom = eye;
             leg.lookedAt = now;
         }
+        leg.devices = leg.shadows.isEmpty() ? leg.still : Stream.concat(leg.still.stream(),
+                leg.shadows.stream().map(slime -> mist(slime.getBoundingBox(), slime.oldPosition().subtract(slime.position())))).toList();
         Vec3 half = way.cross(from).normalize().scale(WIDEST / 2.0D);
         leg.parts = parts(veiled(eye, start, way, half, leg.devices), veiled(eye, start, way, half, leg.blocks));
     }
@@ -365,6 +377,14 @@ public final class RadiantBeamRenderer {
             return chunk == null ? List.of() : chunk.getBlockEntities().values();
         }, Minecraft.getInstance().getBlockEntityRenderDispatcher()::getRenderer);
         return veils;
+    }
+
+    /**
+     * The mist about a Shadow slime and the smoke over it, by the box of its body. The slime is drawn somewhere between where it is and where it was a
+     * tick ago, {@code back} from here.
+     */
+    static AABB mist(AABB body, Vec3 back) {
+        return body.minmax(body.move(back)).inflate(body.getXsize() * 0.12D).expandTowards(0.0D, body.getYsize() * 0.25D, 0.0D);
     }
 
     /** The see-through blocks and the cloud sea, as {@link #devices}. */
@@ -418,9 +438,11 @@ public final class RadiantBeamRenderer {
                 BlockEntityRenderer<BlockEntity, ?> renderer = renderers.apply(device);
                 if (renderer == null || !renderer.shouldRender(device, eye)) continue;   // too far away to be drawn
                 AABB box = renderer.getRenderBoundingBox(device);
-                if (device instanceof LabyrinthWaterGateBlockEntity) {   // 19 blocks deep, but the gate is no thicker than its block
-                    boolean sideways = device.getBlockState().getValueOrElse(LabyrinthWaterGateBlock.FACING, Direction.NORTH).getAxis() == Direction.Axis.X;
-                    box = box.intersect(new AABB(device.getBlockPos()).inflate(sideways ? 0 : OUTSIDE, OUTSIDE, sideways ? OUTSIDE : 0));
+                if (device instanceof LabyrinthWaterGateBlockEntity) {   // 19 blocks wide and deep, but its glass is no thicker than its block
+                    BlockState gate = device.getBlockState();
+                    boolean sideways = gate.getValueOrElse(LabyrinthWaterGateBlock.FACING, Direction.NORTH).getAxis() == Direction.Axis.X;
+                    double wide = (gate.getBlock() instanceof LabyrinthWaterGateBlock block && block.isDisc() ? DISC_GLASS : GATE_GLASS) - 0.5D;
+                    box = box.intersect(new AABB(device.getBlockPos()).inflate(sideways ? 0 : wide, OUTSIDE, sideways ? wide : 0));
                 }
                 if (!box.isInfinite()) add(veils, eye, start, way, box);
             }
