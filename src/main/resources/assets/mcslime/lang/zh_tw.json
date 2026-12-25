@@ -1603,7 +1603,7 @@
   "objective.mcslime.rf_cotton_portal": "擊破棉尾巨型史萊姆開啟星光海濱傳送門",
   "objective.mcslime.ev_waterfall_vault": "啟動熔岩谷瀑布後的爆炸／虎斑／蝙蝠結晶雕像",
   "objective.mcslime.ev_labyrinth_gate": "開啟熔岩谷火山的灰色迷宮入口",
-  "objective.mcslime.ss_gordo_caves": "探索星光海濱沿岸巨型史萊姆岩洞",
+  "objective.mcslime.ss_gordo_caves": "探索星光海濱沿岸巨型史萊姆的石拱平台",
   "objective.mcslime.ss_labyrinth_rift": "擊破振翅巨型史萊姆開啟星光海濱迷宮裂縫",
   "objective.mcslime.pb_saber_return": "擊破劍齒巨型史萊姆開啟飄雪懸崖回程門",
   "block.mcslime.labyrinth_dark_brick": "迷宮深灰石磚",
@@ -2169,5 +2169,7 @@
   "block.mcslime.polaricherry_stairs": "極地櫻桃階梯",
   "block.mcslime.polaricherry_slab": "極地櫻桃半磚",
   "block.mcslime.polaricherry_fence": "極地櫻桃柵欄",
-  "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門"
+  "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門",
+  "block.mcslime.portal_ring": "古代傳送門石環",
+  "block.mcslime.plort_statue_part": "古代結晶雕像"
 }

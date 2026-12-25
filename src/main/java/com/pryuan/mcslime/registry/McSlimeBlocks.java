@@ -1424,6 +1424,10 @@ public final class McSlimeBlocks {
                             .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE), kind)));
         }
     }
+    /** The great ring lying round an overworld story portal, one piece a cell; no item, the structures alone use it (user 2026-12-25). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PortalRingBlock> PORTAL_RING = BLOCKS.registerBlock("portal_ring",
+            p -> new com.pryuan.mcslime.block.PortalRingBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     /** The rock of the long road's big crystals, six steps from the foot to the tip, each lighter than the one below (docs/art_spec_v7/labyrinth/paint_crystal_rock.py). */
     public static final java.util.List<DeferredBlock<Block>> LABYRINTH_CRYSTAL_ROCK =
@@ -1438,6 +1442,9 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock> LABYRINTH_WATERWORKS_LINING = BLOCKS.registerBlock("labyrinth_waterworks_lining",
             p -> new com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.STONE).noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock::light)));
+    /** The unseen, solid body round an overworld plort statue as big as SR2's; no item, the structures alone place it (user 2026-12-25). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatuePartBlock> PLORT_STATUE_PART =
+            BLOCKS.registerBlock("plort_statue_part", com.pryuan.mcslime.block.PlortStatuePartBlock::new);
 
     private McSlimeBlocks() {}
 }

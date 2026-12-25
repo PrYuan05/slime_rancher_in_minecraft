@@ -1603,7 +1603,7 @@
   "objective.mcslime.rf_cotton_portal": "Pop Cotton Gordo to unlock Starlight Strand portal",
   "objective.mcslime.ev_waterfall_vault": "Activate Boom, Tabby & Batty statues behind Ember Waterfall",
   "objective.mcslime.ev_labyrinth_gate": "Open Ember Volcano Grey Labyrinth Gate",
-  "objective.mcslime.ss_gordo_caves": "Explore Starlight Strand Gordo Caves",
+  "objective.mcslime.ss_gordo_caves": "Explore the Starlight Strand Gordo Terrace",
   "objective.mcslime.ss_labyrinth_rift": "Pop Flutter Gordo to open Starlight Labyrinth Rift",
   "objective.mcslime.pb_saber_return": "Pop Saber Gordo in Powderfall Bluffs",
   "block.mcslime.labyrinth_dark_brick": "Dark Labyrinth Brick",
@@ -2169,5 +2169,7 @@
   "block.mcslime.polaricherry_stairs": "Polaricherry Stairs",
   "block.mcslime.polaricherry_slab": "Polaricherry Slab",
   "block.mcslime.polaricherry_fence": "Polaricherry Fence",
-  "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate"
+  "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate",
+  "block.mcslime.portal_ring": "Ancient Portal Ring",
+  "block.mcslime.plort_statue_part": "Ancient Plort Statue"
 }
