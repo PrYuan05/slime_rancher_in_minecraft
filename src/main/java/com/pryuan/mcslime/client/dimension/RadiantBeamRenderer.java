@@ -3,18 +3,24 @@ package com.pryuan.mcslime.client.dimension;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
+import com.pryuan.mcslime.client.render.CorralZoneClientCache;
 import com.pryuan.mcslime.client.render.RainbowFlames;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.mechanic.disruption.FlameWall;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -45,6 +51,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /**
@@ -55,9 +63,10 @@ import java.util.stream.IntStream;
  * One band only, and nothing written to the depth buffer: glow and core used to be separate bands crossing on the same
  * planes, which hid each other pixel by pixel and flickered (user 2026-12-23).
  * <p>
- * Without "improved transparency" the game draws what is see-through in steps: custom geometry, the see-through blocks, which do write depth, then
- * particles. Drawn in the first step, a beam is painted over by a cloud or a window behind it; drawn after the blocks, it is hidden by a window
- * before it. So a beam is drawn after the blocks, all but the parts that stand behind something see-through ({@link #veiled}): those come first.
+ * Without "improved transparency" the game draws what is see-through in steps, whatever stands before what: devices and flames, slimes, the
+ * see-through blocks, the cloud sea, particles. Most of it writes depth. A beam drawn before a step is painted over by what is behind it, one drawn
+ * after it is hidden by what is before it. So a beam is drawn after the cloud sea, but its parts behind a window before the blocks ({@link #BLOCKS})
+ * and those behind something a device draws before the devices ({@link #DEVICES}).
  */
 public final class RadiantBeamRenderer {
     /** 16 strips of 16 pixels: 4 along half a linked beam (end to middle), 12 along an open one. See docs/art_spec_v7/beam. */
@@ -80,6 +89,10 @@ public final class RadiantBeamRenderer {
     static final double BESIDE = 0.6D, INSIDE = 0.12D;
     private static final double GLOW_RADIUS = 0.55D, FAR = 256.0D;
 
+    /** What a part of a beam stands behind: something that devices, flames or corrals draw; only see-through blocks or the cloud sea; nothing. */
+    static final int DEVICES = 0, BLOCKS = 1, NOTHING = 2;
+    /** An order after those of everything else, up to the see-through blocks. A slime takes up to 16. */
+    static final int LAST = 100;
     /** What may stand before a beam is looked up again when the eye has moved so many blocks, and after so many ms. */
     static final double LOOKS_FROM = 1.0D;
     private static final long LOOKS_AFTER = 250L;
@@ -88,6 +101,8 @@ public final class RadiantBeamRenderer {
     /** The walls of flames and the tick each was last seen burning; one that is put out dies down for a while, a little less than so many ticks. */
     private static final Map<FlameWall, Long> FLAMES = new HashMap<>();
     private static final int FLAMES_DIE = 70;
+    /** So far below its posts may the ground under a corral's wall lie. */
+    private static final double GROUND = 8.0D;
     /** So far from its own chunk may a block entity still draw. */
     private static final double DEVICE_REACH = 16.0D;
     private static final Vec3 ABOUT = new Vec3(WIDEST, WIDEST, WIDEST);
@@ -110,7 +125,7 @@ public final class RadiantBeamRenderer {
         if (legs.isEmpty()) return;
 
         Vec3 cam = event.getLevelRenderState().cameraRenderState.pos;
-        boolean inSteps = !mc.gameRenderer.useImprovedTransparency();
+        boolean inSteps = !mc.gameRenderer.useImprovedTransparency() && event.getSubmitNodeCollector() instanceof SubmitNodeStorage;
         for (var leg : legs) look(inSteps ? mc.level : null, leg, cam, now);
         submit(event.getSubmitNodeCollector(), event.getPoseStack(), legs, cam, now, inSteps);
     }
@@ -118,23 +133,35 @@ public final class RadiantBeamRenderer {
     static void submit(SubmitNodeCollector collector, PoseStack poseStack, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, boolean inSteps) {
         float flow = (now % 80000L) / 1000.0F * FLOW % TILE;
         RenderType band = RenderTypes.beaconBeam(TEX_BEAM, true), spots = RenderTypes.beaconBeam(TEX_SPOTS, true);
-        if (inSteps) {
-            LabyrinthSkyAndFogRenderer.submitAfterTerrain(collector, LabyrinthSkyAndFogRenderer.BEAMS, poseStack, band, (pose, vc) -> bands(vc, pose, legs, cam, now, flow, false));
-            LabyrinthSkyAndFogRenderer.submitAfterTerrain(collector, LabyrinthSkyAndFogRenderer.BEAM_SPOTS, poseStack, spots, (pose, vc) -> spots(vc, pose, legs, cam, now, false));
-            if (legs.stream().allMatch(leg -> leg.veils.isEmpty())) return;
+        IntFunction<SubmitNodeCollector.CustomGeometryRenderer> bands = behind -> (pose, vc) -> bands(vc, pose, legs, cam, now, flow, behind),
+                glows = behind -> (pose, vc) -> spots(vc, pose, legs, cam, now, behind);
+        if (!inSteps) {
+            collector.submitCustomGeometry(poseStack, band, bands.apply(NOTHING));
+            collector.submitCustomGeometry(poseStack, spots, glows.apply(NOTHING));
+            return;
         }
-        collector.submitCustomGeometry(poseStack, band, (pose, vc) -> bands(vc, pose, legs, cam, now, flow, inSteps));
-        collector.submitCustomGeometry(poseStack, spots, (pose, vc) -> spots(vc, pose, legs, cam, now, inSteps));
+        SubmitNodeStorage storage = (SubmitNodeStorage) collector;
+        if (legs.stream().anyMatch(leg -> !leg.devices.isEmpty())) {
+            // devices share one order without an order among them, so these go with the names and texts right before: after shadows, players and names
+            storage.order(0).nameTags.submit(new CustomFeatureRenderer.Submit(poseStack.last().copy(), band, bands.apply(DEVICES)));
+            storage.order(0).texts.submit(new CustomFeatureRenderer.Submit(poseStack.last().copy(), spots, glows.apply(DEVICES)));
+        }
+        if (legs.stream().anyMatch(leg -> !leg.blocks.isEmpty())) {
+            storage.order(LAST).submitCustomGeometry(poseStack, band, bands.apply(BLOCKS));
+            storage.order(LAST + 1).submitCustomGeometry(poseStack, spots, glows.apply(BLOCKS));
+        }
+        LabyrinthSkyAndFogRenderer.submitAfterTerrain(collector, LabyrinthSkyAndFogRenderer.BEAMS, poseStack, band, bands.apply(NOTHING));
+        LabyrinthSkyAndFogRenderer.submitAfterTerrain(collector, LabyrinthSkyAndFogRenderer.BEAM_SPOTS, poseStack, spots, glows.apply(NOTHING));
     }
 
-    /** The bands of all beams: the parts behind something see-through, or the others. */
-    private static void bands(VertexConsumer vc, PoseStack.Pose pose, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, float flow, boolean veiled) {
-        for (var leg : legs) band(vc, pose, leg.seg, cam, leg.shown(now), flow, veiled ? leg.veiled : rest(leg.veiled));
+    /** The bands of all beams, the parts that stand behind the one or the other. */
+    private static void bands(VertexConsumer vc, PoseStack.Pose pose, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, float flow, int behind) {
+        for (var leg : legs) band(vc, pose, leg.seg, cam, leg.shown(now), flow, leg.parts[behind]);
     }
 
-    private static void spots(VertexConsumer vc, PoseStack.Pose pose, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, boolean veiled) {
+    private static void spots(VertexConsumer vc, PoseStack.Pose pose, List<RadiantBeamClient.Leg> legs, Vec3 cam, long now, int behind) {
         for (var leg : legs) {
-            Spots to = new Spots(vc, pose, cam, leg.veils, veiled);
+            Spots to = new Spots(vc, pose, cam, leg, behind);
             fromInside(to, leg.seg, cam, leg.shown(now));
             if (leg.seg.end().isWall()) glow(to, leg.seg, cam, leg.shown(now));
             else if (leg.seg.end() == End.LINK && leg.ring && now - leg.born < RadiantBeamClient.RING_MS)
@@ -281,11 +308,12 @@ public final class RadiantBeamRenderer {
         to.spot(at.add(out.scale(0.6D)), right.scale(r), out.cross(right).scale(r), 0.0F, (1.0F - t) * 0.9F);
     }
 
-    /** Takes the spots of one beam: those behind something see-through, or the others. */
-    private record Spots(VertexConsumer vc, PoseStack.Pose pose, Vec3 cam, List<AABB> veils, boolean veiled) {
+    /** Takes the spots of one beam, those that stand behind the one or the other. */
+    private record Spots(VertexConsumer vc, PoseStack.Pose pose, Vec3 cam, RadiantBeamClient.Leg leg, int part) {
         void spot(Vec3 mid, Vec3 right, Vec3 up, float u, float alpha) {
             Vec3 from = cam.add(mid).subtract(right);
-            if (veils.stream().anyMatch(veil -> behind(cam, BOBS, from, right.scale(2.0D), up, veil) != null) != veiled) return;
+            Predicate<AABB> stands = box -> behind(cam, BOBS, from, right.scale(2.0D), up, box) != null;
+            if ((leg.devices.stream().anyMatch(stands) ? DEVICES : leg.blocks.stream().anyMatch(stands) ? BLOCKS : NOTHING) != part) return;
             vertex(vc, pose, mid.subtract(right).add(up), u, 0.0F, alpha);
             vertex(vc, pose, mid.subtract(right).subtract(up), u, 1.0F, alpha);
             vertex(vc, pose, mid.add(right).subtract(up), u + 0.5F, 1.0F, alpha);
@@ -303,25 +331,27 @@ public final class RadiantBeamRenderer {
         Vec3 start = leg.seg.start(), way = leg.seg.tip().subtract(start), from = start.subtract(eye);
         double length = way.length();
         if (level == null || length < 0.05D || isFar(from, way.scale(1.0D / length), length)) {
-            leg.veils = List.of();
+            leg.devices = leg.blocks = List.of();
             leg.lookedFrom = null;
         } else if (leg.lookedFrom == null || leg.lookedFrom.distanceToSqr(eye) > LOOKS_FROM * LOOKS_FROM || now - leg.lookedAt > LOOKS_AFTER) {
-            leg.veils = veils(level, eye, start, way);
+            leg.devices = devices(level, eye, start, way);
+            leg.blocks = blocks(level, eye, start, way);
             leg.lookedFrom = eye;
             leg.lookedAt = now;
         }
-        leg.veiled = veiled(eye, start, way, way.cross(from).normalize().scale(WIDEST / 2.0D), leg.veils);
+        Vec3 half = way.cross(from).normalize().scale(WIDEST / 2.0D);
+        leg.parts = parts(veiled(eye, start, way, half, leg.devices), veiled(eye, start, way, half, leg.blocks));
     }
 
-    /** What is see-through and may stand before a beam, as long as the eye stays within {@link #LOOKS_FROM} of this one. */
-    private static List<AABB> veils(ClientLevel level, Vec3 eye, Vec3 start, Vec3 way) {
-        ModelManager models = Minecraft.getInstance().getModelManager();
-        if (readFrom != models.getBlockStateModelSet()) {   // new ones since the resources were loaded again
-            SEE_THROUGH.clear();
-            readFrom = models.getBlockStateModelSet();
-        }
+    /** The parts of a beam by what they stand behind, from those behind devices and those behind see-through blocks: one behind both goes with the devices. */
+    static double[][] parts(double[] devices, double[] blocks) {
+        double[] open = rest(devices);
+        return new double[][]{devices, both(open, blocks), both(open, rest(blocks))};
+    }
+
+    /** What is drawn with the devices and may stand before a beam, as long as the eye stays within {@link #LOOKS_FROM} of this one. */
+    private static List<AABB> devices(ClientLevel level, Vec3 eye, Vec3 start, Vec3 way) {
         List<AABB> veils = new ArrayList<>();
-        if (LabyrinthDimension.isLabyrinth(level)) add(veils, eye, start, way, CLOUDS);
         long tick = level.getGameTime();
         for (FlameWall wall : RainbowFlames.burning()) FLAMES.put(wall, tick);
         FLAMES.values().removeIf(seen -> Math.abs(tick - seen) > FLAMES_DIE);
@@ -329,12 +359,7 @@ public final class RadiantBeamRenderer {
             add(veils, eye, start, way, IntStream.rangeClosed(-4, 4).mapToObj(i -> new AABB(wall.at(wall.width() * i / 8, 0, 0), wall.at(wall.width() * i / 8, 0, wall.height())))
                     .reduce(AABB::minmax).orElseThrow().inflate(0.5D));
         }
-        addBlocks(veils, eye, start, way, (x, y, z) -> {
-            LevelChunk chunk = y < level.getMinSectionY() || y > level.getMaxSectionY() ? null : level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
-            LevelChunkSection section = chunk == null ? null : chunk.getSection(level.getSectionIndexFromSectionY(y));
-            if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> seeThrough(state) != NONE)) return null;
-            return (i, j, k) -> seeThrough(section.getBlockState(i, j, k));
-        });
+        for (var zone : CorralZoneClientCache.getZones()) addCorral(veils, eye, start, way, zone, CorralZoneSavedData.postBaseYs(level, zone));
         addDevices(veils, eye, start, way, (x, z) -> {
             LevelChunk chunk = level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
             return chunk == null ? List.of() : chunk.getBlockEntities().values();
@@ -342,12 +367,46 @@ public final class RadiantBeamRenderer {
         return veils;
     }
 
+    /** The see-through blocks and the cloud sea, as {@link #devices}. */
+    private static List<AABB> blocks(ClientLevel level, Vec3 eye, Vec3 start, Vec3 way) {
+        ModelManager models = Minecraft.getInstance().getModelManager();
+        if (readFrom != models.getBlockStateModelSet()) {   // new ones since the resources were loaded again
+            SEE_THROUGH.clear();
+            readFrom = models.getBlockStateModelSet();
+        }
+        List<AABB> veils = new ArrayList<>();
+        if (LabyrinthDimension.isLabyrinth(level)) add(veils, eye, start, way, CLOUDS);
+        addBlocks(veils, eye, start, way, (x, y, z) -> {
+            LevelChunk chunk = y < level.getMinSectionY() || y > level.getMaxSectionY() ? null : level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+            LevelChunkSection section = chunk == null ? null : chunk.getSection(level.getSectionIndexFromSectionY(y));
+            if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> seeThrough(state) != NONE)) return null;
+            return (i, j, k) -> seeThrough(section.getBlockState(i, j, k));
+        });
+        return veils;
+    }
+
+    /** Adds the walls and the roof of a corral, which are no block entities; {@code ground} is the height each of its posts stands at. */
+    static void addCorral(List<AABB> veils, Vec3 eye, Vec3 start, Vec3 way, CorralZoneSavedData.CorralZone zone, double[] ground) {
+        if (zone.decorMode()) return;   // has neither
+        var posts = CorralZoneSavedData.postPoints(zone);
+        AABB all = null;
+        for (int i = 0; i < ground.length; i++) {
+            int next = (i + 1) % ground.length;
+            // a wall follows the ground between its posts, and a post may stand up to half a block off, in the middle of a device
+            AABB wall = new AABB(posts.get(i).x(), Math.min(ground[i], ground[next]) - GROUND, posts.get(i).z(),
+                    posts.get(next).x(), Math.max(ground[i], ground[next]) + zone.wallHeight(), posts.get(next).z()).inflate(0.5D);
+            add(veils, eye, start, way, wall);
+            all = all == null ? wall : all.minmax(wall);
+        }
+        if (all != null && (zone.airNet() || zone.solarShield())) add(veils, eye, start, way, all.setMinY(CorralZoneSavedData.minOf(ground) + zone.wallHeight() - 0.5D));
+    }
+
     /** The block entities of a level by their chunk. */
     interface Devices { Collection<BlockEntity> in(int x, int z); }
 
     /**
-     * Adds what block entities draw themselves, like a gate's glass or a geyser's water: it is drawn before the see-through blocks and may write
-     * depth. Which of it is see-through cannot be asked, so all of it counts; behind something solid the beam does not show either way.
+     * Adds what block entities draw themselves, like a gate's glass or a geyser's water. Which of it is see-through cannot be asked, so all of it
+     * counts; behind something solid the beam does not show either way.
      */
     static void addDevices(List<AABB> veils, Vec3 eye, Vec3 start, Vec3 way, Devices devices,
                            Function<BlockEntity, @Nullable BlockEntityRenderer<BlockEntity, ?>> renderers) {
@@ -359,6 +418,10 @@ public final class RadiantBeamRenderer {
                 BlockEntityRenderer<BlockEntity, ?> renderer = renderers.apply(device);
                 if (renderer == null || !renderer.shouldRender(device, eye)) continue;   // too far away to be drawn
                 AABB box = renderer.getRenderBoundingBox(device);
+                if (device instanceof LabyrinthWaterGateBlockEntity) {   // 19 blocks deep, but the gate is no thicker than its block
+                    boolean sideways = device.getBlockState().getValueOrElse(LabyrinthWaterGateBlock.FACING, Direction.NORTH).getAxis() == Direction.Axis.X;
+                    box = box.intersect(new AABB(device.getBlockPos()).inflate(sideways ? 0 : OUTSIDE, OUTSIDE, sideways ? OUTSIDE : 0));
+                }
                 if (!box.isInfinite()) add(veils, eye, start, way, box);
             }
         }
@@ -462,6 +525,22 @@ public final class RadiantBeamRenderer {
             } else parts[n - 1] = Math.max(parts[n - 1], part[1]);
         }
         return Arrays.copyOf(parts, n);
+    }
+
+    /** What two lists of parts have in common. */
+    static double[] both(double[] a, double[] b) {
+        double[] both = new double[a.length + b.length];
+        int n = 0;
+        for (int i = 0, j = 0; i < a.length && j < b.length; ) {
+            double from = Math.max(a[i], b[j]), to = Math.min(a[i + 1], b[j + 1]);
+            if (from < to) {
+                both[n++] = from;
+                both[n++] = to;
+            }
+            if (a[i + 1] < b[j + 1]) i += 2;
+            else j += 2;
+        }
+        return Arrays.copyOf(both, n);
     }
 
     /** What these parts leave of the whole; a part without length, where one reaches an end, draws nothing. */

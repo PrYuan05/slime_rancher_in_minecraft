@@ -36,11 +36,11 @@ public final class RadiantBeamClient {
         final boolean ring;
         boolean sparked;
         /** What is see-through and may stand before it, as {@link RadiantBeamRenderer} found it last, and from where and when. */
-        List<AABB> veils = List.of();
+        List<AABB> devices = List.of(), blocks = List.of();
         @Nullable Vec3 lookedFrom;
         long lookedAt;
-        /** The parts of its way that stand behind one of those in this frame: from, to, from, to. */
-        double[] veiled = {};
+        /** The parts of its way in this frame, by which of those they stand behind ({@link RadiantBeamRenderer#DEVICES}): from, to, from, to. */
+        double[][] parts = {{}, {}, {0, 1}};
 
         Leg(BeamSegment seg, long born, boolean ring) {
             this.seg = seg;

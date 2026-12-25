@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client.dimension;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
@@ -10,22 +11,36 @@ import com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData.CorralZone;
+import com.pryuan.mcslime.ranch.CorralZoneSavedData.Vertex2D;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
+import net.minecraft.client.renderer.feature.FeatureRendererType;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.feature.QuadParticleFeatureRenderer;
+import net.minecraft.client.renderer.feature.ShadowFeatureRenderer;
+import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +53,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -150,6 +168,11 @@ class RadiantBeamDrawingTest {
         return new Vec3(low + random.nextDouble() * (high - low), low + random.nextDouble() * (high - low), low + random.nextDouble() * (high - low));
     }
 
+    private static boolean in(double[] parts, double t) {
+        for (int i = 0; i < parts.length; i += 2) if (parts[i] <= t && t <= parts[i + 1]) return true;
+        return false;
+    }
+
     private static boolean crosses(Vec3 from, Vec3 to, AABB box) {
         double enter = 0, leave = 1;
         for (Direction.Axis axis : Direction.Axis.VALUES) {
@@ -190,8 +213,7 @@ class RadiantBeamDrawingTest {
             for (int i = 0; i < 60; i++) {
                 double t = random.nextDouble();
                 Vec3 middle = start.add(way.scale(t)), edge = middle.add(half.scale(random.nextDouble() * 2 - 1));
-                boolean isVeiled = false;
-                for (int j = 0; j < veiled.length; j += 2) isVeiled |= veiled[j] <= t && t <= veiled[j + 1];
+                boolean isVeiled = in(veiled, t);
                 if (boxes.stream().anyMatch(box -> crosses(eye, edge, box))) {
                     before++;
                     assertTrue(isVeiled, "scene " + scene + ": something stands before the beam at " + t);
@@ -242,14 +264,18 @@ class RadiantBeamDrawingTest {
             End end = End.values()[i % End.values().length];
             BeamSegment beam = new BeamSegment(SOURCE, SOURCE, end, place(random, 0, 5), place(random, 6, 25));
             Vec3 eye = place(random, -9, -5);
-            double[] parts = random.doubles(2 * random.nextInt(4)).sorted().toArray();
+            double[] devices = random.doubles(2 * random.nextInt(4)).sorted().toArray(), blocks = random.doubles(2 * random.nextInt(4)).sorted().toArray();
+            double[][] parts = RadiantBeamRenderer.parts(devices, blocks);
             Drawn whole = new Drawn(), cut = new Drawn();
             RadiantBeamRenderer.band(whole, pose, beam, eye, 0.8F, 2, new double[]{0, 1});
-            RadiantBeamRenderer.band(cut, pose, beam, eye, 0.8F, 2, parts);
-            RadiantBeamRenderer.band(cut, pose, beam, eye, 0.8F, 2, RadiantBeamRenderer.rest(parts));
+            for (double[] behind : parts) RadiantBeamRenderer.band(cut, pose, beam, eye, 0.8F, 2, behind);
 
             assertEquals((RadiantBeamRenderer.cuts(end, beam.start().distanceTo(beam.tip())).length - 1) * 4, whole.vertices.size());
             cut.assertSame(whole);
+            for (double t : random.doubles(20).toArray()) {
+                int behind = in(devices, t) ? RadiantBeamRenderer.DEVICES : in(blocks, t) ? RadiantBeamRenderer.BLOCKS : RadiantBeamRenderer.NOTHING;
+                for (int k = 0; k < parts.length; k++) assertEquals(k == behind, in(parts[k], t), "a part behind a device and a window goes with the device");
+            }
         }
     }
 
@@ -264,17 +290,21 @@ class RadiantBeamDrawingTest {
                     new AABB(at).inflate(LabyrinthWaterGateBlockEntity.HALF, 0, 0).expandTowards(0, LabyrinthWaterGateBlockEntity.HEIGHT - 1, 0).move(0, up, 0)));
         }
         for (Block geyser : List.of(McSlimeBlocks.LABYRINTH_GEYSER.get(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get())) {
-            LabyrinthGeyserRenderer renderer = new LabyrinthGeyserRenderer(null);
-            LabyrinthGeyserRenderer.RenderState spouting = renderer.createRenderState();
-            spouting.height = 1;
-            spouting.scale = (float) ((LabyrinthGeyserBlock) geyser).scale();
             SubmitNodeStorage game = new SubmitNodeStorage();
-            renderer.submit(spouting, new PoseStack(), game, new CameraRenderState());
+            spout(game, geyser);
             Drawn water = new Drawn();
             game.order(0).translucentCustomGeometry.sortInto((node, strict) -> ((CustomFeatureRenderer.Submit) node).customGeometryRenderer().render(((CustomFeatureRenderer.Submit) node).pose(), water));
-            devices.add(new Device(new LabyrinthGeyserBlockEntity(at, geyser.defaultBlockState()), renderer, water.box().move(at)));
+            devices.add(new Device(new LabyrinthGeyserBlockEntity(at, geyser.defaultBlockState()), new LabyrinthGeyserRenderer(null), water.box().move(at)));
         }
         return devices;
+    }
+
+    private static void spout(SubmitNodeStorage game, Block geyser) {
+        LabyrinthGeyserRenderer renderer = new LabyrinthGeyserRenderer(null);
+        LabyrinthGeyserRenderer.RenderState spouting = renderer.createRenderState();
+        spouting.height = 1;
+        spouting.scale = (float) ((LabyrinthGeyserBlock) geyser).scale();
+        renderer.submit(spouting, new PoseStack(), game, new CameraRenderState());
     }
 
     @SuppressWarnings("unchecked")
@@ -308,53 +338,123 @@ class RadiantBeamDrawingTest {
                 if (Math.abs(way.x) < 40) assertEquals(401, seenThrough, what + "all of the short beam is seen through it");
                 else assertTrue(seenThrough > 0 && behind[0] > 0.02D && behind[1] < 0.98D, what + "does not reach the ends of the long one");
             }
+            assertEquals(0, behind(device, eye, eye.lerp(middle.add(-5, 0, 0), 0.8D), new Vec3(8, 0, 0)).length, device.entity.getBlockState() + " stands behind a beam 3 blocks before it");
             Vec3 away = middle.add(0, 0, -device.renderer.getViewDistance() - 20);
             assertEquals(0, behind(device, away, middle.add(-5, 0, 4), new Vec3(10, 0, 0)).length, device.entity.getBlockState() + " is not drawn for an eye so far away");
         }
     }
 
-    private static void drawnIn(FeatureRenderPhase<?> phase, List<String> order, Map<String, Drawn> drawn) {
-        phase.sortInto((node, strict) -> {
-            String what = !(node instanceof CustomFeatureRenderer.Submit submit) ? "particles" : submit.renderType() == LabyrinthSkyDome.floorType() ? "floor"
-                    : submit.renderType().toString().contains("radiant_beam_spots") ? "spots" : submit.renderType().toString().contains("radiant_beam") ? "band" : "puffs";
-            order.add(what);
-            if (what.equals("band") || what.equals("spots")) ((CustomFeatureRenderer.Submit) node).customGeometryRenderer().render(((CustomFeatureRenderer.Submit) node).pose(), drawn.computeIfAbsent(what, w -> new Drawn()));
-        });
+    /** The walls of a corral are drawn with the devices, but by no block entity. */
+    @Test
+    void aCorralsWallsAndRoofStandBeforeABeam() {
+        CorralZone corral = new CorralZone("corral", false, List.of(new Vertex2D(0, 0), new Vertex2D(10, 0), new Vertex2D(10, 10), new Vertex2D(0, 10)), 5, 5, 0, 64, true, false, false, 1, 3);
+        Vec3 way = new Vec3(60, 0, 0), beside = new Vec3(5, 66, -8), above = new Vec3(5, 75, -3);
+        double[] behind = behind(corral, beside, new Vec3(-25, 66, 14), way);
+        assertTrue(in(behind, 0.5D) && !in(behind, 0.02D) && !in(behind, 0.98D), "behind the whole corral, but not beside it");
+        assertTrue(in(behind(corral, beside, new Vec3(-25, 66, 5), way), 0.5D), "behind the near wall");
+        assertEquals(0, behind(corral, beside, new Vec3(-25, 66, -3), way).length, "before the corral");
+        assertFalse(in(behind(corral, above, new Vec3(-25, 66, 5), way), 0.5D), "seen over the near wall");
+        assertTrue(in(behind(corral.withAirNet(true), above, new Vec3(-25, 66, 5), way), 0.5D), "seen through the roof");
+        assertEquals(0, behind(corral.withAirNet(true).withFlag(CorralZone.DECOR_MODE, true), beside, new Vec3(-25, 66, 14), way).length, "it has no walls");
     }
 
-    /** The clouds are see-through blocks, their floor and puffs come after those, and a beam has to come after all of them. */
+    private static double[] behind(CorralZone corral, Vec3 eye, Vec3 start, Vec3 way) {
+        List<AABB> found = new ArrayList<>();
+        RadiantBeamRenderer.addCorral(found, eye, start, way, corral, new double[]{64, 64, 64, 64});
+        return RadiantBeamRenderer.veiled(eye, start, way, new Vec3(0, 0.42D, 0), found);
+    }
+
+    /** What the game draws within one step comes in this order, in which it sets them up (FeatureRenderDispatcher). */
+    private static final List<FeatureRendererType<?>> KINDS = List.of(ShadowFeatureRenderer.TYPE, ModelFeatureRenderer.TYPE, TextFeatureRenderer.TYPE, CustomFeatureRenderer.TYPE, QuadParticleFeatureRenderer.TYPE);
+
+    /** Adds a step of the game's drawing to these; what comes in no order of its own is one, with a +. The parts of beams are drawn. */
+    private static void step(FeatureRenderPhase<?> phase, List<String> steps, Map<String, List<Drawn>> beams) {
+        Map<Integer, Set<String>> step = new TreeMap<>();
+        phase.sortInto((node, strict) -> {
+            String what = node.featureType().toString();
+            if (node instanceof CustomFeatureRenderer.Submit submit) {
+                String type = submit.renderType().toString();
+                what = Stream.of("sky_band", "cloud_floor", "cloud_slice", "cloud_sea", "radiant_beam_spots", "radiant_beam", "floor_light", "gate_glass", "slime_body", "slime_halo").filter(type::contains).findFirst().orElse("water");
+                if (what.startsWith("radiant_beam")) {
+                    beams.computeIfAbsent(what, w -> new ArrayList<>()).add(new Drawn());
+                    submit.customGeometryRenderer().render(submit.pose(), beams.get(what).getLast());
+                }
+            }
+            step.computeIfAbsent(KINDS.indexOf(node.featureType()), kind -> new TreeSet<>()).add(what);
+        });
+        step.values().forEach(kind -> steps.add(String.join(" + ", kind)));
+    }
+
+    private static RenderType seeThrough(String name) { return RenderTypes.entityTranslucent(McSlimeMod.id(name)); }
+
+    /**
+     * Everything see-through that the labyrinth has, as the game draws it without "improved transparency": the sky first, and a beam after all of it,
+     * but its parts behind a window before the blocks, and those behind a device before the devices. No beam shares a step with anything.
+     */
     @Test
-    void theBeamsAreDrawnOverTheCloudSea() {
+    void theBeamsAreDrawnOverWhatIsBehindThemAndUnderWhatIsBeforeThem() {
         RadiantBeamClient.Leg leg = new RadiantBeamClient.Leg(leg(20, End.WALL), 0, false);
         Vec3 eye = new Vec3(10, 80, 12), start = leg.seg.start(), way = leg.seg.tip().subtract(start);
-        Map<String, Drawn> whole = new HashMap<>();
-        for (AABB pane : new AABB[]{null, new AABB(6, 60, 8, 9, 90, 9), new AABB(12, 60, 8, 40, 90, 9)}) for (boolean improved : new boolean[]{true, false}) {
-            leg.veils = pane == null || improved ? List.of() : List.of(pane);
-            leg.veiled = RadiantBeamRenderer.veiled(eye, start, way, Vec3.ZERO, leg.veils);
-            SubmitNodeStorage game = new SubmitNodeStorage();
-            game.setUseImprovedTransparency(improved);
-            PoseStack pose = new PoseStack();
-            game.submitQuadParticleGroup(new QuadParticleRenderState());   // the game's own come first
-            RadiantBeamRenderer.submit(game, pose, List.of(leg), eye, 1000, !improved);
-            if (!improved) {
-                LabyrinthSkyAndFogRenderer.renderSkyCloudStack(game, pose, eye.x, eye.y, eye.z, 100, 16, 1, 0, 0, 0);
-                LabyrinthSkyAndFogRenderer.renderSkyCloudFloor(game, pose, eye.x, eye.y, eye.z, 1);
-            }
+        PoseStack pose = new PoseStack();
+        SubmitNodeStorage improved = new SubmitNodeStorage();
+        improved.setUseImprovedTransparency(true);
+        RadiantBeamRenderer.submit(improved, pose, List.of(leg), eye, 1000, false);
+        Map<String, List<Drawn>> whole = new HashMap<>();
+        List<String> all = new ArrayList<>();
+        step(improved.order(0).oitTranslucent, all, whole);
+        assertEquals(List.of("radiant_beam + radiant_beam_spots"), all, "all as one, the game sorts it");
 
-            List<String> first = new ArrayList<>(), afterBlocks = new ArrayList<>();
-            Map<String, Drawn> drawn = new HashMap<>();
-            for (var order : game.getSubmitsPerOrder().values()) drawnIn(improved ? order.oitTranslucent : order.translucentCustomGeometry, first, drawn);
-            if (!improved) for (var order : game.getSubmitsPerOrder().values()) drawnIn(order.afterTerrain, afterBlocks, drawn);
-            first.sort(null);   // these two do not lie over each other
-            if (improved) {
-                assertEquals(List.of("band", "particles", "spots"), first, "all as one, the game sorts it");
-                whole = drawn;
-            } else {
-                assertEquals(pane == null ? List.of() : List.of("band", "spots"), first, "only what stands behind something see-through comes before the blocks");
-                assertEquals(List.of("floor", "puffs", "band", "spots", "particles"), afterBlocks);
-                assertEquals(whole.get("spots").vertices.size(), drawn.get("spots").vertices.size(), "the glow on the wall is drawn once");
-                drawn.get("band").assertSame(whole.get("band"));
+        AABB left = new AABB(6, 60, 8, 9, 90, 9), right = new AABB(12, 60, 8, 40, 90, 9);
+        for (int scene = 0; scene < 9; scene++) {
+            leg.devices = scene % 3 == 0 ? List.of() : List.of(scene % 3 == 1 ? left : right);
+            leg.blocks = scene / 3 == 0 ? List.of() : List.of(scene / 3 == 1 ? left : right);
+            leg.parts = RadiantBeamRenderer.parts(RadiantBeamRenderer.veiled(eye, start, way, Vec3.ZERO, leg.devices), RadiantBeamRenderer.veiled(eye, start, way, Vec3.ZERO, leg.blocks));
+            SubmitNodeStorage game = new SubmitNodeStorage();
+            game.submitQuadParticleGroup(new QuadParticleRenderState());
+            RadiantBeamRenderer.submit(game, pose, List.of(leg), eye, 1000, true);
+            LabyrinthSkyAndFogRenderer.renderSkyCloudStack(game, pose, eye.x, eye.y, eye.z, 100, 16, 1, 0, 0, 0);
+            LabyrinthSkyAndFogRenderer.renderSkyCloudFloor(game, pose, eye.x, eye.y, eye.z, 1);
+            LabyrinthSkyAndFogRenderer.renderCloudLayer(game, pose, eye.x, eye.z, 28, 240, 96, 1, 0, 0, 0);
+            LabyrinthSkyAndFogRenderer.renderSkyRainbowBand(game, pose, 10, 120, 12, 200, 1, 0);
+            spout(game, McSlimeBlocks.LABYRINTH_GEYSER.get());
+            game.submitCustomGeometry(pose, seeThrough("gate_glass"), (at, vc) -> {});
+            game.order(-1).submitCustomGeometry(pose, seeThrough("floor_light"), (at, vc) -> {});   // of the rainbow flames
+            game.order(1).submitCustomGeometry(pose, seeThrough("slime_body"), (at, vc) -> {});
+            game.order(16).submitCustomGeometry(pose, seeThrough("slime_halo"), (at, vc) -> {});   // the last of a slime
+            game.submitShadow(pose, 0.5F, List.of());
+            game.order(0).translucentModels.submit(new ModelFeatureRenderer.Submit<>(seeThrough("player"), pose.last().copy(), new Model.Simple(new ModelPart(List.of(), Map.of()), RenderTypes::entityTranslucent),
+                    Unit.INSTANCE, 0, 0, -1, null, null));
+            TextFeatureRenderer.Content text = new TextFeatureRenderer.Content.StandaloneBackground(0, 0, 1, 1, 0x40000000);
+            for (var phase : List.of(game.order(0).nameTags, game.order(0).texts)) phase.submit(new TextFeatureRenderer.Submit(new Matrix4f(), Font.DisplayMode.NORMAL, 0, text));
+
+            List<String> steps = new ArrayList<>();
+            Map<String, List<Drawn>> beams = new HashMap<>();
+            for (var order : game.getSubmitsPerOrder().values())
+                for (var phase : List.of(order.shadows, order.translucentModels, order.nameTags, order.texts, order.translucentCustomGeometry)) step(phase, steps, beams);
+            steps.add("the see-through blocks");
+            for (var order : game.getSubmitsPerOrder().values()) step(order.afterTerrain, steps, beams);
+
+            List<String> expected = new ArrayList<>(List.of("sky_band", "cloud_sea", "floor_light", "Shadow", "Entity Model", "Text", "radiant_beam", "Text", "radiant_beam_spots", "gate_glass + water", "slime_body", "slime_halo",
+                    "radiant_beam", "radiant_beam_spots", "the see-through blocks", "cloud_floor", "cloud_slice", "radiant_beam", "radiant_beam_spots", "Particle"));
+            if (leg.blocks.isEmpty()) expected.subList(12, 14).clear();
+            if (leg.devices.isEmpty()) {
+                expected.remove(8);
+                expected.remove(6);
             }
+            assertEquals(expected, steps);
+
+            List<Drawn> bands = beams.get("radiant_beam");
+            for (int k = 0, i = 0; k < leg.parts.length; k++) {
+                if (k == RadiantBeamRenderer.DEVICES && leg.devices.isEmpty() || k == RadiantBeamRenderer.BLOCKS && leg.blocks.isEmpty()) continue;
+                double[] part = leg.parts[k];
+                Drawn drawn = bands.get(i++);
+                if (part.length == 0) assertTrue(drawn.vertices.isEmpty(), "behind both it goes with the device");
+                else assertEquals(start.x + way.x * part[0], eye.x + drawn.box().minX, 1.0E-4D, "each step draws its own parts");
+            }
+            Drawn band = new Drawn();
+            bands.forEach(part -> band.vertices.addAll(part.vertices));
+            band.assertSame(whole.get("radiant_beam").getFirst());
+            assertEquals(whole.get("radiant_beam_spots").getFirst().vertices.size(), beams.get("radiant_beam_spots").stream().mapToInt(part -> part.vertices.size()).sum(), "the glow on the wall is drawn once");
         }
     }
 }

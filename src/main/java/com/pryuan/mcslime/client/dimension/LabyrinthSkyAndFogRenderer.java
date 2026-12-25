@@ -155,6 +155,11 @@ public final class LabyrinthSkyAndFogRenderer {
         vc.addVertex(pose, x, y, z).setColor(c[0], c[1], c[2], alpha * edge * LabyrinthSkyLighting.cloudFloorAlpha(dist));
     }
 
+    /**
+     * The orders of the rainbow band in the sky and of the plain clouds. They write depth and everything else see-through is nearer than they are,
+     * so they come before all of it: sharing order 0 with gates and geysers, they came before them or after them, differently each time the game starts.
+     */
+    static final int SKY_BAND = -6, PLAIN_CLOUDS = -5;
     /** The orders of what {@link #submitAfterTerrain} queues: the cloud sea, then the radiant beams over it. Particles are at 0, after them. */
     static final int FLOOR = -4, SLICES = -3, BEAMS = -2, BEAM_SPOTS = -1;
 
@@ -246,7 +251,7 @@ public final class LabyrinthSkyAndFogRenderer {
         return tint;
     }
 
-    private static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
+    static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
                                          double cx, double cz, float y, float radius, float tileSize,
                                          float maxAlpha, float uScroll, float vScroll, float blend) {
         float[] tint = cloudTint(uScroll, blend);   // white (dim blue-violet at night), a rainbow touch in a disruption
@@ -256,7 +261,7 @@ public final class LabyrinthSkyAndFogRenderer {
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
 
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
+        collector.order(PLAIN_CLOUDS).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
             for (int gx = 0; gx < grid; gx++) {
                 for (int gz = 0; gz < grid; gz++) {
                     float xa = x0 + gx * step;
@@ -293,11 +298,11 @@ public final class LabyrinthSkyAndFogRenderer {
         return maxAlpha * t * t;
     }
 
-    private static void renderSkyRainbowBand(SubmitNodeCollector collector, PoseStack poseStack,
+    static void renderSkyRainbowBand(SubmitNodeCollector collector, PoseStack poseStack,
                                              float cx, float y, float cz, float radius, float blend, float timeSec) {
         int segs = 24;
         float bandHeight = 22.0F;
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_SKY_BAND), (pose, vc) -> {
+        collector.order(SKY_BAND).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_SKY_BAND), (pose, vc) -> {
             for (int i = 0; i < segs; i++) {
                 float a0 = (float) (i * Math.PI * 2.0 / segs);
                 float a1 = (float) ((i + 1) * Math.PI * 2.0 / segs);
