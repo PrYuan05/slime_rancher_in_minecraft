@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 71,
+    "chunk_z": 62,
+    "locate_y": 66
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_pink_door",
+      "weight": 1
+    }
+  ]
+}

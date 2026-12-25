@@ -138,9 +138,10 @@ public class PlortStatueBlockEntity extends BlockEntity {
         if (state.hasProperty(PlortStatueBlock.ACTIVATED)) {
             sl.setBlock(worldPosition, state.setValue(PlortStatueBlock.ACTIVATED, true), 3);
         }
+        boolean body = PlortStatuePartBlock.around(sl, worldPosition);
         sl.sendParticles(ParticleTypes.END_ROD,
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
-                16, 0.3, 0.35, 0.3, 0.05);
+                worldPosition.getX() + 0.5, worldPosition.getY() + (body ? 2.9 : 1.0), worldPosition.getZ() + 0.5,
+                body ? 40 : 16, body ? 0.9 : 0.3, 0.35, body ? 0.9 : 0.3, 0.05);
         LinkNodeManager.submitStatueCondition(sl, gateId, partId, getRequiredParts());
         // the note rises with each statue of the door that has been fed; the last one is followed by the jingle
         ProgressionSavedData data = ProgressionSavedData.get(sl);
@@ -164,6 +165,8 @@ public class PlortStatueBlockEntity extends BlockEntity {
 
         // Accept plorts shot directly into the statue via Vacpack
         AABB scan = new AABB(pos).inflate(0.85D);
+        // an SR2-sized statue takes them as near to any cell of its body
+        if (PlortStatuePartBlock.around(sl, pos)) scan = scan.inflate(PlortStatuePartBlock.SIDE, 0.0D, PlortStatuePartBlock.SIDE).expandTowards(0.0D, PlortStatuePartBlock.UP, 0.0D);
         List<ItemEntity> drops = sl.getEntitiesOfClass(ItemEntity.class, scan,
                 e -> e.isAlive() && be.matchesPlort(e.getItem()));
         // a leaning statue's mouth may be well off its block, which often sits in the wall: look round the mouth too
@@ -193,12 +196,12 @@ public class PlortStatueBlockEntity extends BlockEntity {
         Item plort = expectedPlortItem();
         if (plort == null) return;
         Set<String> required = getRequiredParts();
-        boolean anyNear = false;
+        boolean anyNear = false, body = PlortStatuePartBlock.around(sl, worldPosition);
         for (ServerPlayer p : sl.players()) {
             if (p.isSpectator() || p.isFakePlayer() || p.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(worldPosition)) > HINT_RANGE * HINT_RANGE) continue;
             anyNear = true;
             HitResult hit = p.pick(HINT_RANGE, 1.0F, false);
-            if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK || !bh.getBlockPos().equals(worldPosition)) continue;
+            if (!(hit instanceof BlockHitResult bh) || hit.getType() != HitResult.Type.BLOCK || !(bh.getBlockPos().equals(worldPosition) || body && isBody(sl, bh.getBlockPos()))) continue;
             int done = ProgressionSavedData.get(sl).getGateParts(gateId).size();
             Component msg;
             if (fed) {
@@ -214,10 +217,17 @@ public class PlortStatueBlockEntity extends BlockEntity {
         if (anyNear && !fed) {
             Direction f = state.hasProperty(PlortStatueBlock.FACING) ? state.getValue(PlortStatueBlock.FACING) : Direction.NORTH;
             Vec3 m = tilt != 0.0F ? mouth().add(f.getStepX() * 0.12, 0.0, f.getStepZ() * 0.12)
+                    : body ? mouth().add(f.getStepX() * 0.4, 0.0, f.getStepZ() * 0.4)
                     : new Vec3(worldPosition.getX() + 0.5 + f.getStepX() * 0.55, worldPosition.getY() + 0.45, worldPosition.getZ() + 0.5 + f.getStepZ() * 0.55);
             sl.sendParticles(ParticleTypes.WAX_ON, m.x, m.y, m.z,
                     2, 0.12, 0.08, 0.12, 0.0);
         }
+    }
+
+    /** Whether the cell at {@code pos} is of this statue's body. */
+    private boolean isBody(ServerLevel sl, BlockPos pos) {
+        BlockState s = sl.getBlockState(pos);
+        return s.getBlock() instanceof PlortStatuePartBlock && worldPosition.equals(PlortStatuePartBlock.statue(sl, pos, s));
     }
 
     @Override
