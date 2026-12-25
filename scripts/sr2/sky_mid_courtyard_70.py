@@ -41,6 +41,12 @@ def beside():
     room = lambda x, y, z: -14 <= x <= 78 and 62 <= y <= 122 and 32 <= z <= 84
     for name in ('tower_a', 'tower_b', 'tower_c', 'main_bridge', 'sky_right_pathway', 'sky_broken_tower'):
         kit.beside(name, room)
+    courtyard(room)
+    G.update(NEAR)
+
+
+def courtyard(room):
+    """the lower courtyard A, from the maze's branch as long as it is not merged"""
     path = f'{kit.BLD}/lower_courtyard_a'
     if not os.path.exists(path + '.nbt'):
         away = tempfile.mkdtemp()
@@ -53,7 +59,6 @@ def beside():
     for p, k in zip(P.tolist(), kind.tolist()):
         if room(*p):
             NEAR.setdefault(tuple(p), palette[k])
-    G.update(NEAR)
 
 
 garden = lambda x, z, r=BIG_R: far(x, z, BIG) <= r and z <= BACK
