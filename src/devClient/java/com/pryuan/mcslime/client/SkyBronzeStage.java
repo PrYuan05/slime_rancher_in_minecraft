@@ -54,6 +54,8 @@ final class SkyBronzeStage {
         add(l, "dream_gate", "01_dream_gate", 24, 77, 30, 24, 77.5, 17);
         add(l, "dream_gate", "02_chains_near", 23.2, 76.4, 22.2, 20.6, 75.6, 17.5);
         add(l, "dream_gate", "03_dream_gate_low", 27.5, 58.5, 31, 27.5, 61, 17);
+        add(l, "dream_gate", "03b_floor_ring_close", 24.2, 55.75, 27.6, 29.5, 55.15, 23.5);
+        add(l, "dream_gate", "03c_floor_ring_along", 33.6, 55.6, 26.6, 34.7, 55.05, 21);
         go(l, "tower_d", 20.5, 57, 67.5, 26.3, 55.8, 55);
         add(l, "tower_d", "04_tower_d_door", 20.5, 57, 67.5, 26.3, 55.8, 55);
         add(l, "tower_d", "05_tower_d_frame_near", 22.2, 58.9, 58.4, 26.5, 58.6, 55.2);

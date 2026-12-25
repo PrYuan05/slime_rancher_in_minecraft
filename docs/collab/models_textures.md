@@ -631,7 +631,7 @@
 
 - 一次產生：`python -X utf8 docs/art_spec_v7/labyrinth/build_sky_bronze.py`（`--check` 只比對，`--to <資料夾>` 寫到別處）。範圍：`labyrinth_sky_copper_band` 全部、`labyrinth_brass_ring_d*`、`labyrinth_brass_band_w*` 和圓框的 12 張物品圖示。
 - 色階在檔案最上面的 `RAMP`。使用者嫌對比太大，所以接縫、亮邊、綠鏽都收過；再改的時候不要比現在重。
-- 圓框是真的圓：沿圓周排直條，隔一條的平脊低 0.2 px（`STEP`），相鄰兩條就不會閃。名字、狀態、佔的格子、碰撞和以前一樣。貼圖只有一張 `labyrinth_bronze_ring`（64×64），每種零件一組橫列（`ROWS`）。別的東西要接在圓框上，用 `bar()` 和 `section()`。
+- 圓框是真的圓：沿圓周排直條，隔一條的平脊低 0.02 px（`RISE`），相鄰兩條就不會閃；再低的話，貼近地面看會變成一條深線。每個接縫從兩條的平分角切齊（`bar()` 的 `turns`），長短不同的條也接得上；低的那條往鄰條底下多伸一點（`UNDER`），從縫裡看不進去。名字、狀態、佔的格子、碰撞和以前一樣。貼圖只有一張 `labyrinth_bronze_ring`（64×64），每種零件一組橫列（`ROWS`）。別的東西要接在圓框上，用 `bar()` 和 `section()`。
 - 銅鏈和五種吊牌（`build_sky_pendants.py`）從 `RAMP` 拿顏色，只在那支程式裡換；它們不吃遊戲的方向光，所以暗的那一半再壓深，看起來才和牆上的銅邊一樣亮。燈、圓門、銅柵門用的 `sky_kit` 深銅沒有動。
 - 銅格柵：`paint_sky_copper_grate.py --write`、`build_sky_copper_grate_frame.py`，顏色同一組。
 - 溫室的寬條和細條是另一組偏橘的舊金銅（`copper_trim.py`），不是這組。水管上的銅圈也還是舊的黃銅。
