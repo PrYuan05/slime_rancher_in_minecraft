@@ -1,0 +1,20 @@
+{
+ "building": "dream_lighthouse_gate_platform",
+ "sr2_cell": "zoneLabyrinthDreamland_B/cellSkyBridges_LighthouseGate",
+ "origin_mod_y100": [
+  -224,
+  149,
+  -114
+ ],
+ "size": [
+  7,
+  7,
+  7
+ ],
+ "scale": 0.7,
+ "build_steps": [
+  "python -X utf8 -I scripts/sr2/sinking_platforms.py（dream_lighthouse_gate_70.py 改了圓台之後要重跑）"
+ ],
+ "note": "解謎後往下沉的圓台，現在是還沒解開的樣子，和 dream_lighthouse_gate.nbt 裡的一樣。解開後降 6 格，底下縮進地裡（RisingRoute）。還沒放進地圖。",
+ "sinks": 6
+}

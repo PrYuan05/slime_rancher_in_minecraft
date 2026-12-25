@@ -1416,6 +1416,11 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** The leaf of a water gate in the Waterworks' tower, which sinks into the floor; no item, the ways put it there (RisingRoute.Gate). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthTowerGateBlock> LABYRINTH_TOWER_GATE = BLOCKS.registerBlock("labyrinth_tower_gate",
+            p -> new com.pryuan.mcslime.block.LabyrinthTowerGateBlock(p.mapColor(MapColor.NONE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().dynamicShape().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     /** SR2's solid bronze door in its stone arch, the way out of the switch room's well, for the same hole as the round door. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock> LABYRINTH_BRONZE_DOOR = BLOCKS.registerBlock("labyrinth_bronze_door",
             p -> new com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
