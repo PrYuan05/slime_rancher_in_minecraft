@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/ev_palm_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/ev_palm_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/ev_palm_slab_top"
+    }
+  }
+}

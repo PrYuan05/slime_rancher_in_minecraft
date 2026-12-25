@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mcslime:block/prickle_pear_planks",
+    "side": "mcslime:block/prickle_pear_planks",
+    "top": "mcslime:block/prickle_pear_planks"
+  }
+}

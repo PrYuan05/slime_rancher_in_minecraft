@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mcslime:block/aurora_pine_planks",
+    "side": "mcslime:block/aurora_pine_planks",
+    "top": "mcslime:block/aurora_pine_planks"
+  }
+}

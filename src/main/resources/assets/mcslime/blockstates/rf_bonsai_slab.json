@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/rf_bonsai_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/rf_bonsai_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/rf_bonsai_slab_top"
+    }
+  }
+}

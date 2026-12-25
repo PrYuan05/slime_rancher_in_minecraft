@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mcslime:block/starlight_violet_leaves"
+    "model": "mcslime:item/starlight_violet_leaves"
   }
 }
