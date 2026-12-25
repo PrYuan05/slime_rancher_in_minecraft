@@ -52,6 +52,22 @@ public final class ArchipelagoTerrain {
     };
 
     /**
+     * The plort doors out in the open ({@code datagen.StoryDoorSites}): {chunk x, chunk z, the ground's top block y}. Each
+     * stands on a level pad of its own, the same height in every world, that runs out into the zone's ground; its building
+     * turns about the chunk's corner (the pad's middle) and its start_height is three under the pad. Order: Batty and
+     * Angler in Ember; Honey, Pink, Angler and the Flutter wall in Starlight.
+     */
+    static final int[][] DOOR_PADS = {{-46, -30, 72}, {-59, -17, 73}, {57, 45, 64}, {71, 62, 64}, {56, 65, 64}, {85, 86, 64}};
+    /** A pad is level this far from its middle (a building reaches 38), and the zone's own ground again this far out. */
+    static final int PAD_LEVEL = 40, PAD_END = 68;
+
+    /** The door pad this column lies on or beside, or null. */
+    private static int @org.jspecify.annotations.Nullable [] doorPad(int x, int z) {
+        for (int[] p : DOOR_PADS) if (Math.abs(x - p[0] * 16) < PAD_END && Math.abs(z - p[1] * 16) < PAD_END && Math.hypot(x - p[0] * 16, z - p[1] * 16) < PAD_END) return p;
+        return null;
+    }
+
+    /**
      * ev_waterfall_vault: its corner (the jigsaw pivot, chunk -64, -76's minimum) and its floor block's world y. The
      * structure's start_height is one higher (97): jigsaw places a single-element piece one below its start y.
      */
@@ -300,6 +316,7 @@ public final class ArchipelagoTerrain {
      */
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
+        for (int[] p : DOOR_PADS) if (Math.hypot(x - p[0] * 16, z - p[1] * 16) < dist) return true;
         if (emberGateDist(x, z) < dist) return true;
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
                 {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
@@ -481,6 +498,8 @@ public final class ArchipelagoTerrain {
             double d = Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8));
             if (d < 100) w *= smoothstep(44, 100, d);
         }
+        int[] pad = doorPad(x, z);
+        if (pad != null) w *= smoothstep(PAD_LEVEL, PAD_END, Math.hypot(x - pad[0] * 16, z - pad[1] * 16));
         // the Ember gate's cave runs far past its anchor: its whole length lies under the topology's own hill, which is
         // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it). No
         // wider than the cave needs, so the lava canyons round it stay
@@ -528,7 +547,8 @@ public final class ArchipelagoTerrain {
 
             @Override
             public double worldHeight(int x, int z) {
-                return topologyY(x, z) - BASE_Y + 1.0;
+                int[] pad = doorPad(x, z);
+                return (pad != null ? pad[2] : topologyY(x, z)) - BASE_Y + 1.0;
             }
 
             @Override

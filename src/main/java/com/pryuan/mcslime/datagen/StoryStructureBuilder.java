@@ -60,7 +60,14 @@ public final class StoryStructureBuilder implements DataProvider {
             "rf_rainbow_node",
             // the far ends of the Rainbow Fields switch portals (portal flow type A): a natural rock platform among ruins
             "ev_ember_arrival",
-            "ss_starlight_arrival"
+            "ss_starlight_arrival",
+            // SR2's plort doors out in the open that Ember and Starlight still lacked (StoryDoorSites)
+            "ev_batty_door",
+            "ev_angler_door",
+            "ss_honey_door",
+            "ss_pink_door",
+            "ss_angler_door",
+            "ss_flutter_wall"
     };
 
     /**
@@ -68,7 +75,8 @@ public final class StoryStructureBuilder implements DataProvider {
      * {@code name_c}) whose statues stand on different spots, and its template pool picks one per world.
      */
     public static final String[] STATUE_STORY_IDS = {
-            "rf_phosphor_rift", "ev_rock_cavern", "ev_waterfall_vault", "ss_gordo_caves", "ss_flutter_ledge", "ss_honey_cave"};
+            "rf_phosphor_rift", "ev_rock_cavern", "ev_waterfall_vault", "ss_gordo_caves", "ss_flutter_ledge", "ss_honey_cave",
+            "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall"};
     public static final String[] LAYOUT_SUFFIXES = {"", "_b", "_c"};
     /** The layout being built (an index into {@link #LAYOUT_SUFFIXES}): it seeds where the statues stand. */
     private static int layout;
@@ -93,6 +101,10 @@ public final class StoryStructureBuilder implements DataProvider {
             case "rf_rainbow_node" -> buildRfRainbowNode();
             case "ev_ember_arrival" -> buildArrival("portal:ember_from_overworld", PN.SWITCH_EMBER, "portal:overworld_to_ember", -216, 74, -166, 0xE3BE1L);
             case "ss_starlight_arrival" -> buildArrival("portal:starlight_from_overworld", PN.SWITCH_STARLIGHT, "portal:overworld_to_starlight", 226, 74, 254, 0x57A71L);
+            case "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall" -> {
+                lastBuilt = StoryDoorSites.build(id, layout);
+                yield lastBuilt.toNbt();
+            }
             default -> throw new IllegalArgumentException("unknown story structure " + id);
         };
     }
@@ -1544,7 +1556,7 @@ public final class StoryStructureBuilder implements DataProvider {
         return id == null || isOpen(id);
     }
 
-    private static CompoundTag statueNbt(String species, String gateId, String partId, String requiredPartsCsv) {
+    static CompoundTag statueNbt(String species, String gateId, String partId, String requiredPartsCsv) {
         CompoundTag t = new CompoundTag();
         t.putString("id", "mcslime:plort_statue");
         t.putString("RequiredSpecies", species);
@@ -1554,7 +1566,7 @@ public final class StoryStructureBuilder implements DataProvider {
         return t;
     }
 
-    private static CompoundTag doorNbt(String gateId) {
+    static CompoundTag doorNbt(String gateId) {
         CompoundTag t = new CompoundTag();
         t.putString("id", "mcslime:plort_door");
         t.putString("GateId", gateId);
@@ -1567,7 +1579,7 @@ public final class StoryStructureBuilder implements DataProvider {
      * A 5 x 5 plort door (SR2's 4.8 m slab): its opening cleared with {@code air} and the controller at the bottom
      * centre ({@code x, y, z}), spanning x ({@code alongX}) or z. The controller puts the slab's other cells in itself.
      */
-    private static void doorway(TemplateGrid g, int x, int y, int z, boolean alongX, String gateId, String air) {
+    static void doorway(TemplateGrid g, int x, int y, int z, boolean alongX, String gateId, String air) {
         doorFrame(g, x, y, z, alongX);
         int size = com.pryuan.mcslime.block.PlortDoorBlockEntity.STORY_SIZE, half = size / 2;
         for (int a = -half; a <= half; a++) for (int j = 0; j < size; j++) g.set(alongX ? x + a : x, y + j, alongX ? z : z + a, air);
