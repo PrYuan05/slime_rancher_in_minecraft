@@ -60,6 +60,22 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:any_of",
+        "terms": [
+          "minecraft:tool/can_shear",
+          "minecraft:tool/can_silk_touch"
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:polaricherry_leaves"
+        }
+      ],
+      "rolls": 1
     }
   ],
   "random_sequence": "mcslime:blocks/polaricherry_leaves"

@@ -1,8 +1,69 @@
 {
-  "parent": "mcslime:block/fruit_tree_root_normal_short_3",
-  "textures": {
-    "particle": "mcslime:block/polaricherry_log",
-    "root": "mcslime:block/polaricherry_log_root",
-    "end": "mcslime:block/polaricherry_log_top"
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "mcslime:block/polaricherry_log",
+  "bark": "mcslime:block/polaricherry_trunk"
+ },
+ "elements": [
+  {
+   "from": [
+    8.5355,
+    -6,
+    -4.4645
+   ],
+   "to": [
+    14.5355,
+    6,
+    8.5355
+   ],
+   "rotation": {
+    "x": 15,
+    "y": 45.0,
+    "z": 0,
+    "origin": [
+     11.5355,
+     0,
+     -4.4645
+    ]
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      12.5,
+      0.125,
+      13.25,
+      1.75
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      6.75,
+      3.375,
+      8.375,
+      4.875
+     ],
+     "texture": "#bark"
+    },
+    "west": {
+     "uv": [
+      8.5,
+      3.375,
+      10.125,
+      4.875
+     ],
+     "texture": "#bark"
+    },
+    "south": {
+     "uv": [
+      10.25,
+      3.375,
+      11.0,
+      4.875
+     ],
+     "texture": "#bark"
+    }
+   }
   }
+ ]
 }
