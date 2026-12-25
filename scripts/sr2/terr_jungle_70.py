@@ -19,6 +19,7 @@ import dream_kit as kit
 import terr_gate_70 as gate
 import terr_hall_70 as hall
 import terr_secrets_70 as sec
+import terr_trees as trees
 import terr_wall_70 as wall
 from dream_kit import G, LOG_ as log, MOSS, SMOOTH
 from terr_gate_70 import CLEAR
@@ -367,7 +368,7 @@ def tree(x, z, arms):
         for j in range(-1, 2):
             G[int(x - .5) + i, 144, int(np.floor(z)) + j] = MOSS
     a, b = int(x - .5), int(np.floor(z))
-    G[a, 145, b] = 'minecraft:dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]'
+    G[a, 145, b] = trees.TRUNK
     for q in ((a, 146, b), (a - 1, 146, b), (a + 1, 146, b), (a, 146, b - 1), (a, 146, b + 1), (a, 147, b)):
         G[q] = LEAF
     for i, j, s in ((-1, 0, 'mcslime:ev_amber_tuft'), (1, 1, 'mcslime:ev_amber_tuft'), (0, 1, 'mcslime:ember_teal_tuft'), (1, -1, 'mcslime:ember_teal_tuft'), (-1, -1, 'mcslime:ev_amber_tuft')):
@@ -572,7 +573,7 @@ def lists():
 
 def check():
     print('in the way:', [(p, G[p][:40]) for p in sorted(CLEAR) if p in G and not any(w in G[p] for w in (*kit.THROUGH, 'light[', 'copper_trim', 'slab'))][:12])
-    loose = [(n, p, G[p][8:44]) for n, p in kit.pieces() if not re.search('light|ivy|water|copper_trim|leaves|fence|tuft', G[p])]
+    loose = [(n, p, G[p][8:44]) for n, p in kit.pieces() if not re.search('light|ivy|water|copper_trim|leaves|_tree|tuft', G[p])]
     print('loose pieces', len(loose), loose[:14])
     print('single blocks that stick out', len(kit.bumps()), kit.bumps()[:12])
     try:

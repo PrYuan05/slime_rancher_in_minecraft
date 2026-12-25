@@ -20,14 +20,16 @@ import mod_trees
 WAITING = []                                                        # (kind, foot, high, wide, {cell: state} that hold its place)
 EARTH = (kit.MOSS, kit.LILAC, kit.PAVING, kit.SMOOTH, kit.ROCK)      # where a cypress may stand, if not on the ground its place is on
 LOW = re.compile('tuft|poppy|pebbles')                              # what a crown may take the place of
+STEM = mod_trees.SHAPES['rf_cypress_tree/straight_1'].first
+TRUNK = f'mcslime:rf_cypress_tree[facing=north,part={STEM}]'          # the trunk of a small tree that keeps its own leaves: the foot of the mod's straight one
 
 
 @contextlib.contextmanager
 def place(kind, foot, high, wide):
     """what is put into the building inside this holds the place of a tree"""
-    before = set(kit.G)
+    before, planted = dict(kit.G), {p for *_, own in WAITING for p in own}
     yield
-    own = {p: v for p, v in kit.G.items() if p not in before}
+    own = {p: v for p, v in kit.G.items() if p not in before or v != before[p] and p in planted}      # one tree's trunk may take another's leaf
     if not own:                                                     # there was no room, or it stands far outside
         return
     logs = [p for p, v in own.items() if '_log' in v or '_fence' in v]
@@ -88,6 +90,9 @@ def swap(name, mechs=()):
         new.append((kind, stood['foot'] if stood else foot, high, h if stood else None))
         log[kind if stood else f'no place for a {kind}'] += 1
     WAITING.clear()
+    for p in [p for p, v in G.items() if '_cypress_log' in v]:       # those that stay as they are still stand on a trunk of the mod's, not on a cube of wood
+        G[p] = TRUNK
+        log['small ones that got a trunk'] += 1
     print(name, 'trees:', dict(log))
     for t in new:
         print('   %-8s %-18s as high as SR2: %s, here: %s' % t)
