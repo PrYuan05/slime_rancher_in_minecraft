@@ -928,6 +928,10 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D17 = BLOCKS.registerBlock("labyrinth_brass_ring_d17",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(17, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
 
+    /** The round bronze plate with a sleeping slime's face, frame and all, one block per cell; no item of its own. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSlimeFaceBlock> LABYRINTH_SLIME_FACE = BLOCKS.registerBlock("labyrinth_slime_face",
+            p -> new com.pryuan.mcslime.block.LabyrinthSlimeFaceBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()));
+
     /** The brass ring block for a diameter of 2–9, 11, 13, 15 or 17 blocks (6 and up are crest frames). */
     public static com.pryuan.mcslime.block.LabyrinthBrassRingBlock labyrinthBrassRing(int diameter) {
         return switch (diameter) {
