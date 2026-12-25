@@ -338,8 +338,11 @@ def window():
                     p, q = point((a + b) / 2, c), point((a + b) / 2, d)
                     e, f = point(a, (c + d) / 2), point(b, (c + d) / 2)
                     o = outward((p + q) / 2)
-                    trim.pane((p + q) / 2 + o * .012 * ((i + j) % 2 * 2 + (v in (1, 2))), f - e, q - p, o, np.linalg.norm(point(b, c) - point(a, c)) + .0175, np.linalg.norm(q - p) + .0175, 1 / 32,
-                              'glass_' + tint[int(field[min(field.shape[0] - 1, int((a + b) / 2 * k)), min(field.shape[1] - 1, int((c + d) / 2 * k))])])
+                    far = (i + j) % 2 * 2 + (v in (1, 2))                                    # neighbours one before the other, and of other sizes: their edges do not lie in one plane
+                    # all six faces: between two panes one before the other one would see through at a slant
+                    trim.box((p + q) / 2 + o * .012 * far, f - e, q - p, o,
+                             ((np.linalg.norm(point(b, c) - point(a, c)) + .0175 + .0026 * far) / 2, (np.linalg.norm(q - p) + .0175 + .0026 * far) / 2, 1 / 64),
+                             'glass_' + tint[int(field[min(field.shape[0] - 1, int((a + b) / 2 * k)), min(field.shape[1] - 1, int((c + d) / 2 * k))])], (1, 1, 1, 1, 1, 1))
     log['fields'] = str({f: (tint[f], int(size[f])) for f in tint})
     log['panes of the window'] = len([w for w in trim.WAITING if w[3].startswith('glass_')])
     for q in lines:

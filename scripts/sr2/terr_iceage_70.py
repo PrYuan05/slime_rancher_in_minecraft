@@ -27,7 +27,7 @@ from terr_wall_70 import UP
 
 NAME = 'terr_iceage'
 load = lambda kind: json.load(open(f'{kit.HERE}/{NAME}_{kind}.json', encoding='utf-8'))
-DEEP, BLUE = 'mcslime:glacier_deep_ice', 'mcslime:chiseled_monolith_ice'                      # BLUE until the glacier's own ice is painted
+DEEP, BLUE = 'mcslime:glacier_deep_ice', 'mcslime:labyrinth_glacier_ice'
 HARD = {*kit.FULL, SNOW, DEEP, BLUE}
 KIND = (BLUE, SNOW, BLUE, BLUE, DEEP, DEEP)                                                  # shards and reef tables, heaps, blocks of ice, arches, the outer walls, the rest
 FOOT = 156

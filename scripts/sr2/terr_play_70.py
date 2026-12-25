@@ -38,7 +38,7 @@ ARCH1, N1 = np.array([440.2, 0, -88.8]), np.array([-1, 0, 1]) / 2 ** .5         
 ARCH2, N2 = np.array([448.0, 0, -74.0]), np.array([-1., 0, 0])
 BASTION, RB = np.array([420.2, 0, -100.1]), 15.65                                             # the planted bastion before the north-west wall
 TOWER, RT = np.array([393.4, 0, -62.6]), 6.9
-ICE, SNOW = 'mcslime:sr2_glacier_ice', 'mcslime:sr2_snow'
+ICE, SNOW = 'mcslime:labyrinth_glacier_ice', 'mcslime:sr2_snow'
 HARD = {*kit.FULL, ICE, SNOW}
 unit = trim.unit
 
