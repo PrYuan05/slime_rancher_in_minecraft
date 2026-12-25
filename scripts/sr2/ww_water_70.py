@@ -22,6 +22,7 @@ import ww_strand_70 as st
 import ww_lower_c_70 as low
 import ww_steel_70 as sn
 import ww_lining as lin
+import ww_stream
 from ww_lining import Round
 from ww_lower_c_70 import CUT, TAKEN, arc, steel_box, legs, upright
 from ww_steel_70 import cup, round_bar, step_of, BLUE, PINK
@@ -45,6 +46,8 @@ LAMPS = [(MID, NZ), (MID, SZ), (WX, AXIS)]
 UNDER = 66.5
 SPRING, GATE = 62, (EX, EX + 1)
 COLUMNS = [(-194, 223.5), (-194, 232.5)]
+SANDFALLS = [('流沙 1（南凹室西邊）', (-202.6, 234.1), 'east', True), ('流沙 2（南凹室東邊）', (-198.3, 235.6), 'west', True), ('流沙 3（西池後面的石台）', (-210.3, 228.8), 'east', True),
+             ('流沙 4（北凹室西邊）', (-202.6, 223.7), 'south', True), ('流沙 5（北凹室東邊）', (-197.7, 221.2), 'south', True)]      # where SR2's land, a block of ours; which way they bow; all thin
 GRATES = [np.radians(-105), np.radians(105)]                  # where in the west hollow
 GRATE_Y = 63.25
 QUARTERS = low.QUARTERS
@@ -491,7 +494,7 @@ def recolour():
 
 # --- water, furniture, plants ---
 
-FALLS = {}
+FALLS, SANDS = {}, []
 
 
 def water():
@@ -535,14 +538,21 @@ def light():
 
 
 def falls():
-    """the water out of the two grates: only in the list, not in the building"""
+    """the water out of the two grates, and the sand out of the ceiling"""
     for a, name in zip(GRATES, ('北', '南')):
         x, z = WX + np.cos(a) * (WEST_R - 1.3), AXIS + np.sin(a) * (WEST_R - 1.3)
         cells = [(int(np.floor(x)), y, int(np.floor(z))) for y in range(62, 58, -1)]
         cells = [p for p in cells if p in ww.INSIDE and p not in G and p not in CUT]
         FALLS[f'西池落水（{name}）'] = cells
         log['no fall'] += not cells
-        MECH.update({p: 'minecraft:water[level=8]' for p in cells})
+        way = 'south' if name == '北' else 'north'
+        for i, p in enumerate(cells):
+            G[p] = f"mcslime:labyrinth_water_stream[facing={way},part={'lip' if not i else 'fall' if i < len(cells) - 1 else 'foot'},thin=false]"
+    free = {p for p in ww.INSIDE if p not in G and p not in CUT and p not in ww.KEEP}
+    sand, runs = ww_stream.lay('sand', SANDFALLS, free)
+    G.update(sand)
+    SANDS.extend(runs)
+    log['cells of falling sand'] += len(sand)
 
 
 def furnish():
@@ -551,9 +561,9 @@ def furnish():
     ww.KEEP.clear()
     ww.KEEP.update((x, y, z) for x in range(-201, GATE[1]) for y in range(59, 64) for z in range(226, 230))      # the way in stays clear
     lamps()
-    falls()
     drifts()
     plants()
+    falls()
     light()
 
 
@@ -583,11 +593,11 @@ def write_mechs(path, lo, size):
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。整間比 SR2 往西 6 格、往南 0.5 格：主中庭的外牆在那裡有 6 格厚。',
            'build_steps': ['python -I scripts/sr2/ww_water_70.py（要先有 ww_courtyard.nbt）'],
            'joins': '東面圓拱（x -193，z 225..230，y 59..64）接 ww_courtyard 的不穩定牆 2（x -188）。上面是走廊，走廊的底在 y 79。',
-           'note': '結構座標 = mod − origin。落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。SR2 這間沒有錄影，照模型做。',
+           'note': '結構座標 = mod − origin。SR2 這間沒有錄影，照模型做。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
-           'mechs': crates, 'falls': runs, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
+           'mechs': crates, 'falls': runs, 'sand_falls': SANDS, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]。已經在 nbt 裡：labyrinth_water_stream、labyrinth_sand_stream，只是外觀，不是真的水和沙。from_sr2 是離 SR2 落點幾格。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['桌形珊瑚、紅指狀珊瑚、漁網、藤：畫在圓拱零件裡，沒有碰撞', '立燈：現有的壁龕燈，站在水池旁邊；SR2 是嵌在牆裡', '藍箱 3 個（浮在西池上）：畫在圓拱零件裡，踩得上去，但打不開；真的藍箱要另外做一種方塊', '貝殼和海星：畫在圓拱零件裡，沒有碰撞'],
-           'not_built': ['流沙 5 道']}
+           'not_built': []}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

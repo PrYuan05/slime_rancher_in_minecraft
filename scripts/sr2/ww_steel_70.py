@@ -19,6 +19,7 @@ import ww_corridor_70 as ww
 import ww_strand_70 as st
 import ww_lower_c_70 as low
 import ww_lining as lin
+import ww_stream
 from ww_lining import Round, Dome
 from ww_lower_c_70 import CUT, PANES, TAKEN, arc, steel_box, pane, trough, legs, upright
 from ww_corridor_70 import G, MECH, POOLS, L, WATER, FLAT, SIX, add, put, ivy, reef, log
@@ -644,6 +645,20 @@ def plants():
                     break
 
 
+SANDFALLS = [('流沙 1', (-29, 202), 'west', False), ('流沙 2', (-25.2, 206.2), 'east', False), ('流沙 3', (-21.4, 201.6), 'south', False), ('流沙 4', (-22.6, 205.7), 'north', True),
+             ('流沙 5', (-34.1, 207.3), 'north', False)]      # in the corridor, where SR2's land, .75 farther north as the whole building; which way they bow; which one is thin
+SANDS = []
+
+
+def sandfalls():
+    sand, runs = ww_stream.lay('sand', SANDFALLS, {p for p in ww.INSIDE if p not in G and p not in CUT})
+    G.update(sand)
+    SANDS.extend(runs)
+    log['cells of falling sand'] += len(sand)
+    for name, (x, z), way, thin in SANDFALLS:
+        ww.sand(x, z, 1.4, 69)
+
+
 def light():
     for x, y, z in sorted(ww.INSIDE):
         if (x + y // 3 % 2 * 2) % 4 == 0 and (z + y // 3 % 2 * 2) % 4 == 1 and y in (71, 74, 77, 80, 83) and (x, y, z) not in G and (x, y, z) not in CUT:
@@ -660,6 +675,7 @@ def furnish():
     steps()
     drifts()
     plants()
+    sandfalls()
     light()
 
 
@@ -688,9 +704,9 @@ def write_mechs(path, lo, size):
            'joins': '西端（x -42）接 ww_lower_c 的不穩定牆 3，牆洞 x -44、y 69..74、z 201..206。頂在 y 90 以下。',
            'note': '結構座標 = mod − origin。這棟沒有機關；水族箱裡的水是封住的，碰不到。SR2 這間沒有錄影，照模型做。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
-           'mechs': [], 'falls': [], 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
+           'mechs': [], 'falls': [], 'sand_falls': SANDS, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]。已經在 nbt 裡（labyrinth_sand_stream），只是外觀，不是真的沙。from_sr2 是離 SR2 落點幾格。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['水族箱裡的大珊瑚：粉紅珊瑚方塊', '發光指狀珊瑚：粉紅珊瑚方塊加隱形光源', '枯木：寶果樹皮'],
-           'not_built': ['流沙 5 道']}
+           'not_built': []}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

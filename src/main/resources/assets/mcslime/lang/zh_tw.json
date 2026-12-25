@@ -2167,5 +2167,7 @@
   "block.mcslime.polaricherry_stairs": "極地櫻桃階梯",
   "block.mcslime.polaricherry_slab": "極地櫻桃半磚",
   "block.mcslime.polaricherry_fence": "極地櫻桃柵欄",
-  "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門"
+  "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門",
+  "block.mcslime.labyrinth_sand_stream": "迷宮流沙",
+  "block.mcslime.labyrinth_water_stream": "迷宮落水"
 }

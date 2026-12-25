@@ -1205,6 +1205,69 @@
  ],
  "mechs": [],
  "falls": [],
+ "sand_falls": [
+  {
+   "name": "流沙 1",
+   "columns_mod": [
+    [
+     -30,
+     201,
+     69,
+     74
+    ]
+   ],
+   "from_sr2": 0.7
+  },
+  {
+   "name": "流沙 2",
+   "columns_mod": [
+    [
+     -26,
+     206,
+     70,
+     74
+    ]
+   ],
+   "from_sr2": 0.4
+  },
+  {
+   "name": "流沙 3",
+   "columns_mod": [
+    [
+     -22,
+     201,
+     69,
+     74
+    ]
+   ],
+   "from_sr2": 0.1
+  },
+  {
+   "name": "流沙 4",
+   "columns_mod": [
+    [
+     -23,
+     205,
+     70,
+     75
+    ]
+   ],
+   "from_sr2": 0.2
+  },
+  {
+   "name": "流沙 5",
+   "columns_mod": [
+    [
+     -34,
+     207,
+     69,
+     72
+    ]
+   ],
+   "from_sr2": 0.6
+  }
+ ],
+ "falls_note": "columns_mod 是 [x, z, 最低 y, 最高 y]。已經在 nbt 裡（labyrinth_sand_stream），只是外觀，不是真的沙。from_sr2 是離 SR2 落點幾格。",
  "pools": [
   {
    "name": "噴泉池 y67",
@@ -11626,7 +11689,5 @@
   "發光指狀珊瑚：粉紅珊瑚方塊加隱形光源",
   "枯木：寶果樹皮"
  ],
- "not_built": [
-  "流沙 5 道"
- ]
+ "not_built": []
 }

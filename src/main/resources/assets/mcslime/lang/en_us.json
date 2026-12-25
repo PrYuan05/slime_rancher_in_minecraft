@@ -2167,5 +2167,7 @@
   "block.mcslime.polaricherry_stairs": "Polaricherry Stairs",
   "block.mcslime.polaricherry_slab": "Polaricherry Slab",
   "block.mcslime.polaricherry_fence": "Polaricherry Fence",
-  "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate"
+  "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate",
+  "block.mcslime.labyrinth_sand_stream": "Labyrinth Sand Stream",
+  "block.mcslime.labyrinth_water_stream": "Labyrinth Water Stream"
 }
