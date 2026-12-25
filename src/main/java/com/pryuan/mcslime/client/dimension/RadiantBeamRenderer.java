@@ -14,6 +14,8 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -25,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -37,6 +40,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,6 +84,11 @@ public final class RadiantBeamRenderer {
     private static final long LOOKS_AFTER = 250L;
     /** No farther than this does the view bob from the eye of a walking player. */
     private static final double BOBS = 0.12D;
+    /** The walls of flames and the tick each was last seen burning; one that is put out dies down for a while, a little less than so many ticks. */
+    private static final Map<FlameWall, Long> FLAMES = new HashMap<>();
+    private static final int FLAMES_DIE = 70;
+    /** So far from its own chunk may a block entity still draw. */
+    private static final double DEVICE_REACH = 16.0D;
     private static final Vec3 ABOUT = new Vec3(WIDEST, WIDEST, WIDEST);
     /** The sheets of the labyrinth's cloud sea, which are no blocks: from the lower plain one to the tops of the Sky's puffs. */
     private static final AABB CLOUDS = new AABB(-3.0E7D, 28.0D, -3.0E7D,
@@ -310,7 +319,10 @@ public final class RadiantBeamRenderer {
         }
         List<AABB> veils = new ArrayList<>();
         if (LabyrinthDimension.isLabyrinth(level)) add(veils, eye, start, way, CLOUDS);
-        for (FlameWall wall : RainbowFlames.burning()) {
+        long tick = level.getGameTime();
+        for (FlameWall wall : RainbowFlames.burning()) FLAMES.put(wall, tick);
+        FLAMES.values().removeIf(seen -> Math.abs(tick - seen) > FLAMES_DIE);
+        for (FlameWall wall : FLAMES.keySet()) {
             add(veils, eye, start, way, IntStream.rangeClosed(-4, 4).mapToObj(i -> new AABB(wall.at(wall.width() * i / 8, 0, 0), wall.at(wall.width() * i / 8, 0, wall.height())))
                     .reduce(AABB::minmax).orElseThrow().inflate(0.5D));
         }
@@ -320,7 +332,27 @@ public final class RadiantBeamRenderer {
             if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> seeThrough(state) != NONE)) return null;
             return (i, j, k) -> seeThrough(section.getBlockState(i, j, k));
         });
+        addDevices(veils, level, eye, start, way);
         return veils;
+    }
+
+    /**
+     * Adds what block entities draw themselves, like a gate's glass or a geyser's water: it is drawn before the see-through blocks and may write
+     * depth. Which of it is see-through cannot be asked, so all of it counts; behind something solid the beam does not show either way.
+     */
+    private static void addDevices(List<AABB> veils, ClientLevel level, Vec3 eye, Vec3 start, Vec3 way) {
+        BlockEntityRenderDispatcher renderers = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+        AABB all = new AABB(eye, start).minmax(new AABB(start, start.add(way))).inflate(DEVICE_REACH);
+        for (int x = Mth.floor(all.minX) >> 4; x <= Mth.floor(all.maxX) >> 4; x++) for (int z = Mth.floor(all.minZ) >> 4; z <= Mth.floor(all.maxZ) >> 4; z++) {
+            AABB column = new AABB(x << 4, level.getMinY(), z << 4, x + 1 << 4, level.getMaxY() + 1, z + 1 << 4).inflate(DEVICE_REACH);
+            LevelChunk chunk = behind(eye, LOOKS_FROM + BOBS, start, way, ABOUT, column) == null ? null : level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+            if (chunk == null) continue;
+            for (BlockEntity device : chunk.getBlockEntities().values()) {
+                BlockEntityRenderer<BlockEntity, ?> renderer = renderers.getRenderer(device);
+                AABB box = renderer == null ? AABB.INFINITE : renderer.getRenderBoundingBox(device);
+                if (!box.isInfinite()) add(veils, eye, start, way, box);
+            }
+        }
     }
 
     private static void add(List<AABB> veils, Vec3 eye, Vec3 start, Vec3 way, AABB box) {
