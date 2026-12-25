@@ -178,7 +178,7 @@ def band(L_, c, r, a0, a1, y, inward, high=6, deep=3, k=None):
         for h, d0, d1, up in ((high, -1, deep, 0), (2, deep - 1, deep + 1, high / 2 - 1.5)):
             front = r * 16 + (-d1 if inward else d1)
             w = int(np.ceil(2 * front * np.tan(turn / k / 2) - .02))
-            tex = (lambda u, v: big(u, v, STEEL, i * 23, 40)) if not up else (lambda u, v: {'uv': [4, 4, 5, 5], 'texture': '#steel_light'})
+            tex = (lambda u, v: big(u, v, STEEL, i * 23, 40)) if not up else (lambda u, v: {'uv': [4, 4, 5, 5], 'texture': T + 'steel_flat_light'})
             free(L_, at + n * (d0 + d1) / 2 + UP * up, Q, (w, h, d1 - d0), {'south': tex(w, h), 'up': tex(w, d1 - d0), 'down': tex(w, d1 - d0)}, at + n * 3, own=True)
 
 

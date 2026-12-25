@@ -53,7 +53,8 @@ def main():
         if new == 'waterworks_steel':
             continue
         for part, models in (('slab', ('', '_top')), ('stairs', ('', '_inner', '_outer')), ('wall', ('_inventory', '_post', '_side', '_side_tall'))):
-            put(f'blockstates/{new}_{part}', json.loads(get(f'blockstates/{old}_{part}').replace(old, new)))
+            plain = 'labyrinth_pale_brick'                       # two of the old stones have shapes cut out of four sheets, 64 models each; these have not
+            put(f'blockstates/{new}_{part}', json.loads(get(f'blockstates/{plain}_{part}').replace(plain, new)))
             put(f'items/{new}_{part}', json.loads(get(f'items/{old}_{part}').replace(old, new)))
             for m in models:
                 put(f'models/block/{new}_{part}{m}', json.loads(get(f'models/block/{old}_{part}{m}').replace(old, new)))

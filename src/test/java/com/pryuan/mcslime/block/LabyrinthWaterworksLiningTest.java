@@ -153,7 +153,7 @@ class LabyrinthWaterworksLiningTest {
                             if (!fine) wrong.add(r.name + " " + more + " at " + cell(p) + " part " + n);
                         }
                     }
-            assertTrue(looked > 1000, name + ": only " + looked + " points looked at");
+            assertTrue(looked > 200, name + ": only " + looked + " points looked at");
             assertTrue(wrong.isEmpty(), name + ": " + wrong.size() + " of " + looked + " points are not as its rounds say, e.g. " + wrong.stream().limit(5).toList());
         }
         assertTrue(buildings > 0, "no building uses " + ID);

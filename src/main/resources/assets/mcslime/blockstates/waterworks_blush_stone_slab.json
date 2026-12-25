@@ -1,85 +1,13 @@
 {
   "variants": {
     "type=bottom": {
-      "type": "mcslime:position_tiled",
-      "size": 8,
-      "template": "mcslime:block/ctm/slab8",
-      "maps": [
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm",
-          "top": "mcslime:block/waterworks_blush_stone_ctm",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v1",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v1",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v1"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v2",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v2",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v2"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v3",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v3",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v3"
-        }
-      ]
+      "model": "mcslime:block/waterworks_blush_stone_slab"
     },
     "type=top": {
-      "type": "mcslime:position_tiled",
-      "size": 8,
-      "template": "mcslime:block/ctm/slab8top",
-      "maps": [
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm",
-          "top": "mcslime:block/waterworks_blush_stone_ctm",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v1",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v1",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v1"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v2",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v2",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v2"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v3",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v3",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v3"
-        }
-      ]
+      "model": "mcslime:block/waterworks_blush_stone_slab_top"
     },
     "type=double": {
-      "type": "mcslime:position_tiled",
-      "size": 8,
-      "template": "mcslime:block/ctm/cube8",
-      "maps": [
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm",
-          "top": "mcslime:block/waterworks_blush_stone_ctm",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v1",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v1",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v1"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v2",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v2",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v2"
-        },
-        {
-          "side": "mcslime:block/waterworks_blush_stone_ctm_v3",
-          "top": "mcslime:block/waterworks_blush_stone_ctm_v3",
-          "bottom": "mcslime:block/waterworks_blush_stone_ctm_v3"
-        }
-      ]
+      "model": "mcslime:block/waterworks_blush_stone"
     }
   }
 }
