@@ -20,6 +20,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -44,7 +45,7 @@ final class SinkingGameTests {
             RisingRoute.Sink sink = new RisingRoute.Sink(at.structure(), at.low(), at.drop(), at.geyser(), flag);
             // a floor button by the platform, where the real one is in the next building
             RisingRoute route = new RisingRoute(there.switches().stream().map(s -> new RisingRoute.Switch(foot.offset(-10, 0, 2), flag)).toList(),
-                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of());
+                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of(), List.of());
             Map<BlockPos, BlockState> up = RisingRouteGameTests.blocks(sink.structure(), sink.low()), down = new HashMap<>();
             up.forEach((p, s) -> { if (p.getY() - sink.drop() >= foot.getY()) down.put(p.below(sink.drop()), s); });
             return new Platform(level, foot, route, sink, up, down);
@@ -213,6 +214,60 @@ final class SinkingGameTests {
             if (wrong[0] == null) wrong[0] = p.wrong(true);
             finish(helper, p, wrong[0], done);
         });
+    }
+
+    /** A platform comes out of its wall: its front first, pushing on who is in its way, and as the structure has it in the end; in an old world at once. */
+    static void outOfTheWall(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 210, 2), low = helper.absolutePos(rel);
+        String flag = "switch:test_slide_" + level.getGameTime();
+        RisingRoute.Slide slide = new RisingRoute.Slide(RisingRoute.DREAM_LIGHTHOUSE_GATE.sinks().getFirst().structure(), low, Direction.WEST, 7, flag);      // 7 x 7 x 7
+        RisingRoute route = new RisingRoute(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(slide));
+        Map<BlockPos, BlockState> want = RisingRouteGameTests.blocks(slide.structure(), low);
+        BlockPos wall = low.offset(7, 0, 0), past = low.offset(12, 6, 6), far = low.offset(-9, -1, 0);
+        Cow[] cow = {null};
+        String[] wrong = {null};
+        PrismaPlortGameTests.whenLive(helper, rel, () -> {
+            for (BlockPos p : BlockPos.betweenClosed(far, past)) level.setBlock(p, (p.getX() >= wall.getX() || p.getY() < low.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), QUIET);
+            RisingRoutes.TEST.add(new RisingRoutes.Trial(level, route));
+            cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+            cow[0].goalSelector.removeAllGoals(g -> true);
+            cow[0].setPos(low.getX() + 5.5, low.getY(), low.getZ() + 3.5);
+            level.addFreshEntity(cow[0]);
+        }, (t, done) -> {
+            if (t == 25) {
+                if (level.getBlockStates(AABB.encapsulatingFullBlocks(low, wall.offset(-1, 6, 6))).anyMatch(s -> !s.isAir())) wrong[0] = "nothing should stand there yet";
+                LinkNodeManager.unlock(level, flag);
+            }
+            if (t == 25 + 4 * 3 + 2 && wrong[0] == null) {
+                for (var e : want.entrySet()) {
+                    BlockPos p = e.getKey().east(4);                             // three blocks are out: the structure's first three from the front
+                    if (p.getX() < wall.getX() && level.getBlockState(p) != e.getValue()) wrong[0] = "on its way at " + p.subtract(low).toShortString() + " is " + level.getBlockState(p) + ", not " + e.getValue();
+                }
+                if (wrong[0] == null && !level.getBlockState(low.offset(0, 6, 3)).isAir()) wrong[0] = "its end should not be there yet";
+            }
+            if (t == 80) {
+                if (wrong[0] == null) wrong[0] = stands(level, low, want);
+                if (wrong[0] == null && (inBlocks(level, cow[0]) || cow[0].getHealth() < cow[0].getMaxHealth())) wrong[0] = "who was in its way should be free and unhurt: " + cow[0].position().subtract(Vec3.atLowerCornerOf(low));
+                if (wrong[0] == null && level.getBlockStates(AABB.encapsulatingFullBlocks(wall, past)).anyMatch(s -> !s.is(Blocks.STONE))) wrong[0] = "the wall should be whole";
+                for (BlockPos p : BlockPos.betweenClosed(low, wall.offset(-1, 6, 6))) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+                RisingRoutes.forget(route);                                      // as in a world that was saved before it came out
+            }
+            if (t < 105) return;
+            if (wrong[0] == null) wrong[0] = stands(level, low, want);
+            RisingRoutes.TEST.removeIf(r -> r.route() == route);
+            RisingRoutes.forget(route);
+            for (BlockPos p : BlockPos.betweenClosed(far, past)) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+            cow[0].discard();
+            if (wrong[0] != null) helper.fail(wrong[0]);
+            else done.run();
+        });
+    }
+
+    private static String stands(ServerLevel level, BlockPos low, Map<BlockPos, BlockState> want) {
+        for (BlockPos p : BlockPos.betweenClosed(low, low.offset(6, 6, 6))) if (level.getBlockState(p) != want.getOrDefault(p, Blocks.AIR.defaultBlockState()))
+            return "in the end at " + p.subtract(low).toShortString() + " is " + level.getBlockState(p) + ", not " + want.get(p);
+        return null;
     }
 
     private static void finish(GameTestHelper helper, Platform p, String wrong, Runnable done, Cow... cows) {

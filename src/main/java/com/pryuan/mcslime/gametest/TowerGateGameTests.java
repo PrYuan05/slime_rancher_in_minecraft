@@ -34,7 +34,7 @@ final class TowerGateGameTests {
         // each reaches ten cells to the right of its front: the first two to the north, from z + 5, the third to the south
         RisingRoute.Gate low = new RisingRoute.Gate(o.offset(6, 0, 5), Direction.EAST, false, a), tall = new RisingRoute.Gate(o.offset(-4, 0, 5), Direction.EAST, true, a),
                 other = new RisingRoute.Gate(o.offset(-8, 0, -5), Direction.WEST, false, b);
-        RisingRoute route = new RisingRoute(List.of(new RisingRoute.Switch(button, a)), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(low, tall, other));
+        RisingRoute route = new RisingRoute(List.of(new RisingRoute.Switch(button, a)), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(low, tall, other), List.of());
         String[] wrong = {null};
         PrismaPlortGameTests.whenLive(helper, rel, () -> {
             clear(level, o);

@@ -35,12 +35,15 @@ final class TowerGatesStage {
     private static final BlockPos DISH = new BlockPos(-18, 86, 284), LOWER = new BlockPos(-44, 81, 284), UPPER = new BlockPos(-44, 105, 284);
     private static final Vec3 FROM_THE_DISH = new Vec3(-24, 87.6, 281.5), IN_THE_UPPER = new Vec3(-47.5, 107.2, 280.5), IN_THE_LOWER = new Vec3(-41.2, 83.2, 286.5);
     private static final Vec3 EAST_LOW = new Vec3(-38, 84, 284), EAST_HIGH = new Vec3(-38, 109, 284.5), WEST_LOW = new Vec3(-51, 84, 282);
+    private static final Vec3 BEFORE_THE_DOOR = new Vec3(-17, 116.5, 276), DOOR = new Vec3(4, 112.5, 284);
 
     private static final ShotList SHOTS = new ShotList("tower_gates_",
             new Shot("01_from_the_dish", 300, 1, 0, CameraType.FIRST_PERSON, false, s -> { build(s); see(s, FROM_THE_DISH, EAST_LOW); }, (s, i) -> {}),
             Shot.late("02_in_the_upper_floor", 100, s -> see(s, IN_THE_UPPER, EAST_HIGH)),
             Shot.late("03_in_the_lower_floor", 100, s -> see(s, IN_THE_LOWER, WEST_LOW)),
-            film("film_1_dish", FROM_THE_DISH, EAST_LOW, DISH), film("film_2_upper", IN_THE_UPPER, EAST_HIGH, UPPER), film("film_3_lower", IN_THE_LOWER, WEST_LOW, LOWER));
+            film("film_1_dish", FROM_THE_DISH, EAST_LOW, DISH), film("film_2_upper", IN_THE_UPPER, EAST_HIGH, UPPER), film("film_3_lower", IN_THE_LOWER, WEST_LOW, LOWER),
+            Shot.late("04_platform_before", 60, s -> { build(s); see(s, BEFORE_THE_DOOR, DOOR); }), film("film_4_platform", BEFORE_THE_DOOR, DOOR, DISH), film("film_5_door", BEFORE_THE_DOOR, DOOR, UPPER),
+            Shot.late("05_platform_and_door_after", 60, s -> see(s, BEFORE_THE_DOOR, DOOR)));
 
     private static Shot film(String name, Vec3 eye, Vec3 at, BlockPos button) {
         return new Shot(name, 60, 28, 2, CameraType.FIRST_PERSON, false, s -> see(s, eye, at), (s, i) -> {
@@ -68,6 +71,8 @@ final class TowerGatesStage {
         RisingRoute way = RisingRoute.WATERWORKS_TOWER.moved(BY);
         RisingRoutes.TEST.clear();
         RisingRoutes.TEST.add(new RisingRoutes.Trial(level, new RisingRoute(way.switches().stream().map(s -> new RisingRoute.Switch(s.at(), s.flag() + now)).toList(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), List.of(), way.gates().stream().map(g -> new RisingRoute.Gate(g.at(), g.facing(), g.tall(), g.flag() + now)).toList())));
+                way.doors().stream().map(d -> new RisingRoute.Door(d.at(), d.flag() + now)).toList(), List.of(), List.of(), List.of(),
+                way.gates().stream().map(g -> new RisingRoute.Gate(g.at(), g.facing(), g.tall(), g.flag() + now)).toList(),
+                way.slides().stream().map(s -> new RisingRoute.Slide(s.structure(), s.low(), s.towards(), s.steps(), s.flag() + now)).toList())));
     }
 }

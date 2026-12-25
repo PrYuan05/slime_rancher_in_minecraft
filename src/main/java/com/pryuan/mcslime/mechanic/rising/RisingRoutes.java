@@ -10,6 +10,7 @@ import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Gate;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Rise;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Switch;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Target;
 import com.pryuan.mcslime.progression.LinkNodeManager;
@@ -91,7 +92,8 @@ public final class RisingRoutes {
     private static void unlocked(ServerLevel level, String flag) {
         for (RisingRoute route : in(level)) {
             for (Rise r : route.rises()) if (r.flag().equals(flag)) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
-            for (Sink s : route.sinks()) if (s.flag().equals(flag)) Sinking.start(level, s);
+            for (Sink s : route.sinks()) if (s.flag().equals(flag)) Sinking.of(level, s).start(level);
+            for (Slide s : route.slides()) if (s.flag().equals(flag)) Sinking.of(level, s).start(level);
             for (Gate g : route.gates()) if (g.flag().equals(flag) && level.isLoaded(g.at())) LabyrinthTowerGateBlock.open(level, g.at());
         }
     }
@@ -101,6 +103,7 @@ public final class RisingRoutes {
     public static void forget(RisingRoute route) {
         route.rises().forEach(PROGRESS::remove);
         route.sinks().forEach(Sinking::forget);
+        route.slides().forEach(Sinking::forget);
     }
 
     private static List<RisingRoute> in(ServerLevel level) {
@@ -185,7 +188,8 @@ public final class RisingRoutes {
         for (RisingRoute route : routes) {
             for (ServerPlayer p : level.players()) soften(route, p);
             for (Rise r : route.rises()) if (LinkNodeManager.isUnlocked(level, r.flag())) rise(level, r, look);
-            for (Sink s : route.sinks()) Sinking.tick(level, s, LinkNodeManager.isUnlocked(level, s.flag()), look);
+            for (Sink s : route.sinks()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
+            for (Slide s : route.slides()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
             if (!look) continue;
             for (Ball b : route.balls()) if (LinkNodeManager.isUnlocked(level, b.flag())) show(level, b);
             for (Door d : route.doors()) if (level.isLoaded(d.at()) && LinkNodeManager.isUnlocked(level, d.flag())) LabyrinthRoundDoorBlock.open(level, d.at());

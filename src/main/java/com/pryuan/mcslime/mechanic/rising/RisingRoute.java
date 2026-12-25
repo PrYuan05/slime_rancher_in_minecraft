@@ -21,15 +21,16 @@ import java.util.List;
  * @param soft     where a fall does not hurt: SR2 has no fall damage, and some of its ways are a jump down
  * @param sinks    platforms that stand too high until their flag is unlocked
  * @param gates    water gates of the Waterworks' tower that stand shut until their flag is unlocked
+ * @param slides   platforms that come out of a wall when their flag is unlocked
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides) {
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft) {
-        this(switches, targets, balls, doors, rises, soft, List.of(), List.of());
+        this(switches, targets, balls, doors, rises, soft, List.of(), List.of(), List.of());
     }
 
     /** A way of one platform that sinks. A light orb needs no switch here: its own GateId is the platform's flag. */
     private static RisingRoute sinking(List<Switch> switches, Sink sink) {
-        return new RisingRoute(switches, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of());
+        return new RisingRoute(switches, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of(), List.of());
     }
 
     /** A switch unlocks its flag when it is pressed; {@code at} is the middle of a floor button, or a portal switch's place. */
@@ -54,6 +55,12 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
      *               The route puts it there, the map does not. Null if there is none
      */
     public record Sink(Identifier structure, BlockPos low, int drop, @Nullable BlockPos geyser, String flag) {}
+
+    /**
+     * A platform that comes {@code steps} blocks out of a wall with {@code flag}, and stays out. The structure is the platform as it stands then,
+     * its low corner at {@code low}, without what is in the wall: its side away from {@code towards} is at the wall's face.
+     */
+    public record Slide(Identifier structure, BlockPos low, Direction towards, int steps, String flag) {}
 
     /**
      * The lower leaf of a water gate in the Waterworks' tower ({@link com.pryuan.mcslime.block.LabyrinthTowerGateBlock}). The route puts it into
@@ -103,15 +110,17 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform"));
 
     /**
-     * The Waterworks' tower, as the user's recording of 2026-12-20 has it (300 to 334 s): the button on the hanging dish opens the lower east gate,
-     * the one on the lower floor the west gates, the one on the upper floor the upper east gate. ww_tower.nbt's own coordinates.
+     * The Waterworks' tower, as the user's recording of 2026-12-20 has it (300 to 334 s): the button on the hanging dish opens the lower east gate
+     * and lets the platform before the round door out, the one on the lower floor opens the west gates, the one on the upper floor the upper east
+     * gate and the round door to the sky. ww_tower.nbt's own coordinates; the platform's file, sr2_bld/ww_tower_platform, comes with that building.
      */
     public static final RisingRoute WATERWORKS_TOWER = new RisingRoute(
             List.of(new Switch(new BlockPos(-18, 86, 284), "switch:ww_tower_dish"), new Switch(new BlockPos(-44, 81, 284), "switch:ww_tower_lower"),
                     new Switch(new BlockPos(-44, 105, 284), "switch:ww_tower_upper")),
-            List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+            List.of(), List.of(), List.of(new Door(new BlockPos(6, 115, 283), "switch:ww_tower_upper")), List.of(), List.of(), List.of(),
             List.of(new Gate(new BlockPos(-38, 81, 288), Direction.EAST, false, "switch:ww_tower_dish"), new Gate(new BlockPos(-51, 81, 278), Direction.WEST, false, "switch:ww_tower_lower"),
-                    new Gate(new BlockPos(-51, 105, 278), Direction.WEST, true, "switch:ww_tower_lower"), new Gate(new BlockPos(-38, 105, 288), Direction.EAST, true, "switch:ww_tower_upper")));
+                    new Gate(new BlockPos(-51, 105, 278), Direction.WEST, true, "switch:ww_tower_lower"), new Gate(new BlockPos(-38, 105, 288), Direction.EAST, true, "switch:ww_tower_upper")),
+            List.of(new Slide(McSlimeMod.id("sr2_bld/ww_tower_platform"), new BlockPos(-6, 107, 277), Direction.WEST, 11, "switch:ww_tower_dish")));
 
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
@@ -122,6 +131,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 rises.stream().map(r -> new Rise(r.structure, r.low.offset(by), r.flag, r.towards)).toList(),
                 soft.stream().map(b -> b.move(by)).toList(),
                 sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag)).toList(),
-                gates.stream().map(g -> new Gate(g.at.offset(by), g.facing, g.tall, g.flag)).toList());
+                gates.stream().map(g -> new Gate(g.at.offset(by), g.facing, g.tall, g.flag)).toList(),
+                slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList());
     }
 }

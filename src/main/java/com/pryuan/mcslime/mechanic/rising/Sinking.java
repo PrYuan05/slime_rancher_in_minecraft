@@ -3,15 +3,19 @@ package com.pryuan.mcslime.mechanic.rising;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -33,18 +37,26 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Lets the platform of a {@link Sink} down, a block at a time, when its flag is unlocked and all of it is loaded. Otherwise, and after the
- * server was stopped on the way, each chunk gets the platform as it is when it is down, at the next look. Of what else is in those places
- * nothing is touched.
+ * Lets the platform of a {@link Sink} down, or that of a {@link Slide} out of its wall, a block at a time, when its flag is unlocked and all of
+ * it is loaded. Otherwise, and after the server was stopped on the way, each chunk gets the platform as it is in the end, at the next look.
+ * Of what else is in those places nothing is touched.
  */
 final class Sinking {
     /** Ticks for a block, and how long after it has come down a fall beside it does not hurt either. */
     static final int STEP = 4, CALM = 40;
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    private static final Map<Sink, Sinking> ALL = new HashMap<>();
+    private static final Map<Record, Sinking> ALL = new HashMap<>();
 
-    private final Sink sink;
-    /** The platform with its geyser as it stands at first, and every block that is ever at a place while it goes down. */
+    private final Identifier structure;
+    private final BlockPos low;
+    private final int steps;
+    private final @Nullable BlockPos geyser;
+    /** The way it goes, and the structure's own box: nothing of it is to be seen outside that. */
+    private final Direction towards;
+    private final BoundingBox seen;
+    /** Whether the structure is how it stands in the end, and not at first. */
+    private final boolean comes;
+    /** The structure's blocks, with the geyser, and every block that is ever at a place while it moves. */
     private final Map<BlockPos, BlockState> up = new HashMap<>();
     private final Map<BlockPos, Set<BlockState>> ever = new HashMap<>();
     private final BoundingBox box;
@@ -54,14 +66,20 @@ final class Sinking {
     private long next;
     private int calm;
 
-    private Sinking(ServerLevel level, Sink sink) {
-        this.sink = sink;
-        var template = level.getServer().getStructureTemplateManager().get(sink.structure());
-        if (template.isEmpty()) McSlimeMod.LOGGER.error("[RisingRoute] no structure {}", sink.structure());
+    private Sinking(ServerLevel level, Identifier structure, BlockPos low, Direction towards, int steps, @Nullable BlockPos geyser, boolean comes) {
+        this.structure = structure;
+        this.low = low;
+        this.towards = towards;
+        this.steps = steps;
+        this.geyser = geyser;
+        this.comes = comes;
+        var template = level.getServer().getStructureTemplateManager().get(structure);
+        if (template.isEmpty()) McSlimeMod.LOGGER.error("[RisingRoute] no structure {}", structure);
         else read(template.get().save(new CompoundTag()));
-        if (sink.geyser() != null) up.putAll(McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(sink.geyser()));
-        for (int k = 0; k <= sink.drop(); k++) at(k).forEach((p, s) -> ever.computeIfAbsent(p, q -> new HashSet<>()).add(s));
-        box = BoundingBox.encapsulatingPositions(ever.keySet()).orElse(new BoundingBox(sink.low()));
+        if (geyser != null) up.putAll(McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(geyser));
+        seen = BoundingBox.encapsulatingPositions(up.keySet()).orElse(new BoundingBox(low));
+        for (int k = 0; k <= steps; k++) at(k).forEach((p, s) -> ever.computeIfAbsent(p, q -> new HashSet<>()).add(s));
+        box = seen;
     }
 
     private void read(CompoundTag tag) {
@@ -71,26 +89,33 @@ final class Sinking {
             CompoundTag b = (CompoundTag) t;
             ListTag at = b.getListOrEmpty("pos");
             BlockState state = palette.get(b.getIntOr("state", 0));
-            if (!state.isAir()) up.put(sink.low().offset(at.getIntOr(0, 0), at.getIntOr(1, 0), at.getIntOr(2, 0)), state);
+            if (!state.isAir()) up.put(low.offset(at.getIntOr(0, 0), at.getIntOr(1, 0), at.getIntOr(2, 0)), state);
         }
     }
 
-    private static Sinking of(ServerLevel level, Sink sink) {
-        return ALL.computeIfAbsent(sink, s -> new Sinking(level, s));
+    static Sinking of(ServerLevel level, Sink s) {
+        return ALL.computeIfAbsent(s, k -> new Sinking(level, s.structure(), s.low(), Direction.DOWN, s.drop(), s.geyser(), false));
     }
 
-    static void forget(Sink sink) {
-        ALL.remove(sink);
+    static Sinking of(ServerLevel level, Slide s) {
+        return ALL.computeIfAbsent(s, k -> new Sinking(level, s.structure(), s.low(), s.towards(), s.steps(), null, true));
+    }
+
+    static void forget(Record platform) {
+        ALL.remove(platform);
     }
 
     static void clear() {
         ALL.clear();
     }
 
-    /** The blocks when it is {@code k} down. */
+    /** The blocks when it has gone {@code k} blocks. */
     private Map<BlockPos, BlockState> at(int k) {
         Map<BlockPos, BlockState> out = new HashMap<>();
-        up.forEach((p, s) -> { if (p.getY() - k >= sink.low().getY()) out.put(p.below(k), s); });
+        up.forEach((p, s) -> {
+            BlockPos to = p.relative(towards, comes ? k - steps : k);
+            if (seen.isInside(to)) out.put(to, s);
+        });
         return out;
     }
 
@@ -98,76 +123,80 @@ final class Sinking {
         return RisingRoutes.chunks(box).allMatch(c -> level.hasChunk(c.x(), c.z()));
     }
 
-    static void start(ServerLevel level, Sink sink) {
-        Sinking s = of(level, sink);
-        if (!s.loaded(level)) return;
-        s.down = 0;
-        s.next = level.getGameTime() + STEP;
-        Vec3 at = AABB.of(s.box).getCenter();
+    void start(ServerLevel level) {
+        if (!loaded(level)) return;
+        down = 0;
+        next = level.getGameTime() + STEP;
+        Vec3 at = AABB.of(box).getCenter();
         level.playSound(null, at.x, at.y, at.z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), SoundSource.BLOCKS, 1.5F, 0.8F);
-        McSlimeMod.LOGGER.info("[RisingRoute] {} sinks {} blocks at {}", sink.structure(), sink.drop(), sink.low().toShortString());
+        McSlimeMod.LOGGER.info("[RisingRoute] {} goes {} blocks {} at {}", structure, steps, towards, low.toShortString());
     }
 
-    static void tick(ServerLevel level, Sink sink, boolean unlocked, boolean look) {
-        Sinking s = of(level, sink);
+    void tick(ServerLevel level, boolean unlocked, boolean look) {
         if (!unlocked) {
-            if (look && sink.geyser() != null && s.loaded(level)) s.geyser(level, 0);
+            if (look && geyser != null && loaded(level)) geyser(level, 0);
             return;
         }
-        if (s.down >= 0) {
-            if (s.loaded(level)) {
-                s.ease(level);
-                if (level.getGameTime() >= s.next) s.step(level);
+        if (down >= 0) {
+            if (loaded(level)) {
+                ease(level);
+                if (level.getGameTime() >= next) step(level);
                 return;
             }
-            s.down = -1;
+            down = -1;
         }
-        if (s.calm > 0) {
-            s.calm--;
-            s.ease(level);
+        if (calm > 0) {
+            calm--;
+            ease(level);
         }
-        if (look) s.settle(level);
+        if (look) settle(level);
     }
 
     private void step(ServerLevel level) {
         Map<BlockPos, BlockState> before = at(down), now = at(++down);
-        List<Entity> riders = level.getEntities((Entity) null, AABB.of(box).expandTowards(0, 2, 0), e -> !e.isSpectator() && !e.isPassenger() && rides(e, before));
+        List<Entity> riders = towards != Direction.DOWN ? List.of() : level.getEntities((Entity) null, AABB.of(box).expandTowards(0, 2, 0), e -> !e.isSpectator() && !e.isPassenger() && rides(e, before));
         for (BlockPos p : before.keySet()) if (!now.containsKey(p)) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         now.forEach((p, s) -> level.setBlock(p, s, QUIET));
         geyser(level, down);
         riders.forEach(e -> carry(level, e));
         push(level, now);
-        double x = (box.minX() + box.maxX() + 1) / 2.0, z = (box.minZ() + box.maxZ() + 1) / 2.0;
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get().defaultBlockState()), x, sink.low().getY() + 0.2, z, 24, 1.2, 0.1, 1.2, 0.05);
+        if (!now.isEmpty()) dust(level, now);
         next = level.getGameTime() + STEP;
-        if (down < sink.drop()) return;
+        if (down < steps) return;
         down = -1;
         calm = CALM;
         RisingRoutes.chunks(box).forEach(done::add);
+    }
+
+    /** Crumbs of it where it goes into the ground, or comes out of the wall. */
+    private void dust(ServerLevel level, Map<BlockPos, BlockState> now) {
+        Vec3 at = AABB.of(box).getCenter().add(Vec3.atLowerCornerOf(towards.getUnitVec3i()).multiply(box.getXSpan() / 2.0, box.getYSpan() / 2.0, box.getZSpan() / 2.0).scale(comes ? -1 : 1));
+        double x = towards.getAxis() == Direction.Axis.X ? 0.1 : 1.2, y = towards.getAxis() == Direction.Axis.Y ? 0.1 : 1.2, z = towards.getAxis() == Direction.Axis.Z ? 0.1 : 1.2;
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, now.values().iterator().next()), at.x, at.y + (towards == Direction.DOWN ? 0.2 : 0), at.z, 24, x, y, z, 0.05);
     }
 
     /** Puts the platform down in the chunks that do not have it so. A block that is no part of it, a player's for one, stays. */
     private void settle(ServerLevel level) {
         List<ChunkPos> todo = RisingRoutes.chunks(box).filter(c -> !done.contains(c) && level.hasChunk(c.x(), c.z())).toList();
         if (todo.isEmpty()) return;
-        Map<BlockPos, BlockState> end = at(sink.drop());
+        Map<BlockPos, BlockState> end = at(steps);
         ever.forEach((p, states) -> {
             if (!todo.contains(ChunkPos.containing(p))) return;
             BlockState is = level.getBlockState(p), to = end.getOrDefault(p, Blocks.AIR.defaultBlockState());
             if (is != to && (end.containsKey(p) || states.contains(is))) level.setBlock(p, to, QUIET);
         });
         done.addAll(todo);
-        if (sink.geyser() != null && level.isLoaded(sink.geyser())) geyser(level, sink.drop());
+        if (geyser != null && level.isLoaded(geyser)) geyser(level, steps);
         if (loaded(level)) push(level, end);
     }
 
     /** The geyser where it is {@code k} down, there and awake only at the bottom. */
     private void geyser(ServerLevel level, int k) {
-        if (sink.geyser() == null) return;
-        BlockPos middle = sink.geyser().below(k);
+        if (geyser == null) return;
+        BlockPos middle = geyser.below(k);
         if (!(level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity))
             McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(middle).forEach((p, s) -> level.setBlock(p, s, QUIET));
-        if (level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity geyser) geyser.setAsleep(k < sink.drop());
+        if (level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity be) be.setAsleep(k < steps);
     }
 
     private static boolean rides(Entity e, Map<BlockPos, BlockState> platform) {
@@ -198,13 +227,14 @@ final class Sinking {
         for (Entity e : level.getEntities((Entity) null, around, e -> !e.isSpectator())) e.resetFallDistance();
     }
 
-    /** Whoever the platform has come down on is set beside it, as near as there is room, or else on top. */
+    /** Whoever the platform has come down on is set beside it, as near as there is room, or else on top. One that comes out of a wall pushes them on before it. */
     private void push(ServerLevel level, Map<BlockPos, BlockState> now) {
         int floor = now.keySet().stream().mapToInt(BlockPos::getY).max().orElse(box.minY()) + 1;
         for (Entity e : level.getEntities((Entity) null, AABB.of(box), e -> !e.isSpectator() && !e.isPassenger() && !e.noPhysics)) {
             AABB is = e.getBoundingBox().deflate(1.0E-3);
             if (BlockPos.betweenClosedStream(is).noneMatch(now::containsKey) || level.noBlockCollision(e, is)) continue;
-            Vec3 to = beside(level, e, is);
+            Vec3i on = towards.getUnitVec3i();
+            Vec3 to = comes && level.noBlockCollision(e, is.move(on.getX(), 0, on.getZ())) ? e.position().add(on.getX(), 0, on.getZ()) : beside(level, e, is);
             if (to == null) to = new Vec3(e.getX(), floor, e.getZ());
             e.teleportTo(to.x, to.y, to.z);
             e.resetFallDistance();
