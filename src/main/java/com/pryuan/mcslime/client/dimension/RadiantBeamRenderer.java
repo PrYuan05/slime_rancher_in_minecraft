@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -39,11 +38,13 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 /**
@@ -90,9 +91,11 @@ public final class RadiantBeamRenderer {
     /** So far from its own chunk may a block entity still draw. */
     private static final double DEVICE_REACH = 16.0D;
     private static final Vec3 ABOUT = new Vec3(WIDEST, WIDEST, WIDEST);
+    /** Past the ends of every level. */
+    private static final double OUTSIDE = 3.0E7D;
     /** The sheets of the labyrinth's cloud sea, which are no blocks: from the lower plain one to the tops of the Sky's puffs. */
-    private static final AABB CLOUDS = new AABB(-3.0E7D, 28.0D, -3.0E7D,
-            3.0E7D, LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(LabyrinthCloudLight.SLICES - 1), 3.0E7D);
+    private static final AABB CLOUDS = new AABB(-OUTSIDE, 28.0D, -OUTSIDE,
+            OUTSIDE, LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(LabyrinthCloudLight.SLICES - 1), OUTSIDE);
     /** The see-through part of a block by its state, as the models {@link #readFrom} have it: none, all of its cell, or a box in or about it. */
     private static final Map<BlockState, AABB> SEE_THROUGH = new IdentityHashMap<>();
     static final AABB NONE = new AABB(0, 0, 0, 0, 0, 0), WHOLE = new AABB(0, 0, 0, 1, 1, 1);
@@ -332,23 +335,28 @@ public final class RadiantBeamRenderer {
             if (section == null || section.hasOnlyAir() || !section.maybeHas(state -> seeThrough(state) != NONE)) return null;
             return (i, j, k) -> seeThrough(section.getBlockState(i, j, k));
         });
-        addDevices(veils, level, eye, start, way);
+        addDevices(veils, eye, start, way, (x, z) -> {
+            LevelChunk chunk = level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+            return chunk == null ? List.of() : chunk.getBlockEntities().values();
+        }, Minecraft.getInstance().getBlockEntityRenderDispatcher()::getRenderer);
         return veils;
     }
+
+    /** The block entities of a level by their chunk. */
+    interface Devices { Collection<BlockEntity> in(int x, int z); }
 
     /**
      * Adds what block entities draw themselves, like a gate's glass or a geyser's water: it is drawn before the see-through blocks and may write
      * depth. Which of it is see-through cannot be asked, so all of it counts; behind something solid the beam does not show either way.
      */
-    private static void addDevices(List<AABB> veils, ClientLevel level, Vec3 eye, Vec3 start, Vec3 way) {
-        BlockEntityRenderDispatcher renderers = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+    static void addDevices(List<AABB> veils, Vec3 eye, Vec3 start, Vec3 way, Devices devices,
+                           Function<BlockEntity, @Nullable BlockEntityRenderer<BlockEntity, ?>> renderers) {
         AABB all = new AABB(eye, start).minmax(new AABB(start, start.add(way))).inflate(DEVICE_REACH);
         for (int x = Mth.floor(all.minX) >> 4; x <= Mth.floor(all.maxX) >> 4; x++) for (int z = Mth.floor(all.minZ) >> 4; z <= Mth.floor(all.maxZ) >> 4; z++) {
-            AABB column = new AABB(x << 4, level.getMinY(), z << 4, x + 1 << 4, level.getMaxY() + 1, z + 1 << 4).inflate(DEVICE_REACH);
-            LevelChunk chunk = behind(eye, LOOKS_FROM + BOBS, start, way, ABOUT, column) == null ? null : level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
-            if (chunk == null) continue;
-            for (BlockEntity device : chunk.getBlockEntities().values()) {
-                BlockEntityRenderer<BlockEntity, ?> renderer = renderers.getRenderer(device);
+            AABB column = new AABB(x << 4, -OUTSIDE, z << 4, x + 1 << 4, OUTSIDE, z + 1 << 4).inflate(DEVICE_REACH);
+            if (behind(eye, LOOKS_FROM + BOBS, start, way, ABOUT, column) == null) continue;
+            for (BlockEntity device : devices.in(x, z)) {
+                BlockEntityRenderer<BlockEntity, ?> renderer = renderers.apply(device);
                 if (renderer == null || !renderer.shouldRender(device, eye)) continue;   // too far away to be drawn
                 AABB box = renderer.getRenderBoundingBox(device);
                 if (!box.isInfinite()) add(veils, eye, start, way, box);

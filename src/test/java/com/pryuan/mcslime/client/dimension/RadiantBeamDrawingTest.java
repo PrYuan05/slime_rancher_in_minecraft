@@ -2,17 +2,28 @@ package com.pryuan.mcslime.client.dimension;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.pryuan.mcslime.block.LabyrinthGeyserBlock;
+import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
+import com.pryuan.mcslime.block.LabyrinthWaterGateBlockEntity;
+import com.pryuan.mcslime.client.render.LabyrinthGeyserRenderer;
+import com.pryuan.mcslime.client.render.LabyrinthWaterGateRenderer;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.BeamSegment;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork.End;
 import com.pryuan.mcslime.network.SyncBeamsPayload;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
@@ -208,6 +219,10 @@ class RadiantBeamDrawingTest {
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
         @Override public VertexConsumer setLineWidth(float width) { return this; }
 
+        private AABB box() {
+            return vertices.stream().map(v -> new Vec3(v[0], v[1], v[2])).map(at -> new AABB(at, at)).reduce(AABB::minmax).orElseThrow();
+        }
+
         /** Whether it has every corner of the whole beam, and each of its parts starts where the one before it ends. */
         private void assertSame(Drawn whole) {
             for (float[] corner : whole.vertices) assertTrue(vertices.stream().anyMatch(vertex -> Arrays.equals(vertex, corner)), "a corner of the whole beam is missing");
@@ -235,6 +250,66 @@ class RadiantBeamDrawingTest {
 
             assertEquals((RadiantBeamRenderer.cuts(end, beam.start().distanceTo(beam.tip())).length - 1) * 4, whole.vertices.size());
             cut.assertSame(whole);
+        }
+    }
+
+    /** A block entity that draws something see-through by itself, and where. */
+    private record Device(BlockEntity entity, BlockEntityRenderer<? extends BlockEntity, ?> renderer, AABB seeThrough) {}
+
+    /** Water gates, whose glass stands in their face and goes up as they open, and geysers. */
+    private static List<Device> devices(BlockPos at) {
+        List<Device> devices = new ArrayList<>();
+        for (int up = 0; up <= LabyrinthWaterGateBlockEntity.TRAVEL; up += (int) LabyrinthWaterGateBlockEntity.TRAVEL) {
+            devices.add(new Device(new LabyrinthWaterGateBlockEntity(at, McSlimeBlocks.LABYRINTH_WATER_GATE.get().defaultBlockState()), new LabyrinthWaterGateRenderer(null),
+                    new AABB(at).inflate(LabyrinthWaterGateBlockEntity.HALF, 0, 0).expandTowards(0, LabyrinthWaterGateBlockEntity.HEIGHT - 1, 0).move(0, up, 0)));
+        }
+        for (Block geyser : List.of(McSlimeBlocks.LABYRINTH_GEYSER.get(), McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get())) {
+            LabyrinthGeyserRenderer renderer = new LabyrinthGeyserRenderer(null);
+            LabyrinthGeyserRenderer.RenderState spouting = renderer.createRenderState();
+            spouting.height = 1;
+            spouting.scale = (float) ((LabyrinthGeyserBlock) geyser).scale();
+            SubmitNodeStorage game = new SubmitNodeStorage();
+            renderer.submit(spouting, new PoseStack(), game, new CameraRenderState());
+            Drawn water = new Drawn();
+            game.order(0).translucentCustomGeometry.sortInto((node, strict) -> ((CustomFeatureRenderer.Submit) node).customGeometryRenderer().render(((CustomFeatureRenderer.Submit) node).pose(), water));
+            devices.add(new Device(new LabyrinthGeyserBlockEntity(at, geyser.defaultBlockState()), renderer, water.box().move(at)));
+        }
+        return devices;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static double[] behind(Device device, Vec3 eye, Vec3 start, Vec3 way) {
+        List<AABB> found = new ArrayList<>();
+        ChunkPos chunk = ChunkPos.containing(device.entity.getBlockPos());
+        RadiantBeamRenderer.addDevices(found, eye, start, way, (x, z) -> x == chunk.x() && z == chunk.z() ? List.of(device.entity) : List.of(),
+                entity -> (BlockEntityRenderer<BlockEntity, ?>) device.renderer);
+        return RadiantBeamRenderer.veiled(eye, start, way, way.cross(start.subtract(eye)).normalize().scale(0.42D), found);
+    }
+
+    /** They are drawn before the see-through blocks and write depth: a beam behind them that comes after the blocks is gone. */
+    @Test
+    void aGatesGlassAndAGeysersWaterStandBeforeABeam() {
+        for (int i = 0; i < 16; i++) for (Device device : devices(new BlockPos(96 + i, 70, 96 + i * 5 % 16))) {   // wherever in a chunk they are
+            AABB glass = device.seeThrough;
+            Vec3 middle = glass.getCenter(), corner = new Vec3(glass.maxX, glass.maxY, middle.z).subtract(middle), eye = middle.add(corner.x + 1, 2, -14);
+            // the ways from the eye to a beam run through these: through one corner of the glass only, and from far left of it to far right
+            for (Vec3[] through : new Vec3[][]{{middle.add(corner.scale(0.8D)), middle.add(corner.scale(0.95D))}, {middle.add(-60, 1, 0), middle.add(60, -1, 0)}}) {
+                Vec3 start = eye.lerp(through[0], 1.3D), way = eye.lerp(through[1], 1.3D).subtract(start);
+                double[] behind = behind(device, eye, start, way);
+                String what = device.entity.getBlockState() + " at " + glass + ": ";
+                assertEquals(2, behind.length, what + "found once");
+                int seenThrough = 0;
+                for (int k = 0; k <= 400; k++) {
+                    double t = k / 400.0D;
+                    if (!crosses(eye, start.add(way.scale(t)), glass)) continue;
+                    seenThrough++;
+                    assertTrue(behind[0] <= t && t <= behind[1], what + "stands before the beam at " + t);
+                }
+                if (Math.abs(way.x) < 40) assertEquals(401, seenThrough, what + "all of the short beam is seen through it");
+                else assertTrue(seenThrough > 0 && behind[0] > 0.02D && behind[1] < 0.98D, what + "does not reach the ends of the long one");
+            }
+            Vec3 away = middle.add(0, 0, -device.renderer.getViewDistance() - 20);
+            assertEquals(0, behind(device, away, middle.add(-5, 0, 4), new Vec3(10, 0, 0)).length, device.entity.getBlockState() + " is not drawn for an eye so far away");
         }
     }
 
