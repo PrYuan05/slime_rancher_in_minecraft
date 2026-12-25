@@ -258,6 +258,7 @@
   - `RadiantBeamNetwork` 在伺服器端算，先走正前方（48 格，最多反射 8 次）。正前方沒有機關時，`BeamSnap` 才吸附旁邊的：左右各 20 度、16 格內、最近的優先、不穿牆、不回頭；投射器只從背面那一側接。
   - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
   - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
+  - 「改良半透明」關著時（預設），光束在半透明方塊之後才畫，後面的雲和玻璃才不會蓋到它。眼睛和光束之間隔著半透明東西的那幾段照舊先畫，不然會整段看不見。先後的號碼在 `LabyrinthSkyAndFogRenderer`（`FLOOR` 到 `BEAM_SPOTS`），一種貼圖一個號碼，不能共用。方塊、液體和自己畫東西的方塊（用它的 `getRenderBoundingBox`）會自動算進去；其他會擋在光束前面的半透明東西（像雲海、火焰牆），要自己加進 `RadiantBeamRenderer.veils`。
   - 貼圖由 `docs/art_spec_v7/beam/build_beam.py` 產生（有 `--check`）。
   - 發射器、投射器、接收器的模型和貼圖由 `docs/art_spec_v7/labyrinth/build_beam_devices.py` 產生（有 `--check`）。投射器後面的玻璃球收光，前面的圓盤射光。光束的起點和終點是 `RadiantBeamNetwork` 裡的數字，改模型或改數字都要讓 `BeamDeviceModelsTest` 通過。
   - 投射器的 `lit` 只管外觀（亮＝金色球，沒光＝紅色球）。光到了由 `RadiantBeamNetwork` 點亮，之後投射器每 10 刻自己看還有沒有光，沒有就熄。不要改成在 `clearSource` 裡熄：區塊卸載時也會跑到那裡。
