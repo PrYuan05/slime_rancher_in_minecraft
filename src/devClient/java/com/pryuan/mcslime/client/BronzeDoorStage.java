@@ -89,7 +89,11 @@ final class BronzeDoorStage {
         McSlimeMod.LOGGER.info("[SHOTS] a bronze door at {}: {}", middle, level.getBlockEntity(middle.below(2)));
     }
 
+    /** From the picture of the item on: what is in the hand shows only outside spectator mode. */
+    private static boolean holding;
+
     private static void hold(IntegratedServer s) {
+        holding = true;
         ServerPlayer p = ShotList.player(s);
         p.setGameMode(GameType.SURVIVAL);
         p.getAbilities().mayfly = true;
@@ -108,7 +112,7 @@ final class BronzeDoorStage {
 
     private static void look(IntegratedServer s, double right, double up, double out, BlockPos middle, double toRight, double toUp, double toOut) {
         ServerPlayer p = ShotList.player(s);
-        if (p.gameMode() != GameType.SURVIVAL) p.setGameMode(GameType.SPECTATOR);
+        if (!holding) p.setGameMode(GameType.SPECTATOR);       // the new world starts in survival, where the eye would fall off the island
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
         int way = middle == DOOR ? -1 : 1;                                                 // outside, one looks south: the door's right is the west
