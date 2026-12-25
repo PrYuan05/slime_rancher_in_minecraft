@@ -24,6 +24,7 @@ STONE, RUBBLE, RED, CRUST, LAVA = 'mcslime:ss_cave_rock', L + 'violet_rock', 'mc
 EDGE = 167                                                       # from this x on the Lava Depths build
 ARC, IN, OUT = (88.7, 76.5), 21.8, 28.7                          # the curved bridge: middle, radii
 ROUND, ROUND_R = (104, 55.5), 5.9                                # the round platform
+HUB, HUB_R = (89.5, 50.5), 7.6                                   # the right pathway's platform, where the bridge starts (sky_right_pathway_70.py)
 PILLAR = (134.5, 44.5)
 TOP = 133                                                        # feet on the pillar
 COLLECTOR = (134, 134, 44)
@@ -89,14 +90,17 @@ def cave():
                 G[x, low, z] = RUBBLE + '_slab[type=bottom]'
 
 
+def on_bridge(x, z, inner=0):
+    return IN + inner <= far(x, z, ARC) <= OUT - inner and 262 <= bearing(x, z, ARC) <= 353
+
+
 def bridge():
+    hub = disc(HUB, HUB_R)
     for x in span(85, 118):
         for z in span(46, 76):
-            r, t = far(x, z, ARC), bearing(x, z, ARC)
-            if IN <= r <= OUT and 262 <= t <= 353:
-                rim = r > OUT - 1 or r < IN + 1
+            if on_bridge(x, z) and (x, z) not in hub:
                 for y in span(84, 86):
-                    G[x, y, z] = COPPER if rim and y == 86 else SMOOTH
+                    G[x, y, z] = SMOOTH if y < 86 else MOSS if on_bridge(x, z, 1) else COPPER            # grass, as in the recording
                 if far(x, z, ROUND) > ROUND_R and x < 104:
                     kit.carve([(x, z)], span(87, 92))
                     KEEP.update((x, y, z) for y in span(87, 90))
@@ -312,6 +316,15 @@ def small():
 lamps, LAMP = [], 2
 
 
+def bridge_grass():
+    """its own dice, so that the island's flowers stay where they are"""
+    chance = random.Random(8)
+    for x, y, z in sorted(p for p, v in G.items() if v == MOSS and p[1] == 86 and p[0] < 104 and on_bridge(p[0], p[2], 1) and far(p[0], p[2], ROUND) > ROUND_R and add(p, (0, 1, 0)) not in G):
+        v = chance.random()
+        if v < .45:
+            G[x, y + 1, z] = L + 'amber_poppy' if v < .07 else 'mcslime:ember_teal_tuft'
+
+
 def grass():
     """teal grass on the ledges near the bridge, bare rock nearer to the lava"""
     for (x, y, z), v in list(G.items()):
@@ -341,6 +354,7 @@ def build():
     kit.no_pits()
     ivy()
     small()
+    bridge_grass()
     solid = {p for p, v in G.items() if v in FULL or v == CRUST}
     lava.update(lava_flow.settle(solid, springs, 55))
     lost = [p for p in lava if p[1] < 64 or not (112 <= p[0] <= 147 and 99 <= p[2] <= 126)]
@@ -359,7 +373,7 @@ def check():
     pits = kit.check_pits.pits(G)
     print('pits', len(pits), pits[:6])
     dry = {(x, z) for x, _, z in lava}
-    for name, start, goals in (('the bridge', (86, 87, 50), {'the round platform': (103, 87, 57), 'the grass': (107, 90, 62), 'the first ramp': (123, 90, 77), 'the second ramp': (134, 95, 82),
+    for name, start, goals in (('the bridge', (99, 87, 52), {'the round platform': (103, 87, 57), 'the grass': (107, 90, 62), 'the first ramp': (123, 90, 77), 'the second ramp': (134, 95, 82),
                                                              'the rock before the cave': (147, 97, 88), 'the round door': (166, 100, 87)}),
                                ('the pillar', (130, TOP, 41), {})):
         seen, lost = kit.reach(start, lambda x, z: (x, z) not in dry)
@@ -379,7 +393,7 @@ def lists():
         'build_note': 'scripts/sr2/sky_lava_exit_70.py。露天的岩島。走法：西邊弧形橋腳高 87 → 圓台 87 → 草地 89～93 → 兩道斜坡 → 洞口前的岩台 97 → 山洞坡道 → 圓門前 100。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。',
         'joints': {'東（熔岩）': 'x ≤ 166 是這一棟，x ≥ 167 由熔岩「出口隧道」蓋：圓門中心 (167, 102, 87)。分界處腳高 100，淨空 z 83..91、y 100..107。',
-                   '西（天空）': '弧形橋在 x 85、z 48..54、腳高 87，要接「右側通道」cellHub_RightPathway（x 63..104、z 27..86），那一棟還沒有人做。',
+                   '西（天空）': '弧形橋從「右側通道」的圓台邊開始（圓台中心 (89.5, 50.5)、半徑 7.6，sky_right_pathway），腳高 87。先放哪一棟都可以，沒有共用格。',
                    '北邊圓柱頂': f'腳高 {TOP}，照 SR2 用飛的上去。'},
         'mechs': [{'kind': 'shadow_plort_collector（寶石收集器）', 'sr2_node': 'objLabyShadowPlortCollector / ShadowPlortDial', 'at': COLLECTOR, 'sr2_centre_mod': [135.1, 134.8, 45.1], 'facing': 'west',
                    'block': 'mcslime:shadow_plort_collector[claimed=false,facing=west,fill=0,small=true]', 'links_to': '待查（和塔 C 的收集器一樣）'}],
