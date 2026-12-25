@@ -51,7 +51,6 @@ R.RAMPS |= {k: (v, -1.0) for k, v in RAINBOW.items()} | {
 for name, ramp in (('teal', TEAL), ('read', GREEN)):           # a lens: its dark rim, its glass, the light in its middle
     R.RAMPS |= {f'{name} rim': (ramp, -4.0), f'{name} glass': (ramp, -2.4), f'{name} light': (ramp, -0.6)}
 R.LIT = R.LIT + ('lens',)                                      # an element's light goes by its own colour
-R.MEET = 0.01                                                  # the pod's seam is dark on light glass: where plates reach over their edge by more, it gets a hairline
 
 
 # ------------------------------------------------------------------------------------------------ treasure pod
@@ -150,17 +149,18 @@ def beacon():
     return g
 
 
-BUILD = {'treasure_pod': (lambda: S.machine('treasure_pod', pod()), 0, 30, 0.4), 'guide_beacon': (lambda: S.machine('guide_beacon', beacon()), 0, 30, 0.4)}
-BUILD |= {f'map_data_node_{k}': (lambda k=k, n=n: S.machine(f'map_data_node_{k}', node(n)), 0, 40, 0.4) for k, n in (('locked', 'teal'), ('unlocked', 'read'))}
+#: name: how it is made, where its front looks, how far it is tipped in the inventory and in an item frame (degrees), its size in the hand
+BUILD = {'treasure_pod': (lambda: S.machine('treasure_pod', pod()), 0, 30, 0, 0.4), 'guide_beacon': (lambda: S.machine('guide_beacon', beacon()), 0, 30, 35, 0.4)}
+BUILD |= {f'map_data_node_{k}': (lambda k=k, n=n: S.machine(f'map_data_node_{k}', node(n)), 0, 40, 50, 0.4) for k, n in (('locked', 'teal'), ('unlocked', 'read'))}
 PICTURES = {f'map_data_node_{k}': f'map_data_node_shell_{k}' for k in ('locked', 'unlocked')}               # they keep the names they had
 
 
 def build(name):
     """{file: what it holds} of one device, and a line about it."""
-    make, front, tilt, hand = BUILD[name]
+    make, front, tilt, frame, hand = BUILD[name]
     t = make().bake()
     pic = PICTURES.get(name, name)
-    return {f'textures/block/{pic}.png': t.rgba, f'models/block/{name}.json': t.model(texture=pic) | {'display': R.poses(S.corners(t) - 8, front, hand, tilt, lift=2)}}, S.told(name, t)
+    return {f'textures/block/{pic}.png': t.rgba, f'models/block/{name}.json': t.model(texture=pic) | {'display': R.poses(S.corners(t) - 8, front, hand, tilt, frame, lift=2)}}, S.told(name, t)
 
 
 if __name__ == '__main__':
