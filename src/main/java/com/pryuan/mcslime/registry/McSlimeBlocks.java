@@ -919,6 +919,10 @@ public final class McSlimeBlocks {
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(8, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D9 = BLOCKS.registerBlock("labyrinth_brass_ring_d9",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(9, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+
+    /** Gigi's big window in the Prisma Core's hall, its lines in one model, one block per cell; no item of its own. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGigiWindowBlock> LABYRINTH_GIGI_WINDOW = BLOCKS.registerBlock("labyrinth_gigi_window",
+            p -> new com.pryuan.mcslime.block.LabyrinthGigiWindowBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D11 = BLOCKS.registerBlock("labyrinth_brass_ring_d11",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(11, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D13 = BLOCKS.registerBlock("labyrinth_brass_ring_d13",
