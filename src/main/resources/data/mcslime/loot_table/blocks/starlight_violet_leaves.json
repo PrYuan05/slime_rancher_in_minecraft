@@ -2,13 +2,56 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
+      "condition": {
+        "type": "minecraft:any_of",
+        "terms": [
+          "minecraft:tool/can_shear",
+          "minecraft:tool/can_silk_touch"
+        ]
+      },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "mcslime:starlight_violet_leaves"
         }
-      ]
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:any_of",
+              "terms": [
+                "minecraft:tool/can_shear",
+                "minecraft:tool/can_silk_touch"
+              ]
+            }
+          },
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:random_chance",
+            "chance": 0.05
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:ss_umbrella_sapling"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:ss_mangrove_sapling"
+        }
+      ],
+      "rolls": 1
     }
-  ]
+  ],
+  "random_sequence": "mcslime:blocks/starlight_violet_leaves"
 }
