@@ -1388,6 +1388,11 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** SR2's solid bronze door in its stone arch, the way out of the switch room's well, for the same hole as the round door. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock> LABYRINTH_BRONZE_DOOR = BLOCKS.registerBlock("labyrinth_bronze_door",
+            p -> new com.pryuan.mcslime.block.LabyrinthBronzeDoorBlock(p.mapColor(MapColor.TERRACOTTA_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     /** Tower D's round gem door for a 5 x 5 hole in a wall two blocks thick: opens when its three statues are fed (user 2026-12-24: 「都照 SR2 改」). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlock> LABYRINTH_TOWER_GEM_DOOR = BLOCKS.registerBlock("labyrinth_tower_gem_door",
             p -> new com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlock(p.mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE)

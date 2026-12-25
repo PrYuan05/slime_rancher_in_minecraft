@@ -84,6 +84,7 @@ public final class StageCaptureHelper {
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
@@ -215,6 +216,7 @@ public final class StageCaptureHelper {
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
+                    || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
@@ -703,6 +705,8 @@ public final class StageCaptureHelper {
             TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
         } else if ("crystal_rock".equals(CAPTURE_STAGE)) {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
+        } else if ("bronze_door".equals(CAPTURE_STAGE)) {
+            BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
             RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
