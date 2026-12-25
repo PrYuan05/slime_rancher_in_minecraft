@@ -23,6 +23,8 @@ FLOOR = 7.
 MAIN, SIDE = (0., 11.5, 7.), (6.67, 7.83, 4.6)                          # 三個圓瓣：中心、半徑（銅框的外緣）
 LOBES = (MAIN, SIDE, (-SIDE[0], SIDE[1], SIDE[2]))
 EPS = .2                                                                # 相鄰兩段錯開這麼多，不在同一個平面上
+LAP = .15                                                               # 截面上高的那一片蓋住低的一點點
+OVER, STEP = .05, .05                                                            # 並排或碰頭的兩片互相疊一點，一高一低差一點：光不會從縫裡漏出來，也不在同一個平面上
 # 銅線貼圖（64×64）裡每種零件的位置：第幾列起、幾列高；橫的方向沿著線走，48 px 一輪
 ROW = {'steep': (0, 2), 'flat': (2, 2), 'one3': (4, 3), 'one2': (7, 2), 'flat_': (9, 2), 'steep_': (11, 2), 'one3_': (13, 3), 'one2_': (16, 2), 'c2': (18, 2), 'c4': (20, 4), 'c7': (24, 7)}
 
@@ -65,9 +67,9 @@ def meet(p, q, g, near):
 def stroke(arcs, strips, step, lift=0., corner=()):
     """把一串弧畫成細條。strips：(左移幾 px, 寬, 底, 頂, 斜度, 貼圖列, 露出哪些面)；corner：第幾個接點是折角（其餘是順順接過去的）。
 
-    每條弧切成一段一段的直條（多邊形）。碰到折角的那一段再切成 1 px 寬的細條，每一條都停在兩邊同一條細條的交點上。
+    每條弧切成一段一段的直條（多邊形）。碰到折角的那一段再切成細條（平的 1 px 寬，斜面再切 4 份），每一條都停在兩邊同一條細條的交點上。
     高低：相鄰的兩段差 EPS：直段 0/1 交錯，折角前那一段 1、折角後那一段 2；
-    同方向的兩段（橫檻、順順接過去的換弧處）同高，剛好碰頭。順順接過去的兩條弧，每段的角度要一樣大。
+    同方向的兩段（橫檻、順順接過去的換弧處）幾乎同高。順順接過去的兩條弧，每段的角度要一樣大。
     """
     parts = []
     for i, a in enumerate(arcs):
@@ -99,23 +101,26 @@ def stroke(arcs, strips, step, lift=0., corner=()):
             level = 2 if here[0] else 1 if here[1] else (n - 2 - j) % 2 if last else (j - 1) % 2 if first else (count + j - i) % 2 if d > .03 else 0
             for g, w, z0, z1, tilt, tex, faces in strips:
                 flat = w * cos(radians(tilt))
-                many = max(1, round(w)) if any(here) and not tilt else 1
+                many = 1 if not any(here) else 4 if tilt else max(1, round(w))
                 for k in range(many):
-                    q, wide = g + (0 if many == 1 else w / 2 - (k + .5) * w / many), flat / many
-                    side = (a.r * 16 * cos(d / 2) - a.way * q + wide / 2) * tan(d / 2) + (.2 if d > .03 else -.0005)      # 外側的邊接上，裡側略為重疊
-                    joint = a.r * 16 * sin(d / 2) - .0005                # 換弧的地方兩段同方向、同高，剛好碰頭
+                    over = 3 * OVER if many > 1 else 0                   # 並排的細條互相疊這麼多
+                    q, wide = g + (0 if many == 1 else flat / 2 - (k + .5) * flat / many), flat / many
+                    z = z1 - (q - g) * tan(radians(tilt))                # 斜面的細條各在自己的高度
+                    side = (a.r * 16 * cos(d / 2) - a.way * q + wide / 2) * tan(d / 2) + (.2 if d > .03 else OVER)      # 外側的邊接上，裡側略為重疊
+                    joint = a.r * 16 * sin(d / 2) + OVER                # 換弧的地方兩段同方向，碰頭
                     lo, hi = -joint if j == 0 and i else -side, joint if j == n - 1 and i < len(arcs) - 1 else side
                     if here[0]:
                         x, t = along(i, j, i - 1, parts[i - 1][0] - 1, q)
-                        lo = x - wide / 2 * t
+                        lo = x - (wide + over) / 2 * t
                     if here[1]:
                         x, t = along(i, j, i + 1, 0, q)
-                        hi = x + wide / 2 * t
-                    show = [f for f in faces if many == 1 or f in ('north', 'south') or k == {'up': 0, 'down': many - 1}[f]]
+                        hi = x + (wide + over) / 2 * t
                     x, y, u, v = line(i, j, q)
                     m = (lo + hi) / 32
-                    bar(x + u * m, y + v * m, atan2(v, u), hi - lo, w / many - (.001 if many > 1 else 0), z1 - EPS * level, z0 + lift + EPS * level, tilt, tex, show,
-                        ran + j * d * a.r * 16, k if many > 1 else None)
+                    odd = (j if d < .03 else i) % 2 * STEP + k % 2 * .02
+                    show = [f for f in faces if many == 1 or f in ('north', 'south') or k == {'up': 0, 'down': many - 1}[f]]
+                    bar(x + u * m, y + v * m, atan2(v, u), hi - lo, w / many + (over or (0 if tilt else 2 * odd)), z + odd / cos(radians(tilt)) - EPS * level, z0 + lift + EPS * level - odd, tilt, tex, show,
+                        ran + j * d * a.r * 16, k, many)
         ran += n * d * a.r * 16
         count += n
 
@@ -124,8 +129,8 @@ def r3(v):
     return round(v + 0., 4)
 
 
-def bar(x, y, phi, length, w, z1, back, tilt, tex, faces, s, row_of):
-    """一根細條：中心 (x, y)（方塊）、朝 phi 走、長寬（像素），從 back 到 z1 高；row_of：只取貼圖的第幾列"""
+def bar(x, y, phi, length, w, z1, back, tilt, tex, faces, s, k, many):
+    """一根細條：中心 (x, y)（方塊）、朝 phi 走、長寬（像素），從 back 到 z1 高；是並排 many 條裡的第 k 條，貼圖也只取那一份"""
     at = lambda c: (16 - (x - c[0] + .5) * 16, (y - c[1]) * 16)          # 觀看者的右邊是模型的 -x
     cell = min(CELLS, key=lambda c: max(abs(at(c)[0] - 8) + length / 2, abs(at(c)[1] - 8) + w / 2))
     mx, my = at(cell)
@@ -142,16 +147,18 @@ def bar(x, y, phi, length, w, z1, back, tilt, tex, faces, s, row_of):
     f, t = [mx - length / 2, my - w / 2, z], [mx + length / 2, my + w / 2, z + .5 if tilt else 16 - back]
     turn = {'origin': [r3(ox), r3(oy), r3(z)], 'x': r3(tilt), 'y': 0, 'z': r3(psi)} if tilt else {'origin': [r3(ox), r3(oy), 8], 'axis': 'z', 'angle': r3(psi)}
     L, off, out = min(length, 16), floor(s % 48), {}
+    deep = f'#{"stone" if tex == "stone" else "back"}'
     for name in faces:
         if name == 'north' and tex != 'stone':
             row, high = ROW[tex]
-            if row_of is not None:
-                row, high = row + row_of, 1
-            out[name] = {'uv': [r3(off / 4), r3(row / 4), r3((off + L) / 4), r3((row + min(high, w)) / 4)], 'texture': '#ring'}
-        else:                                                           # 石頭，和銅線的側面、背面：16×16 的貼圖，1:1
-            high = min(16, w if name in ('north', 'south') else z1 - back)
-            o, v = min(off % 16, 16 - L), min(4 + (row_of or 0), 16 - high)
-            out[name] = {'uv': [r3(o), r3(v), r3(o + L), r3(v + high)], 'texture': '#stone' if tex == 'stone' else '#back'}
+            v = min(w, high)
+            top = row + min(max((k + .5) * high / many - v / 2, 0), high - v)
+            out[name] = {'uv': [r3(off / 4), r3(top / 4), r3((off + L) / 4), r3((top + v) / 4)], 'texture': '#ring'}
+        else:                                                           # 石頭，和銅線的側面、背面、兩端：16×16 的貼圖，1:1
+            depth = min(16, t[2] - f[2])
+            wide, high = depth if name in ('east', 'west') else L, depth if name in ('up', 'down') else min(16, w)
+            o, v = min(off % 16, 16 - wide), min(4 + k, 16 - high)
+            out[name] = {'uv': [r3(o), r3(v), r3(o + wide), r3(v + high)], 'texture': deep}
     els[cell].append({'from': [r3(v) for v in f], 'to': [r3(v) for v in t], 'rotation': turn, 'faces': out})
 
 
@@ -167,17 +174,16 @@ def bronze(w, foot):
         c = w - 2 * b
         plates, names = [(b, (s * s - b * b) ** .5)], ['one3' if s == 3 else 'one2']
     out = []
-    e = (w - c) / 2
-    out.append((w / 2 - e / 2, e, 0, foot, 0, 'side', ('up', 'south')))    # 左邊的底座（正面被斜面蓋住）
-    out.append((e / 2 - w / 2, e, 0, foot, 0, 'side', ('down', 'south')))
+    out.append((0, w, 0, foot, 0, 'side', ('up', 'down', 'south')))        # 底座：兩側和背面（正面被斜面蓋住）
     x, z = w / 2, foot
     for (dx, dz), k in zip(plates, names):
         a, l = degrees(atan2(dz, dx)), hypot(dx, dz)
         for side, tag in ((1, k), (-1, k + '_')):
-            out.append((side * (x - dx / 2), l, z + dz / 2, z + dz / 2, side * a, tag, ('north',)))
+            down = LAP / 2 / l                                             # 每一片往外下方多伸一點，壓在外面那一片上
+            out.append((side * (x - dx / 2 + dx * down), l + LAP, z + dz / 2 - dz * down, z + dz / 2 - dz * down, side * a, tag, ('north', 'up', 'down')))
         x -= dx
         z += dz
-    out.append((0, c, 0, z, 0, f'c{c}', ('north', 'south')))
+    out.append((0, c + 2 * LAP, foot - 1, z, 0, f'c{c}', ('north', 'up', 'down')))
     return out, z
 
 

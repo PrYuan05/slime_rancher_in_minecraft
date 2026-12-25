@@ -107,15 +107,16 @@ def brass(d, middle, facing):
 
 def window():
     out = lambda x, y: min(np.hypot(x - a, y + .5 - b) - r for a, b, r in gigi_window.LOBES)       # how far a cell's middle lies outside the lobes
+    room_behind = lambda x, y: abs(x) <= 10 and 7 <= y <= 17
     for x in range(-13, 14):
         for y in range(2, 22):
             for z in range(27, 46):
                 p = at(x, y, z)
-                room = abs(x) <= 10 and 7 <= y <= 17 and 33 <= z <= 42
+                room = room_behind(x, y) and 33 <= z <= 42
                 if y <= 6:
                     if z >= 30 and abs(x) <= 11 and z <= 43:
                         G[p] = f'{L}sky_paving' if y == 6 and z >= 33 else SMOOTH
-                elif z <= 32 and ((x, y) in OPEN if z >= 31 else out(x, y) < .9):
+                elif z <= 32 and ((x, y) in OPEN or z == 32 and room_behind(x, y) and out(x, y) < .9 if z >= 31 else out(x, y) < .9):   # the glass goes on behind the frame: no corner of stone shows askew
                     G.pop(p, None)
                     if z == 32:
                         G[p] = f'{L}dome_glass'
