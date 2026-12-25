@@ -203,7 +203,7 @@ def room():
     for x, z in ((-128, -135), (-124, -135), (-123, -137), (-124, -142)):                    # labyrinthPillar02, slim ones beside the doors
         for y in span(162, 166):
             G.setdefault((x, y, z), L + 'sky_smooth_wall')
-    disk = disc(ROOM, 7)
+    disk = disc(ROOM, 6.9)
     crisp(disk, disk, (167, 168), SMOOTH, CORNER)
     c, way = (-127.85, -138.8), (.894, .447)                     # labyBlock_CylinderHalf01: half a drum on the roof's inner side, flat towards the outside
     for x, z in disc(c, 5.9):
