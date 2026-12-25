@@ -3195,12 +3195,21 @@ public final class TerrainKits {
             return this;
         }
 
-        /** The rock of one slab: every layer has one plain colour, chalk white and its side's pink or blue by turns. */
-        private Mat slabRock(EmberCrags.Slab s, int x, int y, int z) {
-            if (s.dome() > 0) return s.tone() % 3 > 0 ? Mat.SS_WHITE_ROCK : pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
-            int k = ((int) s.top() - y) / EmberCrags.layer(s);
-            if ((k + s.tone()) % 2 == 0) return Mat.SS_WHITE_ROCK;
-            return pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
+        /**
+         * The rock of the crags: its side's pink or blue at the foot, chalk white above, and one thin coloured seam in the white.
+         * The beds belong to the whole mountain and rise and fall gently, so they run on from one rock to the next (SR2's rocks
+         * go from blue to pale toward the top, 0:50:50 of the walkthrough). A dome has one colour.
+         *
+         * @param up the height over the land under the crags
+         */
+        private Mat slabRock(EmberCrags.Slab s, int x, int z, double up, double[] bed) {
+            if (bed[0] != x || bed[1] != z) {   // how high the coloured foot reaches: once a column
+                bed[0] = x;
+                bed[1] = z;
+                bed[2] = 9 + 11 * n2.fbm(x + 77, z - 31, 58, 2);
+            }
+            boolean white = s.dome() > 0 ? s.tone() % 3 > 0 : up > bed[2] && (up < bed[2] + 8 || up > bed[2] + 10);
+            return white ? Mat.SS_WHITE_ROCK : pink(x, z) ? Mat.SS_PINK_ROCK : Mat.SS_BLUE_ROCK;
         }
 
         double ground(double x, double z) {
@@ -3554,6 +3563,7 @@ public final class TerrainKits {
             Landforms.Kind[] kind = {Landforms.Kind.GROUND};
             int[] region = {0};   // 0 forest, 1 golden heights, 2 old paving, 3 giant wall
             EmberCrags.Column rocks = new EmberCrags.Column();   // the sculptor goes through one column at a time
+            double[] bed = {Double.NaN, 0, 0};   // the rock beds of one column, see slabRock
             s.ground(this::ground, c -> {
                 if (crags != null) {
                     crags.column(rocks, c.x, c.z, this::openLand);
@@ -3563,7 +3573,7 @@ public final class TerrainKits {
                             slab = crags.rockAt(rocks, c.y - k);
                             if (slab == null) slab = crags.rockAt(rocks, c.y + k);
                         }
-                        if (slab != null && (slab.dome() > 0 || c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) return slabRock(slab, c.x, c.y, c.z);
+                        if (slab != null && (slab.dome() > 0 || c.depth > 1 || c.slope > 1.4 || c.y < rocks.top - 3)) return slabRock(slab, c.x, c.z, c.y - rocks.base, bed);
                     }
                 }
                 if (c.x != at[0] || c.z != at[1]) {   // one landform lookup per column
