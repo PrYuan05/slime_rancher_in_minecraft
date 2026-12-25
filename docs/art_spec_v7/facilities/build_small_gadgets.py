@@ -177,7 +177,7 @@ def bait(food):
     out = lathe([(6.8, 0), (6.6, 1.7), (3.2, 2.3)], 8, 'sand', tag='base') + lathe([(3.5, 2.1), (3.4, 3.1)], 8, 'lime', tag='light') + lathe([(3.4, 3.0), (2.7, 4.5), (0, 5.0)], 8, 'tan', tag='dome')
     for y, lean in ((6.1, 13), (8.1, -13), (10.1, 13)):
         out += turned(lathe([(0, -0.9), (2.7, -0.6), (2.7, 0.6), (0, 0.9)], 8, 'coil', tag='coil'), rot(z=lean), (0, y, 0))
-    out.append(box(-0.8, 0.8, 4.6, 11, -0.8, 0.8, 'ink', 'south north east west', tag='rod'))
+    out.append(box(-0.8, 0.8, 4.6, 10.4, -0.8, 0.8, 'ink', 'south north east west', tag='rod'))
     g = [Group(out)]
     dash = lambda Q, r: np.floor(np.arctan2(Q[:, 0], Q[:, 2]) * r + 100) % 4 < 2
     if food == 'fruit':
