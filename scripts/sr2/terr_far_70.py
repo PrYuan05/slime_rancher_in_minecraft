@@ -24,7 +24,7 @@ from terr_wall_70 import UP
 
 NAME = 'terr_far'
 EAST, NORTH, BACK, THIN, TALL = (np.array([x, 0, z]) for x, z in ((296.5, -82.5), (291.5, -205.5), (187.5, -177.5), (159.5, -185.5), (247.5, -238.5)))
-HALL = np.array([349.5, 0, -139.5])                                                         # the dome on the hall's roof
+HALL = np.array([350, 0, -139])                                                          # the dome on the hall's roof
 WALL, WR = np.array([238.5, 0, -185.5]), 41.0                                                # the high wall's middle and inner radius
 ALONG = np.array([23, 0, -14]) / np.hypot(23, 14)                                            # the bridge: a span is 23, 14 blocks on, so that its spans share their parts
 ACROSS = np.array([14, 0, 23]) / np.hypot(23, 14)
@@ -167,22 +167,67 @@ def towers():
         window(TALL, 16.2, a, 230, 3.2, 1.1)
 
 
+def slab(m, t, h, n, wide, high, mat, foot=0):
+    """a slab of stone whose outside is at m, in pieces that fit a cell"""
+    k, j = int(np.ceil(wide / 1.7)), int(np.ceil(high / 1.7))
+    for u in range(k):
+        for v in range(j):
+            trim.box(m + unit(t) * wide * ((u + .5) / k - .5) + unit(h) * high * ((v + .5) / j - .5) - n * .1, t, h, n, (wide / k / 2, high / j / 2, .1), mat, (0, 0, foot and v == 0, 0, 0, 1))
+
+
+def drum(c, r, y0, y1, n, a0=0, a1=360):
+    """an upright round wall: every other row stands .012 further out and over the next, so that nothing shows between them"""
+    A, k = np.radians(np.linspace(a0, a1, n + 1)), int(np.ceil((y1 - y0) / 1.55))
+    for i in range(k):
+        for a, b in zip(A, A[1:]):
+            m, q = (a + b) / 2, r + .012 * (i % 2)
+            d = np.array([np.cos(m), 0, np.sin(m)])
+            slab(c + d * q * np.cos((b - a) / 2) + UP * (y0 + (y1 - y0) * (i + .5) / k), np.cross(UP, d), UP, d, 2 * np.sin((b - a) / 2) * q + .03, (y1 - y0) / k + .03 * (i % 2), shade(d))
+
+
+def course(c, r0, y0, r1, y1, n):
+    """a ring of slabs that lean in: every slab as wide as its foot, so that none is parted from the next, and its foot stands out over the course below"""
+    A = np.radians(np.linspace(0, 360, n + 1))
+    for a, b in zip(A, A[1:]):
+        m = (a + b) / 2
+        d, k = np.array([np.cos(m), 0, np.sin(m)]), np.cos((b - a) / 2)
+        p, q = c + d * r0 * k + UP * y0, c + d * r1 * k + UP * y1
+        t, h = np.cross(UP, d), q - p
+        o = unit(np.cross(t, h))
+        o = o if o[1] > 0 else -o
+        slab((p + q) / 2, t, h, o, 2 * np.sin((b - a) / 2) * r0 + .02, np.linalg.norm(h), 'wall100' if o[1] > .7 else 'wall90' if o[1] > .45 else 'wall80', 1)
+
+
+ROOF = ((10.55, 171.35), (9.85, 173.3), (8.6, 174.95), (6.75, 176.35), (4.8, 177.3), (2.9, 177.95), (1.4, 178.28), (.12, 178.42))
+
+
 def hall_roof():
-    """the stone dome on the hall of knowledge's roof (SR2 labyMiniature_towerRoof02), with bronze round-topped windows"""
-    c, r = HALL, 10.1
-    shaft(c, r, 162, 169.5)
-    hoop(c, 10.6, 169.5, 1.0, 1.5)
-    turned(c, [(r * np.cos(f), 171 + 7.3 * np.sin(f)) for f in np.linspace(0, 1.42, 11)], mat='stone')
-    hoop(c, 1.7, 178, .9, .4, step=1)
-    for a in range(-172, 180, 40):
+    """the stone dome on the hall of knowledge's roof (SR2 labyMiniature_towerRoof02): a round wall that carries it, a drum with bronze windows, a broad cornice, courses of slabs"""
+    c, r = HALL, 10.3
+    drum(c, 9.55, 150.3, 161.2, 26, -48, 142)                                               # SR2's round corner of the hall (labyBlock_Arch_C_03): our hall's own corner is square and further in
+    hoop(c, 9.95, 149.95, 4.2, .5, a0=-50, a1=144)                                          # its foot, shut from below
+    hoop(c, 9.75, 150.45, .6, .4, a0=-49, a1=143)
+    hoop(c, 9.95, 160.95, .8, .45)                                                          # three mouldings, each further out: the wall holds the drum
+    hoop(c, 10.3, 161.4, 1.2, .45)
+    hoop(c, 10.65, 161.85, 1.7, .5)
+    drum(c, r, 162.2, 168.6, 48)
+    hoop(c, 10.6, 168.5, .7, .5)                                                            # the cornice: a lip, a broad band, a lip
+    hoop(c, 10.9, 169.0, 1.0, .4)
+    drum(c, 10.75, 169.3, 170.9, 48)
+    hoop(c, 11.1, 170.85, 1.3, .5)
+    for i, ((r0, y0), (r1, y1)) in enumerate(zip(ROOF, ROOF[1:])):
+        up = unit(np.array([r1 - r0, y1 - y0]))
+        course(c, r0 + (.16 if i else 0), y0, r1 + up[0] * .2, y1 + up[1] * .2, (48, 48, 40, 32, 24, 16, 12)[i])
+    play.drum(c, .42, 178.3, 178.56)
+    for a in range(-175, 180, 40):                                                          # SR2's windows are one piece of bronze
         d = np.array([np.cos(np.radians(a)), 0, np.sin(np.radians(a))])
-        t, m = np.cross(UP, d), c + d * (r + .1) + UP * 166.2
-        trim.box(m, UP, t, d, (1.3, .55, .06), 'steel', (0, 0, 0, 0, 0, 1))
+        t, m, w, half = np.cross(UP, d), c + d * (r + .06) + UP * 165.9, .82, 1.25
         for s in (-1, 1):
-            trim.box(m + UP * s * 1.5 - d * .01, t, UP, d, (.42, .2, .06), 'steel', (0, 0, 0, 0, 0, 1))
-            trim.arc(m + UP * s * 1.3, t * .75, UP * s * .75, d, 0, 180, .4, .5, 'copper', step=.7)
-            trim.bar(m + t * s * .75 - UP * 1.3, m + t * s * .75 + UP * 1.3, d, .4, .5, 'copper', step=1.3)
-        trim.bar(m - UP * 1.6, m + UP * 1.6, d, .22, .3, 'copper', step=1.1)
+            trim.box(m + UP * s * half / 2, UP, t, d, (half / 2, w - .1, .07), 'copper', (0, 0, 0, 0, 0, 1))
+        for s in (-1, 1):
+            trim.box(m + UP * s * (half + w * .36) - d * .012, t, UP, d, (w * .72, w * .36, .07), 'copper', (0, 0, 0, 0, 0, 1))
+            trim.arc(m + UP * s * half, t * w, UP * s * w, d, 0, 180, .36, .62, 'copper', step=.5)
+            trim.bar(m + t * s * w - UP * half, m + t * s * w + UP * half, d, .36, .62, 'copper', step=1.3)
 
 
 def pokes(p):

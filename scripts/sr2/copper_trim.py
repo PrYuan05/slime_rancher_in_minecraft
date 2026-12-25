@@ -33,8 +33,9 @@ BOXES = {'box01_a': (42.1, .901, .944), 'box01_b': (14.03, .901, .944), 'box02_a
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 RIB = 'copper_rib'                                                    # the raised middle of a copper band: the metal, its broad faces a tone brighter
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
+RUNS = {'north': ((0, -1), (1, -1)), 'south': ((0, 1), (1, -1)), 'east': ((2, -1), (1, -1)), 'west': ((2, 1), (1, -1)), 'up': ((0, 1), (2, 1)), 'down': ((0, 1), (2, -1))}   # which way a face's texture runs
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
-         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)},
+         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth',
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
 PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat', 'mauve': 'labyrinth_mauve_flat', 'glow': 'labyrinth_glow_flat', 'cyan': 'labyrinth_cyan_flat', 'violet': 'labyrinth_violet_flat', 'ember': 'labyrinth_ember_flat', 'reef_edge': 'labyrinth_reef_flat_hi', 'anemone': 'labyrinth_anemone_flat', 'anemone_hi': 'labyrinth_anemone_hi_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
@@ -196,13 +197,15 @@ def tone(n, mat=''):
 def element(cell, piece):
     mid, axes, half, mat, seen = piece
     p, s, R, turn = turned(axes)
+    cut = mat[-2:] if mat[:-2].endswith('_cut') else ''                    # half a pane: the corner that is there, along and across
+    mat = mat[:-2] if cut else mat
     glass = mat in GLASS
     at = (mid - cell) * 16
     at = at.round(3) if glass else (at * 4).round() / 4
     h = np.array([half[p[k]] for k in range(3)]) * 16
     h = h.round(3) if glass else np.maximum((h * 8).round() / 8, .25)
     e = {'from': (at - h).round(3).tolist(), 'to': (at + h).round(3).tolist()}
-    turn = [round(v, 2) + 0. for v in turn]
+    turn = [round(v, 4 if mat.startswith(('icebody', 'iceskin')) else 2) + 0. for v in turn]
     if any(turn):
         e['rotation'] = {'origin': at.tolist(), **dict(zip('xyz', turn))}
     e['shade_direction_override'] = 'up'
@@ -215,6 +218,9 @@ def element(cell, piece):
             u, v = [q for q in range(3) if q != k]
             size = [min(16, 2 * h[q]) for q in ((u, v) if k != 0 else (2, 1))]
             e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#' + mat}
+            if cut:                                                    # the texture's first corner is the solid one: laid on the pane's
+                there = [(1 if cut[p[q]] == '+' else -1) * s[q] == -d for q, d in RUNS[f]]
+                e['faces'][f]['uv'] = [0 if there[0] else 16, 0 if there[1] else 16, 16 if there[0] else 0, 16 if there[1] else 0]
         else:
             e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{"copper" if mat == RIB else mat}_{tone(n, mat)}')}
             if mat == RIB and p[k] == 2:                               # worn bright there, as in SR2

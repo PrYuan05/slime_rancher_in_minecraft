@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import copper_trim as trim
 import dream_kit as kit
+import ice_smooth as smooth
 import terr_hall_70 as hall
 import terr_play_70 as play
 from copper_trim import unit
@@ -34,6 +35,9 @@ FOOT = 156
 AXIS = np.array([157.86, -52.69])                                                            # building 15's tunnel: y, z
 ROOM = np.array([546.4, 0, -69.75])                                                          # the round room's middle
 START = (485, FOOT, -53)
+SHUT = []                                                                                    # what `seal` is to close when all the loose rock is gone
+OTHERS = set()                                                                               # cells of the buildings next to it
+LATE = []                                                                                    # the arches, to be joined to the rock when all of it is there
 PLUGS = set()                                                                                # rock where the measured one had cracks
 GATE = np.array([521.65, 170.3, 0])                                                       # the arches of the way to the hallway: their middle, where they spring
 cave = np.load(f'{kit.HERE}/{NAME}_cave.npz')
@@ -164,9 +168,43 @@ def growth(rng=random.Random(16)):
             log['weed'] += 1
 
 
+def box_of(rings):
+    """the cells round a piece of ice"""
+    P = np.concatenate([np.asarray(r) for r in rings])
+    lo, hi = np.floor(P.min(0)).astype(int), np.floor(P.max(0)).astype(int)
+    return [tuple((lo + d).tolist()) for d in np.ndindex(*(hi - lo + 1))]
+
+
+def legs(rings, at):
+    """an arch goes on straight down to the floor, so that the way is not narrower at one's feet"""
+    down = lambda r: [np.asarray(r) - UP * h for h in (.55, 1.1, 1.65, 2.2)]
+    return down(rings[0])[::-1] + rings + down(rings[-1])
+
+
+def door_rings():
+    """SR2's two thick rings of ice, one in the other, and a third behind them for the throat of the way"""
+    M = load('ice')['rings']
+    at = np.array([GATE[0], M['at'][1], M['at'][2]])
+    out = []
+    for r, least in zip(M['cuts'], (3.0, 2.1)):
+        rings = []
+        cuts = np.array(sorted((q if q[0] < 270 else [q[0] - 360, *q[1:]] for q in r), key=lambda q: q[0]))
+        for _ in range(3):                                                                   # even all round, or its panes would be twisted
+            cuts[1:-1, 1:] = (cuts[:-2, 1:] + 2 * cuts[1:-1, 1:] + cuts[2:, 1:]) / 4
+        for a, mid, z, h, w in cuts:
+            if -1 < a < 181:
+                lo, hi = max(mid - h, least), max(mid + min(h, 1.7), least + 2)
+                d = X * np.cos(np.radians(a)) + UP * np.sin(np.radians(a))
+                rings.append(smooth.round_ring(at + d * (lo + hi) / 2 + Z * z, d * (hi - lo) / 2, Z * min(w, 1.9)))
+        out.append(legs(rings, at))
+    out.append(legs([smooth.round_ring(at + (X * np.cos(a) + UP * np.sin(a)) * 2.9 + Z * -2.9, (X * np.cos(a) + UP * np.sin(a)) * .8, Z * 1.1) for a in np.radians(range(0, 181, 9))], at))
+    return out
+
+
 def gate(first):
     """three arches of ice one in another, SR2's caveDoor01, with the bronze ring round the outer one"""
     if first:                                                                                # room for them in the rock
+        before = set(G)
         for x in range(514, 530):
             for y in range(169, 179):
                 a, b = np.hypot(x + .5 - GATE[0], max(0, y + .5 - GATE[1])), np.hypot(x + .5 - GATE[0], max(0, y + .5 - 172.1))
@@ -175,15 +213,17 @@ def gate(first):
                         G.pop((x, y, z), None)
                     elif z < -73 and b < 8:
                         G.setdefault((x, y, z), BLUE)
+        for rings in door_rings():
+            for p in box_of(rings):
+                if p[1] > 168 and smooth.within(np.array(p) + .5, rings):
+                    G.pop(p, None)
+        for x, y, z in np.ndindex(16, 11, 8):
+            q = np.hypot(x + 514.5 - GATE[0], max(0, y + 169.5 - 170.5))
+            if q < (3.3 if z < 3 else 4.2 if z < 5 else 5):
+                G.pop((x + 514, y + 169, z - 77), None)
+        SHUT.append((before, door_rings(), (511, 167, -78), (532, 180, -66)))
         return
-    for r0, r1, z0, z1, y in ((1.75, 3.4, -77, -73.6, GATE[1]), (2.75, 4.2, -74.1, -72.5, GATE[1]), (3.65, 5.1, -73.9, -71.3, GATE[1] + .9)):
-        m = np.array([GATE[0], y, (z0 + z1) / 2])
-        n = int(np.ceil((z1 - z0) / 1.9))
-        for k in range(n):
-            trim.arc(m + Z * ((k + .5) / n - .5) * (z1 - z0), X * (r0 + r1) / 2, UP * (r0 + r1) / 2, Z, 0, 180, (z1 - z0) / n + .02, r1 - r0, 'reef', step=1.2)
-        trim.arc(m + Z * .08, X * (r1 - .12), UP * (r1 - .12), Z, 0, 180, z1 - z0 + .1, .26, 'reef_edge', step=1.2)
-        for s in (-1, 1):
-            play.chunk(np.array([m[0] + s * (r0 + r1) / 2, (168.9 + y) / 2, m[2]]), (X * s, UP, Z), ((r1 - r0) / 2, (y - 168.9) / 2 + .02, (z1 - z0) / 2), 'reef', (1, 1, 0, 0, 1, 1))
+    LATE.append((door_rings(), lambda p: p[1] > 168.4, (False, False), (509, 165, -80), (535, 183, -64), lambda p: np.minimum(np.where((p[..., 2] > -70.2) | (p[..., 2] < -75.5), -1., 1.), np.hypot(p[..., 0] - GATE[0], np.maximum(0, p[..., 1] - 171)) - 2.2)))
 
 
 def spikes(look=lambda t: (BLUE, 'reef')):
@@ -234,38 +274,89 @@ def open_up(cells):
                 G[q] = BLUE
 
 
+def seal(before, pieces, lo, hi):
+    """rock behind the rock that was taken away since `before`, and wherever the cave between lo and hi has none; where the ice reaches out of the cave, round it"""
+    gone = before - set(G)
+    near = [tuple((np.array(lo) + d).tolist()) for d in np.ndindex(*(np.array(hi) - lo))]
+    todo, seen = [p for p in near if p not in G and (p in gone or air(p))], set()
+    while todo:
+        p = todo.pop()
+        for q in (kit.add(p, d) for d in kit.SIX):
+            if q in G or q in gone or q in seen or q in OTHERS or air(q) or q[2] < -79:
+                continue
+            seen.add(q)
+            if any(smooth.within(np.array(q) + .5, r) for r in pieces):
+                todo.append(q)
+            else:
+                G[q] = BLUE
+                PLUGS.add(q)
+
+
 def cave_floor(x, y, z):
     return (x, y, z) in G and G[x, y, z] in (SNOW, DEEP)
 
 
+SHIFT = np.array([0, .3, 0])                                                                 # a little higher, for a player's head
+
+
+def arch_ice():
+    """SR2's hood of ice over the snow, a wavy sheet with a thick front, and the ropes that lie twisted on it"""
+    M = load('ice')
+    at, hood = np.array(M['hood']['at']) + SHIFT, []
+    for a, line in M['hood']['cuts']:
+        d = Z * np.cos(np.radians(a)) + UP * np.sin(np.radians(a))
+        q = np.array(line)
+        t = np.gradient(q[:, :2], axis=0)
+        n = np.stack([t[:, 1], -t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]                # away from the way through
+        n *= np.sign(n[:, :1])
+        h = np.maximum(q[:, 2:], .28)
+        up, low = q[:, :2] + n * (h + .3), q[:, :2] - n * h
+        P = np.concatenate([low, [q[-1, :2] + t[-1] * .3], up[::-1], [q[0, :2] - t[0] * .3]])
+        hood.append(at + P[:, :1] * d + P[:, 1:] * X)
+    out = [hood]
+    for r in M['ropes']:
+        q = np.array(r['line'])
+        out.append([smooth.round_ring(p[:3] + SHIFT, p[3:6] * min(1, 1.9 / np.linalg.norm(p[3:6])), p[6:] * min(1, 1.1 / np.linalg.norm(p[6:]))) for p in q])
+    return out
+
+
+def hood():
+    """the hood's cuts for `smooth`: the middle of the sheet and half its thickness"""
+    M, out = load('ice')['hood'], []
+    for a, line in M['cuts']:
+        q = np.array(line)
+        t = np.gradient(q[:, :2], axis=0)
+        n = np.stack([t[:, 1], -t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]
+        n *= np.sign(n[:, :1])
+        out.append((a, np.concatenate([q[:, :2] + n * .27, np.maximum(q[:, 2:], .28) + .27], 1)))
+    return out, np.array(M['at']) + SHIFT
+
+
 def great_arch(first):
-    """the arch over the snow's way up: three swelling ridges of ice, the outer one to the front, as SR2's caveWallCurved01 lie on each other"""
-    c = np.array([0, 164.0, -39.7])
-    ridges = ((2.4, 3.6, 500.2, 502.4), (3.4, 4.7, 498.8, 500.6), (4.5, 5.8, 497.4, 499.2))
+    """the arch over the snow's way up: SR2's hood of ice with the twisted ropes on it, solid inside and a skin one sees through round it"""
+    c = np.array([0, 164.0, -41.9])
+    pieces = arch_ice()
     if first:
+        before = set(G)
         for x in range(493, 497):                                                            # what would hang before it
-            open_up([(x, y, z) for y in range(165, 172) for z in range(-47, -33) if np.hypot(y + .5 - c[1], z + .5 - c[2]) < 6.2])
+            open_up([(x, y, z) for y in range(165, 172) for z in range(-49, -35) if np.hypot(y + .5 - c[1], z + .5 - c[2]) < 6.2])
         gone = []
         for x in range(497, 503):
             for y in range(162, 172):
-                for z in range(-47, -33):
+                for z in range(-49, -35):
                     q = np.hypot(max(0, y + .5 - c[1]), z + .5 - c[2])
                     out = 5.8 if x < 499 else 4.7 if x < 500 else 3.6
                     if q < 2.4 or y > 163 and q < out:
                         if y > 163 or not cave_floor(x, y, z):
                             gone.append((x, y, z))
-                    elif x > 498 and y > 163 and q < 6.4:
-                        G.setdefault((x, y, z), BLUE)
         open_up(gone)
+        inside = {p for rings in pieces for p in box_of(rings) if smooth.within(np.array(p) + .5, rings) and not cave_floor(*p)}
+        open_up({(x - k, y, z) for x, y, z in inside for k in range(4) if x - k < 498 and y > 162 and z < -39 or not k})
+        for p in inside:
+            G.pop(p, None)
+        SHUT.append((before | inside, pieces, (491, 158, -50), (508, 178, -32)))
         return
-    for r0, r1, x0, x1 in ridges:
-        m, mid, half = c + X * (x0 + x1) / 2, (r0 + r1) / 2, (r1 - r0) / 2
-        n = int(np.ceil((x1 - x0) / 1.9))
-        for k in range(n):
-            trim.arc(m + X * ((k + .5) / n - .5) * (x1 - x0), Z * mid, UP * mid, X, 0, 180, (x1 - x0) / n + .02, half * 2, 'reef', step=1.2)
-        trim.arc(m - X * .1, Z * (r1 - .12), UP * (r1 - .12), X, 0, 180, x1 - x0 + .1, .3, 'reef_edge', step=1.2)
-        for s in (-1, 1):
-            play.chunk(np.array([m[0], (158.0 + c[1]) / 2, c[2] + s * mid]), (Z * s, UP, X), (half, (c[1] - 158.0) / 2 + .02, (x1 - x0) / 2), 'reef', (1, 1, 0, 0, 1, 1))
+    LATE.append((pieces, lambda p: True, (True, True), (489, 156, -52), (510, 180, -30), lambda p: np.where(p[..., 1] > 162, np.hypot(np.maximum(0, p[..., 1] - 164), p[..., 2] + 41.9) - 2.6, 1.)))
 
 
 def lamps():
@@ -394,6 +485,7 @@ def build():
     kit.measured(NAME)
     kit.KEEP.clear()
     built = set().union(*(hall.built(n) for n in ('terr_play', 'terr_lab', 'terr_glacier')))
+    OTHERS.update(built)
     rocks(built)
     smooth_floor()
     for _ in range(4):
@@ -430,6 +522,30 @@ def build():
     for n, p in kit.pieces():
         if n < 12 and G.get(p) in HARD and p not in PLUGS:
             del G[p]
+    hallway = np.load(f'{kit.HERE}/terr_ice_hall_cave.npz')                                     # the next building: its air and its blocks
+    OTHERS.update(map(tuple, (np.argwhere(hallway['free']) + hallway['lo'].astype(int)).tolist()), hall.built('terr_ice_hall'))
+    for a in SHUT:
+        seal(*a)
+    for pieces, only, ends, lo, hi, way in LATE:
+        joined = lambda: smooth.Smooth([p for p, v in G.items() if v in HARD and v != SNOW], pieces, lo, hi, 2.0 if len(pieces) > 3 else 1.2, way, hood() if len(pieces) > 3 else None)
+        join = joined()
+        out = [p for p in G if G[p] in (BLUE, DEEP) and all(a + 1 < c < b - 2 for a, c, b in zip(lo, p, hi)) and kit.add(p, (0, 1, 0)) in G and way(np.array(p) + .5) > 0 and join.clear(p)]
+        there = set(G).union(*(a[0] for a in SHUT))
+        for p in out:
+            del G[p]
+        seal(there, pieces, lo, hi)                                                          # no way out where they were
+        for _ in range(4):                                                                   # the ice is worked out anew without blocks that now stand alone
+            alone = [p for p in kit.bumps(HARD) if G[p] in (BLUE, DEEP) and p not in PLUGS and all(a < c < b for a, c, b in zip(lo, p, hi))]
+            if not alone:
+                break
+            for p in alone:
+                del G[p]
+            seal(there, pieces, lo, hi)
+            join = joined()
+        log['blocks shaped after an arch'] += len(out)
+        if len(pieces) > 3:                                                                  # the narrow gap between the great arch's right foot and the ice beside it
+            G.update({(x, y, z): BLUE for x in range(498, 503) for y in range(160, 166) for z in (-38, -37) if (x, y, z) not in G})
+        log['parts of an arch, body and skin ' + str(join.lay(G, 2, 4.5 if len(pieces) > 3 else 1.5))] += 1
     held = trim.place(G, solid=built)
     G.update(held)
     log['cells of trims'] = len(held)
