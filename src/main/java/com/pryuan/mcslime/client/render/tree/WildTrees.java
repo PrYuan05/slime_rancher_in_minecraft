@@ -83,6 +83,7 @@ public final class WildTrees {
     }
 
     private static int tone(BlockState leaves) {
+        if (leaves.is(McSlimeBlocks.DREAM_CANOPY.get())) return leaves.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.ROUND ? LeafShape.Cells.PALE : 0;
         return leaves.hasProperty(CypressLeavesBlock.TONE) ? leaves.getValue(CypressLeavesBlock.TONE) : 0;
     }
 
@@ -139,7 +140,7 @@ public final class WildTrees {
                 continue;
             }
             for (BlockState state : l.block.get().getStateDefinition().getPossibleStates()) {
-                BakedQuad.MaterialInfo own = tone(state) > 0 ? tones : leaf;
+                BakedQuad.MaterialInfo own = tone(state) > 0 && tone(state) <= LeafShape.TONES ? tones : leaf;
                 if (own != null) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, own, s.canOcclude(), s.is(McSlimeBlocks.DREAM_CANOPY.get()), crowned(s) ? () -> true : WildTrees::shapedHere));
             }
         }

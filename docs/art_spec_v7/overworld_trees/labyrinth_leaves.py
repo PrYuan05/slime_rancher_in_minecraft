@@ -9,6 +9,7 @@
 labyrinth_tree_crown.png 是 512 x 256：八張 128 x 128，左上最藍（第 1 階），右下最綠（第 8 階）。
 長葉四張 15 x 28，在每張圖的 (50／66／82／108, 60)，第四張是樹頂。
 labyrinth_cobalt_leaves_crown.png、dream_canopy_crown.png 是小圓瓣葉叢，顏色就是各自方塊的顏色，不漸層（SR2 夢境的柏樹從腳到頂同一種藍紫）。
+dream_canopy_crown.png 是 512 x 128：四張，左邊是方塊的紫，右邊是 SR2 圓樹頂端的淡紫（實機量到色相 264、飽和度 .12～.28）；葉片越朝上用越右邊的。
 
     python -I docs/art_spec_v7/overworld_trees/labyrinth_leaves.py [--to 資料夾]
 """
@@ -123,11 +124,29 @@ def own(name):
     return lances(leaves.sheet(name), leaves.ramp())
 
 
+
+# dream_canopy 由暗到亮的六色，和最淡那張裡對應的色相、飽和度、亮度
+DREAM = [(65, 47, 123), (88, 64, 167), (118, 74, 188), (150, 86, 209), (182, 105, 231), (209, 122, 245)]
+PALE = [(252, .47, .58), (255, .41, .71), (259, .34, .82), (264, .27, .91), (269, .20, .96), (277, .14, .98)]
+
+
+def pales(im):
+    out = np.zeros((128, 512, 4), np.uint8)
+    for i, t in enumerate((0, .38, .72, 1)):
+        one = im.copy()
+        for c, (h, s, v) in zip(DREAM, PALE) if t else ():
+            at = np.array(colorsys.rgb_to_hsv(*(np.array(c) / 255)))
+            to = colorsys.hsv_to_rgb(*(at + (np.array((h / 360, s, v)) - at) * t))
+            one[(im[..., :3] == c).all(-1) & (im[..., 3] > 0), :3] = [round(255 * x) for x in to]
+        out[:, i * 128:i * 128 + 128] = one
+    return out
+
+
 if __name__ == '__main__':
     to = Path(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else BLOCK
     Image.fromarray(tree()).save(to / 'labyrinth_tree_crown.png')
     for name in OWN:
-        Image.fromarray(own(name)).save(to / f'{name}_crown.png')
+        Image.fromarray(pales(own(name)) if name == 'dream_canopy' else own(name)).save(to / f'{name}_crown.png')
         if to == BLOCK:
             (to / f'{name}_crown.png.mcmeta').write_bytes((BLOCK / 'rf_cypress_leaves_crown.png.mcmeta').read_bytes())
             model = json.loads((BLOCK.parents[1] / 'models/block/rf_cypress_leaves_crown.json').read_text(encoding='utf-8'))
