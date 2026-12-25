@@ -51,7 +51,7 @@ final class CrownCells {
         this.cells = cells;
         this.shape = new LeafShape((x, y, z) -> {
             int i = x + MARGIN, j = y + MARGIN, k = z + MARGIN;
-            return (i | j | k) < 0 || i >= SIZE || j >= SIZE || k >= SIZE ? LeafShape.Cells.OPEN : cells[(j * SIZE + k) * SIZE + i];
+            return (i | j | k) < 0 || i >= SIZE || j >= SIZE || k >= SIZE ? LeafShape.Cells.OPEN : cells[(j * SIZE + k) * SIZE + i] & 0xFF;
         }, style);
     }
 

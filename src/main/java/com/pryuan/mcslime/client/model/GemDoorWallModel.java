@@ -55,30 +55,43 @@ public final class GemDoorWallModel implements DynamicBlockStateModel {
 
     /**
      * What of the wall lies in a cell of a doorway {@code size} blocks wide, {@code i} beside its middle column and {@code j} up: the faces of the
-     * stone beside it on the sides {@code faces}, cut to {@code boxes}, and where nothing stands beside the doorway its outside.
+     * stone beside it on the sides {@code faces}, cut to {@code boxes}, and where nothing stands beside the doorway its outside. Where the walls on
+     * the left and on the right are not of one stone, they meet in the middle of the middle column.
      */
     static void wall(BlockAndTintGetter level, BlockPos pos, RandomSource random, int size, int i, int j, List<Direction> faces, List<double[]> boxes, List<BlockStateModelPart> parts) {
         boolean side = Math.abs(i) == size / 2, top = j == size - 1;
         if (boxes.isEmpty() && !side && !top) return;
         Direction front = faces.getFirst(), along = front.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
         List<BlockStateModelPart> own = new ArrayList<>(2);
-        for (Direction face : faces) {
-            BlockState stone = GemDoorWall.beside(level, pos, face, size, i, j);
+        for (Direction face : faces) for (int way = i > 0 ? 1 : -1; way <= (i < 0 ? -1 : 1); way += 2) {
+            BlockState stone = GemDoorWall.beside(level, pos, face, size, i, j, way);
+            boolean halves = i == 0 && stone != GemDoorWall.beside(level, pos, face, size, i, j, -way);
+            if (i == 0 && way > 0 && !halves) continue;                       // one stone on both sides: the whole width is there
             own.clear();
             of(stone).collectParts(level, pos, stone, random, own);
             for (BlockStateModelPart part : own) {
                 List<BakedQuad> cut = new ArrayList<>(boxes.size());
-                for (BakedQuad q : facing(part, face)) for (double[] box : boxes) {
+                for (BakedQuad q : facing(part, face)) for (double[] box : halves ? half(boxes, way) : boxes) {
                     BakedQuad piece = cut(q, along == Direction.EAST, box);
                     if (piece != null) cut.add(piece);
                 }
                 if (!cut.isEmpty()) parts.add(new Face(part, face, cut));
-                if (face != front) continue;
+                if (face != front || i == 0 && way > 0) continue;
                 // where nothing stands beside the doorway, its outside shows
                 if (side) parts.add(new Face(part, i > 0 ? along : along.getOpposite(), part.getQuads(i > 0 ? along : along.getOpposite())));
                 if (top) parts.add(new Face(part, Direction.UP, part.getQuads(Direction.UP)));
             }
         }
+    }
+
+    /** What of the boxes lies in one half of the cell: the eastern or southern one, or the other. */
+    static List<double[]> half(List<double[]> boxes, int way) {
+        List<double[]> out = new ArrayList<>(boxes.size());
+        for (double[] b : boxes) {
+            double from = way > 0 ? Math.max(b[0], 8) : b[0], to = way > 0 ? b[2] : Math.min(b[2], 8);
+            if (from < to) out.add(new double[]{from, b[1], to, b[3]});
+        }
+        return out;
     }
 
     private static List<BakedQuad> facing(BlockStateModelPart part, Direction face) {
