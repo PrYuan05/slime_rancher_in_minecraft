@@ -438,11 +438,11 @@ def vines(where, big=2.6):
             clump(at, (w if d[1] else 1, min(1.5, p['size'][1] / 4), w if d[0] else 1), max(2, round(p['size'][1] * .7)))
 
 
-def hangings(where, ceiling):
+def hangings(where, ceiling, move=lambda x, z: (x, z)):
     """labyLampHanging01 on their chains, and the copper pendants labyHanging01 to 06, where SR2 has them"""
     ends = {'01': 'plate', '02': 'flower', '03': 'loop', '04': 'ring', '05': 'keyhole', '06': 'ring'}
     for p in parts(r'labyLampHanging01.*', where) + parts(r'labyHanging0\d.*', where):
-        x, z = (int(np.floor(p['mid'][k])) for k in (0, 2))
+        x, z = (int(np.floor(v)) for v in move(p['mid'][0], p['mid'][2]))
         low = max(ceiling - 7, int(round(p['lo'][1])))
         lamp = 'Lamp' in p['mesh']
         things = [f'{L}hanging_lamp[part={h},rotation=0]' for h in (1, 0)] if lamp else [f"{L}copper_pendant_{ends[re.search(r'0([1-6])', p['mesh'])[0]]}[rotation={(x + z) % 4}]"]
@@ -616,7 +616,7 @@ def slimes(own=lambda p: None):
         c = np.array((x + .5, y + MIDDLE * size, z + .5))
         for q in box((x - 5, x + 5), (y - 1, y + 9), (z - 5, z + 5)):
             d = np.linalg.norm(np.array(q) + .5 - c)
-            if not at and d < size * .36:
+            if not at and d < size * .36 and q not in NEAR:
                 G.pop(q, None)
             if d < size * .6 and q != (x, y, z) and abs(q[0] - x) < 4 and abs(q[2] - z) < 4 and q[1] < y + 6:
                 KEEP.add(q)

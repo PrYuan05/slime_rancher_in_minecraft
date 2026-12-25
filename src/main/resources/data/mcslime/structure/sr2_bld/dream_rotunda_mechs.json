@@ -1,0 +1,165 @@
+{
+ "building": "dream_rotunda",
+ "origin_mod_y100": [
+  -387,
+  58,
+  -84
+ ],
+ "size": [
+  109,
+  119,
+  83
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland_B/cellSkyBridges_TheRotunda、cellSkyBridges_Lighthouse_Pavilion",
+ "build_note": "scripts/sr2/dream_rotunda_70.py。草地 149，鋪石平台 153，圓頂亭 155，收集器前 156。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。先放燈塔降落台（第 22 棟），再放這一棟。",
+ "joints": {
+  "北": "大牆上的銅門（x -341..-337，z -75..-74，腳高 149）接燈塔降落台的坡頂（z -76）。",
+  "西": "迷宮（第 24 棟）從鋪石平台西邊的草地接，腳高 149。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_bronze_door（拱形銅門 5×5×2）",
+   "sr2_node": "labyDoorSimple_bronze_0（在 cellSkyBridges_LighthouseLanding 裡）",
+   "sr2_centre_mod": [
+    -339.0,
+    152.0,
+    -74.0
+   ],
+   "facing": "north",
+   "block": "mcslime:labyrinth_bronze_door（PR 299，還沒合進 main）",
+   "cells": "x -341..-337，y 149..153，z -75..-74；門洞已經留空，可以整組放。",
+   "links_to": "不確定，推論是燈塔降落台（第 22 棟）西邊涼亭裡的圓按鈕。",
+   "struct": [
+    46,
+    91,
+    9
+   ],
+   "mod": [
+    -341,
+    149,
+    -75
+   ]
+  },
+  {
+   "kind": "shadow_plort_collector（寶石收集器）",
+   "sr2_node": "objLabyShadowPlortCollector / ShadowPlortDial",
+   "sr2_centre_mod": [
+    -291.4,
+    158.5,
+    -55.6
+   ],
+   "facing": "west",
+   "block": "mcslime:shadow_plort_collector[claimed=false,facing=west,fill=0,small=true]",
+   "cells": "3×3×3；mod／struct 是西北下角。",
+   "links_to": "待查（和塔 C 的收集器一樣）",
+   "struct": [
+    94,
+    99,
+    27
+   ],
+   "mod": [
+    -293,
+    157,
+    -57
+   ]
+  }
+ ],
+ "not_built": {
+  "寶箱 nodeCrate": [
+   [
+    -291.6,
+    156.0,
+    -66.0
+   ],
+   [
+    -288.3,
+    156.1,
+    -44.8
+   ]
+  ],
+  "環尾雕像的觸發點 nodeRingtailStatueTrigger": [
+   [
+    -366.9,
+    179.5,
+    -17.8
+   ],
+   [
+    -333.5,
+    171.7,
+    -71.7
+   ],
+   [
+    -323.8,
+    175.2,
+    -28.5
+   ]
+  ],
+  "穩定場 StabilizingFieldSpawner（球，直徑 2.8）": [
+   [
+    -353.7,
+    157.1,
+    -26.9
+   ],
+   [
+    -338.8,
+    158.2,
+    -70.9
+   ],
+   [
+    -318.1,
+    157.9,
+    -42.8
+   ]
+  ],
+  "彩虹火牆 PrismaBarrier（只記中心；高 10）": [
+   [
+    -353,
+    158,
+    -25
+   ],
+   [
+    -352,
+    156,
+    -20
+   ],
+   [
+    -349,
+    153,
+    -58
+   ],
+   [
+    -349,
+    156,
+    -41
+   ],
+   [
+    -347,
+    156,
+    -24
+   ],
+   [
+    -346,
+    153,
+    -48
+   ],
+   [
+    -341,
+    153,
+    -24
+   ]
+  ]
+ },
+ "decor": {
+  "改過的": [
+   "大牆在 SR2 底下懸空四格，這裡一路接到地面；牆上的銅線嵌在牆面裡。",
+   "寬階梯兩側的兩段原本彎向後面，改成每五排退兩格。",
+   "階梯邊和涼亭邊的碎石堆沒有做（靠在矮牆旁邊會很亂）。",
+   "兩種吊燈都用同一種 labyrinth_hanging_lamp。",
+   "水管口的漩渦鐵蓋沒有做。",
+   "兩個水盆比 SR2 往南 2 格，避開第 22 棟的岩壁，水管才露得出來。"
+  ]
+ }
+}
