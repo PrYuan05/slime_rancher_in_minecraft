@@ -1887,6 +1887,7 @@
   "block.mcslime.labyrinth_brass_ring_d7": "Labyrinth Brass Crest Ring (7 Wide)",
   "block.mcslime.labyrinth_brass_ring_d8": "Labyrinth Brass Crest Ring (8 Wide)",
   "block.mcslime.labyrinth_brass_ring_d9": "Labyrinth Brass Crest Ring (9 Wide)",
+  "block.mcslime.labyrinth_gigi_window": "Labyrinth Bell Window",
   "block.mcslime.labyrinth_brass_ring_d11": "Labyrinth Brass Crest Ring (11 Wide)",
   "block.mcslime.labyrinth_brass_ring_d13": "Labyrinth Brass Crest Ring (13 Wide)",
   "block.mcslime.labyrinth_brass_ring_d15": "Labyrinth Brass Crest Ring (15 Wide)",
@@ -2201,5 +2202,6 @@
   "block.mcslime.polaricherry_fence_gate": "Polaricherry Fence Gate",
   "block.mcslime.portal_ring": "Ancient Portal Ring",
   "block.mcslime.plort_statue_part": "Ancient Plort Statue",
+  "block.mcslime.labyrinth_slime_face": "Labyrinth Slime Face Plate",
   "message.mcslime.guide_beacon.goal.saber_springs": "Next: go down from the ice cave on Powderfall Bluffs and feed the Saber Gordo on the table west of the hot springs, to open the portal home (%s blocks away)."
 }

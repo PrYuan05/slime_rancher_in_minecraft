@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.gametest;
 
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
@@ -297,6 +298,28 @@ final class SinkingGameTests {
             if (t < 66) return;
             if (wrong[0] == null) wrong[0] = p.wrong(true);
             finish(helper, p, wrong[0], done);
+        });
+    }
+
+    /** A platform whose structure file is not there: its switch does nothing, and the server goes on (it stopped with an exception, 2026-12-26). */
+    static void withoutItsStructure(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 3, 2), low = helper.absolutePos(rel);
+        String flag = "switch:test_no_structure_" + level.getGameTime();
+        RisingRoute.Slide slide = new RisingRoute.Slide(McSlimeMod.id("test/there_is_no_such_platform"), low, Direction.WEST, 3, flag);
+        RisingRoute route = new RisingRoute(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(slide));
+        PrismaPlortGameTests.whenLive(helper, rel, () -> {
+            level.setBlock(low, Blocks.GOLD_BLOCK.defaultBlockState(), QUIET);
+            RisingRoutes.TEST.add(new RisingRoutes.Trial(level, route));
+        }, (t, done) -> {
+            if (t == 25) LinkNodeManager.unlock(level, flag);
+            if (t < 60) return;
+            boolean whole = level.getBlockState(low).is(Blocks.GOLD_BLOCK);
+            RisingRoutes.TEST.removeIf(r -> r.route() == route);
+            RisingRoutes.forget(route);
+            level.setBlock(low, Blocks.AIR.defaultBlockState(), QUIET);
+            if (!whole) helper.fail("a platform without its structure should leave the blocks there alone");
+            else done.run();
         });
     }
 

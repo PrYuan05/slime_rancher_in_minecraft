@@ -194,6 +194,7 @@
     "mcslime:labyrinth_brass_ring_d7",
     "mcslime:labyrinth_brass_ring_d8",
     "mcslime:labyrinth_brass_ring_d9",
+    "mcslime:labyrinth_gigi_window",
     "mcslime:labyrinth_brass_ring_d11",
     "mcslime:labyrinth_brass_ring_d13",
     "mcslime:labyrinth_brass_ring_d15",
@@ -305,6 +306,7 @@
     "mcslime:labyrinth_glacier_ice",
     "mcslime:labyrinth_deep_glacier_ice",
     "mcslime:labyrinth_waterworks_lining",
-    "mcslime:plort_statue_part"
+    "mcslime:plort_statue_part",
+    "mcslime:labyrinth_slime_face"
   ]
 }

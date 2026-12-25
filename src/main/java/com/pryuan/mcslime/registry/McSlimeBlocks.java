@@ -561,7 +561,7 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<Block> RF_CORAL_ROCK_LIGHT = BLOCKS.registerSimpleBlock("rf_coral_rock_light",
             p -> p.mapColor(MapColor.COLOR_PINK).strength(1.2F, 4.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> RF_CYPRESS_LEAVES = BLOCKS.registerBlock("rf_cypress_leaves",
-            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.EMERALD).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
+            p -> new com.pryuan.mcslime.block.CypressLeavesBlock(p.mapColor(MapColor.EMERALD).strength(0.2F).sound(SoundType.GRASS).noOcclusion()
                     .isSuffocating((st, lv, ps) -> false).isViewBlocking((st, lv, ps, box) -> false)));
     public static final DeferredBlock<Block> RF_BONSAI_LEAVES = BLOCKS.registerBlock("rf_bonsai_leaves",
             p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_PINK).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion()
@@ -919,6 +919,10 @@ public final class McSlimeBlocks {
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(8, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D9 = BLOCKS.registerBlock("labyrinth_brass_ring_d9",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(9, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+
+    /** Gigi's big window in the Prisma Core's hall, its lines in one model, one block per cell; no item of its own. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthGigiWindowBlock> LABYRINTH_GIGI_WINDOW = BLOCKS.registerBlock("labyrinth_gigi_window",
+            p -> new com.pryuan.mcslime.block.LabyrinthGigiWindowBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D11 = BLOCKS.registerBlock("labyrinth_brass_ring_d11",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(11, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D13 = BLOCKS.registerBlock("labyrinth_brass_ring_d13",
@@ -927,6 +931,10 @@ public final class McSlimeBlocks {
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(15, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D17 = BLOCKS.registerBlock("labyrinth_brass_ring_d17",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(17, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+
+    /** The round bronze plate with a sleeping slime's face, frame and all, one block per cell; no item of its own. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSlimeFaceBlock> LABYRINTH_SLIME_FACE = BLOCKS.registerBlock("labyrinth_slime_face",
+            p -> new com.pryuan.mcslime.block.LabyrinthSlimeFaceBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion().noLootTable()));
 
     /** The brass ring block for a diameter of 2–9, 11, 13, 15 or 17 blocks (6 and up are crest frames). */
     public static com.pryuan.mcslime.block.LabyrinthBrassRingBlock labyrinthBrassRing(int diameter) {

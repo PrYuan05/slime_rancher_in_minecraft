@@ -1,0 +1,114 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_gigi_window",
+  "ring": "mcslime:block/labyrinth_gigi_window",
+  "back": "mcslime:block/labyrinth_gigi_window_back",
+  "stone": "mcslime:block/labyrinth_sky_smooth"
+ },
+ "elements": [
+  {
+   "from": [
+    -2.0518,
+    2.2826,
+    12.155
+   ],
+   "to": [
+    5.5495,
+    4.4326,
+    12.655
+   ],
+   "rotation": {
+    "origin": [
+     1.7489,
+     3.3576,
+     12.155
+    ],
+    "x": -66.0,
+    "y": 0,
+    "z": 123.1
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      2.75,
+      11.4003,
+      3.25
+     ],
+     "texture": "#ring"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      4.0,
+      13.6013,
+      4.5
+     ],
+     "texture": "#back"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      4.0,
+      13.6013,
+      4.5
+     ],
+     "texture": "#back"
+    }
+   }
+  },
+  {
+   "from": [
+    -3.0021,
+    1.6178,
+    10.6757
+   ],
+   "to": [
+    4.4604,
+    3.7678,
+    11.1757
+   ],
+   "rotation": {
+    "origin": [
+     0.7292,
+     2.6928,
+     10.6757
+    ],
+    "x": -32.5137,
+    "y": 0,
+    "z": 123.1
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      2.25,
+      11.3656,
+      2.75
+     ],
+     "texture": "#ring"
+    },
+    "up": {
+     "uv": [
+      6.0,
+      4.0,
+      13.4625,
+      4.5
+     ],
+     "texture": "#back"
+    },
+    "down": {
+     "uv": [
+      6.0,
+      4.0,
+      13.4625,
+      4.5
+     ],
+     "texture": "#back"
+    }
+   }
+  }
+ ]
+}
