@@ -1346,6 +1346,12 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         event.registerTest(McSlimeMod.id("pipe_water_pieces_3"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_3.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_4"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_4.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_5"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_5.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(McSlimeMod.id("pipe_water_pieces_6"), new FunctionGameTestInstance(FN_PIPE_WATER_PIECES_6.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 4000, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         register(event, env, emptyStructure, "copper_gate_opens", FN_COPPER_GATE_OPENS.key());
         // Labyrinth doors: one sound a move, from the middle
         register(event, env, emptyStructure, "wheel_door_sound", FN_WHEEL_DOOR_SOUND.key());
@@ -4322,6 +4328,15 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_3 =
             TEST_FUNCTIONS.register("pipe_water_pieces_3", () -> h -> PipeWaterGameTests.pieces(h, 6, 8));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_4 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_4", () -> h -> PipeWaterGameTests.pieces(h, 8, 10));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_5 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_5", () -> h -> PipeWaterGameTests.pieces(h, 10, 12));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PIPE_WATER_PIECES_6 =
+            TEST_FUNCTIONS.register("pipe_water_pieces_6", () -> h -> PipeWaterGameTests.pieces(h, 12, 14));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_FOOD_TURNS_UNSTABLE =
             TEST_FUNCTIONS.register("prisma_food_turns_unstable", () -> PrismaPlortGameTests::foodTurnsUnstable);

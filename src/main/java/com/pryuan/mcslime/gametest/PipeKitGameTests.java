@@ -3,6 +3,7 @@ package com.pryuan.mcslime.gametest;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LabyrinthGeyserSmallBlock;
 import com.pryuan.mcslime.block.LabyrinthPipeKitBlock;
+import com.pryuan.mcslime.block.LabyrinthPipeThinElbowBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,7 +48,9 @@ final class PipeKitGameTests {
                 new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_S_SHORT.get(), 60), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get(), 19),
                 new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT.get(), 12), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_END_CAP.get(), 9),
                 new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_GRATE.get(), 9), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_WALL_SEAT.get(), 8),
-                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_SUPPORT.get(), 8));
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_SUPPORT.get(), 8), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_TEE.get(), 47),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_WINDOW.get(), 48), new Piece(McSlimeBlocks.LABYRINTH_PIPE_MED_BURST.get(), 24),
+                new Piece(McSlimeBlocks.LABYRINTH_PIPE_LARGE_ELBOW.get(), 92), new Piece(McSlimeBlocks.LABYRINTH_PIPE_LARGE_TEE.get(), 119));
     }
 
     private static void arena(ServerLevel level, BlockPos c) {
@@ -155,7 +158,7 @@ final class PipeKitGameTests {
                 bend = McSlimeBlocks.LABYRINTH_PIPE_MED_ELBOW45.get(), slant = McSlimeBlocks.LABYRINTH_PIPE_MED_SLANT.get();
         for (Direction look : Direction.Plane.HORIZONTAL) {
             for (Piece piece : all()) {
-                if (piece.block == elbow || piece.block == slant) continue;
+                if (piece.block == elbow || piece.block == slant || LabyrinthPipeKitBlock.halfWidth(piece.block) != 1) continue;
                 String what = piece.block + " on a 90 degree bend looking " + look;
                 arena(level, c);
                 use(helper, elbow, c.below(), Direction.UP, look);
@@ -217,8 +220,52 @@ final class PipeKitGameTests {
             int left = found(level, c, slant).size();
             if (left != 12) { helper.fail(what + ": breaking one length should leave 12 cells, not " + left); return; }
         }
+        String wrong = wide(helper, level, c);
+        if (wrong == null) wrong = thin(helper, level, c);
         arena(level, c);
-        helper.succeed();
+        if (wrong != null) helper.fail(wrong);
+        else helper.succeed();
+    }
+
+    /** The 5-wide pipe and its bend and T go on from each other's open ends as the 3-wide ones do. What is wrong, or null. */
+    private static String wide(GameTestHelper helper, ServerLevel level, BlockPos c) {
+        Block elbow = McSlimeBlocks.LABYRINTH_PIPE_LARGE_ELBOW.get(), pipe = McSlimeBlocks.LABYRINTH_PIPE_LARGE.get(), tee = McSlimeBlocks.LABYRINTH_PIPE_LARGE_TEE.get();
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            for (Block next : List.of(pipe, elbow, tee)) {
+                String what = next + " on a 5 wide bend looking " + look;
+                arena(level, c);
+                use(helper, elbow, c.below(), Direction.UP, look);
+                End end = free(level, c, elbow);
+                if (end == null || end.face != look) return what + ": the bend should open to " + look + ", got " + end;
+                boolean used = use(helper, next, end.cell, end.face, look);
+                int n = found(level, c, next).size(), all = next == pipe ? 16 : next == tee ? 119 : 2 * 92;
+                if (!used || n != all || !opensOn(level, c, next, end.mid.relative(end.face), end.face.getOpposite())) return what + " should go on from its open end: used " + used + ", " + n + " cells of " + all;
+            }
+            String what = "a 5 wide T on the straight pipe looking " + look;
+            arena(level, c);
+            use(helper, pipe, c.below(), Direction.UP, look);
+            BlockPos cell = found(level, c, pipe).keySet().stream().max(BlockPos::compareTo).orElse(c), mid = LabyrinthPipeKitBlock.openEnd(level.getBlockState(cell), cell, Direction.UP);
+            if (mid == null || !use(helper, tee, cell, Direction.UP, look) || !opensOn(level, c, tee, mid.above(), Direction.DOWN)) return what + " should stand on its middle, " + mid;
+        }
+        return null;
+    }
+
+    /** The 1-wide bend goes on from the side that was clicked and turns off the way the player looks. What is wrong, or null. */
+    private static String thin(GameTestHelper helper, ServerLevel level, BlockPos c) {
+        Block bend = McSlimeBlocks.LABYRINTH_PIPE_THIN_ELBOW.get();
+        BlockPos at = c.above(6);
+        for (Direction face : Direction.values()) {
+            for (Direction look : Direction.Plane.HORIZONTAL) {
+                if (face.getAxis().isHorizontal() && look != face.getOpposite()) continue;
+                arena(level, c);
+                level.setBlock(at.relative(face.getOpposite()), Blocks.STONE.defaultBlockState(), 3);
+                boolean used = use(helper, bend, at.relative(face.getOpposite()), face, look);      // it looks a little up
+                BlockState is = level.getBlockState(at);
+                LabyrinthPipeThinElbowBlock.Ends should = LabyrinthPipeThinElbowBlock.Ends.of(face.getOpposite(), face.getAxis() == Direction.Axis.Y ? look : Direction.UP);
+                if (!used || !is.is(bend) || is.getValue(LabyrinthPipeThinElbowBlock.ENDS) != should) return bend + " on the " + face + " side looking " + look + " should be " + should + ", not " + is;
+            }
+        }
+        return null;
     }
 
     /** A pot takes a plant and gives it back; planters side by side join, and part again. */

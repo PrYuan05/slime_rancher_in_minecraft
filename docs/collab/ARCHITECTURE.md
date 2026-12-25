@@ -98,6 +98,11 @@
   - 半管方塊是 `block/LabyrinthPipeTroughBlock`：FACING 朝管心，另有 PART、UPPER；`upper=true` 在 blockstate 用 x:180 翻轉。
   - 半管模型由 `docs/art_spec_v7/labyrinth_l3/build_pipe_trough.py` 產生。
   - `spoutChannel()` 放兩側管壁和底，流體用一般方塊。
+- 圓水管有 1、3、5 格寬（`labyrinth_pipe_thin`、`_med`、`_large`），直管各一個方塊，彎頭和其他零件是一整件的 `LabyrinthPipeKitBlock`（細彎頭是一格的 `LabyrinthPipeThinElbowBlock`）。
+  - 零件的模型、blockstate 和 `LabyrinthPipeKitData` 由 `scripts/sr2/labyrinth_pipe_kit.py` 產生，貼圖由 `docs/art_spec_v7/labyrinth/paint_pipe_kit_textures.py` 畫。**不要手改**，改完各加 `--check` 再跑一次。
+  - 程式裡放一整件用 `place(level, 第一個開口的中心格, 側邊方向, 管子的方向)`；做建築的 nbt 用 `scripts/sr2/pipe_lines.py` 的 `Laid`，兩邊用同一張格子表。
+  - 破口（`labyrinth_pipe_med_burst`）只滴水，不放水源。水窗的水是貼圖，不照亮旁邊的方塊。
+  - 拍照場地是 `PipePartsStage`（`MCSLIME_CAPTURE_STAGE=pipe_parts`）和 `PipeWaterStage`（`pipe_water`）。
 
 ### 天空區的燈、圓角和裝飾方塊
 - 模型、物品模型、貼圖、blockstate、`LabyrinthLampData`、`LabyrinthBoulderData` 都由產生器寫，**不要手改**。改產生器後跑一次，再加 `--check` 跑一次確認檔案是最新的（`python -I docs/art_spec_v7/labyrinth/<檔名>`）：

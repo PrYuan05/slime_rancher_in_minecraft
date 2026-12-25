@@ -731,6 +731,12 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ROUND_GRATE_ITEM = pipeKit("labyrinth_pipe_med_round_grate", McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_GRATE);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_WALL_SEAT_ITEM = pipeKit("labyrinth_pipe_med_wall_seat", McSlimeBlocks.LABYRINTH_PIPE_MED_WALL_SEAT);
     public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_ROUND_SUPPORT_ITEM = pipeKit("labyrinth_pipe_med_round_support", McSlimeBlocks.LABYRINTH_PIPE_MED_ROUND_SUPPORT);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_TEE_ITEM = pipeKit("labyrinth_pipe_med_tee", McSlimeBlocks.LABYRINTH_PIPE_MED_TEE);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_WINDOW_ITEM = pipeKit("labyrinth_pipe_med_window", McSlimeBlocks.LABYRINTH_PIPE_MED_WINDOW);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_MED_BURST_ITEM = pipeKit("labyrinth_pipe_med_burst", McSlimeBlocks.LABYRINTH_PIPE_MED_BURST);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_ELBOW_ITEM = pipeKit("labyrinth_pipe_large_elbow", McSlimeBlocks.LABYRINTH_PIPE_LARGE_ELBOW);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LARGE_TEE_ITEM = pipeKit("labyrinth_pipe_large_tee", McSlimeBlocks.LABYRINTH_PIPE_LARGE_TEE);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_THIN_ELBOW_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_thin_elbow", McSlimeBlocks.LABYRINTH_PIPE_THIN_ELBOW);
 
     private static DeferredItem<BlockItem> pipeKit(String name, java.util.function.Supplier<? extends net.minecraft.world.level.block.Block> block) {
         return ITEMS.registerItem(name, p -> new com.pryuan.mcslime.block.LabyrinthPipeKitBlock.Item(block.get(), p), p -> p.useBlockDescriptionPrefix());

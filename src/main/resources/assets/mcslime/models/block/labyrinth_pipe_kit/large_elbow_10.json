@@ -1,0 +1,51 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_pipe_kit_body",
+  "pipe": "mcslime:block/labyrinth_pipe_kit_body"
+ },
+ "elements": [
+  {
+   "from": [
+    7.0018,
+    -1.2837,
+    -1.1187
+   ],
+   "to": [
+    22.2018,
+    4.7163,
+    11.7152
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2.5,
+      3.9653,
+      6.3,
+      7.1738
+     ],
+     "texture": "#pipe"
+    },
+    "down": {
+     "uv": [
+      2.5,
+      0.8262,
+      6.3,
+      4.0347
+     ],
+     "texture": "#pipe"
+    }
+   },
+   "rotation": {
+    "origin": [
+     14.6018,
+     1.7163,
+     5.2982
+    ],
+    "x": 90.0,
+    "y": 67.5,
+    "z": 157.5
+   }
+  }
+ ]
+}
