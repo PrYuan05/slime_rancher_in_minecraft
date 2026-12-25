@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick","g_sr2_sand":"mcslime:block/sr2_sand"},"elements":[{"from":[4,0,8],"to":[16,16,10],"faces":{"up":{"uv":[4,8,16,10],"texture":"#g_sr2_sand","cullface":"up"}}},{"from":[0,0,10],"to":[16,16,16],"faces":{"up":{"uv":[0,10,16,16],"texture":"#g_sr2_sand","cullface":"up"}}}]}
