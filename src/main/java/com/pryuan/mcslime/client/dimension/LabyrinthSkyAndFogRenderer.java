@@ -132,7 +132,7 @@ public final class LabyrinthSkyAndFogRenderer {
         if (alpha <= 0.005F) return;
         float step = (FLOOR_RADIUS * 2.0F) / FLOOR_GRID;
         float x0 = (float) cx - FLOOR_RADIUS, z0 = (float) cz - FLOOR_RADIUS;
-        submitAfterTerrain(collector, poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
+        submitAfterTerrain(collector, -1, poseStack, LabyrinthSkyDome.floorType(), (pose, vc) -> {
             for (int gx = 0; gx < FLOOR_GRID; gx++) {
                 for (int gz = 0; gz < FLOOR_GRID; gz++) {
                     float xa = x0 + gx * step, xb = xa + step, za = z0 + gz * step, zb = za + step;
@@ -159,13 +159,15 @@ public final class LabyrinthSkyAndFogRenderer {
      * Queues custom geometry in vanilla's after-translucent-terrain phase (where particles draw), not the translucent
      * custom-geometry phase before it: the cloud blocks are translucent terrain, so anything drawn before them over
      * the sea is painted over. With improved transparency (OIT) every phase is the same, so the plain submit is kept.
+     * The lower order draws first. The floor and the puffs may not share one: within an order the game takes the render
+     * types as its hash map holds them, differently each time it starts. Particles are at 0, after the puffs.
      */
-    private static void submitAfterTerrain(SubmitNodeCollector collector, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
+    private static void submitAfterTerrain(SubmitNodeCollector collector, int order, PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type,
                                            SubmitNodeCollector.CustomGeometryRenderer renderer) {
         if (collector instanceof net.minecraft.client.renderer.SubmitNodeStorage storage) {
-            storage.order(0).afterTerrain.submit(new net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit(poseStack.last().copy(), type, renderer));
+            storage.order(order).afterTerrain.submit(new net.minecraft.client.renderer.feature.CustomFeatureRenderer.Submit(poseStack.last().copy(), type, renderer));
         } else {
-            collector.submitCustomGeometry(poseStack, type, renderer);
+            collector.order(order).submitCustomGeometry(poseStack, type, renderer);
         }
     }
 
@@ -185,7 +187,7 @@ public final class LabyrinthSkyAndFogRenderer {
         float step = (radius * 2.0F) / grid;
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
-        submitAfterTerrain(collector, poseStack, LabyrinthSkyDome.cloudSliceType(TEX_CLOUD_SEA), (pose, vc) -> {
+        submitAfterTerrain(collector, 0, poseStack, LabyrinthSkyDome.cloudSliceType(TEX_CLOUD_SEA), (pose, vc) -> {
             for (int i = 0; i < LabyrinthCloudLight.SLICES; i++) {
                 float h = LabyrinthCloudLight.sliceH(i);
                 float y = LabyrinthSkyLighting.CLOUD_SURFACE_Y + LabyrinthCloudLight.sliceOffset(i);
