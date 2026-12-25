@@ -277,6 +277,8 @@
   - 配件用手繪貼圖的（頂點是白色，例：虎斑的耳朵和尾巴），換色表染不了：同一支腳本再產生一張 `X_radiant.png`，`SlimeTraitMeshes.painted(…)` 選貼圖，`RadiantColorsTest.PAINTED` 加上名字。
   - 耳朵、尾巴、翅膀這些零件的顏色在頂點上，`SlimeTraitMeshes.geo` 送出去時換；`RadiantColorsTest` 保證普通版不受影響。
   - 特效在 `entity/slime/RadiantFx`（星星、射出的軌跡、撞到的痕跡、出生的光圈）和 `client/render/RadiantHalo`（身體外圈的彩虹光）。`RadiantFx.READY` 是特效已經做好的種類；Largo 要兩邊都在裡面才有。加獵手時記得：隱身時不能有星星。
+- **焦油怪（Tarr）**：身體、臉、張嘴咬人、夜裡的邊光都在 `client/render/TarrMesh`，`ExtraEntityRenderers.TarrRenderer` 只決定位置、光和遠近。四種臉輪流變，每一隻的時鐘不同。
+  - 貼圖 `textures/entity/slime/tarr_skin*.png` 由 `docs/art_spec_v7/slime_tex/paint_tarr_skin.py` 產生（有 `--check`）。拍照用 `MCSLIME_CAPTURE_STAGE=tarr_look`。
 
 ## 7. 音效
 - **事件註冊**：`registry/McSlimeSounds.java`，用 `register("<id>")`。

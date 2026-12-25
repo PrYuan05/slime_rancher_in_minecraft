@@ -66,6 +66,7 @@
 - **兩個循環音**：`waterfall_loop.ogg`、`lava_fall_loop.ogg` 只量過接縫，沒用耳朵聽。
 - **#52 的事件**：只在測試場景裡逐一播過，沒在實際玩法中觸發。
 - **星空 v3 的黃昏**：沒有單獨重拍。
+- **彩虹平原果園的葉子**：#260 的葉子讓樹林那段每幀多約 1.7 ms（main 9.5、#260 11.2；Intel 內顯、視距 12）。最可能是遠處果樹葉子的面從約 22 萬變 32 萬，還沒證明。
 
 ## 可以清的技術債
 - 舊的 partner 協作文件和腳本（`GOAL.md`、`PROGRESS.md`、`PROJECT_SPEC_FOR_PARTNER_AI.md`、`PARTNER_*`、`scripts/collab/`、`.githooks/post-commit`）：已經被 CLAUDE.md 取代，之後可以整批刪除。

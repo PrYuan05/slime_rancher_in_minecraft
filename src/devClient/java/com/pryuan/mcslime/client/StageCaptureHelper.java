@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
@@ -84,6 +85,7 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
+                    || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -201,6 +203,7 @@ public final class StageCaptureHelper {
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
@@ -214,6 +217,7 @@ public final class StageCaptureHelper {
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "core_fight".equals(CAPTURE_STAGE) /* the last battle, played through */
+                    || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -654,6 +658,8 @@ public final class StageCaptureHelper {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("night_audit".equals(CAPTURE_STAGE)) {
             NightAuditStage.tick(mc, server, t);     // 夜間檢查 session：故事結構以外的生成物（MCSLIME_CAPTURE_SEED=777）
+        } else if (TreeLeavesStage.STAGE.equals(CAPTURE_STAGE)) {
+            TreeLeavesStage.tick(mc, server, t);     // trees, leaves, wood and small plants (MCSLIME_CAPTURE_SEED=777, MCSLIME_TL_PARTS／TAG／SPOTS)
         } else if ("overworld_light".equals(CAPTURE_STAGE)) {
             OverworldLightStage.tick(mc, server, t); // 光影 session：主世界柔光＋god rays（MCSLIME_CAPTURE_SEED=777，MCSLIME_OWL_TIME／TAG／EXTRA）
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
@@ -696,6 +702,8 @@ public final class StageCaptureHelper {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
         } else if ("core_fight".equals(CAPTURE_STAGE)) {
             CoreFightStage.tick(mc, server, t);   // the last battle, lost, won and fought again (MCSLIME_CAPTURE_STAGE=core_fight)
+        } else if ("tarr_look".equals(CAPTURE_STAGE)) {
+            TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
         } else if ("crystal_rock".equals(CAPTURE_STAGE)) {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
         } else if ("round_door".equals(CAPTURE_STAGE)) {

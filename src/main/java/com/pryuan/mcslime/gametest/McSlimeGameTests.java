@@ -1411,6 +1411,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
         register(event, env, emptyStructure, "outdoor_tree_fronds_fall", FN_OUTDOOR_TREE_FRONDS_FALL.key());
+        register(event, env, emptyStructure, "outdoor_tree_leaves_fall", FN_OUTDOOR_TREE_LEAVES_FALL.key());
+        register(event, env, emptyStructure, "outdoor_tree_saplings_grow", FN_OUTDOOR_TREE_SAPLINGS_GROW.key());
+        register(event, env, emptyStructure, "outdoor_tree_big_few_saplings", FN_OUTDOOR_TREE_BIG_FEW_SAPLINGS.key());
         event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
@@ -1442,6 +1445,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "coop_hen_stays_far_from_player", FN_COOP_HEN_STAYS_FAR.key());
         register(event, env, emptyStructure, "slime_hitbox_sizes", FN_SLIME_HITBOX_SIZES.key());
         register(event, env, emptyStructure, "slime_hitbox_old_saves", FN_SLIME_HITBOX_OLD_SAVES.key());
+        register(event, env, emptyStructure, "slime_corral_beside_a_block", FN_SLIME_CORRAL_BESIDE_A_BLOCK.key());
         register(event, env, emptyStructure, "slime_hitbox_ways_through", FN_SLIME_HITBOX_WAYS_THROUGH.key());
         register(event, env, emptyStructure, "slime_hitbox_gordo", FN_SLIME_HITBOX_GORDO.key());
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
@@ -4262,6 +4266,15 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_FRONDS_FALL =
             TEST_FUNCTIONS.register("outdoor_tree_fronds_fall", () -> OutdoorTreeGameTests::frondsFallWithTheTrunk);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_LEAVES_FALL =
+            TEST_FUNCTIONS.register("outdoor_tree_leaves_fall", () -> OutdoorTreeGameTests::leavesFallWithTheTree);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_SAPLINGS_GROW =
+            TEST_FUNCTIONS.register("outdoor_tree_saplings_grow", () -> OutdoorTreeGameTests::saplingsGrow);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_BIG_FEW_SAPLINGS =
+            TEST_FUNCTIONS.register("outdoor_tree_big_few_saplings", () -> OutdoorTreeGameTests::bigTreesGiveFewSaplings);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_SMALL_DOOR =
             TEST_FUNCTIONS.register("shadow_vault_small_door", () -> McSlimeGameTests::testShadowVaultSmallDoor);
 
@@ -4492,6 +4505,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_OLD_SAVES =
             TEST_FUNCTIONS.register("slime_hitbox_old_saves", () -> SlimeHitboxGameTests::oldSaves);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_CORRAL_BESIDE_A_BLOCK =
+            TEST_FUNCTIONS.register("slime_corral_beside_a_block", () -> SlimeHitboxGameTests::corralBesideABlock);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_HITBOX_WAYS_THROUGH =
             TEST_FUNCTIONS.register("slime_hitbox_ways_through", () -> SlimeHitboxGameTests::waysThrough);
