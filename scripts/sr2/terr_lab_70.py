@@ -29,7 +29,7 @@ NAME = 'terr_lab'
 FEET = 142                                                                                   # the garden; the terrace 153, the ledge in the south-west 155
 load = lambda kind: json.load(open(f'{kit.HERE}/{NAME}_{kind}.json', encoding='utf-8'))
 STONES, TRIMS = load('stones'), load('trims')
-SUNK = (25, 26)
+SUNK, POST = (25, 26), 53
 # the wall in plan, its face to the garden, from the archway to the east
 LOW = [(404.1, -14.0), (404.1, -1.6), (407.5, -1.5), (408.1, -2.7), (409.0, -3.9), (410.2, -5.0), (411.8, -5.8), (413.6, -6.2), (421.6, -8.2), (422.3, -9.5), (423.1, -11.1),
        (424.3, -12.2), (425.7, -12.7), (434.0, -14.75), (436.0, -15.0), (437.6, -14.6), (438.6, -13.9), (443.6, -15.1)]
@@ -131,6 +131,7 @@ def walls():
                     for y in range(y0, y1):
                         if not door(x, y, z) and (min(r for r, _ in q) > 1 or not band(y)):
                             G[x, y, z] = SMOOTH
+        turn = 0
         for (ax, az), (bx, bz) in zip(line, line[1:]):
             a, d = np.array([ax, 0, az]), np.array([bx - ax, 0, bz - az])
             long = np.linalg.norm(d)
@@ -138,10 +139,11 @@ def walls():
             out = np.array([t[2], 0, -t[0]])
             n = max(1, round(long / 1.031))
             for i in range(n):
+                turn += 1                                                                    # every other one a fifth of a pixel forward: they go into each other and never share a plane
                 for y in (y for y in range(y0, y1) if not band(y)):
-                    m = a + t * long * (i + .5) / n + UP * (y + .5) + out * .03
+                    m = a + t * long * (i + .5) / n + UP * (y + .5) + out * (.024 + .013 * (turn % 2))
                     if not play.solid_at(m + out * .4) and not (line is LOW and ax == 404.1 == bx and door(404, y, int(np.floor(m[2])))):
-                        trim.box(m, t, UP, out, (long / n / 2 - .002, .5, .0625), 'wall70', (0, 0, 0, 0, 0, 1))
+                        trim.box(m, t, UP, out, (long / n / 2 + .012, .5, .0625), 'wall70', (0, 0, 0, 0, 0, 1))
     n = 9                                                                                    # the archway: a round frame before the wall, its reveal behind
     for x0, x1, wide in ((400.1, 403.9, .5), (403.9, 404.5, 1.0)):
         m = np.array([(x0 + x1) / 2, SPRING, DOOR])
@@ -267,6 +269,11 @@ def bronze():
             on = [a for a in range(deg + 1) if 178.9 < (at + A * r * np.cos(np.radians(a)) + C * r * np.sin(np.radians(a)))[1] < 189]
             trim.arc(at + B * h / 2, A * r, C * r, B, on[0], on[-1], 2 * w * np.linalg.norm(A), np.linalg.norm(B) * h)
             continue
+        if i == POST:                                                                        # goes on behind the upper wall in SR2, where it would show through the seams
+            (A, B, C), (long, w, h) = np.array(t['m']).T, trim.BOXES[t['kind']]
+            p = np.array(t['at']) + B * h / 2 - C * w / 2
+            trim.bar(p, p + A * long * (175.5 - p[1]) / (A[1] * long), B, w * np.linalg.norm(C), h * np.linalg.norm(B))
+            continue
         trim.sr2(t)
 
 
@@ -278,7 +285,6 @@ def build():
     kit.measured(NAME)
     kit.KEEP.clear()
     play.FEET = FEET
-    play.LAP = .025
     before = ('terr_jungle', 'terr_tower', 'terr_secrets', 'terr_play')
     built = set().union(*(hall.built(n) for n in before))
     ground()

@@ -89,10 +89,14 @@ def solid_at(p):
 
 # --- stone after SR2's pieces ---
 
+LAP = .025                                                                                   # how far the pieces of one stone go into each other, so that no seam shows the sky
+
+
 def chunk(m, axes, half, mat='stone', seen=(1, 1, 1, 1, 1, 1)):
     """a box in pieces of less than two blocks; what lies inside it or against the rock is not drawn"""
     n = [max(1, int(np.ceil(h * 2 / 1.92))) for h in half]
     h = np.array([a / k for a, k in zip(half, n)])
+    lap = np.array([LAP if k > 1 else .006 for k in n])
     for i in np.ndindex(*n):
         c = m + sum(axes[k] * h[k] * (2 * i[k] + 1 - n[k]) for k in range(3))
         faces = []
@@ -102,15 +106,12 @@ def chunk(m, axes, half, mat='stone', seen=(1, 1, 1, 1, 1, 1)):
                 q = c + axes[k] * s * (h[k] + .2)
                 faces.append(int(bool(edge and seen[2 * k + (s > 0)]) and not all(solid_at(q + axes[(k + 1) % 3] * h[(k + 1) % 3] * u * .8 + axes[(k + 2) % 3] * h[(k + 2) % 3] * v * .8) for u in (-1, 1) for v in (-1, 1))))
         if any(faces):
-            trim.box(c, axes[0], axes[1], axes[2], h + .006, mat, order(axes, faces))
+            trim.box(c, axes[0], axes[1], axes[2], h + lap, mat, order(axes, faces))
 
 
 def order(axes, faces):
     """trim.box turns its middle direction round when the three are left-handed; the faces go by `across`, so nothing changes"""
     return tuple(faces)
-
-
-LAP = 0.0                                                                                    # how far the pieces of an arc go into each other, so that no seam shows the sky
 
 
 def stone_arc(t):
