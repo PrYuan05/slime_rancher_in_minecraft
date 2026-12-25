@@ -48,16 +48,21 @@ public final class ArchipelagoTerrain {
             // over each and hollows it into a big natural cavern (withGrotto), their rooms at a fixed height
             // (-64, -76) ev_waterfall_vault is gone from this list: the Ember kit raises its cliff itself (withVault);
             // so is (96, 98) ss_labyrinth_rift: the Starlight kit opens the giant wall around it (withRift)
-            // and (58, 54) ss_gordo_caves: the Starlight kit raises a knoll over it with a natural cave inside (withGordoCaves)
+            // and (58, 54) ss_gordo_caves: the Ringtail's terrace stands on a level pad of its own (RINGTAIL_PAD)
     };
 
     /**
      * The plort doors out in the open ({@code datagen.StoryDoorSites}): {chunk x, chunk z, the ground's top block y}. Each
      * stands on a level pad of its own, the same height in every world, that runs out into the zone's ground; its building
      * turns about the chunk's corner (the pad's middle) and its start_height is three under the pad. Order: Batty and
-     * Angler in Ember; Honey, Pink, Angler and the Flutter wall in Starlight.
+     * Angler in Ember; Honey, Pink, Angler, the Flutter wall, Hunter and Rock (by the beach) in Starlight.
      */
-    static final int[][] DOOR_PADS = {{-46, -30, 72}, {-59, -17, 73}, {57, 45, 64}, {71, 62, 64}, {56, 65, 64}, {85, 86, 64}};
+    static final int[][] DOOR_PADS = {{-46, -30, 72}, {-59, -17, 73}, {57, 45, 64}, {71, 62, 64}, {56, 65, 64}, {85, 86, 64}, {75, 81, 64}, {39, 51, 64}};
+    /** The Ringtail's terrace ({@code datagen.RingtailTerrace}): the block x, z of its template's middle and its ground's y. */
+    static final int[] RINGTAIL_PAD = {942, 876, 64};
+    /** Every level pad: block x, z, the ground's y. */
+    private static final int[][] PADS = java.util.stream.Stream.concat(java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, p[2]}),
+            java.util.stream.Stream.of(RINGTAIL_PAD)).toArray(int[][]::new);
     /** A pad is level this far from its middle (a building reaches 38), and the zone's own ground again this far out. */
     static final int PAD_LEVEL = 40, PAD_END = 68;
     /** Trees keep this much further from a pad's middle than from a portal ring's: no crown reaches the building's corners. */
@@ -65,7 +70,7 @@ public final class ArchipelagoTerrain {
 
     /** The door pad this column lies on or beside, or null. */
     private static int @org.jspecify.annotations.Nullable [] doorPad(int x, int z) {
-        for (int[] p : DOOR_PADS) if (Math.abs(x - p[0] * 16) < PAD_END && Math.abs(z - p[1] * 16) < PAD_END && Math.hypot(x - p[0] * 16, z - p[1] * 16) < PAD_END) return p;
+        for (int[] p : PADS) if (Math.abs(x - p[0]) < PAD_END && Math.abs(z - p[1]) < PAD_END && Math.hypot(x - p[0], z - p[1]) < PAD_END) return p;
         return null;
     }
 
@@ -89,7 +94,8 @@ public final class ArchipelagoTerrain {
     public static final int RIFT_PIVOT_X = 96 * 16, RIFT_PIVOT_Z = 98 * 16, RIFT_FLOOR_Y = 86;
 
     /**
-     * ss_gordo_caves (route A M3): its corner (chunk 58, 54's minimum) and floor block's world y, one over the marsh's
+     * ss_gordo_caves as it was, a cave in a knoll (TerrainKits.StarlightStrand.withGordoCaves; no world makes it any more, see
+     * RINGTAIL_PAD): its corner (chunk 58, 54's minimum) and floor block's world y, one over the marsh's
      * water, level with the causeway the routes leave on. Its start_height is one higher (64), as for the vault.
      */
     public static final int GORDO_CAVES_PIVOT_X = 58 * 16, GORDO_CAVES_PIVOT_Z = 54 * 16, GORDO_CAVES_FLOOR_Y = 63;
@@ -189,9 +195,7 @@ public final class ArchipelagoTerrain {
                 .withLayout(220, STARLIGHT_WALL_R, RIFT_PIVOT_X + 9, RIFT_PIVOT_Z + 9)
                 .withRift(RIFT_PIVOT_X, RIFT_PIVOT_Z, RIFT_FLOOR_Y - BASE_Y,
                         TerrainKits.StarlightStrand.jigsawRotation(seed, RIFT_PIVOT_X >> 4, RIFT_PIVOT_Z >> 4))
-                // the Gordo caves: a rounded knoll in the blue marsh, hollowed into a cave with a skylight (Ringtail)
-                .withGordoCaves(GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z, GORDO_CAVES_FLOOR_Y - BASE_Y,
-                        TerrainKits.StarlightStrand.jigsawRotation(seed, GORDO_CAVES_PIVOT_X >> 4, GORDO_CAVES_PIVOT_Z >> 4))
+                // (the Ringtail sits out in the open now, on a terrace of its own over RINGTAIL_PAD: no knoll with a cave here)
                 .withCrags(STRAND_KEEP, STRAND_MOUNTAINS, STRAND_RIDGES, share(Zone.STARLIGHT_STRAND));
         // Powderfall: snow slope at the southern landing (z ~ -1220), sunken hot-spring oasis, high glaciers north
         // toward the pb_saber_return anchor (8, -1720) and beyond
@@ -204,7 +208,7 @@ public final class ArchipelagoTerrain {
                 .withSkyline()
                 .withCrags(BLUFFS_MOUNTAINS, BLUFFS_RIDGES, share(Zone.POWDERFALL_BLUFFS));
         int[][] rings = java.util.stream.Stream.concat(java.util.Arrays.stream(portalRings(seed)),
-                java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, PAD_TREES})).toArray(int[][]::new);
+                java.util.Arrays.stream(PADS).map(p -> new int[]{p[0], p[1], PAD_TREES})).toArray(int[][]::new);
         for (TerrainKits.Field f : fields) if (f != null) f.withPortalRings(rings);
         bound = new Bound(seed, fields);
     }
@@ -319,7 +323,7 @@ public final class ArchipelagoTerrain {
      */
     public static boolean nearSetPiece(int x, int z, double dist) {
         for (int[] a : ANCHORS) if (Math.hypot(x - (a[0] * 16 + 8), z - (a[1] * 16 + 8)) < dist) return true;
-        for (int[] p : DOOR_PADS) if (Math.hypot(x - p[0] * 16, z - p[1] * 16) < dist) return true;
+        for (int[] p : PADS) if (Math.hypot(x - p[0], z - p[1]) < dist) return true;
         if (emberGateDist(x, z) < dist) return true;
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
                 {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
@@ -471,8 +475,8 @@ public final class ArchipelagoTerrain {
         return y.isPresent() ? y.getAsInt() : ArchipelagoTopology.SEA_LEVEL - 10;
     }
 
-    /** Pivots (block x, z) of the story rooms whose caves the zone kits carve: Ringtail, Rock, Batty, the vault. */
-    private static final int[][] KIT_CAVES = {{GORDO_CAVES_PIVOT_X, GORDO_CAVES_PIVOT_Z}, {ROCK_CAVERN_PIVOT_X, ROCK_CAVERN_PIVOT_Z},
+    /** Pivots (block x, z) of the story rooms whose caves the zone kits carve: Rock, Batty, the vault. */
+    private static final int[][] KIT_CAVES = {{ROCK_CAVERN_PIVOT_X, ROCK_CAVERN_PIVOT_Z},
             {LAVA_CAVE_PIVOT_X, LAVA_CAVE_PIVOT_Z}, {VAULT_PIVOT_X, VAULT_PIVOT_Z}};
 
     /**
@@ -502,7 +506,7 @@ public final class ArchipelagoTerrain {
             if (d < 100) w *= smoothstep(44, 100, d);
         }
         int[] pad = doorPad(x, z);
-        if (pad != null) w *= smoothstep(PAD_LEVEL, PAD_END, Math.hypot(x - pad[0] * 16, z - pad[1] * 16));
+        if (pad != null) w *= smoothstep(PAD_LEVEL, PAD_END, Math.hypot(x - pad[0], z - pad[1]));
         // the Ember gate's cave runs far past its anchor: its whole length lies under the topology's own hill, which is
         // the same in every world (the kit's plateau and lava canyons there change with the seed and cut into it). No
         // wider than the cave needs, so the lava canyons round it stay

@@ -10995,13 +10995,12 @@ public final class StageCaptureHelper {
                 .withRift(px, pz, 0, rot).riftWorld(tx, tz);
     }
 
-    /** World y of the Gordo caves' floor block. */
-    private static final int M3_GC_FLOOR = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.GORDO_CAVES_FLOOR_Y;
+    /** World y of the ground the Ringtail Gordo sits on (its terrace; it used to be the Gordo caves' floor). */
+    private static final int M3_GC_FLOOR = 72;
 
-    /** World (x, z) of a template point of the Gordo caves room, as the bound Starlight kit places it. */
+    /** World (x, z) of a point about the Ringtail Gordo, which sat at (14, 11) of its old cave room and sits at 944, 876 now. */
     private static double[] m3GordoCaves(double tx, double tz) {
-        var ss = com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain.starlight();
-        return ss == null ? new double[]{58 * 16 + tx, 54 * 16 + tz} : ss.gordoCavesWorld(tx, tz);
+        return new double[]{944.5 + tx - 14, 876.5 + tz - 11};
     }
 
     private static float m3Yaw(double fx, double fz, double tx, double tz) {

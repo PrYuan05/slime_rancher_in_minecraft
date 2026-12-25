@@ -22,7 +22,8 @@ class BigStatueSitesTest {
     void everyBigStatueStandsWholeAndCanBeSeen() {
         int statues = 0;
         for (String id : new String[]{"rf_phosphor_rift", "ss_honey_cave", "ss_flutter_ledge",
-                "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall"}) for (int layout = 0; layout < 3; layout++) {
+                "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall",
+                "ss_hunter_door", "ss_rock_door"}) for (int layout = 0; layout < 3; layout++) {
             var g = StoryStructureBuilder.gridForTest(id, layout);
             int parts = g.cellsOf("mcslime:plort_statue_part[").size(), here = 0;
             for (int[] s : g.cellsOf("mcslime:plort_statue[")) {
@@ -52,6 +53,6 @@ class BigStatueSitesTest {
             }
             statues += here;
         }
-        assertEquals(30, statues);
+        assertEquals(36, statues);
     }
 }

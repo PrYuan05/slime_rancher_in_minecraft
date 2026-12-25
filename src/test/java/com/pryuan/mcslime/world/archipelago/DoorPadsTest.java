@@ -20,7 +20,8 @@ import org.junit.jupiter.api.Test;
  * the statue.
  */
 class DoorPadsTest {
-    private static final List<String> IDS = List.of("ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall");
+    private static final List<String> IDS = List.of("ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall",
+            "ss_hunter_door", "ss_rock_door");
     private static final int BASE = 4;
 
     @BeforeAll

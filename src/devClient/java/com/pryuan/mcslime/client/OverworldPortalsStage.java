@@ -47,7 +47,8 @@ final class OverworldPortalsStage {
             new Site("tabby", -54, -66, "portal:shortcut_ember_tabby", "link:ev_tabby_return"),
             new Site("powderfall_arrival", 0, -108, "portal:powderfall_to_ember", "gate:ev_waterfall_vault"),
             new Site("saber", 0, -108, "portal:shortcut_saber", "link:pb_saber_return"),
-            new Site("ice_cave", -64, -76, "portal:ember_to_powderfall", "gate:ev_waterfall_vault"));
+            new Site("ice_cave", -64, -76, "portal:ember_to_powderfall", "gate:ev_waterfall_vault"),
+            new Site("ringtail", 58, 54, "portal:shortcut_starlight", "link:ss_ringtail_return"));
 
     /** The rooms with plort statues, each with the chunk its structure starts in. */
     private record Room(String name, int chunkX, int chunkZ) {}
@@ -55,7 +56,8 @@ final class OverworldPortalsStage {
     private static final List<Room> ROOMS = List.of(new Room("rf_rift", -16, 16), new Room("ss_honey", 94, 56), new Room("ss_flutter", 63, 108), new Room("ev_vault", -64, -76), new Room("ev_rock", -46, -24),
             // the doors that stand out in the open, each a building of its own (StoryDoorSites)
             new Room("door_ev_batty", -46, -30), new Room("door_ev_angler", -59, -17), new Room("door_ss_honey", 57, 45),
-            new Room("door_ss_pink", 71, 62), new Room("door_ss_angler", 56, 65), new Room("door_ss_flutter", 85, 86));
+            new Room("door_ss_pink", 71, 62), new Room("door_ss_angler", 56, 65), new Room("door_ss_flutter", 85, 86),
+            new Room("door_ss_hunter", 75, 81), new Room("door_ss_rock", 39, 51));
 
     /** A view of the rock country in Ember Valley, Starlight Strand, the Rainbow Fields or Powderfall Bluffs (land_...): the eye, its y counted from the ground where {@code onGround}, and what it looks at. */
     private record View(String name, boolean onGround, double ex, double ey, double ez, double tx, double ty, double tz) {}
@@ -71,6 +73,9 @@ final class OverworldPortalsStage {
             new View("ss_dome", true, 1112, 3, 742, 1144, 116, 712), new View("ss_air", false, 1290, 140, 900, 1130, 82, 710),
             new View("ss_ridge", false, 1300, 104, 975, 1366, 76, 1035), new View("ss_south", true, 905, 6, 1300, 1000, 98, 1210),
             new View("ss_foot", true, 1140, 3, 830, 1140, 96, 720),
+            // the Ringtail's terrace: from the marsh road, from its stair's foot, from the air, its back
+            new View("ss_ringtail_road", true, 1000, 3, 892, 942, 78, 876), new View("ss_ringtail_stair", true, 973, 2, 882, 940, 80, 876),
+            new View("ss_ringtail_air", false, 984, 100, 915, 938, 76, 876), new View("ss_ringtail_back", true, 888, 6, 846, 938, 78, 876),
             new View("rf_far", true, 95, 24, -150, 250, 98, -275), new View("rf_foot", true, 150, 3, -262, 262, 92, -270),
             new View("rf_ridge", true, 190, 3, -130, 120, 80, -175), new View("rf_south", true, 60, 14, 215, 150, 84, 315),
             new View("rf_east", true, 255, 8, 70, 345, 88, 95), new View("rf_air", false, 60, 150, -90, 260, 80, -280),

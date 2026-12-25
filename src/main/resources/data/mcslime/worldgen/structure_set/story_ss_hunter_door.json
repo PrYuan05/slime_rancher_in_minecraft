@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 75,
+    "chunk_z": 81,
+    "locate_y": 66
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_hunter_door",
+      "weight": 1
+    }
+  ]
+}

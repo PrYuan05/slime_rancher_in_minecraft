@@ -67,7 +67,11 @@ public final class StoryStructureBuilder implements DataProvider {
             "ss_honey_door",
             "ss_pink_door",
             "ss_angler_door",
-            "ss_flutter_wall"
+            "ss_flutter_wall",
+            "ss_hunter_door",
+            "ss_rock_door",
+            // the Ringtail out in the open (RingtailTerrace); ss_gordo_caves is its old cave, kept for worlds that hold it
+            "ss_ringtail_terrace"
     };
 
     /**
@@ -76,7 +80,8 @@ public final class StoryStructureBuilder implements DataProvider {
      */
     public static final String[] STATUE_STORY_IDS = {
             "rf_phosphor_rift", "ev_rock_cavern", "ev_waterfall_vault", "ss_gordo_caves", "ss_flutter_ledge", "ss_honey_cave",
-            "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall"};
+            "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall",
+            "ss_hunter_door", "ss_rock_door"};
     public static final String[] LAYOUT_SUFFIXES = {"", "_b", "_c"};
     /** The layout being built (an index into {@link #LAYOUT_SUFFIXES}): it seeds where the statues stand. */
     private static int layout;
@@ -101,8 +106,13 @@ public final class StoryStructureBuilder implements DataProvider {
             case "rf_rainbow_node" -> buildRfRainbowNode();
             case "ev_ember_arrival" -> buildArrival("portal:ember_from_overworld", PN.SWITCH_EMBER, "portal:overworld_to_ember", -216, 74, -166, 0xE3BE1L);
             case "ss_starlight_arrival" -> buildArrival("portal:starlight_from_overworld", PN.SWITCH_STARLIGHT, "portal:overworld_to_starlight", 226, 74, 254, 0x57A71L);
-            case "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall" -> {
+            case "ev_batty_door", "ev_angler_door", "ss_honey_door", "ss_pink_door", "ss_angler_door", "ss_flutter_wall",
+                 "ss_hunter_door", "ss_rock_door" -> {
                 lastBuilt = StoryDoorSites.build(id, layout);
+                yield lastBuilt.toNbt();
+            }
+            case "ss_ringtail_terrace" -> {
+                lastBuilt = RingtailTerrace.build();
                 yield lastBuilt.toNbt();
             }
             default -> throw new IllegalArgumentException("unknown story structure " + id);

@@ -2464,7 +2464,7 @@ public final class TerrainKits {
         /**
          * Walkable routes (world x, z polylines; ground steps of at most one block, ramps up the cliff steps): the
          * Rainbow portal at the Gordo caves to the great tree and on to the labyrinth rift, and up the golden north.
-         * Both leave from {@link #GORDO_CAVES_MOUTH}, east of the caves' knoll; the cave's own tunnel leads there.
+         * Both leave from {@link #GORDO_CAVES_MOUTH}, at the foot of the Ringtail's terrace, its stair leading up from there.
          */
         public static final double[][][] ROUTES = {
                 {{972, 880}, {1090, 950}, {1240, 1020}},
@@ -2595,7 +2595,8 @@ public final class TerrainKits {
             return Math.abs(perp) - RIFT_HALF_FLOOR - jag;
         }
 
-        // ---- the Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside
+        // ---- the old Gordo caves (story_ss_gordo_caves): a rounded knoll in the blue marsh, a natural cave inside. No world
+        // makes them any more: the Ringtail sits out in the open, as in SR2 (datagen.RingtailTerrace)
 
         /** Knoll footprint radius and height over the cave floor at its top (outline and top are noise-warped). */
         static final double KNOLL_R = 30, KNOLL_PEAK = 18;

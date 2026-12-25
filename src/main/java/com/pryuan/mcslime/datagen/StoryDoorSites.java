@@ -16,7 +16,11 @@ import net.minecraft.nbt.CompoundTag;
  *   <li>Pink (Starlight): a low rock terrace, the statue on a plinth of old stone beside the door;</li>
  *   <li>Angler (Starlight): the door at the back of a cove between two arms of rock, the statue on a plinth beside it;</li>
  *   <li>Flutter (Starlight): a piece of the giant wall, framed blocks eight across, the door on a ledge half way up and the
- *       statue on the crown, a stair up the back.</li>
+ *       statue on the crown, a stair up the back;</li>
+ *   <li>Hunter (Starlight): another piece of that wall, the door at its foot under a great round hole, the statue high on
+ *       its shoulder, a stair up the back;</li>
+ *   <li>Rock (Starlight's beach): the door in an old frame under the brow of a smooth round rock, the statue out before it
+ *       on fallen blocks.</li>
  * </ul>
  * All are 33 x 33 with the ground at {@link #BASE}, their fronts toward template z- (the jigsaw turns them any way), on the
  * level pads {@code ArchipelagoTerrain.DOOR_PADS} lays for them.
@@ -30,6 +34,8 @@ final class StoryDoorSites {
             "mcslime:ss_cyan_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
     private static final GordoHomes.Skin WHITE = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_white_rock",
             "mcslime:ss_blue_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
+    private static final GordoHomes.Skin BEACH = new GordoHomes.Skin("mcslime:ss_blue_sand", "mcslime:ss_blue_sand", "mcslime:ss_blue_rock",
+            "mcslime:ss_cyan_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
     private static final String PALE = "mcslime:ss_ruin_stone_pale", STONE = "mcslime:ss_ruin_stone", ROSE = "mcslime:ss_ruin_stone_rose";
     private static final String CREAM = "mcslime:labyrinth_ember_brick", TRIM = "mcslime:labyrinth_rose_brick";
 
@@ -43,6 +49,8 @@ final class StoryDoorSites {
             case "ss_pink_door" -> pinkTerrace(layout);
             case "ss_angler_door" -> anglerCove(layout);
             case "ss_flutter_wall" -> flutterWall(layout);
+            case "ss_hunter_door" -> hunterWall(layout);
+            case "ss_rock_door" -> rockBrow(layout);
             default -> throw new IllegalArgumentException(id);
         };
     }
@@ -228,6 +236,93 @@ final class StoryDoorSites {
         fallen(g, 19, 2, 3, STONE);
         plants(g, 0xF1A9L, dx, z0 - 5, "mcslime:starlight_glow_shroom_pink", "mcslime:ss_blue_tuft", "mcslime:ss_blue_tuft");
         return g;
+    }
+
+    private static TemplateGrid hunterWall(int layout) {
+        TemplateGrid g = new TemplateGrid(N, 40, N);
+        final int z0 = 14, back = 21, dx = 12, fy = BASE + 1, hx = 16, hy = BASE + 24;
+        ground(g, BLUE, 16, z0);
+        // the framed blocks: {x0, y0, x1, y1, how far the front stands out, rose}; the middle one is sixteen across with the hole in it
+        for (int[] b : new int[][]{{0, -8, 8, 8, 1, 0}, {0, 8, 8, 16, 0, 1}, {8, -8, 16, 8, 0, 0}, {16, -8, 24, 8, 0, 0}, {8, 8, 16, 16, 0, 0}, {16, 8, 24, 16, 0, 1},
+                {24, -8, 32, 8, 2, 1}, {24, 8, 32, 16, 3, 0}, {8, 16, 24, 32, 0, 0}}) {
+            int y0 = BASE + b[1], y1 = BASE + b[3], front = z0 - b[4];
+            boolean top = b[3] == 32 || b[3] == 16 && (b[0] == 0 || b[0] == 24);
+            for (int x = b[0]; x <= b[2]; x++) for (int y = Math.max(BASE - 3, y0); y <= y1; y++) for (int z = front; z <= back; z++) {
+                int edges = (x == b[0] || x == b[2] ? 1 : 0) + (y == y0 || y == y1 ? 1 : 0) + (z == front || z == back ? 1 : 0);
+                if (edges < 2 && PALE.equals(g.idAt(x, y, z))) continue;     // a neighbour's frame
+                double hole = b[3] == 32 ? Math.hypot(x - hx, y - hy) : 99;
+                if (hole < 5.4) {
+                    g.set(x, y, z, AIR);
+                    continue;
+                }
+                // SR2's quarter circles let into the block beside the hole's foot
+                double arc = b[0] == 8 && b[1] == 8 && z == front ? Math.hypot(x - 8, y - y1) : 99;
+                g.set(x, y, z, edges >= 2 || hole < 6.5 && edges == 1 || arc < 2.6 || Math.abs(arc - 5) < 0.72 ? PALE : top && y == y1 ? BLUE.top() : b[5] == 1 ? ROSE : STONE);
+            }
+        }
+        // a half-round pillar up the front between the hole and the statue's block
+        for (int x = 18; x <= 24; x++) for (int z = z0 - 4; z < z0; z++) {
+            double r = Math.hypot(x - 21, z - z0);
+            if (r > 3.5) continue;
+            for (int y = BASE - 3; y <= BASE + 20; y++) g.set(x, y, z, y == BASE + 20 ? BLUE.top() : Math.floorMod(y - BASE, 8) == 0 || y == BASE + 19 ? PALE : STONE);
+        }
+        room(g, dx, fy, z0, PALE, BLUE.light());
+        plainDoor(g, dx, fy, z0, "gate:ss_hunter_door");
+        // the long stair up the back to the statue's block
+        for (int k = 0; k < 19; k++) for (int z = back + 1; z <= back + 2; z++) step(g, 9 + k, BASE + Math.min(16, 1 + k), z);
+        int sx = new int[]{28, 27, 29}[layout];
+        statue(g, sx, BASE + 17, z0 - 1, "hunter", "gate:ss_hunter_door", 0);
+        fallen(g, 3, 4, 4, STONE);
+        boulder(g, BLUE, 0x4A7EL, 27.5, 6.5, 3.4, 4);
+        boulder(g, BLUE, 0x4A7FL, 23.5, 3.5, 2.2, 2);
+        slabs(g, dx, z0, 0x4A80L, PALE);
+        plants(g, 0x4A81L, dx, z0, "mcslime:starlight_glow_shroom_pink", "mcslime:ss_blue_tuft", "mcslime:ss_blue_tuft");
+        return g;
+    }
+
+    private static TemplateGrid rockBrow(int layout) {
+        TemplateGrid g = new TemplateGrid(N, 26, N);
+        final int dx = 16, wz = 16, fy = BASE + 1;
+        ground(g, BEACH, dx, wz);
+        new Crag(0x40CCL, BLUE, dx, wz, 12.5, 15, -1, 5, 6, 1).lay(g);
+        boulder(g, BLUE, 0x40CDL, 27.5, wz + 1, 5, 10);
+        boulder(g, WHITE, 0x40CEL, 4.5, wz + 2, 4.6, 8);
+        boulder(g, BLUE, 0x40CFL, 3.5, wz - 5, 2.6, 3);
+        // the brow: a smooth lens of rock leaning out over the door
+        for (int x = 0; x < N; x++) for (int y = fy + 5; y < 26; y++) for (int z = wz - 8; z <= wz + 4; z++) {
+            double e = sq((x - dx) / 10.5) + sq((z - wz - 2) / 8.0) + sq((y - fy - 9.5) / 4.6);
+            if (e > 1) continue;
+            boolean top = sq((x - dx) / 10.5) + sq((z - wz - 2) / 8.0) + sq((y + 1 - fy - 9.5) / 4.6) > 1 && y > fy + 9;
+            String was = g.idAt(x, y, z);
+            if (was == null || StoryStructureBuilder.isOpen(was)) g.set(x, y, z, top ? BLUE.top() : GordoHomes.rockAt(0x40D0L, BLUE, x, y, z));
+        }
+        // the old frame round the door: two posts and a lintel, a broken block at either foot
+        room(g, dx, fy, wz, PALE, BLUE.light());
+        for (int a = -3; a <= 3; a++) for (int j = 0; j <= 5; j++) for (int z = wz - 1; z <= wz; z++) if (Math.abs(a) == 3 || j == 5) g.set(dx + a, fy + j, z, j == 5 ? PALE : STONE);
+        g.set(dx - 4, fy, wz - 1, PALE);
+        g.set(dx + 4, fy, wz - 1, PALE);
+        g.set(dx + 4, fy + 1, wz - 1, STONE);
+        plainDoor(g, dx, fy, wz, "gate:ss_rock_door");
+        // the statue out before it on two fallen blocks, the lower one the way up
+        int[] s = new int[][]{{24, 7}, {25, 8}, {8, 7}}[layout];
+        int side = s[0] > dx ? -1 : 1;
+        block(g, s[0] + side * 4, s[1], 1, 1, ROSE);
+        block(g, s[0], s[1], 2, 2, STONE);
+        statue(g, s[0], BASE + 3, s[1], "rock", "gate:ss_rock_door", 0);
+        slabs(g, dx, wz, 0x40D1L, PALE);
+        return g;
+    }
+
+    private static double sq(double v) {
+        return v * v;
+    }
+
+    /** A framed block sunk in the ground: {@code half} blocks each way from (cx, cz), its top {@code high} over the ground. */
+    private static void block(TemplateGrid g, int cx, int cz, int half, int high, String fill) {
+        for (int x = cx - half; x <= cx + half; x++) for (int z = cz - half; z <= cz + half; z++) for (int y = BASE - 1; y <= BASE + high; y++) {
+            int edges = (Math.abs(x - cx) == half ? 1 : 0) + (Math.abs(z - cz) == half ? 1 : 0) + (y == BASE + high ? 1 : 0);
+            g.set(x, y, z, edges >= 2 ? PALE : fill);
+        }
     }
 
     // ------------------------------------------------------------------ parts
