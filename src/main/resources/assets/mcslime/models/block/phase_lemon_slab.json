@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mcslime:block/phase_lemon_planks",
+    "side": "mcslime:block/phase_lemon_planks",
+    "top": "mcslime:block/phase_lemon_planks"
+  }
+}
