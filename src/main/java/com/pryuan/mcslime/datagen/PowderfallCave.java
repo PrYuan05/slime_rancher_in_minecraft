@@ -97,12 +97,8 @@ final class PowderfallCave {
                     if ((i != 0 || j != 0) && "minecraft:snow_block".equals(g.idAt(c[0] + i, c[1], c[2] + j))) beside++;
                 if (beside < 3 && c[1] < y + 17) bare.add(c);
             }
-            for (int[] c : bare) {
-                String rock = rock(c[0], c[1], c[2]);
-                g.set(c[0], c[1], c[2], rock);
-                // vegetables grow on bare frozen stone
-                if (rock.endsWith("frozen_stone") && g.idAt(c[0], c[1] + 1, c[2]) == null) g.set(c[0], c[1] + 1, c[2], "minecraft:snow");
-            }
+            // never frozen stone, which wild vegetables grow on
+            for (int[] c : bare) g.set(c[0], c[1], c[2], "minecraft:packed_ice");
             caps.removeAll(bare);
             more = !bare.isEmpty();
         }
