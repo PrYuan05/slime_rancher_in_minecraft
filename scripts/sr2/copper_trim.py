@@ -36,7 +36,7 @@ FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south'
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)},
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
-PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat', 'mauve': 'labyrinth_mauve_flat', 'ember': 'labyrinth_ember_flat', 'reef_edge': 'labyrinth_reef_flat_hi', 'anemone': 'labyrinth_anemone_flat', 'anemone_hi': 'labyrinth_anemone_hi_flat'}                              # one colour whichever way it looks
+PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat', 'mauve': 'labyrinth_mauve_flat', 'glow': 'labyrinth_glow_flat', 'cyan': 'labyrinth_cyan_flat', 'violet': 'labyrinth_violet_flat', 'ember': 'labyrinth_ember_flat', 'reef_edge': 'labyrinth_reef_flat_hi', 'anemone': 'labyrinth_anemone_flat', 'anemone_hi': 'labyrinth_anemone_hi_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
 
