@@ -1,0 +1,22 @@
+{
+ "building": "ww_tower_platform",
+ "sr2_cell": "zoneLabStrandEntranceMain_B/cellWaterworksTowerMain/Sector/Constructs/EntryPlatform",
+ "origin_mod_y100": [
+  -6,
+  107,
+  277
+ ],
+ "size": [
+  11,
+  5,
+  13
+ ],
+ "scale": 0.7,
+ "build_steps": [
+  "python -I scripts/sr2/ww_tower_70.py",
+  "python -I scripts/sr2/ww_tower_platform_70.py"
+ ],
+ "note": "出口平台伸出後的樣子。平常收在牆裡，按東側吊盤的按鈕後往西滑 11 格（SR2 是 10.6 格）。牆面在 x 5：只有 x 小於 5 的格子看得見，牆裡的部分不在檔案裡。這個範圍在 ww_tower.nbt 裡是空的。",
+ "slides_west": 11,
+ "wall_x": 5
+}

@@ -46,7 +46,9 @@ LOW_A, LOW_B = (-101, 218, 6.5, 58), (-92, 224, 6.5, 60)
 DAIS = (-115, 244, 3, 79)                                      # the rune button's
 BALCONY = (-118, -104, 64, 69, 204, 210)
 LANDING = (-94, -88, 58, 64, 204, 210)
-DOOR7, DOOR8 = (89.5, 244.5, 3.5), (-109.5, 73, 4.5)             # y, z, r; x, y, r
+DOOR7, DOOR8 = (89, 244, 4), (-109.5, 73, 4.5)                   # y, z, r; x, y, r. 7 is 8 wide, so that the gate, 4 wide, stands in its middle
+GATE7 = (-127, 84, 245)                                        # labyrinth_copper_gate's first cell (part 0), its line runs north; wall fills the way round it
+SEAL7 = (90, 244, .9)                                          # SR2's round plate over the gate, on both sides: y, z, inner radius
 BAY = (-117, 117, 134, 219, 237)                               # its face, from y, to y, z
 BASINS = [('7 號門上花台（北）', 247), ('7 號門上花台（南）', 262)]            # round (WEST, z), radius 6, top 101
 WINDOW = (101, 111, 257, 266)
@@ -105,7 +107,7 @@ def shapes():
     # ways
     floor = lambda y: ((0, -1, 0), -y)
     y, z, r = DOOR7
-    out.append(Round('door 7', (-128, y, z), (1, 0, 0), 'x', r, -128, WEST, step_of(r), long=1, clip=(floor(84),)))
+    out += [Round('door 7', (-128, y, z), (1, 0, 0), 'x', r, a, b, step_of(r), long=1, clip=(floor(84),)) for a, b in ((GATE7[0] + 1, WEST), (-128, GATE7[0]))]
     x, y, r = DOOR8
     out.append(Round('door 8', (x, y, 198), (0, 0, 1), 'z', r, 198, 204, step_of(r), long=1, clip=(floor(69),)))
     out.append(Round('bay door', (-119, 125, 228), (1, 0, 0), 'x', 4, -119, BAY[0], step_of(4), half=False, long=1, clip=(floor(122),)))
@@ -173,6 +175,8 @@ def flat(p):
     a |= b(-84, -77, 75, 81, 262, 272)                         # to the tower's hole
     y0, y1, z0, z1 = WINDOW
     a |= b(-128, WEST + .1, y0, y1, z0, z1)
+    x0, y0, z1 = GATE7
+    a |= b(x0 - .1, x0 + 1.1, y0, y0 + 3, z1 - 3, z1 + 1) | b(x0 - .1, x0 + 1.1, y0, y0 + 4, z1 - 2, z1)       # the gate leaves its two top corners to the wall
     a &= ~b(-127, BAY[0], *BAY[1:])
     for q in (BALCONY, LANDING):
         a &= ~b(*q)
@@ -328,13 +332,27 @@ def medals():
     return out
 
 
-RINGS = []
+def seals():
+    """the round plate over gate 7, on both sides of the wall it stands in: a ring of steel"""
+    y, z, r = SEAL7
+    for t, way in ((GATE7[0] + 1, 1), (GATE7[0], -1)):
+        for h in range(-2, 2):
+            for a in range(-2, 2):
+                c = (t if way > 0 else t - 1, int(y) + h, int(z) + a)
+                if c in ww.INSIDE and c not in G:
+                    CUT.setdefault(c, 'leg')
+                    ww.INSIDE.discard(c)
+        yield Round('seal', (t, y, z), (1, 0, 0), 'x', r, t - 1, t + 1, 22.5, half=False), t, way
+
+
+RINGS, SEALS = [], []
 
 
 def linings():
     """twice: what stands out into cells no curve cuts gets those cells too"""
     pane_cells()
     RINGS.extend(medals())
+    SEALS.extend(seals())
     lost = lay(False)
     more = {c for c in lost if c not in CUT and (c not in G or 'minecraft:light[' in G[c]) and c not in MECH and (c in ww.INSIDE or any(add(c, d) in ww.INSIDE for d in SIX)) and c not in TAKEN and not ends(*(np.array(c) + .5))}
     ww.INSIDE.difference_update(more)
@@ -491,6 +509,8 @@ def lay(last):
     L_.frame(bay, BAY[0], 1)
     for o, t, way in RINGS:
         L_.frame(o, t, way)
+    for o, t, way in SEALS:
+        L_.frame(o, t, way, metal='steel')
     walls(L_)
     buttresses(L_)
     steelwork(L_)
@@ -767,8 +787,18 @@ def light():
             log['unseen lights'] += 1
 
 
+def gate():
+    """rune gate 7, shut: part of the building's file, LabyrinthCopperGateBlock.step's cells"""
+    x, y, z = GATE7
+    for part in range(16):
+        if part not in (12, 15):
+            G[x, y + part // 4, z - part % 4] = f'{L}copper_gate[gate=shut,part={part},turn=2]'
+    ww.INSIDE.difference_update(G)
+
+
 def mechanisms():
     x, z, _, y = DAIS
+    gate()
     for i in range(16):                                        # the rune button on its round step
         MECH[x - 2 + i % 4, y, z - 2 + i // 4] = f'{L}floor_button[facing=west,part={i},press=up,rune=true]'
     for i in range(4):
@@ -826,7 +856,8 @@ def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': list(mod) if mod else None, **more}
     x, z, _, y = DAIS
     mechs = [
-        entry('符文按鈕', 'objLabySwitchSimple', (x - 2, y, z - 2), block='mcslime:labyrinth_floor_button[rune=true]（4×4）', opens='符文鋼門 7（往主中庭，門洞 z 241..247、y 84..92、x -128）', note='SR2 在 (-116.4, 79.6, 244.3)。開 7 號門是推論。'),
+        entry('符文按鈕', 'objLabySwitchSimple', (x - 2, y, z - 2), block='mcslime:labyrinth_floor_button[rune=true]（4×4）', opens='符文鋼門 7（往主中庭）', note='SR2 在 (-116.4, 79.6, 244.3)。開 7 號門是推論。'),
+        entry('符文鋼門 7', 'DoorBlocker_B', GATE7, block='mcslime:labyrinth_copper_gate[gate=shut,turn=2]', cells='已經在 nbt 裡，關著。4 寬 4 高：x -127、y 84..87、z 242..245，mod／struct 是第一格（part 0）。', state='按涼亭的符文按鈕後往下沉'),
         entry('暗影收集器', 'ShadowPlortCollector', (-128, 75, 265), block='mcslime:shadow_plort_collector', note='SR2 在 (-128.1, 74.8, 265.7)，南廊西端。我們的南廊從 x -125 開始，要往東移 3 格。'),
         entry('小間歇泉（大圓島）', 'mesh_rockGeyser', (ISLAND[0] - 1, 78, ISLAND[1] - 1), block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3×1。'),
         entry('小間歇泉（低圓島）', 'mesh_rockGeyser', (LOW_A[0] - 1, 58, LOW_A[1] - 1), block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3×1。'),
@@ -848,12 +879,12 @@ def write_mechs(path, lo, size):
     doc = {'building': 'ww_pavilion', 'sr2_cell': 'zoneLabStrandEntrance/cellWaterWorks_CentralPavilion', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_lower_c_70.py（窗外改成涼亭的廊）', 'python -I scripts/sr2/ww_pavilion_70.py（要先有主中庭、4a、4b、4c、主塔、上層隧道的 nbt）'],
-           'joins': '北面 8 號門洞（z 198，地板 69）接 ww_lower_a；西面 7 號門洞（x -128，地板 84）、大漩渦窗和上層房間的開口接 ww_courtyard；東北和東邊的窗是 ww_lower_c 的漩渦窗；南廊東端的圓洞（x -77，地板 75）接 ww_tower。',
-           'note': '結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。海面 y 51 以下是水，海底 y 45；SR2 的海更深。',
+           'joins': '北面 8 號門洞（z 198，地板 69）接 ww_lower_a；西面 7 號門（x -128，地板 84，柵門在 x -127）、大漩渦窗和上層房間的開口接 ww_courtyard；東北和東邊的窗是 ww_lower_c 的漩渦窗；南廊東端的圓洞（x -77，地板 75）接 ww_tower。',
+           'note': '結構座標 = mod − origin。除了 7 號柵門，機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。海面 y 51 以下是水，海底 y 45；SR2 的海更深。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['西牆比 SR2 往東 4 格：主中庭的外牆已經在那裡', '發光管的窗：浮冰的材質，會發光', '大水管照 SR2 的走法轉彎，但都是直角彎（模組的大水管沒有 45 度的彎）；SR2 有幾段是斜的', '低圓島西邊一圈往上的石階是我們加的，掉進海裡的人才上得來'],
-           'not_built': ['7 號門和 8 號門的門板', '大圓島上方管口流下來的水', '樹珊瑚']}
+           'not_built': ['8 號門的門板', '大圓島上方管口流下來的水', '樹珊瑚']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

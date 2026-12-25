@@ -2,7 +2,7 @@ package com.pryuan.mcslime.block;
 
 /** Written by scripts/sr2/ww_lining.py from ww_lining_parts.txt: the parts of {@link LabyrinthWaterworksLiningBlock}. New ones come at the end only. */
 final class LabyrinthWaterworksLiningData {
-    static final int COUNT = 14708;
+    static final int COUNT = 14849;
     /** 17 signs a part: 64 bits for its 4 px cubes, x + 4 y + 16 z, set where it is solid; then 0 stone, 1 glass, 2 stone with a lamp, 3 stone under water. Six parts a line. */
     static final String[] PARTS = {
             "000000000000111117777ffffffffffff100000000000011111000000000000111110000000000001111100000000000011111",
@@ -2456,7 +2456,30 @@ final class LabyrinthWaterworksLiningData {
             "00000000f000fff00ff00ffffffffffff0fff0ffffffffffff0fff0ffffffffffff0f000fff0ffffffff00000ff00ffffffff0",
             "ffffffffffffffff000000000f000ff00000000000f000ff000f000fff0ffffffff000000000f000fff00ff00ffffffffffff0",
             "00000000f000ff00000000000f000ff00000000000f000ff000fff0ffffffffffff0fff0ffffffffffff0f000fff0ffffffff0",
-            "0000ff00ffffffff0ffffffffffffffff0",
+            "0000ff00ffffffff0ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000",
+            "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "0000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff000000000000000000",
+            "00000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000",
+            "00000000f000ffff000000000000000000000000000000000000000000000000000000000000000000000fffff000000000000",
+            "ff00fff0ffffffff0000000000000f00000000000000000000000000000000000000f0000000000000000fffffffffff0ff000",
+            "ff00fff0ffffffff0f000f000f000ff000ff00f000f000f0000fffffffffff0ff000ffffffffffffffff0ffffffffffffffff0",
+            "000000000000000000000000000000000000000000000000000ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0cccccccc888888880",
+            "cccccccccccccccc088888888cccccccc088888888000000000eeeeeeeecccccccc0ffffffffffffeeee0ffffffffffffffff0",
+            "eeeeffffffffffff0cccccccceeeeeeee00000000088888888088888888000000000eeeeeeeecccccccc0ffffffffffffeeee0",
+            "ffffffffffffffff0eeeeffffffffffff0cccccccceeeeeeee00000000088888888088880000000000000cccccccc888888880",
+            "cccccccccccccccc088888888cccccccc000000000000088880eeeecccccccc88880ffffffffffffffff0ffffffffffffffff0",
+            "8888cccccccceeee0eeeecccc888800000ffffffffffffeeee0eeeeffffffffffff000008888cccceeee0eeeecccc888800000",
+            "ffffffffffffeeee0eeeeffffffffffff000008888cccceeee0cccc8888000000000ffffffffffffeeee0eeeeffffffffffff0",
+            "000000008888cccc0ffffeeee88880000000008888eeeeffff0cccc0000000000000ffffffffffffeeee0eeeeffffffffffff0",
+            "000000000000cccc0cccc0000000000000ffffffffffffeeee0eeeeffffffffffff0000000000000cccc088880000000000000",
+            "ffffffffffffeeee0eeeeffffffffffff000000000000088880ffffffffffffffff0ffffffffffffffff0ffffffffcccc00000",
+            "0000ccccffffffff0ffffffffcccc000000000ccccffffffff0ffffcccc00000000000000000ccccffff0ffffcccc000000000",
+            "00000000ccccffff0ffffffffffffeeee0eeeeffffffffffff0ffffffffffffeeee0eeeeffffffffffff0ffffffff000000000",
+            "00000000ffffffff0ffffffff00000000000000000ffffffff0ffffffffffffffff0ffffffffffffffff0ffffffffffffffff0",
+            "ffffffffffffffff0ffff3333000000000000000003333ffff0ffff3333000000000000000003333ffff011110000000000000",
+            "00000000000011110ffffffffffffffff0ffffffffffffffff0ffff7777111100000000011117777ffff0",
     };
 
     private static final int SIGNS = 17, A_LINE = 6;
