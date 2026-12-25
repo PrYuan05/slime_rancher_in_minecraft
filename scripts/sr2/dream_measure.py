@@ -4,7 +4,7 @@
   <name>_rocks.npz    the hills and cliffs, column by column: solid from y0 to y1, and what lies on top (0 rock, 1 green, 2 purple, 3 it is masonry)
 
 Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own read-out.
-Run from the root of the repo: python -I scripts/sr2/dream_measure.py <SceneHierarchyObject> <scene> <cell> <name>
+Run from the root of the repo: python -I scripts/sr2/dream_measure.py <SceneHierarchyObject> <scene> <cell[,cell]> <name> [pattern of more rocks]
 """
 import json
 import os
@@ -32,7 +32,7 @@ def cells(scenes, scene, cell):
         n = g['nodes'][i]
         name = n.get('name', '')
         W = W @ B.local(n)
-        path = path + [name] if path is not None else [] if name == cell else None
+        path = path + [name] if path is not None else [] if name in cell.split(",") else None
         if path and BAD.search(name):
             continue
         todo += [(c, W, path) for c in n.get('children', [])]
@@ -81,6 +81,7 @@ def rim(T):
 
 def main():
     scenes, scene, cell, name = sys.argv[1:5]
+    rock = re.compile(ROCK.pattern + ''.join(f'|(?i:{p})' for p in sys.argv[5:]))
     parts, rocks = [], []
     for path, mesh, material, T, at in cells(scenes, scene, cell):
         P = T.reshape(-1, 3)
@@ -89,7 +90,7 @@ def main():
         look = at[1] - at[0]
         parts.append(dict(path='/'.join(path), mesh=mesh, material=material, lo=lo.round(2).tolist(), hi=hi.round(2).tolist(), foot=foot.round(2).tolist(),
                           at=at[0].round(2).tolist(), look=(look / np.linalg.norm(look)).round(2).tolist()))
-        if ROCK.match(mesh) and 'trim' not in mesh and max(hi[0] - lo[0], hi[2] - lo[2]) > 4:
+        if rock.match(mesh) and 'trim' not in mesh and max(hi[0] - lo[0], hi[2] - lo[2]) > 4:
             top = 3 if 'Block' in mesh else 1 if 'Green' in material or 'green' in material else 2 if 'Purple' in material else 0
             edge = rim(T)
             for (x, z), ys in columns(T).items():

@@ -1,0 +1,107 @@
+{
+ "building": "dream_stabilizer",
+ "origin_mod_y100": [
+  -273,
+  97,
+  -416
+ ],
+ "size": [
+  34,
+  68,
+  26
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthDreamland_C/cellGardenWing_StabilizerTower",
+ "build_note": "scripts/sr2/dream_stabilizer_70.py。圓塔中心格 (-252, -403)，圓台腳高 155，穩定門在正中間。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。周圍 10 塊浮空的碎石是 SR2 就有的，不是漏掉支撐。",
+ "joints": {
+  "四面": "沒有路，只能飛過來。小徑 B（第 13 棟）的北柱頂（149）離圓台邊 32 格、低 6 格，一般背包飛得到；從它的大圓地板（136）離 22 格、低 19 格，要先升級背包（24 格）。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_stabilizing_gate（穩定門）",
+   "sr2_node": "Constructs/StabilizingGate",
+   "sr2_centre_mod": [
+    -252.0,
+    157.6,
+    -402.6
+   ],
+   "facing": "west",
+   "block": "mcslime:labyrinth_stabilizing_gate[facing=west]",
+   "place_note": "9 寬（沿 z）、5 深、6 高，整塊放（LabyrinthStabilizingGateBlock.CELLS）。地方已經留空。",
+   "struct": [
+    21,
+    58,
+    13
+   ],
+   "mod": [
+    -252,
+    155,
+    -403
+   ]
+  }
+ ],
+ "not_built": {
+  "彩虹火焰（PrismaBarrier，用 FlameWall，不是方塊）": [
+   {
+    "mod": [
+     -251.5,
+     155,
+     -395
+    ],
+    "width": 8.4,
+    "height": 17,
+    "way": "東西向"
+   },
+   {
+    "mod": [
+     -251.5,
+     155,
+     -410
+    ],
+    "width": 8.4,
+    "height": 17,
+    "way": "東西向"
+   },
+   {
+    "mod": [
+     -244,
+     155,
+     -402.5
+    ],
+    "width": 8.4,
+    "height": 17,
+    "way": "南北向"
+   },
+   {
+    "mod": [
+     -259,
+     155,
+     -402.5
+    ],
+    "width": 8.4,
+    "height": 17,
+    "way": "南北向"
+   }
+  ],
+  "史萊姆生成點": [
+   [
+    -255.7,
+    155.5,
+    -398.9
+   ],
+   [
+    -255.5,
+    155.5,
+    -406.0
+   ],
+   [
+    -247.3,
+    155.4,
+    -403.3
+   ]
+  ]
+ },
+ "decor": {}
+}
