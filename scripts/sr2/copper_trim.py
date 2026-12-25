@@ -31,6 +31,7 @@ BENT = {'archCurved01_a': 13.95, 'archCurved01_b': 7.07}               # a quart
 BOXES = {'box01_a': (42.1, .901, .944), 'box01_b': (14.03, .901, .944), 'box02_a': (42.1, 1.544, 1.605), 'box02_b': (14.03, 1.544, 1.605),
          'box03_a': (42.1, 2.544, 2.605), 'box03_b': (14.03, 2.544, 2.605)}
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
+RIB = 'copper_rib'                                                    # the raised middle of a copper band: the metal, its broad faces a tone brighter
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)},
@@ -72,7 +73,7 @@ def line(pts, across, out, wide, high, mat='copper', closed=False, ends=(True, T
             lap = high * .16 if deep == 1 else .12
             box(m + unit(o) * lap / 2 * (first - last), t, a, o, (half, wide / 2, h - lap / 2 * (first + last)), mat, (*shut, 1, 1, first, last))
             if min(wide, high) > .3 and (first or last):
-                box(m, t, a, o, (half - .004, wide * .31, h), mat, (*shut, 1, 1, first, last))
+                box(m, t, a, o, (half - .004, wide * .31, h), RIB if mat == 'copper' else mat, (*shut, 1, 1, first, last))
 
 
 def arc(mid, x, y, out, a0, a1, wide, high, mat='copper', step=1.0, ends=(True, True)):
@@ -215,7 +216,10 @@ def element(cell, piece):
             size = [min(16, 2 * h[q]) for q in ((u, v) if k != 0 else (2, 1))]
             e['faces'][f] = {'uv': [0, 0, round(size[0], 2), round(size[1], 2)], 'texture': '#' + mat}
         else:
-            e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{mat}_{tone(n, mat)}')}
+            e['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': '#' + (mat if mat in PLAIN else f'{"copper" if mat == RIB else mat}_{tone(n, mat)}')}
+            if mat == RIB and p[k] == 2:                               # worn bright there, as in SR2
+                name = e['faces'][f]['texture'][8:]
+                e['faces'][f]['texture'] = '#copper_' + TONES[min(4, TONES.index(name) + 1)]
     return e
 
 
