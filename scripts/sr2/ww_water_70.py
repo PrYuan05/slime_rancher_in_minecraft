@@ -229,16 +229,16 @@ def grate(L_, a):
     n = -np.array((np.cos(a), 0, np.sin(a)))
     c = np.array((WX, GRATE_Y, AXIS)) - n * WEST_R
     w, up = np.cross((0, 1., 0), n), np.array((0, 1., 0))
-    for turn in range(3):                                     # the plate, and the dark behind the openwork
-        d = np.radians(30 * turn)
+    for turn in range(4):                                     # the plate, eight sides, and the dark behind the openwork
+        d = np.radians(45 * turn)
         out = np.cos(d) * up + np.sin(d) * w
         Q = np.stack([np.cross(out, n), out, n], 1)
-        L_.box(c * 16 + n * (turn * .5 - .5), Q, (30, 30, 8), {k: {'uv': [4, 4, 5, 5], 'texture': '#steel_dark'} for k in ('south', 'east', 'west', 'up', 'down')}, c * 16 + n * 4)
-        L_.box(c * 16 + n * (4.6 + turn * .2), Q, (20, 20, 1), {'south': {'uv': [0, 0, 16, 16], 'texture': '!minecraft:block/black_concrete'}}, c * 16 + n * 4)
+        L_.box(c * 16 + n * (turn * .4 - .8), Q, (12, 28, 8), {k: {'uv': [4, 4, 5, 5], 'texture': '#steel_dark'} for k in ('south', 'up', 'down')}, c * 16 + n * 4)
+        L_.box(c * 16 + n * (4.4 + turn * .2), Q, (10, 24, 1), {'south': {'uv': [0, 0, 10, 16], 'texture': '!minecraft:block/black_concrete'}}, c * 16 + n * 4)
     for i in range(4):
         d = np.radians(90 * i)
         out = np.cos(d) * w + np.sin(d) * up
-        arc(L_, c + out * .8, w, n, .72, 6, 9, 14 - i % 2 * 2, 90 * i - 100, 90 * i + 100)
+        arc(L_, c + out * .8, w, n, .72, 6, 14, 14 - i % 2 * 2, 90 * i - 100, 90 * i + 100)
     arc(L_, c, w, n, .86, 5, 5, 9, 0, 360)
     for turn in (0, 180):
         arc(L_, c + w * (.42 if turn else -.42), w, n, .42, 4, 3, 7, turn, turn + 180)
