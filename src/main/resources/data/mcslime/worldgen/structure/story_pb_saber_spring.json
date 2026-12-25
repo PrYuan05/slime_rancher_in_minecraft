@@ -1,0 +1,14 @@
+{
+  "type": "mcslime:fixed_template",
+  "biomes": "mcslime:powderfall_bluffs",
+  "offset_x": -5,
+  "offset_z": 1,
+  "processors": "mcslime:story_ruins",
+  "spawn_overrides": {},
+  "start_height": {
+    "absolute": 97
+  },
+  "step": "surface_structures",
+  "template": "mcslime:story/pb_saber_spring",
+  "terrain_adaptation": "none"
+}
