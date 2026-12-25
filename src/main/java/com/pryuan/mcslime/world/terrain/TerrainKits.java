@@ -4160,6 +4160,20 @@ public final class TerrainKits {
             return this;
         }
 
+        private double nodeX = Double.NaN, nodeZ;
+
+        /** Level, bare ground for the map node's ruin in the basin; call after {@link #withLayout}. */
+        public PowderfallBluffs withMapNode(double x, double z) {
+            nodeX = x;
+            nodeZ = z;
+            return this;
+        }
+
+        /** Blocks from the map node, or infinity. */
+        private double nodeDist(double x, double z) {
+            return Double.isNaN(nodeX) ? Double.POSITIVE_INFINITY : Math.hypot(x - nodeX - 0.5, z - nodeZ - 0.5);
+        }
+
         /** The table, or null. */
         SteamyFalls falls() {
             return falls;
@@ -4840,6 +4854,8 @@ public final class TerrainKits {
             double sd = summitDist(x, z) + 5 * n2.fbm(x + 19, z - 23, 30, 2);
             if (sd < summitR + 10) h = lerp(h, summitTop + 0.8 * n.fbm(x, z, 25, 1), smoothstep(summitR + 10, summitR, sd));
             h = auroraCorridor(x, z, summitRoad(x, z, h));
+            double nd = nodeDist(x, z);
+            if (nd < 14) h = lerp(h, base + 1.5, smoothstep(14, 6, nd));
             return falls == null ? h : falls.over(x, z, h);
         }
 
@@ -4909,14 +4925,16 @@ public final class TerrainKits {
                     pond[0] = crags != null && c.slope < 0.7 && oasisE(c.x, c.z) > 1.4 && plateauT(c.x, c.z) < 0.01 && plain(c.x, c.z) > base + 1
                             && summitDist(c.x, c.z) > summitR + 20 && auroraLane(c.x, c.z) > 26 && frozenPond(c.x, c.z);
                     table[0] = falls != null && falls.near(c.x, c.z) && ground(c.x, c.z) > oasisFloor(c.x, c.z) + 1.5;
-                    pink[0] = falls != null && falls.near(c.x, c.z) && falls.pink(c.x, c.z);
+                    pink[0] = falls != null && falls.near(c.x, c.z) && falls.pink(c.x, c.z, ground(c.x, c.z));
                     puddle[0] = table[0] && falls.puddle(c.x, c.z);
                 }
                 if (table[0] || pink[0]) {   // Steamy Falls: smooth pink rock and ruby grass on it, the terraces' layered rock in its cliffs
+                    if (c.y < falls.top - 6 && falls.edge(c.x, c.z) < -2)   // in the cave: the way is pink rock too
+                        return c.depth == 0 && n2.fbm(c.x + 40, c.z, 9, 2) > -0.25 ? Mat.SS_PINK_ROCK : terraceRock(c.x, c.y, c.z, bed);
                     if (puddle[0] && c.depth == 0) return Mat.WATER;
                     if (pink[0] && c.depth <= 2) return Mat.SS_PINK_ROCK;
                     if (c.slope < 2.2 && c.depth <= 2) return c.depth == 0 ? Mat.BIOME_GRASS : Mat.DIRT;
-                    return terraceRock(c.x, c.y, c.z, bed);
+                    return c.depth == 0 ? Mat.PACKED_ICE : terraceRock(c.x, c.y, c.z, bed);   // bare frozen stone grows wild crops
                 }
                 if (pond[0] && c.depth == 0) return Mat.CRACKED_GROUND_ICE;
                 if (crags != null) {   // a terrace: snow on every shelf and over its rim, the layered rock in its walls
@@ -4953,7 +4971,7 @@ public final class TerrainKits {
             forCells(s, 30, 10, 0x5B1, (r, ox, oz, sz) -> {
                 if (r.nextDouble() > 0.55) return;
                 double x = ox + range(r, 6, sz - 6), z = oz + range(r, 6, sz - 6);
-                if (oasisE(x, z) > 0.78 || falls != null && falls.near(x, z) && falls.edge(x, z) < 28) return;
+                if (oasisE(x, z) > 0.78 || nodeDist(x, z) < 22 || falls != null && falls.near(x, z) && falls.edge(x, z) < 28) return;
                 double fl = Math.floor(oasisFloor(x, z)), rx = range(r, 4, 8), rz = rx * range(r, 0.6, 1.0), yaw = r.nextDouble() * Math.PI;
                 s.add(Shape.superquadric(x, fl - 0.5, z, rx + 1.6, 1.6, rz + 1.6, 2.2, 3, yaw, 0), c -> Mat.CALCITE, 0);
                 s.carve(Shape.superquadric(x, fl + 0.5, z, rx, 2.6, rz, 2.2, 3, yaw, 0), Mat.WATER, fl);
@@ -4966,11 +4984,22 @@ public final class TerrainKits {
             if (!falls.near(s.x0, s.z0) && !falls.near(s.x1, s.z1) && !falls.near(s.x0, s.z1) && !falls.near(s.x1, s.z0)) return;
             double[] bed = {Double.NaN, 0, 0};
             Sculpt.Painter rock = c -> terraceRock(c.x, c.y, c.z, bed);
-            for (double[] p : SteamyFalls.POOLS) {
+            {
+                double[] p = SteamyFalls.POOL;
                 double x = falls.x + p[0], z = falls.z + p[1], g = Math.floor(falls.surface(x, z, -20)), r = p[2];
-                s.add(Shape.superquadric(x, g, z, r + 1.8, 2.2, r + 1.8, 2, 4, 0, 0), c -> Mat.CALCITE, 0);
+                s.add(Shape.superquadric(x, g, z, r + 2, 2.2, r + 2, 2, 4, 0, 0), rock, 0);
                 s.carve(Shape.superquadric(x, g + 2, z, r, 3.4, r, 2, 4, 0, 0), Mat.WATER, g);
-                s.add(Shape.superquadric(x + 1, g + 0.5, z - 0.5, 2.2, 3.4, 1.7, 2, 1.4, 0.5, 0.12), rock, 0);
+                double[] m = SteamyFalls.MUSHROOM;
+                double mx = falls.x + m[0], mz = falls.z + m[1], mg = Math.floor(falls.surface(mx, mz, -20));
+                s.add(Shape.superquadric(mx, mg, mz, 4.2, 5, 4.2, 2, 5, 0, 0), rock, 0);
+                Shape cap = Shape.superquadric(mx, mg + 4, mz, m[2], 2, m[2], 2, 3, 0, 0);
+                s.add(cap, capped(cap, c -> Mat.BIOME_GRASS, Mat.DIRT, 0.7, rock), 0);
+            }
+            for (double[] p : SteamyFalls.BUTTRESSES) {
+                double[] f = falls.foot(p[0]);
+                double h = p[2] / 2 + 3;
+                Shape b = Shape.superquadric(f[0], falls.floor - 6 + h, f[1], p[1] * 0.8, h, p[1], 2.6, 3.4, p[0] + 0.35 * Math.sin(p[1] * 7 + p[2]), 0.16);
+                s.add(b, capped(b, c -> Mat.SNOW_BLOCK, Mat.SNOW_BLOCK, 0.6, c -> c.depth <= 1 ? Mat.PACKED_ICE : Mat.FROZEN_STONE), 0);   // bare frozen stone grows wild crops
             }
             for (double[] p : SteamyFalls.PILLARS) {
                 double x = falls.x + p[0], z = falls.z + p[1], tall = p[2] + 8;
@@ -4981,6 +5010,32 @@ public final class TerrainKits {
                 Shape b = Shape.superquadric(x, falls.top + r * 0.35, z, r, r * 0.95, r * 0.85, 2.8, 3, p[0] * 0.31 + p[1], 0.18);
                 s.add(b, capped(b, c -> Mat.BIOME_GRASS, Mat.DIRT, 0.75, rock), 0);
             }
+        }
+
+        /** The table's palms, red bushes and snow streaks, the lights in its cave and the geyser on its rock in the cave's pool. */
+        private void steamyFallsPlants(Sculpt s) {
+            if (s.x1 < falls.x - 80 || s.x0 > falls.x + 80 || s.z1 < falls.z - 72 || s.z0 > falls.z + 72) return;
+            int cx = (int) falls.x, cz = (int) falls.z, low = (int) falls.floor;
+            lightCave(s, cx - 20, cx + 62, cz - 10, cz + 28, low - 1, (int) falls.top - 5, (x, y, z) -> falls.hollow(x, y, z) == Mat.AIR, 5);
+            int[] g = falls.geyser();
+            int gy = (int) falls.chamberFloor() - 1;
+            if (s.inside(g[0], gy, g[1])) s.set(g[0], gy, g[1], Mat.GORDO_GEYSER);
+            SplittableRandom r = new SplittableRandom(seed ^ 0x57EA3F);
+            for (int[] p : SteamyFalls.SHRUBS) TreeShapes.grow(s, TreeShapes.Kind.REDWOOD, 2 + r.nextInt(2), r.nextInt(4), cx + p[0], tableTop(p[0], p[1]), cz + p[1], (lx, lz) -> Mat.CRIMSON_SPRUCE_LEAVES);
+            for (int[] p : SteamyFalls.PALMS) magmaPalm(s, r, cx + p[0], tableTop(p[0], p[1]), cz + p[1], false);
+            double[] m = SteamyFalls.MUSHROOM;
+            magmaPalm(s, r, cx + (int) m[0], tableTop(m[0], m[1]) + 5, cz + (int) m[1], false);
+            for (int x = s.x0; x <= s.x1; x++) for (int z = s.z0; z <= s.z1; z++) {
+                int top = s.top(x, z);
+                if (top > falls.top - 8 && s.get(x, top, z) == Mat.SS_PINK_ROCK && s.get(x, top + 1, z) == Mat.AIR && falls.near(x, z) && falls.edge(x, z) < -2 && falls.snowStreak(x, z))
+                    s.set(x, top + 1, z, Mat.SNOW_LAYER);
+            }
+        }
+
+        /** The first open block over the table's own ground, {@code dx, dz} from its middle. */
+        private int tableTop(double dx, double dz) {
+            double x = falls.x + dx, z = falls.z + dz;
+            return (int) Math.floor(falls.surface(x, z, Math.min(0, falls.edge(x, z))));
         }
 
         /** A roomy ice cave floor spot in column (x, z): {x, y, z, dx, dz} looking along the longest open run, or null. */
@@ -5064,7 +5119,7 @@ public final class TerrainKits {
 
         @Override
         public boolean treeMayStand(int x, int z) {
-            return wallT(x, z) <= 0.05 && plateauT(x, z) <= 0.02 && !underSkyline(x, z, 3) && (falls == null || !falls.clear(x, z)) && (ROUTE_A || !forms.keepClear(x, z, plain(x, z)));
+            return wallT(x, z) <= 0.05 && plateauT(x, z) <= 0.02 && !underSkyline(x, z, 3) && (falls == null || !falls.clear(x, z)) && nodeDist(x, z) > 13 && (ROUTE_A || !forms.keepClear(x, z, plain(x, z)));
         }
 
         @Override
@@ -5081,11 +5136,7 @@ public final class TerrainKits {
             caveIcicles(s, ice);
 
             if (!Double.isNaN(summitX)) for (double a : AURORA_ANGLES) auroraBridge(s, a);
-            if (falls != null) {   // the geyser on its rock in the cave's pool
-                int[] g = falls.geyser();
-                int gy = (int) falls.chamberFloor() - 1;
-                if (s.inside(g[0], gy, g[1])) s.set(g[0], gy, g[1], Mat.GORDO_GEYSER);
-            }
+            if (falls != null) steamyFallsPlants(s);
 
             // columnar orange pines at the skyline's feet
             for (int[] p : skylinePines) {

@@ -46,7 +46,7 @@ final class OverworldPortalsStage {
             new Site("starlight_arrival", 52, 50, "portal:starlight_from_overworld", "switch:rf_starlight_portal"),
             new Site("tabby", -54, -66, "portal:shortcut_ember_tabby", "link:ev_tabby_return"),
             new Site("powderfall_arrival", 0, -108, "portal:powderfall_to_ember", "gate:ev_waterfall_vault"),
-            new Site("saber", 0, -108, "portal:shortcut_saber", "link:pb_saber_return"),
+            new Site("saber", -7, -91, "portal:shortcut_saber", "link:pb_saber_return"),
             new Site("ice_cave", -64, -76, "portal:ember_to_powderfall", "gate:ev_waterfall_vault"),
             new Site("ringtail", 58, 54, "portal:shortcut_starlight", "link:ss_ringtail_return"));
 

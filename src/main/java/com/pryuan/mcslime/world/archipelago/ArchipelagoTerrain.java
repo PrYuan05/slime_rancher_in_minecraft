@@ -67,6 +67,8 @@ public final class ArchipelagoTerrain {
     static final int[] SUMMIT_PAD = {8, -1720, 108};
     /** The middle of the Steamy Falls table in Powderfall's hot-spring basin (the kit's SteamyFalls holds its shape). */
     static final int FALLS_X = -88, FALLS_Z = -1435;
+    /** Powderfall's map node, south-east of the springs as in SR2 (pb_map_node). */
+    static final int NODE_X = 95, NODE_Z = -1391;
     /** Every level pad: block x, z, the ground's y. */
     private static final int[][] PADS = java.util.stream.Stream.concat(java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, p[2]}),
             java.util.stream.Stream.of(RINGTAIL_PAD)).toArray(int[][]::new);
@@ -212,7 +214,7 @@ public final class ArchipelagoTerrain {
                 // reached at night by aurora bridges
                 .withSummit(8, -1720, 108 - BASE_Y, 92)
                 // SR2's Steamy Falls: the table west of the hot springs with the Saber Gordo on it (pb_saber_spring)
-                .withFalls(FALLS_X, FALLS_Z)
+                .withFalls(FALLS_X, FALLS_Z).withMapNode(NODE_X, NODE_Z)
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
                 .withSkyline()
                 .withCrags(BLUFFS_MOUNTAINS, BLUFFS_RIDGES, share(Zone.POWDERFALL_BLUFFS));
@@ -304,10 +306,10 @@ public final class ArchipelagoTerrain {
 
     /**
      * The great portal rings lying on the ground: their building's chunk and the ring's middle in its template
-     * (PortalRingSitesTest holds the same places against the templates).
+     * (PortalRingSitesTest holds the same places against the templates). A fifth number: the building is never turned.
      */
     static final int[][] PORTAL_RINGS = {
-            {-14, -12, 22, 49}, {14, 14, 24, 57}, {-52, -30, 12, 12}, {52, 50, 12, 12}, {-54, -66, 15, 15}, {0, -108, 12, 27}, {0, -108, 12, 7}
+            {-14, -12, 22, 49}, {14, 14, 24, 57}, {-52, -30, 12, 12}, {52, 50, 12, 12}, {-54, -66, 15, 15}, {0, -108, 8, 2, 1}, {-7, -91, 5, 11, 1}
     };
 
     /** Where those rings' middles (x, z) are in the world of this seed: each building turns about its chunk's corner. */
@@ -316,7 +318,7 @@ public final class ArchipelagoTerrain {
         for (int i = 0; i < out.length; i++) {
             int[] p = PORTAL_RINGS[i];
             int x = p[2], z = p[3];
-            for (int k = TerrainKits.StarlightStrand.jigsawRotation(seed, p[0], p[1]); k > 0; k--) {
+            for (int k = p.length > 4 ? 0 : TerrainKits.StarlightStrand.jigsawRotation(seed, p[0], p[1]); k > 0; k--) {
                 int t = x;
                 x = -z;
                 z = t;
@@ -337,7 +339,8 @@ public final class ArchipelagoTerrain {
         int[][] more = {{VAULT_PIVOT_X + 8, VAULT_PIVOT_Z + 8}, {RIFT_PIVOT_X + 8, RIFT_PIVOT_Z + 8},
                 {ROCK_CAVERN_PIVOT_X + 8, ROCK_CAVERN_PIVOT_Z + 8}, {LAVA_CAVE_PIVOT_X + 8, LAVA_CAVE_PIVOT_Z + 8}, {-860, -180},
                 {GORDO_CAVES_PIVOT_X + 8, GORDO_CAVES_PIVOT_Z + 8},
-                {ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z}, {8, -1720}};
+                {ArchipelagoTopology.STARLIGHT_TREE_X, ArchipelagoTopology.STARLIGHT_TREE_Z}, {8, -1720},
+                {FALLS_X - 30, FALLS_Z}, {FALLS_X, FALLS_Z}, {FALLS_X + 30, FALLS_Z}, {NODE_X, NODE_Z}};
         for (int[] a : more) if (Math.hypot(x - a[0], z - a[1]) < dist + 20) return true;
         for (com.pryuan.mcslime.world.terrain.IceSculpture s : glacierSkyline()) {
             if (s.name().startsWith("block_")) continue;   // the small snowfield blocks do not push ruins away

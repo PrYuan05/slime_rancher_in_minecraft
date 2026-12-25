@@ -16,10 +16,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Powderfall's arrival in its ice cave ({@code datagen.PowderfallCave}): it stands on the summit's level middle in every
  * world, the ring lies under a roof that is high and closed but for its hole, no icicle hangs in the way, and a player on
- * foot gets from the ring out of the mouth to the Saber Gordo and the map node.
+ * foot gets from the ring out of the mouth onto the open snow (the way on to the Saber Gordo: {@link SaberSpringTest}).
  */
 class PowderfallArrivalTest {
-    private static final int RING_X = 29, RING_Z = 29, SABER_X = 29, SABER_Z = 62;
+    private static final int RING_X = 29, RING_Z = 29, OUT_X = 29, OUT_Z = 62;
     private static StoryStructureBuilder.TemplateGrid g;
     private static int x0, y0, z0;
 
@@ -58,18 +58,14 @@ class PowderfallArrivalTest {
     }
 
     @Test
-    void theFallbackPlacesAreTheRealOnes() {
-        assertEquals(new net.minecraft.core.BlockPos(x0 + SABER_X, y0 + 1, z0 + SABER_Z), PortalNetwork.NICHE_SABER.fallback());
-        int[] node = g.cellsOf("mcslime:map_data_node").getFirst();
-        var spec = com.pryuan.mcslime.progression.MapNodeTracker.ALL_NODES.stream().filter(s -> s.id().equals("node:powderfall")).findFirst().orElseThrow();
-        assertEquals(new net.minecraft.core.BlockPos(x0 + node[0], y0 + node[1], z0 + node[2]), spec.pos());
+    void theOldLandingStillHolds() {
         // the vault's portal still sends whoever finds no pad to (8, 110, -1720): on the ring, under the roof
         int lx = 8 - x0, lz = -1720 - z0, ly = 110 - y0;
         assertTrue(open(lx, ly, lz) && open(lx, ly + 1, lz) && !open(lx, ly - 1, lz), "nowhere to stand at the old landing");
     }
 
     @Test
-    void theRingLiesUnderAHighRoofAndTheGordoUnderTheSky() {
+    void theRingLiesUnderAHighRoof() {
         int covered = 0, cells = 0;
         for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
             if (Math.hypot(dx, dz) > 8.5) continue;
@@ -80,13 +76,11 @@ class PowderfallArrivalTest {
             if (y < g.sy()) covered++;
         }
         assertTrue(covered > cells * 0.6 && covered < cells, covered + " of " + cells + " of the ring under the roof");
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int y = 3; y < g.sy(); y++)
-            assertTrue(open(SABER_X + dx, y, SABER_Z + dz), "over the Gordo at " + dx + ", " + y + ", " + dz);
     }
 
     @Test
     void theOnlyWaysOutAreTheMouthAndTheRoof() {
-        // from the ring's middle, level with a player's head, straight out: rock everywhere but toward the Gordo
+        // from the ring's middle, level with a player's head, straight out: rock everywhere but toward the open snow
         for (int a = 0; a < 360; a += 5) for (int y : new int[]{3, 6, 9}) {
             double cos = Math.cos(Math.toRadians(a)), sin = Math.sin(Math.toRadians(a));
             boolean hit = false;
@@ -96,17 +90,15 @@ class PowderfallArrivalTest {
     }
 
     @Test
-    void aPlayerWalksOutOfTheMouthToTheGordoAndTheMapNode() {
-        int[] node = g.cellsOf("mcslime:map_data_node").getFirst();
+    void aPlayerWalksOutOfTheMouth() {
         Set<Long> on = new HashSet<>();
         ArrayDeque<int[]> q = new ArrayDeque<>();
         q.add(new int[]{RING_X, 2, RING_Z});
-        boolean gordo = false, map = false;
+        boolean out = false;
         while (!q.isEmpty()) {
             int[] c = q.poll();
             if (!on.add((c[0] + 100L) << 40 | (c[1] + 100L) << 20 | c[2] + 100L)) continue;
-            if (Math.hypot(c[0] - SABER_X, c[2] - SABER_Z) <= 3) gordo = true;
-            if (Math.abs(c[1] - node[1]) <= 1 && Math.hypot(c[0] - node[0], c[2] - node[2]) <= 2) map = true;
+            if (Math.hypot(c[0] - OUT_X, c[2] - OUT_Z) <= 3) out = true;
             for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                 int x = c[0] + d[0], z = c[2] + d[1];
                 if (x < 0 || z < 0 || x >= g.sx() || z >= g.sz()) continue;
@@ -116,8 +108,7 @@ class PowderfallArrivalTest {
                 }
             }
         }
-        assertTrue(gordo, "no way to the Gordo on foot");
-        assertTrue(map, "no way to the map node on foot");
+        assertTrue(out, "no way out on foot");
     }
 
     private static boolean open(int x, int y, int z) {
