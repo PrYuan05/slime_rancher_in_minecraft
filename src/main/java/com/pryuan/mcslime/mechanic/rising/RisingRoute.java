@@ -121,7 +121,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
      * The Dreamland's central tower: its button lets the bent bridge with the geyser down from 169 to 162. The bridge hangs free, so all of it stays
      * to be seen (SR2's CenterTower_Geyser; that this button does it is a guess). dream_central_tower.nbt's own coordinates.
      */
-    public static final RisingRoute DREAM_CENTRAL_TOWER = sinking(List.of(new Switch(new BlockPos(-124, 162, -140), "switch:dream_central_tower_bridge")),
+    public static final RisingRoute DREAM_CENTRAL_TOWER = sinking(List.of(new Switch(new BlockPos(-123, 162, -140), "switch:dream_central_tower_bridge")),
             new Sink(McSlimeMod.id("sr2_bld/dream_central_tower_lift_raised"), new BlockPos(-122, 159, -151), 7, new BlockPos(-114, 169, -148), "switch:dream_central_tower_bridge"));
 
     /**
