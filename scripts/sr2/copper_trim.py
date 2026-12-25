@@ -218,11 +218,13 @@ def element(cell, piece):
     return e
 
 
-def place(G, only=None, solid=()):
-    """{cell: block state} for all that waits. G: cells taken (solid: cells that may not be drawn from either)"""
+def place(G, only=None, solid=(), quarter=False):
+    """{cell: block state} for all that waits. G: cells taken (solid: cells that may not be drawn from either; quarter: a pane that would have to share a
+    bar's cell, and make the bar as clear as glass, is cut in four first)"""
     held, lost, mixed = {}, [], 0
     clear = lambda piece: piece[3] == 'glass'
-    for piece in sorted(WAITING, key=clear):                             # the glass last: a cell with glass in it is drawn as glass, all of it, so it gets cells of its own
+    todo = sorted(WAITING, key=clear)
+    for piece in todo:                             # the glass last: a cell with glass in it is drawn as glass, all of it, so it gets cells of its own
         mid, axes, half = piece[:3]
         home = np.floor(mid).astype(int)
         around = [home + (a, b, c) for a in (0, 1, -1) for b in (0, 1, -1) for c in (0, 1, -1)]
@@ -233,6 +235,11 @@ def place(G, only=None, solid=()):
         near = sorted(near, key=lambda c: (round(float(np.abs(mid - c - .5).max()), 3), tuple(c)))
         may = [c for c in (tuple(int(v) for v in c) for c in near) if c not in G and c not in solid and (only is None or only(c))]
         c = next((c for c in may if not clear(piece) or all(clear(q) for q in held.get(c, ()))), may[0] if may else None)
+        if quarter and clear(piece) and half[:2].max() > .3 and (c is None or not all(clear(q) for q in held.get(c, ()))):
+            for i in (-.5, .5):
+                for j in (-.5, .5):
+                    todo.append((mid + axes[0] * half[0] * i + axes[1] * half[1] * j, axes, half * (.5, .5, 1), *piece[3:]))
+            continue
         mixed += c is not None and clear(piece) and not all(clear(q) for q in held.get(c, ()))
         if c is None:
             lost.append((mat_of(piece), *np.round(mid).astype(int).tolist()))

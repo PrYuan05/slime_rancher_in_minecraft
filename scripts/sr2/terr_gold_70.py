@@ -31,7 +31,7 @@ NAME, PILLAR = 'terr_gold', 'terr_gold_pillar'
 FEET, LOW, DROP = 144, 104, 40
 CX, CZ = 384.0, -11.0                                                                        # the middle of the pillar, the shaft and the hall below
 ROOM = ((377, -24), (390, -24), (397, -17), (397, -6), (389, 2), (378, 2), (370, -6), (370, -17))      # the room's corners
-TOP, ROOF, IN = 153.3, 155.7, .54                                                            # where the glass walls end, the skylight's height and size
+TOP, ROOF, IN = 153.3, 155.7, .5                                                            # where the glass walls end, the skylight's height and size
 RS, RH = 3.95, 9.0                                                                           # the shaft and the hall below
 CAVE = np.radians(31)                                                                        # which way the broken side looks
 SAND = 'mcslime:ss_golden_sand'
@@ -117,8 +117,8 @@ def room():
         k = 4
         for i in range(k):
             f, g = i / k, (i + 1) / k
-            a0, a1 = p + (u - p) * f + UP * (TOP + (ROOF - TOP) * f), p + (u - p) * g + UP * (TOP + (ROOF - TOP) * g)
-            b0, b1 = q + (v - q) * f + UP * (TOP + (ROOF - TOP) * f), q + (v - q) * g + UP * (TOP + (ROOF - TOP) * g)
+            a0, a1 = p + (u - p) * f + UP * (TOP + (ROOF + .3 - TOP) * f), p + (u - p) * g + UP * (TOP + (ROOF + .3 - TOP) * g)
+            b0, b1 = q + (v - q) * f + UP * (TOP + (ROOF + .3 - TOP) * f), q + (v - q) * g + UP * (TOP + (ROOF + .3 - TOP) * g)
             lean = trim.unit((a1 + b1) / 2 - (a0 + b0) / 2)
             row, w = split(a0 + (a1 - b1 - a0 + b0) * .0 + (a1 + b1 - a0 - b0) / 4, b0 + (a1 + b1 - a0 - b0) / 4)
             for c in row:
@@ -178,6 +178,11 @@ def south():
     """the great round frame in the south with its heap of golden slimes, more of them on the floor"""
     m = np.array([383.6, 146.8, 1.55])
     rings(m, .1, 5.2, .16, 'copper', wide=1.3, gap=-.03, out=-Z, x=X, y=UP)
+    for x in range(378, 390):                                                                # no daylight through its seams
+        for y in range(FEET, 153):
+            if np.hypot(x + .5 - m[0], y + .5 - m[1]) < 5.4:
+                trim.box(np.array([x + .5, y + .5, 1.68]), X, UP, -Z, (.5, .5, .04), 'copper', (0, 0, 0, 0, 1, 1))
+    G[387, FEET, 0] = LEAF + '[distance=7,persistent=true,waterlogged=false]'                # one would be caught between the slimes
     for (x, y, z), r in (((380.4, 144.0, .1), 1.05), ((383.0, 144.0, .3), 1.05), ((385.7, 144.0, .1), 1.05), ((387.6, 144.0, -.2), .85), ((381.7, 145.4, .5), 1.0), ((384.3, 145.5, .5), 1.05),
                          ((386.6, 145.4, .5), .85), ((383.0, 146.8, .6), .95), ((385.3, 146.9, .7), .8)):
         slime((x, y, z), r)
@@ -241,7 +246,7 @@ def below():
             for y in range(100, 124):
                 rock = broken(a) and y < 119
                 hole = RH if y < 118 else RH - .3 - (RH - RS) * (1 - np.sqrt(max(0, 1 - ((y + .5 - 118) / 6.2) ** 2)))
-                bulge = 8.2 - .02 * (y - 104) ** 2 * (y > 110) if rock else 0
+                bulge = 8.2 if rock else 0
                 if y < LOW:
                     G[x, y, z] = SMOOTH if y > 101 else ROCK
                 elif (r < max(5.5, bulge)) if rock else near < hole + .1:
@@ -334,7 +339,6 @@ def plants():
     for x, z, n in ((371, -7, 3), (372, -4, 2), (395, -6, 3), (394, -4, 2), (391, -1, 2), (375, -1, 2)):                          # golden bushes, and creepers that hang from the frame under the roof
         for i, j, k in ((0, 0, 0), (1, 0, 0), (0, 0, -1), (0, 1, 0), (1, 1, -1))[:n + 2]:
             kit.leaf((x + i, FEET + j, z + k), leaf)
-    kit.leaf((387, FEET, 0), leaf)                                                           # one would be caught between the slimes
     for x, z, n in ((372, -19, 3), (373, -20, 4), (374, -21, 2), (393, -20, 3), (394, -19, 2), (370, -10, 2), (396, -14, 3), (396, -13, 4), (396, -12, 2), (378, 0, 2), (389, 0, 3), (390, -1, 2), (376, -1, 3)):
         for y in range(n):
             if (x, 152 - y, z) in AIR:
@@ -397,7 +401,7 @@ def build():
     wall.tidy_seams()
     for p in [p for p in G if p in built]:
         del G[p]
-    held = trim.place(G, solid=built | PATH)
+    held = trim.place(G, solid=built | PATH, quarter=True)
     G.update(held)
     log['cells of trims and panes'] = len(held)
     for x, y, z in sorted(AIR):
