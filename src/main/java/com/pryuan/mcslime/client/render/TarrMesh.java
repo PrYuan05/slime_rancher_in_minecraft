@@ -102,7 +102,7 @@ final class TarrMesh {
             Grid g = grid();
             float[] to = place();
             SlimeBodyMesh.deform(g.rest, p, SlimeBodyMesh.Shape.STANDARD, to);
-            for (int i = 0; i < to.length; i += 3) own(g.base.pos, i, p.t(), bite, to, i);
+            for (int i = 0; i < to.length; i += 3) own(g.base.pos, i, p.t(), bite, true, to, i);
             SlimeBodyMesh.normals(to, g.base.quads, normal());
             return this;
         }
@@ -121,8 +121,8 @@ final class TarrMesh {
         int[] quads() { return grid().base.quads; }
     }
 
-    /** The common jelly squash has taken the place {@code r[i..]} at rest to {@code to[o..]}: here that gets the Tarr's own shape and its bite. */
-    private static void own(float[] r, int i, float t, float bite, float[] to, int o) {
+    /** The common jelly squash has taken the place {@code r[i..]} at rest to {@code to[o..]}: here that gets the Tarr's own shape and its bite, {@code maw}: with the hollow of the torn mouth. */
+    private static void own(float[] r, int i, float t, float bite, boolean maw, float[] to, int o) {
         float x = r[i], y = r[i + 1], z = r[i + 2], px = to[o], py = to[o + 1], pz = to[o + 2];
         float swell = 0.34F * sin(px * 0.42F + py * 0.35F + t * 1.15F) + 0.24F * cos(pz * 0.48F - py * 0.32F - t * 0.85F) + 0.18F * sin((px - pz) * 0.36F + t * 1.45F);
         float free = smoothstep(0.5F, 3, py), k = 1.03F + 0.03F * swell * free, crown = smoothstep(6, 12, y);
@@ -137,7 +137,7 @@ final class TarrMesh {
             pz -= 2.7F * bite * smoothstep(4.2F, 1.2F, y) * front;                                             // the lower lip comes forward and down
             py -= 0.45F * bite * smoothstep(4.2F, 2.2F, y) * smoothstep(0, 1.4F, y) * front;
             px *= 1 + 0.16F * bite * (0.45F + 0.55F * front);
-            pz += 4.6F * Math.min(1, bite * 1.8F) * (1 - smoothstep(4.9F, 6.3F, Math.abs(x))) * (1 - smoothstep(1.2F, 2.6F, Math.abs(y - 5))) * smoothstep(-1.4F, -4.4F, z);
+            if (maw) pz += 4.6F * Math.min(1, bite * 1.8F) * (1 - smoothstep(4.9F, 6.3F, Math.abs(x))) * (1 - smoothstep(1.2F, 2.6F, Math.abs(y - 5))) * smoothstep(-1.4F, -4.4F, z);
         }
         to[o] = px;
         to[o + 1] = py;
@@ -221,6 +221,8 @@ final class TarrMesh {
     private static final float GLOW = 5;
     /** How far the face, the light round it (at its inner and at its outer edge) and the wet lights lie off the skin, px: its flat faces cut a little below the round shape these follow. */
     private static final float FACE = 0.13F, LIGHT = 0.09F, LIGHT_EDGE = 0.15F, WET = 0.10F;
+    /** How much farther out the mouth and the eyes come with a full bite, px: the torn skin is bent more sharply. */
+    private static final float POUT = 0.75F, LID = 0.1F;
 
     /** Rows of points on the skin, each with its colour, drawn as the quads between them. */
     private static final class Sheet {
@@ -298,7 +300,7 @@ final class TarrMesh {
             Sheet m = new Sheet(rows.length, points);
             for (int r = 0; r < rows.length; r++) for (int i = 0; i < points; i++) {
                 float v = ROWS[rows[r]], e = Math.abs(v * 2 - 1);
-                on(az[i], low[i] + (up[i] - low[i]) * v, FACE + 0.75F * f.bite, m.at[r * points + i]);
+                on(az[i], low[i] + (up[i] - low[i]) * v, FACE + POUT * f.bite, true, m.at[r * points + i]);
                 m.colour[r * points + i] = white(az[i], e * e * e * e);
             }
             if (f.bite > 0) {                                            // the open maw: a sheet of light from lip to lip, bowed inwards
@@ -328,7 +330,7 @@ final class TarrMesh {
             for (int r = 0; r < rings.length; r++) for (int c = 0; c < columns; c++) {
                 int i = c * skip % EYE;
                 float x = mx + (outline[i * 2] - mx) * rings[r], y = my + (outline[i * 2 + 1] - my) * rings[r];
-                on(x, y, FACE, s.at[r * columns + c]);
+                on(x, y, FACE + LID * f.bite, false, s.at[r * columns + c]);
                 s.colour[r * columns + c] = white(x, (float) Math.pow(rings[r], 6));
             }
             return s;
@@ -345,25 +347,26 @@ final class TarrMesh {
                 ring[i * 2] = az[k];
                 ring[i * 2 + 1] = mix(up[k], low[k], v);
             }
-            glow(pose, vc, ring, n, 1);
-            for (float[] e : eyes) glow(pose, vc, e, EYE, f.far() ? 2 : 1);
+            glow(pose, vc, ring, n, 1, true);
+            for (float[] e : eyes) glow(pose, vc, e, EYE, f.far() ? 2 : 1, false);
             if (!f.far()) {
                 wet(pose, vc, -40, 50, 8, 3.6F);
                 wet(pose, vc, -19, 57, 2.6F, 1.8F);
             }
         }
 
-        private void glow(PoseStack.Pose pose, VertexConsumer vc, float[] q, int n, int skip) {
+        private void glow(PoseStack.Pose pose, VertexConsumer vc, float[] q, int n, int skip, boolean mouth) {
             int columns = n / skip + 1;
             boolean left = area(q, n) > 0;
+            float more = mouth ? 0 : LID * f.bite, strong = mouth ? 0.34F * (1 - Math.min(1, f.bite * 1.6F)) : 0.34F;   // round the torn mouth it would lie in pieces, half under the lips
             Sheet s = new Sheet(2, columns);
             for (int c = 0; c < columns; c++) {
                 int i = c * skip % n, next = (i + skip) % n, last = (i - skip + n) % n;
                 float dx = q[next * 2] - q[last * 2], dy = q[next * 2 + 1] - q[last * 2 + 1], l = Math.max(1.0E-6F, (float) Math.sqrt(dx * dx + dy * dy)) * (left ? 1 : -1);
                 float x = q[i * 2], y = q[i * 2 + 1], ox = x + dy / l * GLOW, oy = y - dx / l * GLOW;
-                on(x, y, LIGHT, s.at[c]);
-                on(ox, oy, LIGHT_EDGE, s.at[columns + c]);
-                s.colour[c] = pearl(x, 0.35F, 0.65F, 0.34F);
+                on(x, y, LIGHT + more, mouth, s.at[c]);
+                on(ox, oy, LIGHT_EDGE + more, mouth, s.at[columns + c]);
+                s.colour[c] = pearl(x, 0.35F, 0.65F, strong);
                 s.colour[columns + c] = pearl(ox, 0.35F, 0.65F, 0);
             }
             s.emit(pose, vc, left);
@@ -373,8 +376,8 @@ final class TarrMesh {
             Sheet s = new Sheet(2, 13);
             for (int c = 0; c < 13; c++) {
                 float a = 2 * (float) Math.PI * c / 12, across = cos(a), upwards = sin(a);
-                on(x, y, WET, s.at[c]);
-                on(x + across * wide / cos((float) Math.toRadians(y)), y + upwards * high - across * 3, WET, s.at[13 + c]);
+                on(x, y, WET, true, s.at[c]);
+                on(x + across * wide / cos((float) Math.toRadians(y)), y + upwards * high - across * 3, WET, true, s.at[13 + c]);
                 s.colour[c] = argb(0.86F, 0.88F, 1, 1);
                 s.colour[13 + c] = argb(0.86F, 0.88F, 1, 0.75F);
             }
@@ -393,16 +396,16 @@ final class TarrMesh {
 
         private static float hue(float h, int channel) { return 0.5F + 0.5F * sin(h + channel * 2.094F); }
 
-        /** The point of the skin one sees from the middle in this direction, {@code out} px off it. */
-        private void on(float right, float high, float out, float[] to) {
+        /** The point of the skin one sees from the middle in this direction, {@code out} px off it; without {@code maw} as if the mouth were not hollow, for what lies over it. */
+        private void on(float right, float high, float out, boolean maw, float[] to) {
             double a = Math.toRadians(right), e = Math.toRadians(high);
             float level = cos(e);
-            skinAt(-sin(a) * level, sin(e), -cos(a) * level, to, out3);
+            skinAt(-sin(a) * level, sin(e), -cos(a) * level, maw, to, out3);
             float nx = out3[0], ny = out3[1], nz = out3[2];
             if (f.bite > 0.005F) {                                      // the torn mouth has turned the skin: which way it faces now
                 double tiny = 0.02;
-                skinAt(-sin(a) * cos(e + tiny), sin(e + tiny), -cos(a) * cos(e + tiny), one, out3);
-                skinAt(-sin(a + tiny) * level, sin(e), -cos(a + tiny) * level, two, out3);
+                skinAt(-sin(a) * cos(e + tiny), sin(e + tiny), -cos(a) * cos(e + tiny), maw, one, out3);
+                skinAt(-sin(a + tiny) * level, sin(e), -cos(a + tiny) * level, maw, two, out3);
                 float ax = one[0] - to[0], ay = one[1] - to[1], az = one[2] - to[2], bx = two[0] - to[0], by = two[1] - to[1], bz = two[2] - to[2];
                 nx = ay * bz - az * by;
                 ny = az * bx - ax * bz;
@@ -418,7 +421,7 @@ final class TarrMesh {
         }
 
         /** The place of the skin in this direction from the middle, and which way it faces at rest. */
-        private void skinAt(float dx, float dy, float dz, float[] to, float[] facing) {
+        private void skinAt(float dx, float dy, float dz, boolean maw, float[] to, float[] facing) {
             float big = 6 / Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)));
             float x = dx * big, y = 6 + dy * big, z = dz * big;
             float side = SlimeBodyMesh.RADII_SHELL[0], top = SlimeBodyMesh.RADII_SHELL[1], foot = SlimeBodyMesh.RADII_SHELL[2];
@@ -432,7 +435,7 @@ final class TarrMesh {
             facing[1] = ny / n;
             facing[2] = nz / n;
             squash(rest, f, to);
-            own(rest, 0, f.p.t(), f.bite, to, 0);
+            own(rest, 0, f.p.t(), f.bite, maw, to, 0);
         }
     }
 
