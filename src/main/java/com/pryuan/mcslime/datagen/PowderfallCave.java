@@ -1,5 +1,7 @@
 package com.pryuan.mcslime.datagen;
 
+import net.minecraft.core.BlockPos;
+
 /**
  * SR2's arrival at Powderfall Bluffs (cellSaberLandingTeleporterCave), in the template of story_pb_saber_return: the
  * way out of the vault is a great ring on the floor of an ice cave with near upright walls, a snowy ledge along its
@@ -17,7 +19,7 @@ final class PowderfallCave {
     /** The mouth, toward the Saber Gordo (z+): half its width at the ground, and its height. */
     static final double MOUTH = 7.5, MOUTH_HIGH = 11.5;
     /** The hole in the roof (offset from the middle) and its radius. */
-    private static final double HOLE_X = -5, HOLE_Z = 5, HOLE_R = 4;
+    private static final double HOLE_X = -5, HOLE_Z = 4, HOLE_R = 5.5;
     private static final long SEED = 0x5ABECL;
 
     private PowderfallCave() {}
@@ -60,6 +62,7 @@ final class PowderfallCave {
 
     /** The hump and the room in it, round the ring's middle on ground level {@code y}. The ring goes in afterwards. */
     static void cave(StoryStructureBuilder.TemplateGrid g, int y) {
+        java.util.List<int[]> caps = new java.util.ArrayList<>();
         for (int x = 0; x < g.sizeX(); x++) for (int z = 0; z < g.sizeZ(); z++) {
             double dx = x - X, dz = Z - z, hill = hill(dx, dz);   // dz grows toward the back wall
             if (Math.hypot(dx, dz) > OUT + 6 && hill < 0.5) continue;
@@ -75,6 +78,7 @@ final class PowderfallCave {
                     covered = 0;
                 } else {
                     // snow lies on whatever faces up, deeper on the hill
+                    if (cliff && covered == 0 && k > Math.round(hill)) caps.add(new int[]{x, y + k, z});
                     g.set(x, y + k, z, covered++ < (cliff ? 1 : 3) ? "minecraft:snow_block" : rock(x, y + k, z));
                 }
             }
@@ -84,6 +88,19 @@ final class PowderfallCave {
                 g.set(x, y - 1, z, "mcslime:frozen_stone");
             }
         }
+        // the cliff's snow lies on ledges, not on every single block of a steep place
+        for (boolean more = true; more; ) {
+            java.util.List<int[]> bare = new java.util.ArrayList<>();
+            for (int[] c : caps) {
+                int beside = 0;
+                for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+                    if ((i != 0 || j != 0) && "minecraft:snow_block".equals(g.idAt(c[0] + i, c[1], c[2] + j))) beside++;
+                if (beside < 3) bare.add(c);
+            }
+            for (int[] c : bare) g.set(c[0], c[1], c[2], rock(c[0], c[1], c[2]));
+            caps.removeAll(bare);
+            more = !bare.isEmpty();
+        }
     }
 
     /** What stands and hangs in the cave, once the ring and its ruins are in: the ledge, the slabs, the icicles, light. */
@@ -92,7 +109,7 @@ final class PowderfallCave {
         for (int x = 0; x < g.sizeX(); x++) for (int z = 0; z < g.sizeZ(); z++) {
             double dx = x - X, dz = Z - z, d = Math.hypot(dx, dz), a = Math.atan2(dz, dx + 0.001);
             double h = (4.4 * Math.sin(a + 0.35) + 0.6) * smooth((d - 11.4) / 2.6) + 0.8 * GordoHomes.noise(SEED + 8, x / 4.0, 0.5, z / 4.0);
-            for (int k = 1; k <= Math.round(h) && air(g, x, y + k, z); k++) g.set(x, y + k, z, k == Math.round(h) ? "minecraft:snow_block" : rock(x, y + k, z));
+            for (int k = 1; k <= Math.round(h) && air(g, x, y + k, z); k++) g.set(x, y + k, z, "minecraft:snow_block");
         }
         // slabs of ice (SR2's iceCube03) by the wall: two by two, three or four high
         java.util.Random r = new java.util.Random(SEED);
@@ -122,8 +139,46 @@ final class PowderfallCave {
             }
             n++;
         }
-        for (int dx = -12; dx <= 12; dx += 6) for (int dz = -12; dz <= 12; dz += 6) for (int k : new int[]{5, 11})
-            if (air(g, X + dx, y + k, Z + dz)) g.set(X + dx, y + k, Z + dz, "minecraft:light[level=11]");
+        light(g, y);
+    }
+
+    /**
+     * Light that isn't seen, as strong as it gets and never more than two blocks from a wall: the game colours weaker
+     * light brown, and the snow and ice in here with it. None over the ring.
+     */
+    private static void light(StoryStructureBuilder.TemplateGrid g, int y) {
+        java.util.Set<Long> dark = new java.util.LinkedHashSet<>();
+        for (int k = 1; k <= ROOF + 4; k++) for (int x = X - 18; x <= X + 18; x++) for (int z = Z - 18; z <= Z + 18; z++) {
+            if (!free(g, x, y + k, z, y) || room(x - X, k - 1, Z - z, 0.5) >= 1) continue;
+            for (int[] d : SIDES) if (!air(g, x + d[0], y + k + d[1], z + d[2])) {
+                dark.add(BlockPos.asLong(x, y + k, z));
+                break;
+            }
+        }
+        while (!dark.isEmpty()) {
+            var at = BlockPos.of(dark.iterator().next());
+            java.util.List<Long> best = java.util.List.of();
+            BlockPos put = at;
+            for (var c : BlockPos.withinManhattan(at, 2)) {
+                if (c.distManhattan(at) > 2 || !free(g, c.getX(), c.getY(), c.getZ(), y)) continue;
+                java.util.List<Long> lit = new java.util.ArrayList<>();
+                for (var d : BlockPos.withinManhattan(c, 2)) if (d.distManhattan(c) <= 2 && dark.contains(d.asLong())) lit.add(d.asLong());
+                if (lit.size() > best.size()) {
+                    best = lit;
+                    put = c.immutable();
+                }
+            }
+            g.set(put.getX(), put.getY(), put.getZ(), "minecraft:light[level=15]");
+            best.forEach(dark::remove);
+            dark.remove(at.asLong());
+        }
+    }
+
+    private static final int[][] SIDES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+    /** Air of the cave, but not over the ring. */
+    private static boolean free(StoryStructureBuilder.TemplateGrid g, int x, int h, int z, int y) {
+        return air(g, x, h, z) && (h > y + 6 || Math.hypot(x - X, z - Z) > 9.5);
     }
 
     private static double smooth(double t) {
