@@ -1244,6 +1244,9 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_wide_round_corner_slab",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(2, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The coping on a round parapet, between {@link #LABYRINTH_SKY_SMOOTH_SLAB}s. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_round_corner_slab",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 8, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
     /** A quarter of a round arch 3 blocks in radius, in the pale brick's own stone: two over a doorway 6 blocks wide. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWideArchCornerBlock> LABYRINTH_PALE_WIDE_ARCH_CORNER = BLOCKS.registerBlock("labyrinth_pale_wide_arch_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthWideArchCornerBlock(p.mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).sound(SoundType.CALCITE).noOcclusion()));

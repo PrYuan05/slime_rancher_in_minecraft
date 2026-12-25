@@ -79,6 +79,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
@@ -211,6 +212,7 @@ public final class StageCaptureHelper {
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
                     || "moon_ring".equals(CAPTURE_STAGE) /* Tower B's moon ring, close and 8 blocks off */
                     || "sky_lamps".equals(CAPTURE_STAGE) /* the sky buildings' lamps and round corner stones */
+                    || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
@@ -691,6 +693,8 @@ public final class StageCaptureHelper {
             tickStageSteelCopper(mc, server, t);   // labyrinth steel / sky copper band laid wide (MCSLIME_CAPTURE_STAGE=steel_copper)
         } else if ("moon_ring".equals(CAPTURE_STAGE)) {
             tickStageMoonRing(mc, server, t);   // Tower B's moon ring (MCSLIME_CAPTURE_STAGE=moon_ring)
+        } else if ("corner_slab".equals(CAPTURE_STAGE)) {
+            CornerSlabStage.tick(mc, server, t);   // the round corner slab on a round low wall (MCSLIME_CAPTURE_STAGE=corner_slab)
         } else if ("sky_lamps".equals(CAPTURE_STAGE)) {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
