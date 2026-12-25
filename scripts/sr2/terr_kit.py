@@ -6,7 +6,7 @@ import numpy as np
 import dream_kit as kit
 from dream_kit import G, LOG_ as log, L, SMOOTH, SIDE, add, bearing, disc, far, rounded
 
-BAND = 'sky_copper_band'                                             # the Terrarium's wide band: this one name changes it in every building
+BAND = 'terrarium_bronze_band'                                       # the Terrarium's wide band: this one name changes it in every building
 COPPER = L + BAND                                                    # its corner is <name>_round_corner; the sky zone keeps its own band
 kit.COPPER = COPPER                                                  # dream_kit's round platforms take it too
 kit.MASONRY = tuple(dict.fromkeys((*kit.MASONRY, COPPER)))
