@@ -99,7 +99,8 @@ def _states(kind, crown):
 
 
 def mark(G):
-    """gives the leaves of the mod's trees that stand in G already the state crown: those where the tree's shape has them, and those that touch one; how many"""
+    """gives the leaves of the mod's trees that stand in G already the state crown: those where the tree's shape has them, and the rest of the
+    crown they are part of. Leaves on a wall or on the ground stay blocks, unless the crown closes around them; how many"""
     own = set()
     for c, v in G.items():
         m = re.match(r'mcslime:(\w+_tree)\[(?:facing=(\w+),)?part=(\d+)', v)
@@ -111,6 +112,12 @@ def mark(G):
                 own.update((foot[0] + turn[0] * a + turn[1] * d, foot[1] + b, foot[2] + turn[2] * a + turn[3] * d) for a, b, d in s.leaves)
     own = {c for c in own if G.get(c, '').split('[')[0] in CROWNS}
     own |= {n for c in own for n in _near(c) if G.get(n, '').split('[')[0] in CROWNS}
+    side = lambda c: [(c[0] + a, c[1] + b, c[2] + d) for a, b, d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    leans = lambda c: any(n in G and G[n].split('[')[0] not in CROWNS and '_tree[' not in G[n] and solid(G[n]) for n in side(c))
+    last = own
+    for _ in range(10):                                     # a crown wider than the tree's own; a hedge that goes on and on is not one
+        last = {n for c in last for n in side(c) if n not in own and G.get(n, '').split('[')[0] in CROWNS and (not leans(n) or sum(m in own for m in side(n)) > 2)}
+        own |= last
     for c in own:
         if 'crown=' not in G[c]:
             G[c] = G[c].split('[')[0] + '[crown=round]'
@@ -163,9 +170,18 @@ def tree(kind, foot, high, facing='north', wide=None, leaves=None, shape=None):
                     v = (h + .5 - mid) / (.64 * up if h + .5 > mid else .5 * up)
                     if ((i - tip[0]) ** 2 + (k - tip[2]) ** 2) / r ** 2 + v * v < 1:
                         crown[i, h, k] = leaf
+        for c in _single(crown, wood):
+            del crown[c]
     else:
         crown = {at(c): leaf for c in s.leaves}
     return wood, _states(kind, {c: v for c, v in crown.items() if c not in wood})
+
+
+def _single(crown, wood):
+    """the leaves that stick out sideways all by themselves: the blades leave a bare patch on them"""
+    beside = lambda c, d: (c[0] + d[0], c[1] + d[1], c[2] + d[2]) in crown or (c[0] + d[0], c[1] + d[1], c[2] + d[2]) in wood
+    on = {c: [d[1] for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)) if beside(c, d)] for c in crown}
+    return [c for c, d in on.items() if d == [0]]
 
 
 def _near(c, r=1):
@@ -233,7 +249,7 @@ def plant(G, kind, foot, high, facing=None, wide=None, leaves=None, shape=None, 
 
 if __name__ == '__main__':
     # every kind on a floor of its own: whole, on the ground, its crown on its trunk
-    for kind, highs in {'cypress': (5, 6, 8, 11, 15, 22), 'ball': (5, 8, 12, 15), 'stilt': (10,), 'mangrove': (15, 19), 'pine': (12, 19), 'charwood': (10, 14), 'palm': (4, 8), 'redwood': (7, 17)}.items():
+    for kind, highs in {'cypress': (5, 6, 8, 11, 15, 22), 'ball': (5, 8, 12, 14, 15, 16), 'stilt': (10,), 'mangrove': (15, 19), 'pine': (12, 19), 'charwood': (10, 14), 'palm': (4, 8), 'redwood': (7, 17)}.items():
         for high in highs:
             G = {(x, y, z): 'minecraft:stone' for x in range(-12, 13) for z in range(-12, 13) for y in range(-5, 0)}
             floor = dict(G)
@@ -243,7 +259,8 @@ if __name__ == '__main__':
             assert kind not in ('cypress', 'ball') or tall == high, (kind, high, tall)
             tones = [int(v.split('tone=')[1][:-1]) for _, v in sorted((c[1], v) for c, v in t['leaves'].items() if 'tone=' in v)]
             assert tones == sorted(tones) and bool(tones) == (kind in TONES), (kind, high, tones)
-            assert all('crown=' in v for v in t['leaves'].values()) and (kind, high)
+            assert all('crown=' in v for v in t['leaves'].values()), (kind, high)
+            assert kind != 'ball' or not _single(t['leaves'], t['wood']), (kind, high)
             bare = {c: v.split('[')[0] if 'crown=' in v else v for c, v in G.items()}
             assert kind in TONES or mark(bare) == len(t['leaves']) and bare == G, (kind, high)
             print(kind, high, '->', tall, 'high', max(c[0] for c in (*t['wood'], *t['leaves'])) - min(c[0] for c in (*t['wood'], *t['leaves'])) + 1, 'wide', len(t['wood']), 'wood', len(t['leaves']), 'leaves')
