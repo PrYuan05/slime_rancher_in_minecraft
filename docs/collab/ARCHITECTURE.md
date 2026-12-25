@@ -109,6 +109,7 @@
   | 淺色磚大圓拱角（半徑 3 格，每 22.5° 一段直邊，左右各一個就是整個拱） | `LabyrinthWideArchCornerBlock` | `build_wide_arch.py` |
   | 銅柵拱門的零件模型 | （方塊由天空區建築加） | `build_copper_gate.py` |
   | 圓門（洞 5×5、牆厚 2 格，門板沉進下面的牆） | `LabyrinthRoundDoorBlock` | `build_round_door.py` |
+  | 開關房井底的青銅門（同樣的洞；石拱框和門檻，門板沉進地裡） | `LabyrinthBronzeDoorBlock` | `build_bronze_door.py` |
   | 寶石門（圓石盤，5×5 和 3×3）、塔 D 的寶石圓門和它的三顆指示寶石 | `PlortDoorBlock`、`LabyrinthTowerGemDoorBlock`、`LabyrinthTowerGemBlock` | `build_gem_doors.py` |
   | 核心長路大水晶的岩面 `labyrinth_crystal_rock_1`～`_6`（從底到尖一階一階變亮，六張共用一份花紋） | 一般方塊，4×4 格一張圖 | `paint_crystal_rock.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
@@ -132,6 +133,7 @@
     - 開關不是單獨方塊的（畫在牆或天花板零件裡），用 `RisingRoute.Target` 給一個範圍：水柱、真空槍射出的東西、玩家碰到或右鍵都算按下。水工廠 4b 的步道就是這樣（`WATERWORKS_PIT`），步道從坑底往上長，站在上面的人會一起升上去。
     - 會往下沉的圓台用 `RisingRoute.Sink`（夢境步道 `DREAM_PATHWAY` 127 → 118、燈塔大門 `DREAM_LIGHTHOUSE_GATE` 156 → 150），程式在 `Sinking`。結構檔是還沒解開的樣子，由 `scripts/sr2/sinking_platforms.py` 從整棟裡切出來；解開後整座往下移，低於底部的縮進地裡。旗標不管從哪裡亮（按鈕、受光球的 `GateId`）都會動；區塊沒載入或中途關伺服器，載入後直接換成降好的樣子。圓台上的小噴泉由路線自己放，降到定位前是睡著的（`LabyrinthGeyserBlockEntity.asleep`），**地圖不要再放一座**。測試是 `SinkingGameTests`，拍照是 `sinking_platform`。
     - 水工廠主塔的四扇水閘用 `RisingRoute.Gate`（`WATERWORKS_TOWER`）。路線載入時把下片 `LabyrinthTowerGateBlock` 放進建築開著的四分之一圓，按鈕按了就沉進地板、整個消失；玻璃和大弧是建築的，不動。擋人的是空格裡的屏障，跟著門片一排排拿掉。零件由 `docs/art_spec_v7/labyrinth/gen_tower_gate.py` 產生，弧線的圓心和半徑跟著 `ww_tower_70.py` 的 `face_lines`、`gate_middle`，那邊改了這邊要一起改。出口平台用 `RisingRoute.Slide`：建築檔是伸出後的樣子（`sr2_bld/ww_tower_platform`，跟主塔的建築一起來），一格一格從牆面出來，前面的人會被往外推；16 號圓門是一般的 `Door`。測試是 `TowerGateGameTests` 和 `SinkingGameTests.outOfTheWall`，拍照是 `tower_gates`（要有 `sr2_bld/ww_tower`）。
+- 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的兩個上角由 `DoorInWallModel` 抄旁邊牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
 - 寶石門先右轉 90° 再沉進地面，總長 4.3 秒，時間都在 `GemDoorMove`。石盤頂面沉過哪一排、哪一排才放行；圓洞的門框留著，四個角是實心的。門框的顏色跟旁邊的岩石走（`DoorRockTint.frame`）。
   - 舊版本已經打開的門沒有門框，整個門口照舊是空的（nbt 沒有 `Hole`）。1×1 的舊門和星光海岸的銅柵門不轉，直接沉。
 - 塔 D 的寶石圓門跟圓門一樣佔 5×5×2、`part` 編號相同，但按鈕和紅石開不了。part 22 那格記 `GateId`；三座雕像的 `PartId` 是 `twin`、`sloomber`、`shadow`，餵了哪座就亮哪顆寶石，三座都餵過門才開。寶石的位置用 `LabyrinthTowerGemBlock.Kind.at(門的中心, facing)` 算。

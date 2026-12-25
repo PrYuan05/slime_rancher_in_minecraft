@@ -1314,6 +1314,7 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "sinking_pillar_with_the_light", FN_SINKING_PILLAR_WITH_THE_LIGHT.key());
         registerLive(event, env, emptyStructure, "sinking_bridge", FN_SINKING_BRIDGE.key());
         registerLive(event, env, emptyStructure, "waterworks_tower_gates", FN_TOWER_GATES.key());
+        registerLive(event, env, emptyStructure, "rising_route_well_door", FN_RISING_ROUTE_WELL_DOOR.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -1411,6 +1412,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "floor_button_presses", FN_FLOOR_BUTTON_PRESSES.key());
         register(event, env, emptyStructure, "round_door_by_hand", FN_ROUND_DOOR_BY_HAND.key());
         register(event, env, emptyStructure, "round_door_opens", FN_ROUND_DOOR_OPENS.key());
+        register(event, env, emptyStructure, "bronze_door", FN_BRONZE_DOOR.key());
 
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
@@ -4436,6 +4438,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_ROUND_DOOR_OPENS =
             TEST_FUNCTIONS.register("round_door_opens", () -> RoundDoorGameTests::opens);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BRONZE_DOOR =
+            TEST_FUNCTIONS.register("bronze_door", () -> RoundDoorGameTests::bronze);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_ROWS =
             TEST_FUNCTIONS.register("gem_door_rows", () -> GemDoorGameTests::rowByRow);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GEM_DOOR_LEFT_HALFWAY =
@@ -4541,6 +4545,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TOWER_GATES =
             TEST_FUNCTIONS.register("waterworks_tower_gates", () -> PrismaPlortGameTests.logged("waterworks_tower_gates", TowerGateGameTests::byTheButton));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RISING_ROUTE_WELL_DOOR =
+            TEST_FUNCTIONS.register("rising_route_well_door", () -> RisingRouteGameTests::wellDoor);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
             TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
