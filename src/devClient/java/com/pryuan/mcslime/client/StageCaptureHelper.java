@@ -83,6 +83,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "ranch_machines".equals(CAPTURE_STAGE) /* the ranch's machines on one lawn */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
+                    || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -216,6 +217,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "ranch_machines".equals(CAPTURE_STAGE) /* the ranch's machines on one lawn */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
+                    || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -701,6 +703,8 @@ public final class StageCaptureHelper {
             RanchMachinesStage.tick(mc, server, t);   // every machine of the ranch on one lawn (MCSLIME_CAPTURE_STAGE=ranch_machines)
         } else if ("small_gadgets".equals(CAPTURE_STAGE)) {
             SmallGadgetsStage.tick(mc, server, t);   // the snares, the turret, the baits and the teleporters (MCSLIME_CAPTURE_STAGE=small_gadgets)
+        } else if ("field_devices".equals(CAPTURE_STAGE)) {
+            SmallGadgetsStage.devices(mc, server, t);   // treasure pods, map data nodes, the guide beacon (MCSLIME_CAPTURE_STAGE=field_devices)
         } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
             BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {
