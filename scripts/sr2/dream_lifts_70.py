@@ -26,7 +26,7 @@ LIFTS = {
                           sr2='DreamlandEntryBooster', trigger={'kind': 'light_orb', 'mod': [-100, 113, -29], 'sure': '錄影 play5 seg_002 4:04：光束射進這顆受光球，圓台之後降下來'},
                           lift_note='0 = 一般小噴泉，推 21.7 格：從 118 到得了大門前的地板（腳高 134），再用噴射背包往北飛約 15 格。'),
     'dream_lighthouse_gate': dict(cells=gate.geyser, middle=gate.GEYSER, up=gate.UP, down=gate.DOWN, bottom=149, lift=0,
-                                  sr2='Platform_A', trigger={'kind': 'labyrinth_floor_button', 'building': 'dream_switch_hut', 'mod': [-202, 150, -136], 'sure': '推論：SR2 把這顆按鈕算在燈塔大門那一格裡；也可能它開的是柵門'},
+                                  sr2='Platform_A', trigger={'kind': 'labyrinth_floor_button', 'building': 'dream_switch_hut', 'mod': [-200, 150, -134], 'corner': [-202, 150, -136], 'sure': '推論：SR2 把這顆按鈕算在燈塔大門那一格裡；也可能它開的是柵門'},
                                   lift_note='0 = 一般小噴泉，推 21.7 格：從 150 到得了旁邊兩根柱子（159、160）和牆頂（171）。SR2 要送人去哪裡，沒有確認。'),
 }
 

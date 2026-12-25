@@ -52,6 +52,8 @@
    ],
    "block": "mcslime:light_orb[activated=false]",
    "opens": "升降台降下來",
+   "gate": "gate:dream_pathway_platform",
+   "gate_note": "放進地圖時把受光球的 GateId 設成這個，圓台（RisingRoute.DREAM_PATHWAY）就會降。",
    "solution": {
     "radiant_projector": [
      -113,
@@ -83,7 +85,7 @@
    "after_puzzle": "降下（腳高 118）",
    "sr2_drop": 9.7,
    "cells_down": "柱子和圓台兩個狀態的方塊由 dream_pathway_70.platform_cells(feet) 算出來：先清掉 x -102..-92、z -40..-30、y 113..127 裡升起的那一組，再放降下的那一組。",
-   "needs": "目前沒有會動的平台；最簡單的做法是謎題解開時換成降下的那一組方塊，之後一直維持。",
+   "moved_by": "RisingRoute.DREAM_PATHWAY（PR 354）：降 9 格，噴泉降到定位才噴。圓台改了要重跑 scripts/sr2/sinking_platforms.py。",
    "struct": [
     59,
     84,
@@ -106,6 +108,8 @@
    "block": "mcslime:labyrinth_geyser_small[cell=4,patina=false]",
    "cells": "3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)；mod／struct 是降下以後的中心格。升起時在腳高 127，玩家搆不到。",
    "reach_note": "降下以後圓台地板還是比花園高 5 格，要用噴射背包或從旁邊的高石台（腳高 122）跳過去，和 SR2 一樣。",
+   "skip_on_map": true,
+   "placed_by": "RisingRoute.DREAM_PATHWAY（PR 354）會自己放這座噴泉。放機關的時候跳過，不然會有兩座。",
    "target_y": 134,
    "place_note": "站上去會被噴到大門那一層，再用噴射背包往北飛約 15 格。",
    "struct": [

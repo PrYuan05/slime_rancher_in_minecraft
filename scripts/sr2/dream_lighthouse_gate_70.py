@@ -328,6 +328,7 @@ def lists():
             orb('west', 'Constructs/energyBeamReceiver', [-233.5, 143.8, -124.5]), orb('north', 'Constructs/energyBeamReceiver (1)', [-214.2, 143.8, -103.1]),
             {'kind': 'labyrinth_geyser_small（小噴泉）', 'sr2_node': 'Platform_A/labyGeyser_0', 'at': (GEYSER[0], UP, GEYSER[1]), 'sr2_centre_mod': [-220.6, 156.0, -110.6], 'block': 'mcslime:labyrinth_geyser_small[cell=4,patina=false]',
              'cells': '3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)。', 'moves': '圓台升起時腳高 156，從草地飛不到；開關小屋的地面按鈕按下去以後降到 150（SR2 的 Platform_A_UP、Platform_A_DOWN 差 8.7，換算 6 格）。按鈕開的是它還是大門，不確定。',
+             'skip_on_map': True, 'placed_by': 'RisingRoute.DREAM_LIGHTHOUSE_GATE（PR 354）會自己放這座噴泉，也會讓圓台降下來。放機關的時候跳過，不然會有兩座。圓台改了要重跑 scripts/sr2/sinking_platforms.py。',
              'cells_up': len(up), 'cells_down': len(down), 'cells_note': '兩個狀態的方塊由 dream_lighthouse_gate_70.geyser(腳高, {}) 算出來：先清掉升起的那一組，再放降下的那一組。'},
         ],
         'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '雞窩': node('/nestChicken'), '藍莓樹 treeCuberry03': node('treeCuberry03')[:1], '野生作物（地上的小苗）': node('/Dirt'),

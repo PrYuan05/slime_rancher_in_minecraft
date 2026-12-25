@@ -33,6 +33,13 @@
    "block": "mcslime:labyrinth_floor_button[facing=north,press=up]",
    "cells": "4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。",
    "links_to": "燈塔大門（第 20 棟）。SR2 把這顆按鈕算在燈塔大門那一格裡。推論：按下去，草地中間的噴泉圓台 Platform_A 從 156 降到 150；鋼柵門由兩顆受光球開。也可能相反，不確定。",
+   "middle_mod": [
+    -200,
+    150,
+    -134
+   ],
+   "flag": "switch:dream_lighthouse_platform",
+   "flag_note": "RisingRoute.DREAM_LIGHTHOUSE_GATE（PR 354）看的是按鈕中心 middle_mod。",
    "struct": [
     11,
     45,

@@ -161,7 +161,8 @@ def lists():
         'joints': {'東': '小塔 A（第 5 棟）在 9 格外，用飛的。', '西': '花園翼入口（第 7 棟）在 7 格外，腳高多 1，用飛的。', '西南': f'燈塔大門（第 20 棟）貼著西邊的圓台，腳高 {LAWN}。'},
         'mechs': [{'kind': 'labyrinth_floor_button（地面圓按鈕）', 'sr2_node': 'LighthouseGate_SwitchRoom 的開關', 'at': BUTTON, 'sr2_centre_mod': [-200.0, 150.0, -134.0], 'facing': 'north',
                    'block': 'mcslime:labyrinth_floor_button[facing=north,press=up]', 'cells': '4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。',
-                   'links_to': '燈塔大門（第 20 棟）。SR2 把這顆按鈕算在燈塔大門那一格裡。推論：按下去，草地中間的噴泉圓台 Platform_A 從 156 降到 150；鋼柵門由兩顆受光球開。也可能相反，不確定。'}],
+                   'links_to': '燈塔大門（第 20 棟）。SR2 把這顆按鈕算在燈塔大門那一格裡。推論：按下去，草地中間的噴泉圓台 Platform_A 從 156 降到 150；鋼柵門由兩顆受光球開。也可能相反，不確定。', 'middle_mod': [BUTTON[0] + 2, BUTTON[1], BUTTON[2] + 2], 'flag': 'switch:dream_lighthouse_platform',
+                   'flag_note': 'RisingRoute.DREAM_LIGHTHOUSE_GATE（PR 354）看的是按鈕中心 middle_mod。'}],
         'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '進度屏障 PrismaBarrier': node('PrismaBarrier'), '穩定場 StabilizingFieldSpawner（球，直徑 2.8）': node('StabilizingFieldSpawner')},
         'decor': {'先用代替品的': '圓頂底下的圓燈用銅環'}}
 

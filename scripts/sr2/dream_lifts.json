@@ -91,6 +91,11 @@
     "kind": "labyrinth_floor_button",
     "building": "dream_switch_hut",
     "mod": [
+     -200,
+     150,
+     -134
+    ],
+    "corner": [
      -202,
      150,
      -136
