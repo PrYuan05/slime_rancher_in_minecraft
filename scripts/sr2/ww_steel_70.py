@@ -260,10 +260,15 @@ def round_bar(L_, c, r, a0, a1, y, inward, high=6, deep=4, k=None):
 def post(L_, x, z, n, y0, y1, wide=6, deep=4, front=5):
     """an upright steel strip before a wall that looks along n"""
     n = np.array(n, float)
+    k = 0 if abs(n[0]) > .5 else 2                             # it looks along x or z
+    size = (deep, wide) if k == 0 else (wide, deep)
+    tone = {f: '#steel_' + ('mid' if lin.WAY[f][k] == n[k] else 'dark') for f in ('west', 'east', 'north', 'south') if lin.WAY[f][k] != -n[k]}
     y = y0
     while y < y1 - .01:
         high = min(1, y1 - y)
-        steel_box(L_, np.array((x * 16, (y + high / 2) * 16, z * 16)) + n * (front - deep / 2), n, np.array((0, 1., 0)), (wide, int(round(high * 16)), deep))
+        last = {'up': '#steel_light'} if y + high > y1 - .01 and y1 != SPRING else {}      # its lower end stands on something, the ribs' upper ones are under the arc
+        m = np.array((x * 16, (y + high / 2) * 16, z * 16)) + n * (front - deep / 2)
+        L_.box(m, np.eye(3), (size[0], int(round(high * 16)), size[1]), {f: {'uv': [4, 4, 5, 5], 'texture': c} for f, c in {**tone, **last}.items()}, m)
         y += high
 
 
