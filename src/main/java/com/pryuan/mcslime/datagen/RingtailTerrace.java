@@ -1,11 +1,12 @@
 package com.pryuan.mcslime.datagen;
 
 import com.pryuan.mcslime.datagen.StoryStructureBuilder.TemplateGrid;
+import com.pryuan.mcslime.world.terrain.TreeShapes;
 
 /**
  * SR2's Ringtail Gordo (scene file zoneStrand_Area3): out in the open on a round terrace, in the middle of a great portal
  * ring, before a broken arch of framed stone that stands up behind it like the back of a theatre, tall pale rocks round
- * it and a broken stair up the front. Portal flow type B: the way home to Rainbow Fields rises where the Gordo sat.
+ * it an umbrella tree at its edge and a broken stair up the front. Portal flow type B: the way home to Rainbow Fields rises where the Gordo sat.
  * <p>
  * Its front is toward x+ (the marsh's causeway); {@code mcslime:fixed_template} puts it down without turning it, on the
  * level ground {@code ArchipelagoTerrain.RINGTAIL_PAD} lays, ground at {@link #BASE}. It takes the place of the cave the
@@ -51,6 +52,7 @@ final class RingtailTerrace {
             for (int y = BASE + 1; y <= BASE + 4; y++) g.set(44 + dx, y, 40 + dz, AIR);
         }
         StoryStructureBuilder.nodeRuin(g, 44, BASE + 1, 40, "node:starlight_coast", new double[]{44.5, 36.5, 2.6}, new double[]{47.5, 40.5, 2.6});
+        tree(g, 31, CZ + 11, 1);
         plants(g);
         return g;
     }
@@ -158,9 +160,19 @@ final class RingtailTerrace {
         }
     }
 
+    /** One of the strand's own umbrella trees (TreeShapes) at the terrace's edge, its crown over the wall. */
+    private static void tree(TemplateGrid g, int x0, int z0, int turn) {
+        for (int[] c : TreeShapes.cells(TreeShapes.Kind.SS_UMBRELLA, turn, turn)) {
+            int x = x0 + c[0], y = TOP + 1 + c[1], z = z0 + c[2];
+            String was = g.idAt(x, y, z);
+            if (was == null || StoryStructureBuilder.isOpen(was))
+                g.set(x, y, z, c[3] < 0 ? "mcslime:starlight_blue_leaves" : "mcslime:ss_umbrella_tree[facing=" + new String[]{"north", "east", "south", "west"}[turn] + ",part=" + c[3] + "]");
+        }
+    }
+
     private static void plants(TemplateGrid g) {
         for (int x = AX1 + 1; x < NX; x++) for (int z = 5; z < NZ - 5; z++) {
-            if (Math.hypot(x - CX, z - CZ) < 9.8 || x > 36 && Math.abs(z - CZ) <= 4) continue;
+            if (Math.hypot(x - CX, z - CZ) < 9.8 || x > 34 && Math.abs(z - CZ) <= 4) continue;
             for (int y : new int[]{BASE, TOP}) {
                 String at = g.idAt(x, y + 1, z);
                 if (!SKIN.top().equals(g.idAt(x, y, z)) || at != null && !StoryStructureBuilder.isOpen(at)) continue;
