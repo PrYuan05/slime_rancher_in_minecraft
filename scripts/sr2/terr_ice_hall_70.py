@@ -116,8 +116,23 @@ def dome(first):
     trim.arc(DOME - UP * .45, X * (R - .15), Z * (R - .15), UP, 0, 360, .3, .7, 'stone', step=1.4)
 
 
+PILLARS = ((531.4, -110.2), (537.8, -111.0))
+
+
+def niches():
+    """the rock steps back round the pillars, or they would be buried in it; holes() closes it behind"""
+    for x, z in PILLARS:
+        for a in range(int(x) - 3, int(x) + 4):
+            for b in range(int(z) - 4, int(z) + 4):
+                if np.hypot(a + .5 - x, b + .5 - z) < 2.05:
+                    for y in range(158, 166):
+                        if G.get((a, y, b)) in (None, MAUVE, SLATE) and all(0 <= i < n for i, n in zip(np.array([a, y, b]) - ice.LO, ice.FREE.shape)):
+                            log['rock taken away round the pillars'] += G.pop((a, y, b), None) is not None
+                            ice.FREE[tuple(np.array([a, y, b]) - ice.LO)] = True
+
+
 def pillars():
-    for x, z in ((531.4, -110.2), (538.0, -111.0)):
+    for x, z in PILLARS:
         p = np.array([x, 0, z])
         for r, y0, y1 in ((1.3, 156.6, 158.2), (1.0, 158.2, 158.9), (.85, 158.9, 163.4), (1.0, 163.4, 164.5), (1.3, 164.5, 166.0)):
             play.drum(p, r, y0, y1)
@@ -135,6 +150,7 @@ def build():
             break
         for p in b:
             del G[p]
+    niches()
     ice.PLUGS.update(holes(built))
     for q in ice.PLUGS:
         G[q] = MAUVE if q[2] < -100 else DEEP
