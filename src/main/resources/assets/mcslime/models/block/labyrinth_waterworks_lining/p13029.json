@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick","g_pogofruit_log":"mcslime:block/pogofruit_log"},"elements":[{"from":[1.0,-1.0,8.0],"to":[17.0,7.0,11.0],"rotation":{"origin":[9.232,4.391,11.213],"x":-164.712,"y":14.571,"z":1.146},"shade_direction_override":"up","faces":{"south":{"uv":[3,0,11,16],"texture":"#g_pogofruit_log","rotation":90}}}]}
