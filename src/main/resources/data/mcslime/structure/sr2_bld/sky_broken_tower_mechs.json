@@ -1,0 +1,53 @@
+{
+ "building": "sky_broken_tower",
+ "origin_mod_y100": [
+  -32,
+  67,
+  34
+ ],
+ "size": [
+  36,
+  67,
+  36
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub/cellHub_BrokenTower",
+ "build_note": "scripts/sr2/sky_broken_tower_70.py。走法（要噴射背包）：塔 C 的橋（腳高 101、102）→ 西邊的落腳台（105）→ 走進平台（105，中間有間歇泉）→ 南台（117）→ 裡面的台（123）→ 塔 B 的花園（128）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。SR2 整座斜 26 度，這裡是一疊平的圓盤，每 3 層往東、往南各挪 1 格，斜度差不多。上半截照 SR2 往南滑開 3 格，頂端靠在塔 B 的花園上。",
+ "joints": {
+  "塔 C 的橋": "不相連，中間約 10 格，要飛。",
+  "塔 B 的花園": "塔頂靠在花園的西北角，重疊的格子都算塔 B 的。上去要從裡面的台飛過去。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_geyser_small（小噴泉）",
+   "sr2_node": "Constructs/Geyser",
+   "sr2_centre_mod": [
+    -11.2,
+    105.2,
+    55.4
+   ],
+   "block": "mcslime:labyrinth_geyser_small[cell=4,patina=false]",
+   "cells": "3×3 一起放：dx、dz 各 -1..1，cell=(dz+1)*3+(dx+1)。",
+   "target_y": 118,
+   "links_to": "沒有。SR2 這裡是岩石噴泉（mesh_rockGeyser），先用迷宮的小噴泉。往上到 y 120 都是空的。",
+   "struct": [
+    20,
+    38,
+    23
+   ],
+   "mod": [
+    -12,
+    105,
+    57
+   ]
+  }
+ ],
+ "not_built": {
+  "史萊姆生成點": "nodeSlimeTrigger 5 處（平台 2、南台、裡面的台、上半截）。",
+  "資源點": "TinPetal/BlackIndigonium 4 處、RoyalJelly 2 處。",
+  "斜靠的柱子": "SR2 有兩根斜靠在牆上的圓柱，這裡都改成直的：一根在平台裡，一根在平台西南邊自己的石座上。"
+ },
+ "decor": {}
+}
