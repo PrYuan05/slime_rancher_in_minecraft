@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "mcslime:unique_region",
+    "chunk_x": 57,
+    "chunk_z": 45,
+    "locate_y": 66
+  },
+  "structures": [
+    {
+      "structure": "mcslime:story_ss_honey_door",
+      "weight": 1
+    }
+  ]
+}
