@@ -92,7 +92,7 @@ def far(inside):
 
 def triangle(p, out, mat, over=0., back=0.):
     """one triangle, in two halves with a square corner; over: how far it reaches past its longest side (its slanting sides: see `paint`); back: how far it keeps
-    from its neighbours, where one lies in the same plane"""
+    from its neighbours, where one lies in the same plane; where none does, its own second half lies a hair deeper"""
     e = [np.linalg.norm(p[(k + 2) % 3] - p[(k + 1) % 3]) for k in range(3)]
     k = int(np.argmax(e))
     top, a, b = p[k], p[(k + 1) % 3], p[(k + 2) % 3]
@@ -109,7 +109,7 @@ def triangle(p, out, mat, over=0., back=0.):
         w = np.linalg.norm(q - foot)
         if w > .012:
             q = foot + unit(b - a) * ((q - foot) @ unit(b - a))
-            trim.box((q + top) / 2 - n * .01 - (unit(q - foot) + unit(top - foot)) * back, q - foot, top - foot, n, (w / 2 - 2 * back, h / 2 - 2 * back, .01), mat + '_cut--', (0, 0, 0, 0, 0, 1))
+            trim.box((q + top) / 2 - n * (.011 if laid and not back else .01) - (unit(q - foot) + unit(top - foot)) * back, q - foot, top - foot, n, (w / 2 - 2 * back, h / 2 - 2 * back, .01), mat + '_cut--', (0, 0, 0, 0, 0, 1))
             laid += 1
     return laid
 
