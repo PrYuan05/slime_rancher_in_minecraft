@@ -1,0 +1,417 @@
+{
+ "building": "terr_iceage",
+ "origin_mod_y100": [
+  476,
+  154,
+  -80
+ ],
+ "size": [
+  79,
+  62,
+  54
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_IceAgeGlacier",
+ "build_note": "scripts/sr2/terr_iceage_70.py。岩壁照 SR2 模型檔從洞裡看得到的面做成冰和雪，珊瑚樹逐棵照模型的中線，顏色照使用者的錄影（play4/seg_010，69–114 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "第 15 棟的石隧道 (485, 156, −53)。",
+  "北": "銅環圓拱 (521, 168, −74)，接第 17 棟冰河走廊；第 16 棟蓋到 z −76。",
+  "上": "洞頂的天窗，x 507..537、z −62..−34，y 215 以上是天空。"
+ },
+ "mechs": [
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeChicken",
+   "struct": [
+    66,
+    16,
+    46
+   ],
+   "mod": [
+    542,
+    170,
+    -34
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (9)",
+   "struct": [
+    33,
+    24,
+    15
+   ],
+   "mod": [
+    509,
+    178,
+    -65
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (7)",
+   "struct": [
+    33,
+    24,
+    35
+   ],
+   "mod": [
+    509,
+    178,
+    -45
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (6)",
+   "struct": [
+    16,
+    23,
+    40
+   ],
+   "mod": [
+    492,
+    177,
+    -40
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (5)",
+   "struct": [
+    18,
+    23,
+    41
+   ],
+   "mod": [
+    494,
+    177,
+    -39
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (4)",
+   "struct": [
+    62,
+    19,
+    10
+   ],
+   "mod": [
+    538,
+    173,
+    -70
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (3)",
+   "struct": [
+    73,
+    18,
+    9
+   ],
+   "mod": [
+    549,
+    172,
+    -71
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (2)",
+   "struct": [
+    73,
+    18,
+    11
+   ],
+   "mod": [
+    549,
+    172,
+    -69
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate",
+   "struct": [
+    62,
+    15,
+    47
+   ],
+   "mod": [
+    538,
+    169,
+    -33
+   ]
+  },
+  {
+   "kind": "chicken_nest（雞窩）",
+   "sr2_node": "nestSea",
+   "struct": [
+    66,
+    15,
+    46
+   ],
+   "mod": [
+    542,
+    169,
+    -34
+   ]
+  },
+  {
+   "kind": "Shadow Plort 收集台",
+   "sr2_node": "objLabyShadowPlortCollector",
+   "struct": [
+    14,
+    23,
+    41
+   ],
+   "mod": [
+    490,
+    177,
+    -39
+   ]
+  },
+  {
+   "kind": "fruit（cuberry 樹枝）",
+   "sr2_node": "treeBranch",
+   "struct": [
+    38,
+    15,
+    38
+   ],
+   "mod": [
+    514,
+    169,
+    -42
+   ]
+  },
+  {
+   "kind": "fruit（cuberry 樹枝）",
+   "sr2_node": "treeBranch",
+   "struct": [
+    37,
+    19,
+    25
+   ],
+   "mod": [
+    513,
+    173,
+    -55
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03",
+   "struct": [
+    23,
+    2,
+    21
+   ],
+   "mod": [
+    499,
+    156,
+    -59
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (1)",
+   "struct": [
+    22,
+    1,
+    24
+   ],
+   "mod": [
+    498,
+    155,
+    -56
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (10)",
+   "struct": [
+    51,
+    18,
+    44
+   ],
+   "mod": [
+    527,
+    172,
+    -36
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (11)",
+   "struct": [
+    36,
+    10,
+    48
+   ],
+   "mod": [
+    512,
+    164,
+    -32
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (2)",
+   "struct": [
+    19,
+    1,
+    23
+   ],
+   "mod": [
+    495,
+    155,
+    -57
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (3)",
+   "struct": [
+    10,
+    1,
+    26
+   ],
+   "mod": [
+    486,
+    155,
+    -54
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (4)",
+   "struct": [
+    53,
+    14,
+    19
+   ],
+   "mod": [
+    529,
+    168,
+    -61
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (6)",
+   "struct": [
+    42,
+    14,
+    21
+   ],
+   "mod": [
+    518,
+    168,
+    -59
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (7)",
+   "struct": [
+    12,
+    2,
+    22
+   ],
+   "mod": [
+    488,
+    156,
+    -58
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (8)",
+   "struct": [
+    5,
+    2,
+    31
+   ],
+   "mod": [
+    481,
+    156,
+    -49
+   ]
+  },
+  {
+   "kind": "veggie（蘿蔔）",
+   "sr2_node": "patchCarrot03 (9)",
+   "struct": [
+    42,
+    13,
+    28
+   ],
+   "mod": [
+    518,
+    167,
+    -52
+   ]
+  },
+  {
+   "kind": "veggie（Turbo Tater）",
+   "sr2_node": "patchTater03",
+   "struct": [
+    40,
+    13,
+    35
+   ],
+   "mod": [
+    516,
+    167,
+    -45
+   ]
+  },
+  {
+   "kind": "veggie（Turbo Tater）",
+   "sr2_node": "patchTater03 (1)",
+   "struct": [
+    48,
+    14,
+    23
+   ],
+   "mod": [
+    524,
+    168,
+    -57
+   ]
+  },
+  {
+   "kind": "veggie（Turbo Tater）",
+   "sr2_node": "patchTater03 (2)",
+   "struct": [
+    9,
+    1,
+    24
+   ],
+   "mod": [
+    485,
+    155,
+    -56
+   ]
+  },
+  {
+   "kind": "veggie（Turbo Tater）",
+   "sr2_node": "patchTater03 (3)",
+   "struct": [
+    10,
+    1,
+    32
+   ],
+   "mod": [
+    486,
+    155,
+    -48
+   ]
+  }
+ ]
+}
