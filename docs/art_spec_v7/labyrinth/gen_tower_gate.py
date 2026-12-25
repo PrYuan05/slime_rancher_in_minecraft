@@ -32,14 +32,14 @@ def arc(out, cx, cy, r, wide, a0, a1, front=FRONT, deep=DEEP):
     for i in range(k):
         phi = a0 + (i + .5) * d
         size = 2 * (r + wide / 2) * math.tan(math.radians(abs(d)) / 2)
-        out.append((cx + r * math.cos(math.radians(phi)), cy + r * math.sin(math.radians(phi)), size, wide, phi, front - .05 * (i % 2), deep))
+        out.append((cx + r * math.cos(math.radians(phi)), cy + r * math.sin(math.radians(phi)), size, wide, phi, front, deep))
 
 
 def line(out, points, wide, front, deep):
     """一條折線，每段一根直條，兩端各多伸一點把轉角補滿"""
     for i, ((x0, y0), (x1, y1)) in enumerate(zip(points, points[1:])):
         long = math.hypot(x1 - x0, y1 - y0)
-        out.append(((x0 + x1) / 2, (y0 + y1) / 2, long + 1.5, wide, math.degrees(math.atan2(y1 - y0, x1 - x0)) + 90, front - .05 * (i % 2), deep))
+        out.append(((x0 + x1) / 2, (y0 + y1) / 2, long + 1.5, wide, math.degrees(math.atan2(y1 - y0, x1 - x0)) + 90, front, deep))
 
 
 def at(r, deg):
@@ -65,7 +65,8 @@ def leaf(kind):
 
 def elements(bars):
     out = []
-    for x, y, long, wide, phi, front, deep in bars:
+    for i, (x, y, long, wide, phi, front, deep) in enumerate(bars):
+        front -= .04 * (i % 13)                     # 相接的直條會疊到，前後各差一點，兩面才不會落在同一個平面
         n = lambda v: round(v, 3)
         faces = {'south': 'mid', 'north': 'mid'}
         turn = (phi - 90) % 360                     # 長邊先沿 x，外側朝 +y，再轉到位
