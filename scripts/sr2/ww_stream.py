@@ -145,7 +145,7 @@ def main():
             m = f'{name}_{part}' + '_thin' * thin
             els = els + (sheet(-14, 0, thin) if kind == 'sand' else sheet(-2, 0, thin)) if part == 'foot' else els
             if kind == 'sand':  # as light as the sand it falls on: a side in the game's own shade is half as dark again
-                els = [e | {'shade': False} for e in els]
+                els = [e | {'shade_direction_override': 'up'} for e in els]
             dump(f'models/block/{m}.json', {'render_type': 'minecraft:translucent' if kind == 'water' else 'minecraft:cutout', 'ambientocclusion': False,
                                                       'textures': {'particle': t, 's': t}, 'elements': els})
             for facing, y in (('south', 0), ('west', 90), ('north', 180), ('east', 270)):

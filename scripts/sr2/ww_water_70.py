@@ -517,12 +517,19 @@ def drifts():
             log['half sand'] += 1
 
 
+def on_shells(p):
+    """a leaf there would hide a star or a scallop"""
+    return any(y == p[1] and np.hypot(p[0] + .5 - x, p[2] + .5 - z) < 1.6 for x, y, z, _ in SHELLS)
+
+
 def plants():
     big = lambda i: L + ('broad_grass' if i % 3 else 'bud_grass')
     for i, q in enumerate(((-203, 59, 225), (-198, 59, 224), (-196, 59, 224), (-203, 59, 231), (-201, 59, 232), (-197, 59, 232), (-195, 59, 225), (-202, 59, 224))):
-        put(q, big(i), 2, note='seaweed')
+        if not on_shells(q):
+            put(q, big(i), 2, note='seaweed')
     for q in ((-202, 59, 225), (-196, 59, 231), (-198, 59, 225)):
-        put(q, L + 'violet_pebbles', 2, note='pebbles')
+        if not on_shells(q):
+            put(q, L + 'violet_pebbles', 2, note='pebbles')
 
 
 def lamps():
