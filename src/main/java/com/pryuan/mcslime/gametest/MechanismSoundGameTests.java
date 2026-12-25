@@ -163,6 +163,7 @@ final class MechanismSoundGameTests {
         Map<Block, LabyrinthAmbientSound> tagged = Map.of(McSlimeBlocks.LABYRINTH_PIPE.get(), LabyrinthAmbientSound.PIPE,
                 McSlimeBlocks.UNSTABLE_WALL.get(), LabyrinthAmbientSound.UNSTABLE_WALL, McSlimeBlocks.LIGHT_SOURCE.get(), LabyrinthAmbientSound.LIGHT_BEAM,
                 McSlimeBlocks.LABYRINTH_STABILIZING_GATE.get(), LabyrinthAmbientSound.STABILIZING_GATE, McSlimeBlocks.STABILIZING_GATE.get(), LabyrinthAmbientSound.STABILIZING_GATE,
+                McSlimeBlocks.LABYRINTH_STABILIZING_GATE_SMALL.get(), LabyrinthAmbientSound.STABILIZING_GATE,
                 McSlimeBlocks.LABYRINTH_PIPE_LARGE.get(), LabyrinthAmbientSound.PIPE, McSlimeBlocks.LABYRINTH_PIPE_THIN.get(), LabyrinthAmbientSound.PIPE_THIN,
                 McSlimeBlocks.LABYRINTH_PIPE_GRATE.get(), LabyrinthAmbientSound.PIPE_GRATE, McSlimeBlocks.LABYRINTH_CAPSULE_LAMP.get(), LabyrinthAmbientSound.LAMP_HUM);
         for (Map.Entry<Block, LabyrinthAmbientSound> e : tagged.entrySet()) {

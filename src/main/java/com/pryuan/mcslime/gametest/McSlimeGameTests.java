@@ -1431,6 +1431,7 @@ public final class McSlimeGameTests {
 
         register(event, env, emptyStructure, "portal_switch_rises", FN_PORTAL_SWITCH_RISES.key());
         register(event, env, emptyStructure, "portal_switch_sinks", FN_PORTAL_SWITCH_SINKS.key());
+        register(event, env, emptyStructure, "portal_switch_sound", FN_PORTAL_SWITCH_SOUND.key());
 
         register(event, env, emptyStructure, "outdoor_tree_wood", FN_OUTDOOR_TREE_WOOD.key());
         register(event, env, emptyStructure, "outdoor_tree_crowns_stay", FN_OUTDOOR_TREE_CROWNS_STAY.key());
@@ -4631,4 +4632,6 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("portal_switch_rises", () -> PortalSwitchGameTests::rises);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_SINKS =
             TEST_FUNCTIONS.register("portal_switch_sinks", () -> PortalSwitchGameTests::sinks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_SOUND =
+            TEST_FUNCTIONS.register("portal_switch_sound", () -> PortalSwitchGameTests::heard);
 }
