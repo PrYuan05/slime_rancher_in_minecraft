@@ -28,6 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -48,12 +49,13 @@ public class CoreFightRenderer implements BlockEntityRenderer<CoreFightPropBlock
     private static final int GROWS = 20;
     /** At full size: blocks to a px of the Tarr's body, and how deep that stands in the floor. */
     static final float PX = 2.74F / 13.4F, SUNK = 0.40F;
-    /** SR2's TarrGrowth: middle and size of its lumps, in metres from its foot. (One more would lie on the face.) */
-    private static final float[][] LUMPS = {{-1.11F, 0.31F, 0.24F, 1.03F, 1.05F, 1.03F}, {0.97F, 1.71F, 0.33F, 0.89F, 0.97F, 0.89F}, {-0.76F, 1.06F, -0.56F, 2.22F, 2.4F, 2.22F},
-            {0.12F, 2.03F, -0.49F, 1.71F, 1.68F, 1.81F}, {-0.41F, 0.97F, 0.63F, 1.34F, 1.42F, 1.39F}, {0.36F, 0.33F, 0.58F, 1.3F, 1.29F, 1.42F}, {-1.24F, 1.68F, 0.16F, 1.37F, 1.41F, 1.3F}};
-    /** The oil, in blocks: middle and how wide. */
-    private static final float[][] OIL = {{-1.45F, 0.1F, 0.75F, 0.42F}, {1.5F, 0.08F, 0.5F, 0.46F}, {1.15F, 0.05F, 1.25F, 0.34F}, {-0.75F, 0.04F, 1.55F, 0.3F},
-            {-1.75F, 0.05F, -0.35F, 0.5F}, {1.7F, 0.05F, -0.55F, 0.38F}, {0.35F, 0.02F, 1.75F, 0.24F}};
+    /** SR2's TarrGrowth: middle and size of its lumps, in metres from its foot, and which place of the Tarr's picture lies on each. (One more would lie on the face.) */
+    private static final float[][] LUMPS = {{-1.11F, 0.31F, 0.24F, 1.03F, 1.05F, 1.03F, 0.14F}, {1.17F, 1.86F, 0.4F, 0.89F, 0.97F, 0.89F, 0.03F}, {-0.76F, 1.06F, -0.56F, 2.22F, 2.4F, 2.22F, 0.86F},
+            {0.12F, 2.03F, -0.49F, 1.71F, 1.68F, 1.81F, 0.77F}, {-0.41F, 0.97F, 0.63F, 1.34F, 1.42F, 1.39F, 0.26F}, {0.36F, 0.33F, 0.58F, 1.3F, 1.29F, 1.42F, 0.95F},
+            {-1.24F, 1.68F, 0.16F, 1.37F, 1.41F, 1.3F, 0.45F}};
+    /** The oil, in blocks: middle and how wide, and the picture's place. */
+    private static final float[][] OIL = {{-1.45F, 0.1F, 0.75F, 0.42F, 0.45F}, {1.5F, 0.08F, 0.5F, 0.46F, 0.79F}, {1.15F, 0.05F, 1.25F, 0.34F, 0.13F}, {-0.75F, 0.04F, 1.55F, 0.3F, 0.27F},
+            {-1.75F, 0.05F, -0.35F, 0.5F, 0.2F}, {1.7F, 0.05F, -0.55F, 0.38F, 0.02F}, {0.35F, 0.02F, 1.75F, 0.24F, 0.96F}};
 
     /** The lumps and the oil of a growth, near and far, black and red. */
     record Tar(CoreTarMesh lumps, CoreTarMesh oil) {
@@ -63,18 +65,27 @@ public class CoreFightRenderer implements BlockEntityRenderer<CoreFightPropBlock
 
         private static Tar of(boolean red, int fewer) {
             float[] p = new TarrMesh.Frame().compute(SlimeBodyMesh.Params.REST, 0).place();
-            float wide = 0, high = 0;
-            for (int i = 0; i < p.length; i += 3) {
-                wide = Math.max(wide, Math.max(Math.abs(p[i]), Math.abs(p[i + 2])) * PX);
-                high = Math.max(high, p[i + 1] * PX);
-            }
-            float w = wide * 0.92F, h = high / 2 * 0.92F, middle = high / 2 - SUNK;
-            Predicate<float[]> hidden = q -> q[1] < -0.02F || Mth.square(q[0] / w) + Mth.square((q[1] - middle) / h) + Mth.square(q[2] / w) < 1;     // under the floor, or in the body
+            float high = 0;
+            for (int i = 1; i < p.length; i += 3) high = Math.max(high, p[i] * PX);
+            float middle = high / 2 - SUNK;
             CoreTarMesh.Skin skin = red ? new CoreTarMesh.Skin(16, 64, 64) : new CoreTarMesh.Skin(44, 512, 256);
             CoreTarMesh lumps = new CoreTarMesh(), oil = new CoreTarMesh();
-            for (float[] m : LUMPS) lumps.add(new CoreTarMesh.Lump(m[0] * 0.7F, m[1] * 0.7F, m[2] * 0.7F, m[3] * 0.35F, m[4] * 0.35F, m[5] * 0.35F, (m[3] > 2 ? 5 : 4) - fewer), skin, hidden);
-            for (float[] m : OIL) oil.add(new CoreTarMesh.Lump(m[0] * 0.93F, m[1], m[2] * 0.93F, m[3] * 1.55F, m[3] * 0.72F, m[3] * 1.4F, 4 - fewer), skin, hidden);
+            for (float[] m : LUMPS) lumps.add(new CoreTarMesh.Lump(m[0] * 0.7F, m[1] * 0.7F, m[2] * 0.7F, m[3] * 0.35F, m[4] * 0.35F, m[5] * 0.35F, (m[3] > 2 ? 5 : 4) - fewer), skin,
+                    red ? null : new CoreTarMesh.Laid(new Vector3f(m[0] * 0.7F, m[1] * 0.7F - middle, m[2] * 0.7F).normalize(), m[6]), q -> q[1] < -0.02F || within(p, middle, q, false));
+            for (float[] m : OIL) oil.add(new CoreTarMesh.Lump(m[0] * 0.93F, m[1], m[2] * 0.93F, m[3] * 1.55F, m[3] * 0.72F, m[3] * 1.4F, 4 - fewer), skin,
+                    red ? null : new CoreTarMesh.Laid(new Vector3f(0, 1, 0), m[4]), q -> q[1] < -0.02F || within(p, middle, q, true));
             return new Tar(lumps, oil);
+        }
+
+        /** Whether {@code q} lies well within the body: nearer to its middle than the skin is in about that direction or, when the body turns in it, at that height on any side. */
+        private static boolean within(float[] body, float middle, float[] q, boolean turns) {
+            float up = q[1] - middle, out = Mth.sqrt(q[0] * q[0] + q[2] * q[2]), l = Mth.sqrt(out * out + up * up), least = Float.MAX_VALUE;
+            for (int i = 0; i < body.length; i += 3) {
+                float x = -body[i] * PX, y = body[i + 1] * PX - SUNK - middle, z = -body[i + 2] * PX, r = Mth.sqrt(x * x + y * y + z * z);      // its front is to the north, the lumps' to the south
+                float same = y * up + (turns ? Mth.sqrt(x * x + z * z) * out : x * q[0] + z * q[2]);
+                if (same >= 0.955F * r * l) least = Math.min(least, r);
+            }
+            return l < 0.92F * least;
         }
     }
 

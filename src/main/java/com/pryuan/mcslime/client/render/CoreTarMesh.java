@@ -7,10 +7,11 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.function.Predicate;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Round lumps of tar, for the growths of the last battle: each is a cube of cells blown up to a ball, its skin laid over the cube's six sides at
- * so many texels a block. In blocks, the front to the south.
+ * Round lumps of tar, for the growths of the last battle: each is a cube of cells blown up to a ball, its skin laid at so many texels a block, over
+ * the cube's six sides or in one piece. In blocks, the front to the south.
  */
 final class CoreTarMesh {
     /** A cube's sides as one looks at each from outside: outwards, to the right, down. */
@@ -22,6 +23,9 @@ final class CoreTarMesh {
 
     /** How its skin is laid: texels a block, and the picture's size. */
     record Skin(float density, int width, int height) {}
+
+    /** A skin laid in one piece: from this direction (length 1) to all sides, there with the picture's place {@code u} (0 to 1 across, half way down). */
+    record Laid(Vector3f from, float u) {}
 
     private final FloatArrayList at = new FloatArrayList(), normal = new FloatArrayList(), uv = new FloatArrayList();
     private final IntArrayList lump = new IntArrayList(), quads = new IntArrayList();
@@ -36,8 +40,15 @@ final class CoreTarMesh {
         return d;
     }
 
-    /** One more lump, without the cells whose four corners {@code hidden} says are out of sight. */
-    CoreTarMesh add(Lump b, Skin skin, Predicate<float[]> hidden) {
+    /** One more lump, its skin over the cube's sides, without the cells whose four corners {@code hidden} says are out of sight. */
+    CoreTarMesh add(Lump b, Skin skin, Predicate<float[]> hidden) { return add(b, skin, null, hidden); }
+
+    /**
+     * One more lump, without the cells whose four corners {@code hidden} says are out of sight.
+     * @param laid lays its skin in one piece: streaks go on from cell to cell, and the picture's edges meet on the far side. Null: over the cube's sides,
+     *             each from another place of the picture.
+     */
+    CoreTarMesh add(Lump b, Skin skin, @Nullable Laid laid, Predicate<float[]> hidden) {
         int n = b.cells;
         int texels = Math.max(n, Math.round((b.wide + b.high + b.deep) / 3 * (float) Math.PI / 2 * skin.density / n) * n), cell = texels / n;
         for (int k = 0; k < 6; k++) {
@@ -62,6 +73,7 @@ final class CoreTarMesh {
                 if (out) continue;
                 float u0 = (u + j * cell) / skin.width, v0 = (v + i * cell) / skin.height, u1 = u0 + (float) cell / skin.width, v1 = v0 + (float) cell / skin.height;
                 float[] t = {u0, v0, u0, v1, u1, v1, u1, v0};
+                if (laid != null) for (int c = 0; c < 4; c++) place(b, skin, laid, direction(k, (double) (i + (c == 1 || c == 2 ? 1 : 0)) / n, (double) (j + c / 2) / n), t, c * 2);
                 for (int c = 0; c < 4; c++) {
                     quads.add(q[c]);
                     uv.add(t[c * 2]);
@@ -73,6 +85,24 @@ final class CoreTarMesh {
         return this;
     }
 
+    /** Where the picture is at the direction {@code d}: as far from its middle as the way over the lump is long, each lump's turned another way. */
+    private void place(Lump b, Skin skin, Laid laid, float[] d, float[] to, int at) {
+        Vector3f f = laid.from, side = new Vector3f(d).sub(new Vector3f(f).mul(f.dot(d[0], d[1], d[2])));
+        double turn = Math.atan2(side.length(), f.dot(d[0], d[1], d[2])), way = 0;
+        if (side.length() > 1.0E-5F) side.normalize();
+        Vector3f size = new Vector3f(b.wide, b.high, b.deep), last = new Vector3f(f).mul(size), next = new Vector3f();
+        for (int k = 1; k <= 12; k++) {
+            double a = turn * k / 12;
+            next.set(f).mul((float) Math.cos(a)).fma((float) Math.sin(a), side).mul(size);
+            way += next.distance(last);
+            last.set(next);
+        }
+        Vector3f right = (Math.abs(f.y) > 0.8F ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0)).cross(f).normalize(), down = new Vector3f(f).cross(right);
+        double turned = Math.atan2(side.dot(down), side.dot(right)) + 1.9 * lumps;
+        to[at] = (float) (laid.u + way * skin.density * Math.cos(turned) / skin.width);
+        to[at + 1] = (float) (0.5 + way * skin.density * Math.sin(turned) / skin.height);      // from the picture's middle, away from its poles
+    }
+
     int faces() { return quads.size() / 4; }
 
     /** The corner {@code c} of quad {@code q}. */
@@ -80,6 +110,9 @@ final class CoreTarMesh {
         int i = quads.getInt(q * 4 + c) * 3;
         return new float[]{at.getFloat(i), at.getFloat(i + 1), at.getFloat(i + 2)};
     }
+
+    /** Where the picture is at the corner {@code c} of quad {@code q}. */
+    float[] picture(int q, int c) { return new float[]{uv.getFloat((q * 4 + c) * 2), uv.getFloat((q * 4 + c) * 2 + 1)}; }
 
     /**
      * Draws it. Each lump swells and sinks a little by itself as {@code t} (seconds) goes on.

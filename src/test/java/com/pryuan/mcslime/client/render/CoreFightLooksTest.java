@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +90,31 @@ class CoreFightLooksTest {
             }
         }
     }
+
+    /** The streaks on the black oil go on from face to face, neither cut off nor drawn out. */
+    @Test
+    void theOilsStreaksAreNotCut() {
+        for (boolean far : new boolean[]{false, true}) {
+            var tar = CoreFightRenderer.Tar.of(false, far);
+            for (CoreTarMesh m : List.of(tar.lumps(), tar.oil())) {
+                Map<List<Integer>, float[]> seen = new HashMap<>();
+                int shared = 0;
+                for (int q = 0; q < m.faces(); q++) for (int c = 0; c < 4; c++) {
+                    float[] at = m.corner(q, c), uv = m.picture(q, c), next = m.corner(q, (c + 1) % 4), uvNext = m.picture(q, (c + 1) % 4);
+                    float[] before = seen.putIfAbsent(List.of(Math.round(at[0] * 4096), Math.round(at[1] * 4096), Math.round(at[2] * 4096)), uv);
+                    if (before != null) {
+                        shared++;
+                        assertTrue(Math.hypot((uv[0] - before[0]) * 512, (uv[1] - before[1]) * 256) < 0.05, "cut at " + Arrays.toString(at) + ", far " + far);
+                    }
+                    double texels = Math.hypot((uvNext[0] - uv[0]) * 512, (uvNext[1] - uv[1]) * 256), blocks = Math.sqrt(sq(next[0] - at[0]) + sq(next[1] - at[1]) + sq(next[2] - at[2]));
+                    assertTrue(texels > blocks * 44 * 0.9, texels / blocks + " texels a block, far " + far);
+                }
+                assertTrue(shared > m.faces(), shared + " corners shared by " + m.faces() + " faces");
+            }
+        }
+    }
+
+    private static double sq(double x) { return x * x; }
 
     /** It comes up with a small swing past its size, and stops there. */
     @Test
