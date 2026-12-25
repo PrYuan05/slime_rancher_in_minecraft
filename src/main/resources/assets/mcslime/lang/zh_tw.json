@@ -1603,7 +1603,7 @@
   "objective.mcslime.rf_cotton_portal": "擊破棉尾巨型史萊姆開啟星光海濱傳送門",
   "objective.mcslime.ev_waterfall_vault": "啟動熔岩谷瀑布後的爆炸／虎斑／蝙蝠結晶雕像",
   "objective.mcslime.ev_labyrinth_gate": "開啟熔岩谷火山的灰色迷宮入口",
-  "objective.mcslime.ss_gordo_caves": "探索星光海濱沿岸巨型史萊姆岩洞",
+  "objective.mcslime.ss_gordo_caves": "探索星光海濱沿岸巨型史萊姆的石拱平台",
   "objective.mcslime.ss_labyrinth_rift": "擊破振翅巨型史萊姆開啟星光海濱迷宮裂縫",
   "objective.mcslime.pb_saber_return": "擊破劍齒巨型史萊姆開啟飄雪懸崖回程門",
   "block.mcslime.labyrinth_dark_brick": "迷宮深灰石磚",
@@ -1985,6 +1985,7 @@
   "block.mcslime.labyrinth_sky_wide_round_corner": "天空平滑石大圓角",
   "block.mcslime.labyrinth_sky_copper_band_wide_round_corner": "天空淡銅帶大圓角",
   "block.mcslime.labyrinth_sky_copper_band_wide_round_corner_slab": "天空淡銅帶大圓角半磚",
+  "block.mcslime.labyrinth_sky_round_corner_slab": "天空平滑石圓角半磚",
   "block.mcslime.labyrinth_pale_wide_arch_corner": "迷宮淺色磚大圓拱角",
   "block.mcslime.labyrinth_ivy": "迷宮常春藤",
   "block.mcslime.labyrinth_crimson_ivy": "迷宮紅藤",
@@ -2021,6 +2022,7 @@
   "block.mcslime.labyrinth_floor_button": "迷宮地面圓按鈕",
   "block.mcslime.labyrinth_floor_button_rune": "迷宮符號地面圓按鈕",
   "block.mcslime.labyrinth_round_door": "迷宮圓門",
+  "block.mcslime.labyrinth_bronze_door": "迷宮青銅門",
   "block.mcslime.labyrinth_tower_gem_door": "迷宮寶石圓門",
   "block.mcslime.labyrinth_tower_gem_twin": "雙子指示寶石",
   "block.mcslime.labyrinth_tower_gem_sloomber": "瞌睡指示寶石",
@@ -2169,5 +2171,7 @@
   "block.mcslime.polaricherry_fence": "極地櫻桃柵欄",
   "block.mcslime.polaricherry_fence_gate": "極地櫻桃柵欄門",
   "block.mcslime.labyrinth_sand_stream": "迷宮流沙",
-  "block.mcslime.labyrinth_water_stream": "迷宮落水"
+  "block.mcslime.labyrinth_water_stream": "迷宮落水",
+  "block.mcslime.portal_ring": "古代傳送門石環",
+  "block.mcslime.plort_statue_part": "古代結晶雕像"
 }

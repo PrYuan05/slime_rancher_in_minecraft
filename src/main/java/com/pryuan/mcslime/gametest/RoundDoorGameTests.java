@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** The round door: put down whole, shut to a player, opened by a button near it or by redstone, and a way through afterwards (2026-12-24). */
+/** The round door: put down whole, shut to a player, opened by a button near it or by redstone, and a way through afterwards (2026-12-24); the bronze door works the same way. */
 final class RoundDoorGameTests {
     private RoundDoorGameTests() {}
 
@@ -49,21 +49,29 @@ final class RoundDoorGameTests {
     }
 
     private static Map<BlockPos, BlockState> found(ServerLevel level, BlockPos c) {
+        return found(level, c, door());
+    }
+
+    private static Map<BlockPos, BlockState> found(ServerLevel level, BlockPos c, Block door) {
         Map<BlockPos, BlockState> out = new HashMap<>();
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-R, 0, -R), c.offset(R, 6, R))) {
-            if (level.getBlockState(p).is(door())) out.put(p.immutable(), level.getBlockState(p));
+            if (level.getBlockState(p).is(door)) out.put(p.immutable(), level.getBlockState(p));
         }
         return out;
     }
 
     /** A player who looks {@code look} puts a door on the floor at {@code at}. */
     private static void put(GameTestHelper helper, BlockPos at, Direction look) {
+        put(helper, at, look, door());
+    }
+
+    private static void put(GameTestHelper helper, BlockPos at, Direction look, Block door) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Vec3 from = Vec3.atBottomCenterOf(at.relative(look, -6));
         player.setPos(from.x, from.y, from.z);
         player.setYRot(look.toYRot());
         player.setYHeadRot(look.toYRot());
-        ItemStack stack = new ItemStack(door());
+        ItemStack stack = new ItemStack(door);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         stack.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(at.below()).relative(Direction.UP, 0.5), Direction.UP, at.below(), false)));
@@ -78,7 +86,11 @@ final class RoundDoorGameTests {
 
     /** The way through the middle, a pixel over the hole's foot where the tube's floor is. */
     private static boolean through(ServerLevel level, BlockPos middle, Direction facing) {
-        for (double out = -2; out <= 2; out += 0.1) if (!room(level, middle, facing, 0, 0.0635, out)) return false;
+        return through(level, middle, facing, 0, 0.0635);
+    }
+
+    private static boolean through(ServerLevel level, BlockPos middle, Direction facing, double right, double up) {
+        for (double out = -2; out <= 2; out += 0.1) if (!room(level, middle, facing, right, up, out)) return false;
         return true;
     }
 
@@ -174,6 +186,48 @@ final class RoundDoorGameTests {
                 if (room(level, d.middle, d.facing, 1.6, 0.0635, 0) || room(level, d.middle, d.facing, -1.6, 0.0635, 0) || !room(level, d.middle, d.facing, 1.6, 1.4, 0)) { helper.fail("the open door's tube should be round, facing " + d.facing); return; }
             }
             if (LabyrinthRoundDoorBlock.openNear(level, c) != 3 || heard.size() != 3) { helper.fail("an open door stays open"); return; }
+            arena(level, c);
+            helper.succeed();
+        });
+    }
+
+    /** The bronze door at the foot of the switch room's well: whole by hand, shut to a player, and once opened a way out over its sill for good. */
+    static void bronze(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LabyrinthRoundDoorBlock door = McSlimeBlocks.LABYRINTH_BRONZE_DOOR.get();
+        BlockPos c = helper.absolutePos(new BlockPos(0, 232, 0)), middle = c.above(2);
+        double sill = 6.0 / 16 + 0.001;
+        for (Direction look : Direction.Plane.HORIZONTAL) {
+            Direction facing = look.getOpposite();
+            arena(level, c);
+            put(helper, c, look, door);
+            Map<BlockPos, BlockState> is = found(level, c, door);
+            if (!is.equals(door.cells(middle, facing))) { helper.fail("looking " + look + " a bronze door should be 50 cells with its front to the player, got " + is.size()); return; }
+            for (double right = -2.2; right <= 2.2; right += 0.2) for (double up = 0; up <= 3.2; up += 0.2) {
+                if (room(level, middle, facing, right, up, 0.5)) { helper.fail("there is a way through a shut bronze door facing " + facing + ", " + right + " right and " + up + " up"); return; }
+            }
+            BlockPos hit = is.keySet().iterator().next();
+            door.playerWillDestroy(level, hit, level.getBlockState(hit), helper.makeMockPlayer(GameType.CREATIVE));
+            level.setBlock(hit, Blocks.AIR.defaultBlockState(), 3);
+            if (!found(level, c, door).isEmpty()) { helper.fail("a broken bronze door should go whole, " + found(level, c, door).size() + " cells are left"); return; }
+        }
+        Door one = new Door(middle, Direction.WEST);
+        arena(level, c);
+        door.cells(middle, one.facing).forEach((p, s) -> level.setBlock(p, s, 3));
+        if (!LabyrinthRoundDoorBlock.open(level, LabyrinthRoundDoorBlock.cell(middle, one.facing, 37))) { helper.fail("any of its cells opens a shut door"); return; }
+        if (LabyrinthRoundDoorBlock.open(level, middle)) { helper.fail("a door that is opening cannot be opened again"); return; }
+        helper.runAfterDelay(LabyrinthRoundDoorBlockEntity.SINK / 2, () -> {
+            for (int part = 0; part < 50; part++) {
+                Gate want = part / 5 % 5 < 2 ? Gate.OPEN : Gate.SINKING;
+                if (one.at(level, part).getValue(LabyrinthRoundDoorBlock.GATE) != want) { helper.fail("half way down the bronze door's two upper rows should be open and the others not yet: part " + part + " is " + one.at(level, part)); return; }
+            }
+        });
+        helper.runAfterDelay(LabyrinthRoundDoorBlockEntity.SINK + 4, () -> {
+            for (int part = 0; part < 50; part++) if (one.at(level, part).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.OPEN) { helper.fail("a cell is still " + one.at(level, part)); return; }
+            for (double right : new double[]{-1.4, 0, 1.4}) if (!through(level, middle, one.facing, right, sill)) { helper.fail("an open bronze door should let a player through, " + right + " right of its middle"); return; }
+            if (room(level, middle, one.facing, 1.6, sill, 0) || room(level, middle, one.facing, -1.6, sill, 0) || room(level, middle, one.facing, 1.4, 1.6, 0)) { helper.fail("the arch should stand round the way through"); return; }
+            for (double out : new double[]{-1.7, 0, 1.7}) if (room(level, middle, one.facing, 0, 0.3, out)) { helper.fail("the sill should be there to step on, " + out + " before the wall's middle"); return; }
+            if (LabyrinthRoundDoorBlock.openNear(level, c) != 1 || LabyrinthRoundDoorBlock.open(level, middle)) { helper.fail("an open door stays open"); return; }
             arena(level, c);
             helper.succeed();
         });

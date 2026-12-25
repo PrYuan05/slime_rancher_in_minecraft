@@ -299,7 +299,7 @@ final class SkyLampGameTests {
             use(helper, post, c.below(), Direction.UP, look.toYRot());
             if (level.getBlockState(c).is(post)) { helper.fail("a leg stands in the arch's own foot"); return; }
         }
-        for (LabyrinthRoundCornerBlock block : List.of(McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB.get(),
+        for (LabyrinthRoundCornerBlock block : List.of(McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER_SLAB.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB.get(),
                 McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER.get(), McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_SLAB.get())) {
             int n = block.cells(BlockPos.ZERO, Direction.NORTH).size(), size = n == 1 ? 1 : 2;
             for (int q = 0; q < 4; q++) {

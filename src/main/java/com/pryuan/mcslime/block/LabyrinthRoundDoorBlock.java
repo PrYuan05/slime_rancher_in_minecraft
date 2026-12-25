@@ -170,6 +170,15 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
 
     // --- opening
 
+    /** How high the shut leaf's top is over the door's middle, and how far down the leaf goes, in blocks. */
+    protected float top() {
+        return LabyrinthRoundDoorBlockEntity.TOP;
+    }
+
+    protected float drop() {
+        return LabyrinthRoundDoorBlockEntity.DEPTH;
+    }
+
     /** Opens the shut door that the cell at {@code pos} is part of. False if there is none, or not all of it. */
     public static boolean open(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);

@@ -287,11 +287,11 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity>> LABYRINTH_BIG_BELL =
             BLOCK_ENTITIES.register("labyrinth_big_bell", () -> new BlockEntityType<>(com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity::new, McSlimeBlocks.LABYRINTH_BIG_BELL.get()));
 
-    /** The round door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
+    /** The round door's and the bronze door's lowest middle cell: when its leaf began to sink (LabyrinthRoundDoorRenderer draws it on its way). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity>> LABYRINTH_ROUND_DOOR =
             BLOCK_ENTITIES.register("labyrinth_round_door", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.LabyrinthRoundDoorBlockEntity::new,
-                    McSlimeBlocks.LABYRINTH_ROUND_DOOR.get()
+                    McSlimeBlocks.LABYRINTH_ROUND_DOOR.get(), McSlimeBlocks.LABYRINTH_BRONZE_DOOR.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity>> LABYRINTH_TOWER_GEM_DOOR =
