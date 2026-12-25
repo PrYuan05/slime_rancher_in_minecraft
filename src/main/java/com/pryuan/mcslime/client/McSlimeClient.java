@@ -517,6 +517,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.GREY_LABYRINTH_PORTAL.get(),
                 com.pryuan.mcslime.client.render.PlayerTeleporterRenderer::forGreyLabyrinthPortal
         );
+        // the food put into a Gordo snare, on its plate (textures/models, 2026-12-25)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.GORDO_SNARE.get(),
+                com.pryuan.mcslime.client.render.GordoSnareRenderer::new
+        );
     }
 
     private void onRegisterKeys(RegisterKeyMappingsEvent event) {

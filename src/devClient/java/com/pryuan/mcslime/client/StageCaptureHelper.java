@@ -86,6 +86,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -223,6 +224,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
@@ -715,6 +717,8 @@ public final class StageCaptureHelper {
             SmallGadgetsStage.tick(mc, server, t);   // the snares, the turret, the baits and the teleporters (MCSLIME_CAPTURE_STAGE=small_gadgets)
         } else if ("field_devices".equals(CAPTURE_STAGE)) {
             SmallGadgetsStage.devices(mc, server, t);   // treasure pods, map data nodes, the guide beacon (MCSLIME_CAPTURE_STAGE=field_devices)
+        } else if ("snare_baits".equals(CAPTURE_STAGE)) {
+            SnareBaitStage.tick(mc, server, t);   // every food on a Gordo snare's plate (MCSLIME_CAPTURE_STAGE=snare_baits)
         } else if ("beacon_marker".equals(CAPTURE_STAGE)) {
             BeaconMarkerStage.tick(mc, server, t);   // the floating beacon marker (MCSLIME_CAPTURE_STAGE=beacon_marker)
         } else if ("message_popup".equals(CAPTURE_STAGE)) {
