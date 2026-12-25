@@ -185,8 +185,8 @@ final class FlowerPatches {
                 case BELL -> bell(s, r, h);
                 case MOONDEW_BUD, MOONDEW_OPEN, MOONDEW_SPENT -> moondew(s, mat, r);
                 case LAMP_CLOSED, LAMP_OPEN -> lamp(s, mat == LAMP_OPEN, r);
-                case GLOW_BLUE -> glow(s, r, f, 0x3890F8, 0x50A8FF, 0xB8FCFF, 0x17407A);
-                case GLOW_PINK -> glow(s, r, f, 0xF468B2, 0xFF80CA, 0xFFE6FE, 0x7A2A58);
+                case GLOW_BLUE -> glowBell(s, r, f);
+                case GLOW_PINK -> glowDome(s, r, f);
                 case FUNGUS -> emberFungus(s, unit(h, 2));   // full 0..1: small to large
                 default -> spiral(s, r, h);
             }
@@ -233,34 +233,25 @@ final class FlowerPatches {
         s.ring(0xFFF888, 0xFFF888, 3, 0.045F, h, 60, 0.0F, 0, false);
     }
 
-    /** Aurora (vanilla cornflower, SR2 round flower with a star eye): 0.40–0.55 tall, 0.32 across, two rings. */
+    /** Aurora (user 2026-12-24, 舊花樣張): 0.60–0.78 tall, one open cyan bell nodding beside the stem, a lilac hem under its rim. */
     private static void aurora(Sink s, float r) {
-        float h = 0.32F + 0.14F * r;
-        s.stem(0x2CA0A4, h, 0, s.spin);
-        s.leaves(0x2CA0A4, 2, 0.13F);
-        s.ring(0x6EF2FF, 0x9AF6FF, 5, 0.17F, h, 20, 0.0F, 0, false);
-        s.ring(0xE6B4FF, 0xF0CCFF, 5, 0.08F, h + 0.01F, 30, 0.5F, 0, false);
+        float h = 0.58F + 0.18F * r;
+        int side = dirIndex(s.spin);
+        s.stem(0x2CA0A4, h - 0.03F, 0, s.spin);
+        s.leaves(0x2CA0A4, 2, 0.15F);
+        s.petal(0x3CB0B4, 1.0F, 0.12F, dirYaw(side), h - 0.05F, 25, 0, false);        // the stem's end, arching out
+        s.ring(0x68ECFF, 0x7AF4FF, 5, 0.25F, h, -55, 0.0F, side, false);
+        s.ring(0xD09CFF, 0xE6B4FF, 4, 0.24F, h - 0.06F, -56, 0.5F, side, false);      // set lower: only its hem shows
     }
 
-    /** Frost flower (vanilla allium, SR2 snow-puff stalk): 0.60–0.85 tall, three 0.15 snowballs up the stalk. */
+    /** Frost flower (user 2026-12-24, 舊花樣張): an upright ice crystal 0.50–0.75 tall in a ring of stiff blue points. */
     private static void frost(Sink s, float r) {
-        float h = 0.53F + 0.22F * r;
-        s.stem(0x4D7987, h, 0, s.spin);
-        s.leaves(0x4D7987, 2, 0.14F);
-        puff(s, h, 0);
-        int d = dirIndex(s.spin);
-        int[] sides = {d, (d + 3) % 8 + 1};
-        float[] at = {h - 0.17F, h - 0.30F};
-        for (int i = 0; i < 2; i++) {   // a short branch up to each side puff
-            s.petal(0x4D7987, 1.0F, 0.12F, dirYaw(sides[i]), at[i] - 0.10F, 40, 0, false);
-            puff(s, at[i], sides[i]);
-        }
-    }
-
-    private static void puff(Sink s, float h, int offset) {
-        s.ring(0xC9F2FF, 0xE8FBFF, 5, 0.075F, h, 35, 0.0F, offset, false);
-        s.ring(0xE8FBFF, 0xF4FDFF, 3, 0.06F, h, 80, 0.3F, offset, false);
-        s.ring(0x8FE4FF, 0xA9EAFF, 4, 0.06F, h, -40, 0.6F, offset, false);
+        float h = 0.50F + 0.24F * r;
+        s.stalk(0xC4F2FF, h, 13);                                                     // the crystal: a stem ends in a point
+        s.ring(0xD8F7FF, 0x89E1FD, 7, h * 0.58F, 0.02F, 400 + 80, 0.5F, 0, false);    // + 400: thin shards against it
+        s.ring(0xA9EAFF, 0x74CBEC, 4, 0.20F, 0.02F, 74, 0.0F, 0, false);              // facets round its foot
+        s.ring(0x7FB0C0, 0x5D8795, 7, 0.30F, 0.02F, 400 + 38, 0.0F, 0, false);
+        s.ring(0xA4D4E2, 0x7FB0C0, 5, 0.32F, 0.02F, 400 + 58, 0.3F, 0, false);
     }
 
     /** Teal bell (vanilla lily of the valley, SR2 bud sprig): 0.50–0.70 tall, bells 0.10 wide hanging off arching sprigs. */
@@ -325,15 +316,30 @@ final class FlowerPatches {
         }
     }
 
-    /** Glow mushroom (vanilla red mushroom, SR2 ringed caps): 3–4 caps of different sizes, 0.25–0.45 wide. */
-    private static void glow(Sink s, float r, int f, int cap, int cap2, int top, int gills) {
-        float size = f == 0 ? 1.0F : 0.55F + 0.35F * r;
-        float h = (0.18F + 0.22F * size) * (0.9F + 0.2F * r);
-        float rad = 0.125F + 0.10F * size;
-        s.stalk(0xE4E8F0, h, 6 + Math.round(3 * size));
-        s.ring(cap, cap2, 12, rad, h, -26, 0.0F, 0, true);   // 12 petals close into a round cap
-        s.ring(cap2, top, 4, rad * 0.55F, h + 0.015F, 6, 0.5F, 0, true);
-        s.ring(top, top, 3, 0.035F, h + 0.03F, 0, 0.25F, 0, false);   // pale spots on the crown
+    /** Blue glow mushroom (user 2026-12-24, 舊花樣張): tall bells of different sizes, up to 0.55 high and 0.45 wide, their rim pale. */
+    private static void glowBell(Sink s, float r, int f) {
+        float size = f == 0 ? 1.0F : 0.45F + 0.30F * r;
+        float h = (0.17F + 0.34F * size) * (0.92F + 0.16F * r);
+        float len = 0.13F + 0.22F * size;
+        s.stalk(0xE4E8F0, h - len * 0.3F, 6 + Math.round(4 * size));
+        s.ring(0x50A8FF, 0x3890F8, 10, len, h, -57, 0.0F, 0, true);
+        s.ring(0xA4E4FF, 0x50A8FF, 6, len, h - 0.05F * size - 0.01F, -57, 0.25F, 0, true);  // set lower: the pale rim
+        s.ring(0x5CC1FF, 0x50A8FF, 3, len * 0.34F, h + 0.008F, -22, 0.5F, 0, false);  // the crown
+    }
+
+    /** Pink glow mushroom (user 2026-12-24, 舊花樣張): low round caps, up to 0.52 high and 0.52 wide, with pale spots. */
+    private static void glowDome(Sink s, float r, int f) {
+        float size = f == 0 ? 1.0F : 0.50F + 0.30F * r;
+        float h = (0.21F + 0.25F * size) * (0.92F + 0.16F * r);
+        float len = 0.14F + 0.20F * size;
+        s.stalk(0xE4E8F0, h - len * 0.25F, 6 + Math.round(4 * size));
+        s.ring(0xFF80CA, 0xF468B2, 11, len, h, -45, 0.0F, 0, true);
+        s.ring(0xFF93D6, 0xFF80CA, 5, len * 0.52F, h + 0.014F, -20, 0.5F, 0, false);  // flatter: it covers the roots of the ring below
+        int d = dirIndex(s.spin);
+        for (int i = 0; i < 3; i++) {                                                 // the spots lie on the shoulders
+            int at = (d + i * 3 - 1) % 8 + 1;
+            s.petal(0xFFE6FE, 1.0F, 0.06F, dirYaw(at), size > 0.7F ? h + 0.004F : h + 0.026F, -20, size > 0.7F ? at : 0, false);
+        }
     }
 
     /** Spiral shroom (vanilla warped fungus, SR2 overgrown caps): 0.60–0.90 tall, three tiers 0.45 -> 0.20 winding up. */

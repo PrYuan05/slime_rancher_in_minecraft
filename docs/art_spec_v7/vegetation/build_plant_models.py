@@ -1,4 +1,6 @@
-"""Models for the islands' flowers and mushrooms, the vanilla way (user 2026-12-10: 原版偏向用單片, 花朵用單片貼圖描述).
+"""2026-12-24：極光花、星綻花、各種尖刺花、罌粟、雛菊、垂鈴花、兩種發光菇、螺旋菇的模型改由 docs/art_spec_v7/old_flowers/build_old_flowers.py 產生；再跑這支會蓋掉，跑完要重跑那一支。
+
+Models for the islands' flowers and mushrooms, the vanilla way (user 2026-12-10: 原版偏向用單片, 花朵用單片貼圖描述).
 
 Vanilla describes small plants with single textured planes, not stacked boxes (pink petals, spore blossom, the
 cross plants). So here:

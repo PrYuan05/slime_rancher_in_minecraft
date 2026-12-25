@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/ev_charwood_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/ev_charwood_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/ev_charwood_slab_top"
+    }
+  }
+}
