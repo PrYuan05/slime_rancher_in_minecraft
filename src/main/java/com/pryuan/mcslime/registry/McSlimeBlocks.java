@@ -1443,6 +1443,13 @@ public final class McSlimeBlocks {
                 p -> new Block(p.mapColor(onMaps[i]).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)))).toList();
     }
 
+    /** The blue ice of the Terrarium's last halls: walls and tunnels; solid, not slippery, no glow (docs/art_spec_v7/labyrinth/paint_glacier_ice.py). */
+    public static final DeferredBlock<Block> LABYRINTH_GLACIER_ICE = BLOCKS.registerSimpleBlock("labyrinth_glacier_ice",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS));
+    /** The same ice darker: the outer walls and the top of the cave of the Terrarium's last two buildings. */
+    public static final DeferredBlock<Block> LABYRINTH_DEEP_GLACIER_ICE = BLOCKS.registerSimpleBlock("labyrinth_deep_glacier_ice",
+            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS));
+
     /** The sloping tube, vaults, arches, bent glass and round beds of the Waterworks, one piece a cell; no item, the structures alone use it. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock> LABYRINTH_WATERWORKS_LINING = BLOCKS.registerBlock("labyrinth_waterworks_lining",
             p -> new com.pryuan.mcslime.block.LabyrinthWaterworksLiningBlock(p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F)

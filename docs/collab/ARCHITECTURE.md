@@ -118,6 +118,7 @@
   | 會升降的傳送門開關：主世界 `portal_switch`（白石立方體）、迷宮 `labyrinth_portal_switch`（SR2 的球） | `PortalSwitchBlock` | `build_rising_switch.py` |
   | 寶石門（圓石盤，5×5 和 3×3）、塔 D 的寶石圓門和它的三顆指示寶石 | `PlortDoorBlock`、`LabyrinthTowerGemDoorBlock`、`LabyrinthTowerGemBlock` | `build_gem_doors.py` |
   | 核心長路大水晶的岩面 `labyrinth_crystal_rock_1`～`_6`（從底到尖一階一階變亮，六張共用一份花紋） | 一般方塊，4×4 格一張圖 | `paint_crystal_rock.py` |
+  | 溫室後段冰廳的藍冰 `labyrinth_glacier_ice`（牆和冰洞，六面同一張圖；不滑、不透明、不發光）和同花紋的深色版 `labyrinth_deep_glacier_ice`（最後兩棟的外牆和洞頂） | 一般方塊，8×8 格一張圖 | `paint_glacier_ice.py` |
   | 綠、紅、藍的藤 | `LabyrinthIvyBlock` | `build_sky_ivy.py` |
   | 花草 8 種 | `LabyrinthPlantBlock` | `build_sky_plants.py` |
   | 藍紫色石材、碎石、整顆圓岩 | `LabyrinthBoulderBlock`、`LabyrinthPlantBlock` | `build_sky_rocks.py` |
