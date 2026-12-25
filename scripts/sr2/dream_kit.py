@@ -485,6 +485,13 @@ def column(mid, foot, top, state=SMOOTH):
 RING_WIDTH = (0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14)       # BrassRingMath.RING_WIDTH
 
 
+def ring_cells(d):
+    """LabyrinthBrassRingBlock.cells: the cells (cx, cy) a ring runs through, row by row from the bottom left as one looks at it"""
+    q = lambda c, u: 2 * (c * 16 + u) + 1 - 16 * d
+    near, far_ = (2 * (8 * d - RING_WIDTH[d])) ** 2, (16 * d) ** 2
+    return [(cx, cy) for cy in range(d) for cx in range(d) if any(near <= q(cx, u) ** 2 + q(cy, v) ** 2 < far_ for u in range(16) for v in range(16))]
+
+
 def ring(d, middle, facing, keep=lambda p: True, on=FULL):
     """one of the mod's round brass frames, labyrinth_brass_ring_d<d> (d odd), its back against what is behind it; its cells run row by row from
     the bottom left as one looks at it (LabyrinthBrassRingBlock.cells). A cell that something else fills is left out. on: what it may lie on"""
@@ -501,6 +508,54 @@ def ring(d, middle, facing, keep=lambda p: True, on=FULL):
                     G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
                     LOG_['cells of brass rings'] += 1
                 i += 1
+
+
+def bows(axis, at, way, rings, bars=()):
+    """copper that bends and meets in one plane (axis 'x' or 'z', at `at`), looking `way`: its ends run into each other instead of stopping short.
+    rings: (d, (h, y), a, b): the brass ring of d whose middle is at (h, y), h being z or x, from bearing a to b in degrees, anticlockwise from +h.
+    bars: (d, side, (h0, h1), (y0, y1)): straight pieces, the middle cell of that ring's 'left' (-h), 'right', 'top' or 'bottom' again and again.
+    A cell holds one block, so it goes to the piece that leaves the least of the whole drawing out; what is missing over copper counts little.
+    Cells that hold something else than such a ring stay as they are"""
+    dx, dz = WAY[way]
+    turn = 1 if way in ('west', 'south') else -1                                         # does h grow to the right of one who looks at it
+    cell = lambda i, j: (at, j, i) if axis == 'x' else (i, j, at)
+    lo = [int(np.floor(min([c[k] - d / 2 for d, c, *_ in rings] + [b[2 + k][0] for b in bars]))) for k in (0, 1)]
+    hi = [int(np.ceil(max([c[k] + d / 2 for d, c, *_ in rings] + [b[2 + k][1] + 1 for b in bars]))) for k in (0, 1)]
+    n = (hi[0] - lo[0], hi[1] - lo[1])
+    H, Y = ((g + .5) / 16 + o for g, o in zip(np.indices((n[0] * 16, n[1] * 16)), lo))
+    wide = lambda cells: np.repeat(np.repeat(cells, 16, 0), 16, 1)
+    count = lambda px: px.reshape(n[0], 16, n[1], 16).sum((1, 3))
+    free, weight = np.zeros(n, bool), np.zeros(n)
+    for i in range(n[0]):
+        for j in range(n[1]):
+            p = cell(i + lo[0], j + lo[1])
+            free[i, j] = p not in G or 'brass_ring' in G[p]
+            weight[i, j] = 0 if not free[i, j] else .3 if G.get(add(p, (-dx, 0, -dz))) == COPPER else 1
+    pieces = []
+    for d, (h, y), a, b in rings:
+        r = np.hypot(H - h, Y - y)
+        px = (r < d / 2) & (r >= d / 2 - RING_WIDTH[d] / 16)
+        pieces.append((px, px & ((np.degrees(np.arctan2(Y - y, H - h)) - a) % 360 <= b - a), lambda i, j, d=d, h=h, y=y: (d, int(i - h + d / 2), int(j - y + d / 2))))
+    for d, side, (h0, h1), (y0, y1) in bars:
+        t = {'left': H % 1, 'right': 1 - H % 1, 'bottom': Y % 1, 'top': 1 - Y % 1}[side]
+        px = (t < RING_WIDTH[d] / 16) & (H >= h0) & (H < h1 + 1) & (Y >= y0) & (Y < y1 + 1)
+        c = {'left': (0, d // 2), 'right': (d - 1, d // 2), 'bottom': (d // 2, 0), 'top': (d // 2, d - 1)}[side]
+        pieces.append((px, px, lambda i, j, d=d, c=c: (d, *c)))
+    want = np.any([w for _, w, _ in pieces], 0)
+    w16 = wide(weight)
+    least, owner = count(want * w16), np.full(n, -1)
+    whole = least.copy()
+    for k, (px, wanted, _) in enumerate(pieces):
+        loss = whole - count((want & px) * w16) + .7 * count((px & ~want) * w16)
+        better = (count(wanted) > 0) & free & (loss < least - 1e-3)
+        least, owner = np.where(better, loss, least), np.where(better, k, owner)
+    for i, j in zip(*np.nonzero(owner >= 0)):
+        d, cx, cy = pieces[owner[i, j]][2](i + lo[0], j + lo[1])
+        cx = cx if turn > 0 else d - 1 - cx
+        G[cell(i + lo[0], j + lo[1])] = f'{L}brass_ring_d{d}[cell={ring_cells(d).index((cx, cy))},facing={way}]'
+    LOG_['cells of brass rings'] += int((owner >= 0).sum())
+    LOG_['px of bent copper left out'] += round(float(least[free].sum()))
+    return {cell(i + lo[0], j + lo[1]) for i, j in zip(*np.nonzero(owner >= 0))}
 
 
 def strand(x, y, z, chain, ends, top=40):

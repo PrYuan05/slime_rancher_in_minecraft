@@ -118,13 +118,11 @@ def window():
     for z in (*span(z0 - 9, z0 - 7), *span(z0 + 7, z0 + 9)):      # what holds it at its sides
         if (x, SPRING + 1, z) not in G:
             G[x, SPRING + 1, z] = COPPER
-    pane = lambda p: np.hypot(p[2] - z0, p[1] - y0) < 5.4
     for a, way in ((x - 1, 'west'), (x + 1, 'east')):
         for p in [p for p in G if p[0] == a and np.hypot(p[2] - z0, p[1] - y0) < 6.9]:
             del G[p]
-        kit.ring(13, (a, y0, z0), way, on=(COPPER, GLASS))
-        for d, y, z in ((9, y0 + 5, z0 - 4), (9, y0 - 5, z0 + 3), (11, y0 - 3, z0 - 6), (9, y0 + 3, z0 + 6)):
-            kit.ring(d, (a, y, z), way, pane, (GLASS,))
+        kit.bows('x', a, way, ((13, (-304.5, 161.5), 0, 360), (17, (-314.5, 156.5), -7, 60), (15, (-297.5, 166.5), 170, 261), (9, (-309.5, 163.5), -57, 58),
+                               (11, (-301.5, 155.5), 92, 162), (8, (-301, 155), 61, 175)))
 
 
 def low_walls():
