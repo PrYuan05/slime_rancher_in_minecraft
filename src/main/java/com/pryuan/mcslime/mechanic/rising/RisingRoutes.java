@@ -232,8 +232,10 @@ public final class RisingRoutes {
         if (now.row != Integer.MAX_VALUE) {
             boolean up = r.towards() == Direction.UP;
             if (up && level.getGameTime() % SLOW != 0) return;
+            boolean first = now.row == 0;
             BoundingBox row = row(all, r.towards(), now.row++);
             if (row != null) {
+                if (first) sound(level, AABB.of(all).getCenter(), up);
                 chunks(row).filter(c -> level.hasChunk(c.x(), c.z())).forEach(c -> put(level, template.get(), r.low(), within(row, c)));
                 if (up) lift(level, row);
                 return;
@@ -244,6 +246,11 @@ public final class RisingRoutes {
             put(level, template.get(), r.low(), within(all, c));
             now.done.add(c);
         });
+    }
+
+    /** One sound for the whole way up, as long as that takes: 40 and 46 ticks for the bridges, 62 for the walkway. */
+    private static void sound(ServerLevel level, Vec3 at, boolean up) {
+        level.playSound(null, at.x, at.y, at.z, (up ? McSlimeSounds.LABYRINTH_WALKWAY_RISE : McSlimeSounds.LABYRINTH_BRIDGE_RISE).get(), SoundSource.BLOCKS, up ? 2.0F : 3.0F, 1.0F);
     }
 
     /** Whoever stands on a walkway that comes up goes up with it, and is not walled in. */
