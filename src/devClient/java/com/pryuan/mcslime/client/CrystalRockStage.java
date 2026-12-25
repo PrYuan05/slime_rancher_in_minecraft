@@ -22,12 +22,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * MCSLIME_CAPTURE_STAGE=crystal_rock: the four leaning crystals of sheet 78 built of the six steps of labyrinth_crystal_rock, out in the labyrinth's
- * empty sky, the steps side by side as a wall, and the items. Pictures crystal_rock_*.png.
+ * empty sky, the steps side by side as a wall, and the items; then a corner of a hall out of labyrinth_glacier_ice, its right half of the deep one. Pictures crystal_rock_*.png.
  */
 final class CrystalRockStage {
     private CrystalRockStage() {}
 
-    private static final BlockPos FOOT = new BlockPos(3600, 120, 3000), WALL = FOOT.offset(-12, 0, 60);
+    private static final BlockPos FOOT = new BlockPos(3600, 120, 3000), WALL = FOOT.offset(-12, 0, 60), ICE = FOOT.offset(-14, 0, -60);
 
     private static final ShotList SHOTS = new ShotList("crystal_rock_",
             still("go", 59, s -> { build(s); look(s, 5.5, 5.5, 18, 1.8, 7.5, 0); }), still("wait0", 59, s -> {}), still("wait1", 59, s -> {}), still("wait2", 59, s -> {}),
@@ -38,10 +38,16 @@ final class CrystalRockStage {
             still("5_wall", 59, s -> look(s, 0, 4.0, 69, 0, 4.0, 60)),
             still("6_wall_askew", 40, s -> look(s, -9, 2.6, 64, 3, 4.0, 60)),
             still("7_far", 40, s -> look(s, 16, 9, 40, 1.8, 7.0, 0)),
+            still("ice_1_corner", 59, s -> look(s, -8, 3.4, -44, 5, 5.0, -59)),
+            still("ice_2_wall", 40, s -> look(s, -1, 6.0, -40, -1, 7.5, -60)),
+            still("ice_3_near", 40, s -> look(s, -6, 3.2, -55.5, -4, 4.4, -59)),
+            still("ice_4_step", 40, s -> look(s, 7.5, 5.2, -50, 13, 2.6, -57)),
             new Shot("8_inventory", 59, 1, 0, CameraType.FIRST_PERSON, true, s -> {
                 ServerPlayer p = ShotList.player(s);
                 p.setGameMode(GameType.CREATIVE);
                 for (int i = 0; i < 6; i++) p.getInventory().setItem(i, new ItemStack(McSlimeItems.LABYRINTH_CRYSTAL_ROCK_ITEMS.get(i).get()));
+                p.getInventory().setItem(6, new ItemStack(McSlimeItems.LABYRINTH_GLACIER_ICE_ITEM.get()));
+                p.getInventory().setItem(7, new ItemStack(McSlimeItems.LABYRINTH_DEEP_GLACIER_ICE_ITEM.get()));
             }, (s, i) -> {}));
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
@@ -52,7 +58,7 @@ final class CrystalRockStage {
 
     private static void build(IntegratedServer s) {
         ServerLevel level = s.getLevel(LabyrinthDimension.LEVEL);
-        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 5; z++) {
+        for (int x = -2; x <= 2; x++) for (int z = -5; z <= 5; z++) {
             level.setChunkForced((FOOT.getX() >> 4) + x, (FOOT.getZ() >> 4) + z, true);
             level.getChunk((FOOT.getX() >> 4) + x, (FOOT.getZ() >> 4) + z);
         }
@@ -64,6 +70,18 @@ final class CrystalRockStage {
         for (int x = -12; x <= 14; x++) for (int z = -8; z <= 12; z++) level.setBlock(FOOT.offset(x, -1, z), McSlimeBlocks.LABYRINTH_VIOLET_ROCK.get().defaultBlockState(), 3);
         all.forEach((p, step) -> level.setBlock(FOOT.offset(p), McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.get(step).get().defaultBlockState(), 3));
         for (int x = 0; x < 24; x++) for (int y = 0; y < 8; y++) level.setBlock(WALL.offset(x, y, 0), McSlimeBlocks.LABYRINTH_CRYSTAL_ROCK.get(x / 4).get().defaultBlockState(), 3);
+        ice(level);
+    }
+
+    /** Two walls of ice that meet, one of them stepping forward as it goes up, a low shelf in front, snow on the ground. */
+    private static void ice(ServerLevel level) {
+        for (int x = 0; x < 30; x++) for (int z = 0; z < 22; z++) {
+            level.setBlock(ICE.offset(x, -1, z), McSlimeBlocks.SR2_SNOW.get().defaultBlockState(), 3);
+            for (int y = 0; y < 15; y++) {
+                boolean wall = z <= (x < 9 ? y / 5 : 0) || x == 29, shelf = x > 21 && y < 3 && z < 5;
+                if (wall || shelf) level.setBlock(ICE.offset(x, y, z), (x < 15 ? McSlimeBlocks.LABYRINTH_GLACIER_ICE : McSlimeBlocks.LABYRINTH_DEEP_GLACIER_ICE).get().defaultBlockState(), 3);
+            }
+        }
     }
 
     /** A slanting six-sided crystal that narrows to its tip; its step goes by the height, with a ragged edge between two. */
