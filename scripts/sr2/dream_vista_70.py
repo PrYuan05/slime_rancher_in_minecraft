@@ -125,8 +125,19 @@ def lower(cells, y0, high, top):
 
 # --- the five ---
 
+def stand_back(cells):
+    """the foot of the mountain over the low garden of the lost lighthouse, a few blocks back: the stairs one comes up again by begin there"""
+    top = {}
+    for x, y, z in cells:
+        if -424 <= x <= -384 and -125 <= z <= -100:
+            top[x, z] = max(y, top.get((x, z), 0))
+    back = lambda z: min(6, round(6 * (-100 - z) / 11))
+    return {(x, y, z): v for (x, y, z), v in cells.items()
+            if not ((x, z) in top and y >= 134 and y > top.get((x, z - back(z)), 0))}
+
+
 def hills():
-    G.update(lower(kit.rocks('dream_vista_lighthouse'), 200, 266, 250))
+    G.update(stand_back(lower(kit.rocks('dream_vista_lighthouse'), 200, 266, 250)))
     G.update(kit.rocks('dream_vista_maze'))
     kit.tidy_grass()
     watch((-296.5, 6.5), 150, 249, 8)
