@@ -65,6 +65,8 @@ public final class ArchipelagoTerrain {
      * ground's y. Unlike the pads it only flattens the topology's own ground, which rolls up into snow hills round it.
      */
     static final int[] SUMMIT_PAD = {8, -1720, 108};
+    /** The middle of the Steamy Falls table in Powderfall's hot-spring basin (the kit's SteamyFalls holds its shape). */
+    static final int FALLS_X = -88, FALLS_Z = -1435;
     /** Every level pad: block x, z, the ground's y. */
     private static final int[][] PADS = java.util.stream.Stream.concat(java.util.Arrays.stream(DOOR_PADS).map(p -> new int[]{p[0] * 16, p[1] * 16, p[2]}),
             java.util.stream.Stream.of(RINGTAIL_PAD)).toArray(int[][]::new);
@@ -209,6 +211,8 @@ public final class ArchipelagoTerrain {
                 // the pb_saber_return shelf: a cliff-walled glacier summit, flush with the topology's y=108 shelf,
                 // reached at night by aurora bridges
                 .withSummit(8, -1720, 108 - BASE_Y, 92)
+                // SR2's Steamy Falls: the table west of the hot springs with the Saber Gordo on it (pb_saber_spring)
+                .withFalls(FALLS_X, FALLS_Z)
                 // the skyline around the oasis basin: wave arch west, hooked fang and rib arch east, monolith peaks north
                 .withSkyline()
                 .withCrags(BLUFFS_MOUNTAINS, BLUFFS_RIDGES, share(Zone.POWDERFALL_BLUFFS));
