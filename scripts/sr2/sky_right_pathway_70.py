@@ -189,7 +189,11 @@ def planters():
         for c in disc(mid, 2.5):
             if far(*c, mid) > 1.6 and c in floor and c not in edge:
                 G[c[0], FEET - 1, c[1]] = SMOOTH
-        kit.cypress((int(mid[0]), FEET, int(mid[1])), 7, 3.1)
+        x, z = int(mid[0]), int(mid[1])
+        kit.cypress((x, FEET, z), 7, 3.1)
+        for c in disc(mid, 3):                                   # one can walk below the leaves, the tree would stop up the bridge
+            G.pop((c[0], FEET + 1, c[1]), None)
+        G[x, FEET + 1, z] = G[x, FEET, z]
 
 
 def plants():
@@ -248,12 +252,28 @@ def check():
     print('single blocks that stick out', len(odd), [(p, G[p].split('_')[-1]) for p in odd[:40]])
 
 
+def level():
+    """from the courtyard to the lava exit and the gate without a single jump"""
+    solid = lambda p: p in G and not any(w in G[p] for w in kit.THROUGH + ('poppy',))
+    todo, seen = [(66, 31)], {(66, 31)}
+    while todo:
+        x, z = todo.pop()
+        for a, b in FLAT:
+            q = x + a, z + b
+            if q not in seen and solid((q[0], FEET - 1, q[1])) and not solid((q[0], FEET, q[1])) and not solid((q[0], FEET + 1, q[1])):
+                seen.add(q)
+                todo.append(q)
+    for what, c in {'the platform': (89, 50), "the lava exit's bridge": (101, 54), 'the gate': (82, 70)}.items():
+        assert c in seen, ('one has to jump on the way to', what)
+        log[f'level way to {what}'] += 1
+
+
 def lists():
     return {
         'sr2_cell': 'zoneLabyrinthHub_C/cellHub_RightPathway',
         'build_note': 'scripts/sr2/sky_right_pathway_70.py。走法：下層中庭 A（腳高 87）→ 西北的弧形橋 → 圓台（中間一圈銅格柵，下面是岩漿）→ 往東接熔岩出口岩島的橋。南邊的橋過了圓門就斷了，只剩兩條銅邊連到塔 A。整條腳高 87。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。沒有機關。',
-        'joints': {'西北（下層中庭 A，PR 297）': '橋從 x 70、z 28..35 接到中庭的圓台，兩邊腳高都是 87。中庭在 x 69、y 87 有一排矮邊（z 29..34），玩家要跳一格；請中庭那一組把 (69, 87, 30..33) 拿掉就能直接走。',
+        'joints': {'西北（下層中庭 A，PR 297）': '橋從 x 70、z 28..35 接到中庭的圓台，兩邊腳高都是 87。中庭的矮邊在 (69, 87, 30..33) 開了四格寬的缺口，直接走得過去。',
                    '東（熔岩出口岩島）': 'sky_lava_exit 的弧形橋從圓台的邊開始（圓台中心 (89.5, 50.5)、半徑 7.6），腳高 87。',
                    '南（塔 A）': 'SR2 就是斷的，不通。'},
         'mechs': [],
@@ -267,6 +287,7 @@ def main():
     beside()
     build()
     check()
+    level()
     print(dict(log))
     kit.out()
     kit.write(NAME, lists())
