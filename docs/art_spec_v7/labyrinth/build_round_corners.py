@@ -229,9 +229,10 @@ def plain():
     return {STONE: a[40:56, 44:60].copy(), STONE + '_top': top, STONE + LOW: foot}
 
 
-STONE, BAND = 'labyrinth_sky_round_corner', 'labyrinth_sky_copper_band'
+STONE, BAND, BRONZE = 'labyrinth_sky_round_corner', 'labyrinth_sky_copper_band', 'labyrinth_terrarium_bronze_band'
 ROUND = {f'{base}_{kind}_corner{slab}': (size, h, base, side, end) for size, kind in ((1, 'round'), (2, 'wide_round'))
          for base, slab, h, side, end in (('labyrinth_sky', '', 16, STONE + '_top', STONE), (BAND, '', 16, BAND, BAND + '_top'), (BAND, '_slab', 8, BAND, BAND + '_slab_top'))}
+ROUND[BRONZE + '_round_corner'] = 1, 16, BRONZE, BRONZE, BRONZE + '_top'                                  # paint_terrarium_bronze.py
 
 
 def things():

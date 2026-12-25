@@ -621,3 +621,10 @@
 - 11 張作物和 17 張雞的物品圖示還原成 12/9 `b69eb1980` 之前的版本。那次用 `sr2_icons.py --set food / birds` 重畫，蓋掉了原本的圖。
 - 清單在 [`hand_painted.txt`](../art_spec_v7/hand_painted.txt)。`sr2_icons.py`、`paint_chickens.py`、`paint_foods.py` 遇到清單上的圖會跳過。
 - 合併有動到貼圖的 PR 前跑 `python -I docs/art_spec_v7/hand_painted.py`，它會列出被改過的圖。要改這些圖先問使用者。
+
+## 溫室的金銅（2026-12-25，使用者：「我看溫室的黃金之門要修黃金銅的材質」，圖 112 選甲，偏橘）
+- 寬條是溫室自己的方塊：`labyrinth_terrarium_bronze_band` 和 `_round_corner`（`facing` 四向，朝向同天空區的圓角；沒有半磚）。天空區、核心、夢境用的 `labyrinth_sky_copper_band` 沒有動。
+- 細條 `labyrinth_copper_trim` 用的五張純色 `labyrinth_copper_flat_deep／dark／mid／light／hi` 換成同一條色階，所以細條和寬條接在一起是同一種金屬。
+- 看起來要像金屬條，不要像一塊銅磚：上緣一條亮金橘的光，中間一道凹下去的深紅棕，每 4 格一道接縫，少量銅綠。貼圖跨 8×8 格（`mcslime:position_tiled`）。
+- 亮度照 SR2 量過：金屬約是旁邊石頭的八成亮，再暗就像生鏽。
+- 腳本 `docs/art_spec_v7/labyrinth/paint_terrarium_bronze.py`，設定卡在檔案開頭；沒選的偏金色階留在裡面（`--look gold`）。舊的五張在 `.texture_backups/2026-12-25_terrarium_bronze/`。

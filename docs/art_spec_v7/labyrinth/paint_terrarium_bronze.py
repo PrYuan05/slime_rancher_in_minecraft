@@ -16,11 +16,15 @@ Never a copper brick: no frame round each block, the lines only run along the ba
 """
 import argparse
 import os
+import sys
 
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+from hand_painted import locked  # noqa: E402  a picture finished by hand is not painted over
+
 TEXTURES = os.path.join(HERE, '..', '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime', 'textures', 'block')
 BAND = 'labyrinth_terrarium_bronze_band'
 N, B = 128, 16                                                       # the connected sheet: 8 x 8 blocks
@@ -166,7 +170,10 @@ def main():
         p.error('--out <folder> or --write')
     os.makedirs(folder, exist_ok=True)
     for name, im in pictures(a.look).items():
-        im.save(os.path.join(folder, name + '.png'))
+        path = os.path.join(folder, name + '.png')
+        if a.write and locked(path):
+            continue
+        im.save(path)
         print(name, im.size, len(im.getcolors()), 'colours')
 
 
