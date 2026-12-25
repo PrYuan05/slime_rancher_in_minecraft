@@ -381,7 +381,7 @@ def lists():
         'build_note': 'scripts/sr2/dream_rotunda_70.py。草地 149，鋪石平台 153，圓頂亭 155，收集器前 156。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。先放燈塔降落台（第 22 棟），再放這一棟。',
         'joints': {'北': f'大牆上的銅門（x {DOOR[0]}..{DOOR[1]}，z {DOOR_Z[0]}..{DOOR_Z[1]}，腳高 {LAWN}）接燈塔降落台的坡頂（z -76）。',
-                   '西': '迷宮（第 24 棟）從鋪石平台西邊的草地接，腳高 149。'},
+                   '西': '鋪石平台的西緣直接接迷宮（第 24 棟）的東門（x -370..-368，z -33..-29，腳高 153）。'},
         'mechs': [{'kind': 'labyrinth_bronze_door（拱形銅門 5×5×2）', 'sr2_node': 'labyDoorSimple_bronze_0（在 cellSkyBridges_LighthouseLanding 裡）', 'at': (DOOR[0], LAWN, DOOR_Z[0]), 'sr2_centre_mod': [-339.0, 152.0, -74.0], 'facing': 'north',
                    'block': 'mcslime:labyrinth_bronze_door（PR 299，還沒合進 main）', 'cells': f'x {DOOR[0]}..{DOOR[1]}，y {LAWN}..{LAWN + 4}，z {DOOR_Z[0]}..{DOOR_Z[1]}；門洞已經留空，可以整組放。',
                    'links_to': '不確定，推論是燈塔降落台（第 22 棟）西邊涼亭裡的圓按鈕。'},
