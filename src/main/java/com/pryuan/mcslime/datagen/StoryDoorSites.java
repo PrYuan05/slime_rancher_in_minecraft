@@ -2,6 +2,7 @@ package com.pryuan.mcslime.datagen;
 
 import com.pryuan.mcslime.block.PlortStatuePartBlock;
 import com.pryuan.mcslime.datagen.StoryStructureBuilder.TemplateGrid;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 
 /**
@@ -11,7 +12,7 @@ import net.minecraft.nbt.CompoundTag;
  * <ul>
  *   <li>Batty (Ember): a door at the foot of a crag, its statue in a hollow of the cliff ten blocks over it, a band of
  *       rock climbing slantwise across the face to it;</li>
- *   <li>Angler (Ember): a pale brick ruin wall, the door up on a narrow terrace, the statue at the wall's foot;</li>
+ *   <li>Angler (Ember): a pale brick ruin wall and a great arch leaping off it, the door up on a narrow terrace, the statue before the arch;</li>
  *   <li>Honey (Starlight): a fat round boulder with the door in its side, the statue out on a brow over it;</li>
  *   <li>Pink (Starlight): a low rock terrace, the statue on a plinth of old stone beside the door;</li>
  *   <li>Angler (Starlight): the door at the back of a cove between two arms of rock, the statue on a plinth beside it;</li>
@@ -78,38 +79,43 @@ final class StoryDoorSites {
 
     private static TemplateGrid anglerRuin(int layout) {
         TemplateGrid g = new TemplateGrid(N, 34, N);
-        final int dx = 16, wz = 15, fy = BASE + 7;
-        ground(g, EMBER, dx, wz);
+        final int dx = 22, wz = 15, fy = BASE + 7;
+        ground(g, EMBER, 16, wz);
         // the hill the wall stands against, over the room behind the door
-        new Crag(0xA471L, EMBER, dx, wz + 3, 13.5, 17, 9, 11, 3, 3).lay(g);
-        // the wall, four thick, in three stretches, its crown broken off toward the ends in whole steps
-        for (int x = 2; x <= 30; x++) {
-            int top = BASE + (x < 8 ? 13 - (x < 5 ? 5 : x < 7 ? 2 : 0) : x <= 24 ? 21 - (x > 20 ? 3 : 0) : 15 - (x > 28 ? 6 : x > 26 ? 3 : 0));
+        new Crag(0xA471L, EMBER, dx + 1, wz + 3, 9, 17, 9, 7, 2, 3).lay(g);
+        // the wall, four thick, in two stretches, its crown broken off toward the end in whole steps
+        for (int x = 15; x <= 31; x++) {
+            int top = BASE + (x <= 27 ? 21 : 13);
             for (int z = wz; z <= wz + 3; z++) for (int y = BASE - 3; y <= top; y++) g.set(x, y, z, y == top || y == fy - 1 ? TRIM : CREAM);
         }
-        // pillars standing one proud of it at the stretches' joints, a pale foot and head on each
-        for (int px : new int[]{8, 24}) for (int x = px - 1; x <= px + 1; x++) {
-            int top = BASE + (px == 8 ? 23 : 19);
+        // its end by the arch runs back into the hill, lower and lower
+        for (int z = wz + 4; z <= wz + 12; z++) for (int x = 15; x <= 16; x++) {
+            int top = BASE + 18 - 3 * ((z - wz - 4) / 3);
+            for (int y = BASE - 3; y <= top; y++) g.set(x, y, z, y == top || y == fy - 1 ? TRIM : CREAM);
+        }
+        // pillars standing one proud of it at the stretches' ends, a pale foot and head on each
+        for (int px : new int[]{16, 29}) for (int x = px - 1; x <= px + 1; x++) {
+            int top = BASE + (px == 16 ? 23 : 18);
             for (int z = wz - 1; z <= wz + 3; z++) for (int y = BASE - 3; y <= top; y++) if (z < wz || y > BASE + 12) g.set(x, y, z, y == top || y == top - 1 || y <= BASE + 1 ? TRIM : CREAM);
         }
-        // blind windows over the door and a low one in each side stretch, one deep
-        for (int[] w : new int[][]{{12, 14, 4}, {16, 14, 5}, {20, 14, 4}, {4, 4, 3}, {28, 4, 4}}) for (int x = w[0] - 1; x <= w[0] + 1; x++) {
-            if (w[0] == 20 && x > 20) continue;
-            for (int y = BASE + w[1]; y < BASE + w[1] + w[2]; y++) g.set(x, y, wz, AIR);
-            g.set(x, BASE + w[1] - 1, wz, TRIM);
+        // blind windows over the door, one deep
+        for (int x : new int[]{18, 19, 21, 22, 23, 25, 26}) {
+            for (int y = BASE + 14; y < BASE + (Math.abs(x - dx) <= 1 ? 19 : 18); y++) g.set(x, y, wz, AIR);
+            g.set(x, BASE + 13, wz, TRIM);
         }
+        greatArch(g, wz);
         // the stumps of the colonnade that stood before it
-        for (int[] q : new int[][]{{11, 3, 5}, {21, 3, 3}, {29, 4, 7}}) for (int x = q[0] - 1; x <= q[0] + 1; x++) for (int z = q[1] - 1; z <= q[1] + 1; z++)
+        for (int[] q : new int[][]{{13, 3, 5}, {20, 2, 3}, {30, 4, 7}}) for (int x = q[0] - 1; x <= q[0] + 1; x++) for (int z = q[1] - 1; z <= q[1] + 1; z++)
             for (int y = BASE - 1; y <= BASE + q[2]; y++) g.set(x, y, z, y == BASE + 1 || y == BASE + q[2] && q[2] > 5 ? TRIM : CREAM);
-        // the terrace before the door and its stair down along the wall
-        for (int x = dx - 6; x <= dx + 5; x++) for (int z = wz - 5; z < wz; z++) for (int y = BASE - 3; y < fy; y++) {
-            if (y == fy - 1 && z == wz - 5 && (x < dx - 4)) continue;     // a corner broken off
+        // the terrace before the door and its stair down to the front
+        for (int x = 18; x <= 27; x++) for (int z = wz - 5; z < wz; z++) for (int y = BASE - 3; y < fy; y++) {
+            if (y == fy - 1 && z == wz - 5 && x < 20) continue;     // a corner broken off
             g.set(x, y, z, y == fy - 1 ? TRIM : CREAM);
         }
-        for (int k = 0; k < fy - 1 - BASE; k++) for (int z = wz - 4; z <= wz - 2; z++) {
-            int x = dx + 6 + k, y = fy - 1 - k;
+        for (int k = 0; k < fy - 1 - BASE; k++) for (int x = 24; x <= 26; x++) {
+            int z = wz - 6 - k, y = fy - 1 - k;
             for (int q = BASE - 3; q < y; q++) g.set(x, q, z, CREAM);
-            g.set(x, y, z, "mcslime:labyrinth_ember_brick_stairs[facing=west]");
+            g.set(x, y, z, "mcslime:labyrinth_ember_brick_stairs[facing=south]");
             for (int q = y + 1; q <= y + 3; q++) g.set(x, q, z, AIR);
         }
         // the doorway through the wall, framed in pale brick, and the room in the hill
@@ -117,7 +123,7 @@ final class StoryDoorSites {
         for (int z = wz + 1; z <= wz + 3; z++) for (int a = -2; a <= 2; a++) for (int j = 0; j <= 4; j++) g.set(dx + a, fy + j, z, AIR);
         room(g, dx, fy, wz + 3, CREAM, EMBER.light());
         plainDoor(g, dx, fy, wz, "gate:ev_angler_door");
-        int[] s = new int[][]{{5, 10}, {6, 8}, {5, 7}}[layout];
+        int[] s = new int[][]{{8, 11}, {8, 9}, {7, 7}}[layout];
         plinth(g, s[0], BASE + 1, s[1], TRIM);
         statue(g, s[0], BASE + 2, s[1], "angler", "gate:ev_angler_door", 0);
         slabs(g, dx, wz - 5, 0xA472L, TRIM);
@@ -151,7 +157,7 @@ final class StoryDoorSites {
     }
 
     private static TemplateGrid pinkTerrace(int layout) {
-        TemplateGrid g = new TemplateGrid(N, 26, N);
+        TemplateGrid g = new TemplateGrid(N, 34, N);
         final int dx = 14, wz = 16, fy = BASE + 3;
         ground(g, BLUE, dx + 2, wz);
         new Crag(0x9148L, BLUE, dx + 1, wz, 12, 17, 8, 5, 5, 3).lay(g);
@@ -170,6 +176,9 @@ final class StoryDoorSites {
         int[] s = new int[][]{{dx + 7, wz - 4}, {dx + 7, wz - 6}, {dx + 8, wz - 5}}[layout];
         plinth(g, s[0], fy, s[1], PALE);
         statue(g, s[0], fy + 1, s[1], "pink", "gate:ss_pink_door", 0);
+        // the giant dead tree: a trunk broken off behind the rock, and a log of it bending down past the statue into the ground
+        log(g, 0x914CL, BLUE.top(), new double[][]{{6, BASE - 2, 24, 4.6}, {6.5, BASE + 8, 24, 3.8}, {7.5, BASE + 18, 24.5, 3.3}, {8, BASE + 24, 25, 3.0}});
+        log(g, 0x914DL, BLUE.top(), new double[][]{{22, BASE + 6, 29, 3.0}, {25, BASE + 10.5, 23, 3.0}, {27.5, BASE + 10, 15, 2.8}, {28, BASE + 5, 8, 2.5}, {28, BASE - 3, 4.5, 2.4}});
         plants(g, 0x914BL, dx, wz, "mcslime:starlight_glow_shroom_pink", "mcslime:ss_blue_tuft", "mcslime:ss_blue_tuft");
         return g;
     }
@@ -348,6 +357,66 @@ final class StoryDoorSites {
         g.set(dx - 3, fy + 4, wz + 4, light);
         g.set(dx + 3, fy + 4, wz + 4, light);
         g.set(dx, fy, wz + 3, "mcslime:treasure_pod");
+    }
+
+    /**
+     * SR2's great arch leaping off the wall on the statue's side, its crown twelve over the ground and a road seven thick on
+     * it, as there; half as wide (twelve inside, x 3-14) so that it fits the box. The road breaks off past its far pier.
+     */
+    private static void greatArch(TemplateGrid g, int wz) {
+        final double cx = 9, in = 6;
+        final int spring = 6, road = 19;
+        for (int x = 0; x <= 14; x++) for (int up = -3; up <= road; up++) {
+            double run = Math.abs(x + 0.5 - cx), h = up - 0.5 - spring, r = up <= spring ? run : Math.hypot(run, h);
+            boolean ring = r >= in && r < in + 1.5, top = up == road, foot = x < 3 && (up == spring || up == 1);
+            if (up > road - (x == 0 ? 4 : x == 1 ? 2 : 0) || r < in && up < 1) continue;    // the road's broken end, in steps
+            String cell = top || ring && up > spring || foot ? TRIM : CREAM;
+            if (r < in) cell = r < in - 0.6 || up <= spring || run > 5.2 ? AIR : run < 3 ? "mcslime:labyrinth_ember_brick_slab[type=top]"
+                    : "mcslime:labyrinth_ember_brick_stairs[facing=" + (x < cx ? "west" : "east") + ",half=top]";
+            for (int z = wz; z <= wz + 3; z++) g.set(x, BASE + up, z, cell);
+            if (r >= in && (top || ring && up > spring || foot)) g.set(x, BASE + up, wz - 1, TRIM);
+        }
+        for (int x = 3; x <= 14; x++) for (int z : new int[]{wz - 1, wz + 3}) g.set(x, BASE + road + 1, z, TRIM);
+    }
+
+    /**
+     * A length of giant dead tree along a smooth line through {@code path} {x, y, z, radius}: bark, with the strand's grass
+     * grown over its back where that is not too steep. An upright one is broken off at the top, higher on one side. Only open cells are taken.
+     */
+    private static void log(TemplateGrid g, long seed, String grass, double[][] path) {
+        java.util.Map<Long, String> bark = new java.util.LinkedHashMap<>();
+        java.util.Set<Long> back = new java.util.HashSet<>();
+        double[] first = path[0], last = path[path.length - 1];
+        boolean upright = last[1] - first[1] > 15;
+        for (int i = 0; i + 1 < path.length; i++) for (int k = 0; k < 40; k++) {
+            double[] at = curve(path, i, k / 40.0), next = curve(path, i, k / 40.0 + 0.02);
+            double tx = next[0] - at[0], ty = next[1] - at[1], tz = next[2] - at[2], len = Math.sqrt(tx * tx + ty * ty + tz * tz);
+            String axis = Math.abs(ty) >= Math.max(Math.abs(tx), Math.abs(tz)) ? "y" : Math.abs(tx) > Math.abs(tz) ? "x" : "z";
+            int reach = (int) Math.ceil(at[3]) + 1;
+            for (int x = (int) at[0] - reach; x <= at[0] + reach; x++) for (int y = (int) at[1] - reach; y <= at[1] + reach; y++) for (int z = (int) at[2] - reach; z <= at[2] + reach; z++) {
+                if (x < 0 || y < 1 || z < 0 || x >= N || z >= N || y >= 34) continue;
+                double a = x - at[0], b = y - at[1], c = z - at[2], along = (a * tx + b * ty + c * tz) / len;
+                if (Math.abs(along) > 0.8 || upright && y > last[1] - 1 - 0.45 * (x - last[0])) continue;
+                double off = Math.sqrt(Math.max(0, a * a + b * b + c * c - along * along));
+                if (off > at[3] + 0.35 * GordoHomes.noise(seed, x / 2.5, y / 5.0, z / 2.5)) continue;
+                bark.putIfAbsent(BlockPos.asLong(x, y, z), axis);
+                if (Math.abs(ty) / len < 0.6) back.add(BlockPos.asLong(x, y, z));
+            }
+        }
+        bark.forEach((key, axis) -> {
+            int x = BlockPos.getX(key), y = BlockPos.getY(key), z = BlockPos.getZ(key);
+            String was = g.idAt(x, y, z);
+            if (was != null && !StoryStructureBuilder.isOpen(was) && !was.equals(grass)) return;
+            boolean over = back.contains(key) && !bark.containsKey(BlockPos.asLong(x, y + 1, z));
+            g.set(x, y, z, over ? grass : "mcslime:ss_mangrove_wood[axis=" + axis + "]");
+        });
+    }
+
+    /** The point at {@code t} (0-1) of stretch {@code i}, on a curve through all of them (Catmull-Rom). */
+    private static double[] curve(double[][] p, int i, double t) {
+        double[] a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)], out = new double[4];
+        for (int k = 0; k < 4; k++) out[k] = 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
+        return out;
     }
 
     /** A 5 x 5 door in a dressed wall: no rock round it (see {@code StoryStructureBuilder.doorway}). */
