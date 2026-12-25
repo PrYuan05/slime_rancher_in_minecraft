@@ -349,7 +349,8 @@ public final class RadiantBeamRenderer {
             if (chunk == null) continue;
             for (BlockEntity device : chunk.getBlockEntities().values()) {
                 BlockEntityRenderer<BlockEntity, ?> renderer = renderers.getRenderer(device);
-                AABB box = renderer == null ? AABB.INFINITE : renderer.getRenderBoundingBox(device);
+                if (renderer == null || !renderer.shouldRender(device, eye)) continue;   // too far away to be drawn
+                AABB box = renderer.getRenderBoundingBox(device);
                 if (!box.isInfinite()) add(veils, eye, start, way, box);
             }
         }
