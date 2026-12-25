@@ -124,7 +124,7 @@ public final class ArchipelagoTerrain {
                         TerrainKits.StarlightStrand.jigsawRotation(seed, LAVA_CAVE_PIVOT_X >> 4, LAVA_CAVE_PIVOT_Z >> 4), 1)
                 // The Donut, the amber valley's hollow stone ring
                 .withDonut(-860, -180, 0.6)
-                .withCrags(EMBER_KEEP, EMBER_MOUNTAINS, EMBER_RIDGES);
+                .withCrags(EMBER_KEEP, EMBER_MOUNTAINS, EMBER_RIDGES, share(Zone.EMBER_VALLEY));
         // Starlight's great tree stands at the strand's centre; blue west / pink east, the seam runs through its trunk
         TerrainKits.StarlightStrand strand = (TerrainKits.StarlightStrand) fields[Zone.STARLIGHT_STRAND.ordinal()];
         strand.withSide((x, z) -> ArchipelagoTopology.starlightSide(x + gateShift(strand, x, z), z), 1, 0)
@@ -473,6 +473,11 @@ public final class ArchipelagoTerrain {
         if (r >= ArchipelagoTopology.CORE_BLEND_START) return false;
         for (int[] p : KIT_CAVES) if (Math.hypot(x - (p[0] + 8), z - (p[1] + 8)) < 50) return true;   // (see weight)
         return topologyY(x, z) >= ArchipelagoTopology.SEA_LEVEL - 6;
+    }
+
+    /** {@link #weight} for the rock mountains: they keep off the ground that is levelled toward a building or the coast. */
+    private static java.util.function.DoubleBinaryOperator share(Zone zone) {
+        return (x, z) -> weight((int) Math.floor(x), (int) Math.floor(z), zone);
     }
 
     private static Sculpt.Feather feather(Zone zone) {
