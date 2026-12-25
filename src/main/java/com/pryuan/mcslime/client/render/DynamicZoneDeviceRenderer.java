@@ -97,6 +97,12 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     ) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         state.kind = be.getDeviceKind();
+        if (be.getBlockState().getBlock() instanceof DynamicZoneBlock zone && zone.isThreeBlockTower()
+                && be.getBlockState().getValue(DynamicZoneBlock.PART) == DynamicZoneBlock.TowerPart.SINGLE) {
+            state.kind = null;   // a tower one block high (old saves only) has no slab, so nothing to draw a screen on
+            state.slots.clear();
+            return;
+        }
         state.diagDeg = be.getBlockState().hasProperty(DynamicZoneBlock.DIAG) && be.getBlockState().getValue(DynamicZoneBlock.DIAG) ? 45.0F : 0.0F;
         state.facing = be.getBlockState().hasProperty(DynamicZoneBlock.FACING)
                 ? be.getBlockState().getValue(DynamicZoneBlock.FACING) : Direction.SOUTH;
@@ -229,7 +235,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             sv.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
             poseStack.popPose();
             poseStack.pushPose();   // count, bottom-right of the cell like an inventory slot
-            poseStack.translate(x + 1.7F / 16.0F, y - 0.35F / 16.0F, 0.008);
+            poseStack.translate(x + 1.4F / 16.0F, y - 0.35F / 16.0F, 0.008);
             float s = 1.0F / 128.0F;
             poseStack.scale(s, -s, s);
             FormattedCharSequence seq = Component.literal(String.valueOf(sv.count)).getVisualOrderText();

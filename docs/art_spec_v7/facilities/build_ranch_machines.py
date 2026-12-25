@@ -16,7 +16,6 @@ on its back what it holds, its screen's corners round.
 16 texels a block everywhere, nothing scaled. Ground at y = 0, the front to +z, in px from the low corner of the machine's own block.
 Run from the repository's root: python -X utf8 docs/art_spec_v7/facilities/build_ranch_machines.py [names] [--check] [--to assets]
 """
-import json
 import math
 import sys
 from pathlib import Path
@@ -26,9 +25,10 @@ import numpy as np
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / 'labyrinth'), str(Path(__file__).resolve().parents[1])]
 import sky_kit as K  # noqa: E402
 from hand_painted import locked  # noqa: E402
-from sky_kit import El, Thing, arc, box, flicker, hexes, rot, save, slant, within  # noqa: E402
+from sky_kit import El, Thing, box, flicker, hexes, rot, save, slant, within  # noqa: E402
 
 STEP = K.STEP
+MEET = 0.04                                                    # px that plates reach over the edge they share, so that no hair stays open
 ASSETS = Path(__file__).resolve().parents[3] / 'src/main/resources/assets/mcslime'
 RAMPS = {   # name: (dark to light, tones up)
     'white': (hexes('#6d7199', '#878bb0', '#a2a6c5', '#bbbfd7', '#d0d3e5', '#e0e2ee', '#ebecf4', '#f3f4f9', '#fafafd'), 1.5),
@@ -60,6 +60,8 @@ class Group:
         r, p, by = rot(y=yaw), np.array([at[0], 0.0, at[1]]), np.array([x, y, z], float)
         for e in self.els + self.eyes:
             e.c, e.m = r @ (e.c - p) + p + by, r @ e.m
+            if getattr(e, 'top', None) is not None:
+                e.top = r @ e.top
         self.r, self.t = r @ self.r, r @ (self.t - p) + p + by
         return self
 
@@ -72,7 +74,10 @@ class Machine(Thing):
         for k, g in enumerate(groups):
             for e in g.els:
                 e.group = k
-        super().__init__(name, [e for g in groups for e in g.els], seed=seed)
+        els = K.drop_unseen([e for g in groups for e in g.els], 6.0)   # finely: some faces close a step of 0.2 px
+        for e in els:
+            e.keep = True
+        super().__init__(name, els, seed=seed)
         self.eyes = [e for g in groups for e in g.eyes]
 
     def paint(self):
@@ -81,8 +86,8 @@ class Machine(Thing):
         mat, tags, grp = get(lambda e: e.mat, '', object), get(lambda e: e.tag, '', object), get(lambda e: e.group, -1)
         for r in self.rects:
             e = self.els[r.cube.idx]
-            if e.ends and r.face in ('east', 'west'):
-                N[r.py:r.py + r.ph, r.px:r.px + r.pw] = e.m @ np.array(e.ends)
+            if getattr(e, 'top', None) is not None:            # a top's plates: all lit like the one face they make
+                N[r.py:r.py + r.ph, r.px:r.px + r.pw] = e.top
         for k, g in enumerate(self.groups):
             w = m & (grp == k)
             if g.stuff and w.any():
@@ -121,20 +126,42 @@ class Machine(Thing):
 
 # ------------------------------------------------------------------------------------------------ shapes, round x = z = 0
 
-def staves(r0, r1, y0, y1, n, mat, faces, span=90.0, x=0.0, z=0.0, lean=0.0, tag=''):
-    """The kit's, but each just as wide as its side of the round: they meet corner to corner, and what is painted runs on from one to the next."""
-    out = K.staves(r0, r1, y0, y1, n, mat, faces, span, x, z, lean, tag)
-    for e in out:
-        e.h[0], e.true = (r1 + (y1 - y0) * math.sin(math.radians(max(0.0, lean)))) * math.tan(math.pi / n) + (0.2 if lean else 0.0), True
+def lathe(line, n, mat, span=180.0, tag=''):
+    """What a turner makes: plates from each point (radius, height) of line to the next, n sides round x = z = 0, seen from the left of the way: up the
+    outside, inwards over the top, down the inside. Neighbours meet edge to edge and no two lie in one plane, so nothing is open between them and nothing
+    flickers; that is why a top has to fall outwards a little. mat: one colour, or one for each ring."""
+    out, turn = [], 360.0 / n
+    k0 = int((span + 1e-6) // turn)
+    for (r0, y0), (r1, y1), col in zip(line, line[1:], [mat] * (len(line) - 1) if isinstance(mat, str) else mat):
+        y0 = y0 or MEET                                        # what stands on the ground does not reach into it
+        if abs(y1 - y0) < 0.1 * abs(r1 - r0):
+            raise SystemExit(f'{tag}: {(r0, y0)} to {(r1, y1)} is level, its plates would lie in one plane')
+        for k in range(-k0, k0 + 1) if span < 180 else range(n):
+            q = rot(y=k * turn)
+            m = q @ rot(x=math.degrees(math.atan2(r1 - r0, y1 - y0)))
+            size = 2 * max(r0, r1) * math.tan(math.pi / n) + 2 * MEET, math.hypot(r1 - r0, y1 - y0) + 2 * MEET, 0.2
+            out.append(El(q @ np.array([0, (y0 + y1) / 2, (r0 + r1) / 2]) - m @ np.array([0, 0, 0.1]), size, m, col, 'south', tag=tag))
+            out[-1].true = True
+            if abs(y1 - y0) < 0.3 * abs(r1 - r0):
+                out[-1].top = np.array([0, math.copysign(1.0, r0 - r1), 0])
     return out
 
 
+def turned(els, m, at=(0, 0, 0)):
+    for e in els:
+        e.c, e.m = m @ e.c + np.array(at, float), m @ e.m
+        if getattr(e, 'top', None) is not None:
+            e.top = m @ e.top
+    return els
+
+
 def plate(w, y0, y1, z0, z1, mat='white', low=0.0, high=0.0, faces='south', ends='up', tag=''):
-    """An upright board, w px from its middle to its sides, its lower and upper corners cut off at 45 degrees, so many px in."""
-    out = [box(-w, w, y0 + low, y1 - high, z0, z1, mat, f'{faces} east west' + (' up' if not high and 'up' in ends else '') + (' down' if not low and 'down' in ends else ''), tag=tag)]
+    """An upright board, w px from its middle to its sides, its lower and upper corners cut off at 45 degrees, so many px in. The corners lie a hair's
+    breadth deeper than the board; the faces beside them close that step."""
+    out = [box(-w, w, y0 + low, y1 - high, z0, z1, mat, f'{faces} east west' + (' up' if high or 'up' in ends else '') + (' down' if low or 'down' in ends else ''), tag=tag)]
     for cut, y, s, f in ((high, y1, 1, 'up'), (low, y0, -1, 'down')):
         if cut:
-            out.append(box(cut - w, w - cut, min(y, y - s * cut), max(y, y - s * cut), z0, z1, mat, f'{faces}' + (f' {f}' if f in ends else ''), tag=tag))
+            out.append(box(cut - w, w - cut, min(y, y - s * cut), max(y, y - s * cut), z0, z1, mat, f'{faces} east west' + (f' {f}' if f in ends else ''), tag=tag))
             t = math.ceil(cut / math.sqrt(2) + 0.3)
             for x in (-1, 1):
                 c = np.array([x * (w - cut / 2), y - s * cut / 2, (z0 + z1) / 2]) - np.array([x, s, 0]) * t / 2 / math.sqrt(2)
@@ -144,25 +171,22 @@ def plate(w, y0, y1, z0, z1, mat='white', low=0.0, high=0.0, faces='south', ends
 
 
 def disc(r, z0, z1, mat, y=0.0, x=0.0, faces='south', tag=''):
-    """A round plate facing the front, eight-sided: an upright cross at one level, a slanting one a hair's breadth behind it."""
+    """A flat round plate facing the front, eight-sided: an upright cross at one level, a slanting one a hair's breadth behind it."""
     w, zc, d = 2 * r * math.tan(math.pi / 8), (z0 + z1) / 2, z1 - z0
     half, out = r - w / 2, []
     for a, back in ((0, 0.0), (45, STEP)):
         m = rot(z=a)
-        out.append(El((x, y, zc - back), (2 * r, w, d), m, mat, f'{faces} east west', tag=tag))
+        out.append(El((x, y, zc - back), (2 * r, w, d), m, mat, f'{faces} east west' + ('' if a else ' up down'), tag=tag))
         for s in (1, -1):
-            out.append(El(m @ np.array([0, s * (w / 2 + half / 2), 0]) + np.array([x, y, zc - back]), (w, half, d), m, mat, f'{faces} ' + ('up' if s > 0 else 'down'), tag=tag))
+            out.append(El(m @ np.array([0, s * (w / 2 + half / 2), 0]) + np.array([x, y, zc - back]), (w, half, d), m, mat, f'{faces} ' + ('up' if s > 0 else 'down') + ('' if a else ' east west'), tag=tag))
     for e in out:
         e.true = True
     return out
 
 
 def knob(y0, y1, r, mat, tag, lean=0.0, at=(0, 0, 0)):
-    """The same lying down: a short round button."""
-    out, m = disc(r, y0, y1, mat, tag=tag), rot(x=lean - 90)
-    for e in out:
-        e.c, e.m, e.ends = m @ e.c + np.array(at, float), m @ e.m, None
-    return out
+    """A short round button: its side, and a top that rises a little to its middle."""
+    return turned(lathe([(r, y0), (r, y1 - 0.06 * r), (0, y1 + 0.06 * r)], 8, mat, tag=tag), rot(x=lean), at)
 
 
 SUN = ('..##..', '......', '#.##.#', '#.##.#', '......', '..##..')
@@ -172,27 +196,27 @@ HOOP = ('..##..', '.#..#.', '#....#', '#....#', '.#..#.', '..##..')         # th
 
 def dome(r, y, rings, n=16, mat='white', span=90.0, tag='dome'):
     """Rings of plates that lean in, from radius r at height y: (plates, the radius and the height they end at). rings: (degrees, px)."""
-    out = []
+    line = [(r, y)]
     for lean, ln in rings:
-        r, y = r - ln * math.sin(math.radians(lean)), y + ln * math.cos(math.radians(lean))
-        out += staves(r - 1, r, y - ln, y, n, mat, 'south', span, 0, 0, lean, tag)
-    return out, r, y
+        line.append((line[-1][0] - ln * math.sin(math.radians(lean)), line[-1][1] + ln * math.cos(math.radians(lean))))
+    return lathe(line, n, mat, span, tag), *line[-1]
 
 
 def pod(r=6.5, y0=0.0, top=14, my=11, foot=6, span=90.0, rings=((20, 4), (52, 3)), cap='blue', guard=14, hole=3, eyes=True, sill=True, lamp=SUN, shield='grey', look=42):
-    """The round body with its mouth's middle at height my; the lip's front stands at r + 1."""
+    """The round body with its mouth's middle at height my; the lip's front stands at r + 1. span < 180: something stands behind it."""
     lip, out = r + 1, []
     if sill:
-        out += staves(r - 1.5, r + 0.5, y0 + STEP, y0 + 1 + STEP, 16, 'white', 'south up', span, 0, 0, tag='sill')
-    for e in staves(r - 2, r, y0 + sill, top, 16, 'white', 'south', span, 0, 0, tag='body'):
-        if e.m[2, 2] > 0.9:                                    # the mouth's place
-            for a, b in ((y0 + sill, my - hole - 1), (my + hole + 1, top)):
-                if b - a > 0.5:
+        out += lathe([(r + 0.7, y0 + 0.2), (r, y0 + 1.2)], 16, 'white', span, 'sill')
+    for e in lathe([(r, y0 + sill), (r, top)], 16, 'white', span, 'body'):
+        if e.m[2, 2] > 0.9:                                    # the mouth's place: as much as its ring covers
+            gone = hole + (1 if e.m[2, 2] > 0.99 else 0.3)
+            for a, b in ((y0 + sill, my - gone), (my + gone, top)):
+                if b - a > 0.3:
                     out.append(El((e.c[0], (a + b) / 2, e.c[2]), (2 * e.h[0], b - a, 2 * e.h[2]), e.m, e.mat, 'south', tag='body'))
                     out[-1].true = True
         else:
             out.append(e)
-    plates, rr, y = dome(r, top, rings, span=span)
+    plates, rr, y = dome(r, top, rings, span=180)              # all round: what stands behind it hides the rest
     out += plates
     lean, ln = rings[0]
     for e in plates:                                           # the first ring's three front plates end behind the mouth's wall
@@ -203,12 +227,17 @@ def pod(r=6.5, y0=0.0, top=14, my=11, foot=6, span=90.0, rings=((20, 4), (52, 3)
             e.c, e.h[1] = e.c + e.m @ np.array([0, cut / 2, 0]), e.h[1] - cut / 2
     first = lean, r - ln / 2 * math.sin(math.radians(lean)), top + ln / 2 * math.cos(math.radians(lean))
     wide = max(2 * e.h[0] for e in plates[-3:])
-    out += knob(y - 0.8, y + (0.6 if cap else 0.1), math.ceil(math.hypot(rr, wide / 2) - 0.1), cap or 'white', 'cap')
-    out += arc(my, hole + 1, hole + 2, lip - 4, lip, [22.5 * k for k in range(16)], 'white', 'south up down', x=0, tag='lip')
-    out += arc(my, hole, hole + 1, lip - 4.6, lip - 1, [45 * k for k in range(8)], 'grey', 'down south', x=0, step=45, tag='wall')
-    out.append(box(-hole - 1, hole + 1, my - hole - 1, my + hole + 1, lip - 5, lip - 4, 'lime', 'south', tag='lamp'))
+    if cap:
+        out += knob(y - 0.8, y + 0.6, math.ceil(math.hypot(rr, wide / 2) - 0.1), cap, 'cap')
+    else:
+        out += lathe([(rr, y), (0, y + 0.13 * rr)], 16, 'white', tag='dome')
+    ring = lathe([(hole + 2, lip - 4), (hole + 2, lip - 0.15), (hole + 1, lip), (hole, lip - 1)], 16, ('white', 'white', 'grey'), tag='lip')
+    out += turned(ring + lathe([(hole, lip - 0.95), (hole, lip - 4.6)], 8, 'grey', tag='wall'), rot(x=90), (0, my, 0))
+    out.append(box(-hole - 1, hole + 1, my - hole - 1, my + hole + 1, lip - 5, lip - 4.2, 'lime', 'south', tag='lamp'))
+    ends = (3, -5) if span >= 180 else (3,)                    # the guards reach into the body at both their edges, or into what stands behind it
+    into = min((r - z * math.cos(a)) / math.sin(a) for z in ends for a in np.radians([45, 67.5, 90, 112.5, 135]))
     for s in (-1, 1) if guard else ():
-        out += Group(plate(4, y0, y0 + guard, r - 0.5, r + 1.5, shield, high=2, tag='guard')).put(0, 0, -1, 90 * s).els
+        out += Group(plate(4, y0, y0 + guard, r + 1.5 - math.ceil(r + 1.55 - into), r + 1.5, shield, high=2, tag='guard')).put(0, 0, -1, 90 * s).els
     see = []
     for s in (-1, 1) if eyes else ():
         lean, er, ey = first
@@ -234,15 +263,17 @@ def pod(r=6.5, y0=0.0, top=14, my=11, foot=6, span=90.0, rings=((20, 4), (52, 3)
     return Group(out, stuff, see)
 
 
-def tower(z=7, y1=38, y0=8, w=7, deep=5, glass=(19, 34), bars=None, card=20):
+def tower(z=7, y1=38, y0=4, w=7, deep=5, glass=(19, 34), bars=None, card=20):
     """The slab with the screen: its front at z, the glass 1 px behind it. card: where the cream card begins; the renderer lays its 6 px square over the
     dark one, 5 px higher. bars: the feeder's speed (0..3 lit)."""
     a, out = w - 2, []
     for s, f in ((-1, 'west east'), (1, 'east west')):
-        out.append(box(*sorted((s * w, s * a)), y0, y1 - 2, z - deep, z, 'white', 'south north ' + f, tag='slab'))
+        out.append(box(*sorted((s * w, s * a)), y0, y1 - 2, z - deep, z, 'white', 'south north up ' + f, tag='slab'))
     out += [e for e in plate(w, y0, y1, z - deep, z, high=2, faces='south north', tag='slab') if abs(e.m[0, 0]) < 0.99]
-    out += [box(-a, a, glass[1], y1, z - deep, z, 'white', 'south north up down', tag='slab'), box(-a, a, glass[0], glass[1], z - 2, z - 1, 'recess', 'south', tag='glass'),
+    out += [box(-a, a, glass[1], y1, z - deep, z, 'white', 'south north up down east west', tag='slab'), box(-a, a, glass[0], glass[1], z - 2, z - 1, 'recess', 'south', tag='glass'), box(-a, a, y0, glass[0], z - 2, z, 'white', 'south up', tag='slab'),
             box(-a, a, y0, glass[1], z - deep, z - deep + 1, 'white', 'north', tag='slab')]
+    if y0 > 2:                                                 # down to the ground, where one could look into the pod from behind
+        out.append(box(-w, w, 0, y0, z - deep, z - deep + 1, 'white', 'north', tag='slab'))
 
     def stuff(Q, M, tags, mat):
         x, y = np.floor(Q[:, 0] + 1e-4), np.floor(Q[:, 1] + 1e-4)
@@ -263,7 +294,7 @@ def tower(z=7, y1=38, y0=8, w=7, deep=5, glass=(19, 34), bars=None, card=20):
 
 def tank(z=0.4, y1=32, r=4.8):
     """What stands behind a slab: a round tank, seen from behind."""
-    out = staves(r - 2, r, 1, y1, 8, 'grey', 'south up', 112.5, 0, 0, tag='tank') + [box(1.8 - r, r - 1.8, y1 - 1, y1 - 2 * STEP, 1.8 - r, r - 1.8, 'grey', 'up', tag='tank')]
+    out = lathe([(r, 0), (r, y1 - 0.8), (0, y1)], 8, 'grey', 112.5, 'tank')
 
     def stuff(Q, M, tags, mat):
         mat[(Q[:, 1] > 9) & (Q[:, 1] < 27)] = 'navy'
@@ -278,8 +309,8 @@ def clamp(z, reach=None):
 
 def lamp_post(tier):
     """The collector's lamp post: blue foot, three bars that show the level, white neck, blue ring, yellow button."""
-    out = staves(1, 3, 0.4, 5, 8, 'blue', 'south', 180, 0, 0, tag='post') + staves(0.7, 2.7, 5, 14, 8, 'lime', 'south', 180, 0, 0, tag='bars')
-    out += staves(1.5, 3.5, 14, 20, 8, 'white', 'south up', 180, 0, 0, tag='post') + knob(19.4, 21, 2, 'yellow', 'button')
+    out = lathe([(3.1, 0), (2.7, 5)], 8, 'blue', tag='post') + lathe([(2.7, 5), (2.7, 14)], 8, 'lime', tag='bars')
+    out += lathe([(2.7, 13.9), (3.5, 14.1), (3.5, 19.8), (1.8, 20.2)], 8, 'white', tag='post') + knob(19.6, 21, 2, 'yellow', 'button')
 
     def stuff(Q, M, tags, mat):
         y, b = np.floor(Q[:, 1] + 1e-3), tags == 'bars'
@@ -298,14 +329,14 @@ def name_of(base, tier):
 
 
 def button(y, z, lean=48):
-    return knob(0, 1.6, 3, 'blue', 'ring', lean, (0, y, z)) + knob(1.6, 2.8, 2, 'yellow', 'button', lean, (0, y, z))
+    return knob(-1.6, 1.6, 3, 'blue', 'ring', lean, (0, y, z)) + knob(1.2, 2.8, 2, 'yellow', 'button', lean, (0, y, z))
 
 
 def feeder(tier=1):
     # the pipe from the tank round the slab down to the mouth's side
-    pipe = [box(8, 11, 14, 29, -1, 2, 'grey', 'south north east west', tag='pipe'), box(7.6, 11.4, 15.6, 17.6, -1.4, 2.4, 'white', tag='collar'), box(7.6, 11.4, 25.4, 27.4, -1.4, 2.4, 'white', tag='collar')]
-    for y, s in ((30.2, 1), (12.8, -1)):
-        pipe += [El((8.9, y, 0.5), (3, 4, 3 - 2 * STEP), rot(z=45 * s), 'grey', 'south north east west', tag='pipe'), box(3.9, 7.9, y + s * 1.1 - 1.5, y + s * 1.1 + 1.5, -1, 2, 'grey', 'south north up down', tag='pipe')]
+    pipe = [box(8, 11, 14, 27, -1, 2, 'grey', tag='pipe'), box(7.6, 11.4, 15.6, 17.6, -1.4, 2.4, 'white', tag='collar'), box(7.6, 11.4, 24, 26, -1.4, 2.4, 'white', tag='collar')]
+    for y, s in ((28.2, 1), (12.8, -1)):
+        pipe += [El((8.9, y, 0.5), (3, 4, 3 - 2 * STEP), rot(z=45 * s), 'grey', 'south north east west', tag='pipe'), box(3.9, 7.9, y + s * 1.1 - 1.5, y + s * 1.1 + 1.5, -1, 2, 'grey', 'south north up down east', tag='pipe')]
         pipe[-2].true = True
 
     def bands(Q, M, tags, mat):
@@ -358,7 +389,7 @@ def music(tier=1):
         mat[((y >= 13) & (y < 15)) | ((y >= 19) & (y < 21))] = 'navy'
         mat[((y >= 9) & (y < 11)) | ((y >= 16) & (y < 18))] = 'cream'
         return mat
-    g += [Group(staves(1, 3, 0.4, 26, 8, 'grey', 'south', 100, 0, 0, tag='post'), rings), Group([box(-3, 3, 28, 31, -4, 3, 'grey', 'up down east west', tag='clamp'), box(-4, 4, 28, 31, -12, -4, 'white', tag='clamp')])]
+    g += [Group(lathe([(3, 0), (3, 25.7), (0, 26.2)], 8, 'grey', 100, 'post'), rings), Group([box(-3, 3, 28, 31, -4, 3, 'grey', 'up down east west', tag='clamp'), box(-4, 4, 28, 31, -12, -4, 'white', tag='clamp')])]
     return Machine(name_of('slime_music_box_tower', tier), [q.put(8) for q in g])
 
 
@@ -368,7 +399,7 @@ def intake():
 
 def garden():
     p = pod(5.8, 5, 21, 15, 5, 180, ((24, 4), (56, 2)), guard=13, lamp=HOOP, look=62)
-    p.els += staves(3.5, 5.5, STEP, 5, 16, 'grey', 'south', 180, 0, 0, tag='plinth')
+    p.els += lathe([(5.5, 0), (5.5, 4.2), (6.5, 5.3)], 16, 'grey', tag='plinth')
     p.els += plate(4, 20.5, 24.5, 2, 6, high=1, tag='brow')      # where the renderer writes how many beds are planted
     return Machine('garden_dome', [p.put(8, 0, 8)])
 
@@ -381,9 +412,10 @@ def harvester():
         f = M[:, 2] > 0.9
         ax, ay = np.abs(x), np.abs(y)
         mat[f & (ax < 5) & (ay < 5) & (ax + ay < 8.5)] = 'recess'
-        mat[f & (ax > 1) & (ax < 4) & (ay > 1) & (ay < 4) & (ax + ay < 7)] = 'card'
+        near = np.abs(Q[:, 0]) + np.abs(Q[:, 1] - 9) < 7.1      # not on the board's slanted corners
+        mat[f & (ax > 1) & (ax < 4) & (ay > 1) & (ay < 4) & near] = 'card'
         return mat
-    back = Group(plate(6, 3, 15, 2, 6, low=2, high=2, ends='up down', tag='back'), cells).put(yaw=180)
+    back = Group(plate(6, 3, 15, 2, 6, low=2, high=2, faces='south north', ends='up down', tag='back'), cells).put(yaw=180)
     leaves = [box(-0.5, 0.5, 17, 20, -0.5, 0.5, 'leaf', 'north south east west')]
     leaves += [El((s * 2.2, 20.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
     return Machine('harvester', [q.put(8, 0, 8) for q in (p, back, Group(leaves))])
@@ -391,8 +423,8 @@ def harvester():
 
 def price_sign():
     e = [q for q in plate(8, 0, 16, 0, 3, low=2, high=2, faces='south north', ends='up down', tag='frame') if abs(q.m[0, 0]) < 0.99]
-    e += [box(*sorted((s * 8, s * 6)), 2, 14, 0, 3, 'white', f'south north {f}', tag='frame') for s, f in ((-1, 'west east'), (1, 'east west'))]
-    e += [box(-6, 6, 14, 16, 0, 3, 'white', 'south north up down', tag='frame'), box(-6, 6, 0, 2, 0, 3, 'white', 'south north up down', tag='foot'),
+    e += [box(*sorted((s * 8, s * 6)), 2, 14, 0, 3, 'white', f'south north up down {f}', tag='frame') for s, f in ((-1, 'west east'), (1, 'east west'))]
+    e += [box(-6, 6, 14, 16, 0, 3, 'white', tag='frame'), box(-6, 6, 0, 2, 0, 3, 'white', tag='foot'),
           box(-6, 6, 2, 14, 1, 2, 'dark', 'south', tag='glass'), box(-6, 6, 2, 14, 0, 1, 'white', 'north', tag='frame')]
 
     def stuff(Q, M, tags, mat):
@@ -404,15 +436,14 @@ def price_sign():
 
 
 def base(r=7.5, rim=1.2):
-    out = staves(r - 2, r, STEP, 1 + STEP, 16, 'white', 'south up', 180, 0, 0, tag='base') + staves(r - 2 - rim, r - rim, 1, 2 + STEP, 16, 'blue', 'south up', 180, 0, 0, tag='base')
-    return Group(out + [box(-4, 4, 1, 2 - STEP, -4, 4, 'blue', 'up', tag='base')])
+    return Group(lathe([(r, 0), (r, 0.9), (r - rim, 1.1), (r - rim, 1.9), (0, 2.8)], 16, ('white', 'white', 'blue', 'blue'), tag='base'))
 
 
 def chimney(y, z, lean, yaw, r=1, long=3, cap=2):
     """A small chimney on a round shoulder: navy neck, grey cap."""
     m, out = rot(y=yaw) @ rot(x=lean), []
-    for a, b, w, mat in ((-1, long, 2 * r, 'navy'), (long - STEP, long + cap - STEP, 2 * r + 1, 'grey')):
-        out.append(El(rot(y=yaw) @ np.array([0, y, z]) + m @ np.array([0, (a + b) / 2, 0]), (w, b - a, w), m, mat, 'north south east west up', tag='chimney'))
+    for a, b, w, mat in ((-2, long, 2 * r, 'navy'), (long - STEP, long + cap - STEP, 2 * r + 1, 'grey')):
+        out.append(El(rot(y=yaw) @ np.array([0, y, z]) + m @ np.array([0, (a + b) / 2, 0]), (w, b - a, w), m, mat, tag='chimney'))
     return out
 
 
@@ -423,7 +454,7 @@ def refinery_link():
 
 def market_link():
     p = pod(4.5, 2, 8, 6, 2, 90, ((35, 2), (66, 2)), guard=6, hole=2, eyes=False, sill=False).put(z=1.6)
-    t = tower(0, 16, 2, 5, 4, (10, 14), card=None)
+    t = tower(0, 16, 1, 5, 4, (10, 14), card=None)
     look = t.stuff
 
     def prices(Q, M, tags, mat):
@@ -440,7 +471,7 @@ def market_link():
 def small(name):
     """What stands where there is no room above: the pod alone."""
     if name == 'slime_music_box':
-        out = plate(7, 0.4, 15.6, 3, 9, low=2, high=2, faces='south north', ends='up', tag='shield') + [box(-5.5, 5.5, 2.5, 13.5, 8, 10, 'blue', 'south up down east west', tag='board')]
+        out = plate(7, 0, 16, 3, 9, low=2, high=2, faces='south north', ends='up', tag='shield') + [box(-5.5, 5.5, 2.5, 13.5, 8, 10, 'blue', 'south up down east west', tag='board')]
         return Machine(name, [q.put(8) for q in (Group(out), speaker(8, 11, 4, 3))])
     p = pod(6.5, 0, 11, 8, 3, 180, ((42, 4), (72, 1)), guard=9, lamp=LEAVES if name == 'auto_feeder' else SUN, cap='yellow' if name == 'auto_feeder' else 'blue', eyes=name != 'auto_feeder')
     return Machine(name, [p.put(8, 0, 8)])
@@ -451,14 +482,14 @@ SILO_TOP = {1: 16, 2: 19, 3: 22, 4: 25}                         # where the dome
 
 def silo(ports):
     top = SILO_TOP[ports]
-    out = staves(5.5, 7.5, STEP, 2 + STEP, 16, 'grey', 'south up', 180, 0, 0, tag='base') + staves(3.6, 5.6, 2, 9, 8, 'navy', 'south', 180, 0, 0, tag='core')
+    out = lathe([(7.5, 0), (7.5, 2), (5.2, 2.3)], 16, 'grey', tag='base') + lathe([(5.7, 2), (5.7, 9)], 8, 'navy', tag='core')
     for k in range(8):                                         # the cage below, as wide as the tank
         m = rot(y=45 * k + 22.5)
         out.append(El(m @ np.array([0, 5.5, 5.5]), (2, 7.4, 2), m, 'grey', 'south east west', tag='strut'))
-    out += staves(4.9, 5.9, 5, 6, 16, 'white', 'south up down', 180, 0, 0, tag='hoop')
-    out += staves(5.8, 6.8, 9, 14, 16, 'white', 'south up down', 180, 0, 0, tag='belt')
+    out += lathe([(5.5, 4.7), (6.1, 5.5), (5.5, 6.3)], 16, 'white', tag='hoop')
+    out += lathe([(5.5, 8.8), (6.8, 9), (6.8, 14), (6.3, 14.2)], 16, 'white', tag='belt')
     if top > 14:
-        out += staves(4.4, 6.4, 14, top, 16, 'white', 'south', 180, 0, 0, tag='wall')
+        out += lathe([(6.4, 14), (6.4, top)], 16, 'white', tag='wall')
     plates, r, y = dome(6.4, top, ((30, 4), (62, 2)), mat='navy', span=180)
     out += plates + knob(y - 0.8, y + 0.7, 3, 'grey', 'cap')
     m = rot(y=45)                                              # the little chimney with its lamp
@@ -489,19 +520,18 @@ def silo(ports):
         return mat
     g = [Group(out, stuff, see)]
     for k in range(ports):
-        g.append(Group(plate(5, 2, 19, 5, 8, high=2, tag='panel'), screen, [El((-2.9, 3.5, 8.1), (2, 2, 1), None, 'green', 'south up down east west')]).put(yaw=180 - 90 * k))
+        g.append(Group(plate(5, 2, 19, 3, 8, high=2, tag='panel'), screen, [El((-2.9, 3.5, 8.1), (2, 2, 1), None, 'green', 'south up down east west')]).put(y=-STEP * (k % 2), yaw=180 - 90 * k))
     return Machine(f'silo_p{ports}', [q.put(8, 0, 8) for q in g])
 
 
 def refinery_body():
     n = 24
-    out = staves(17, 21, STEP, 2 + STEP, n, 'blue', 'south up', 180, 0, 0, tag='foot') + staves(10, 17.4, 0.6, 1.6, n, 'grey', 'up', 180, 0, 0, tag='floor')
-    out += knob(0.2, 1.2, 11, 'grey', 'floor') + knob(1.8, 4.4, 7, 'navy', 'stand')
-    out += dome_down(18, 18, ((26, 7), (56, 8)), n)
-    out += staves(17.5, 18.5, 18, 23, n, 'white', 'south down', 180, 0, 0, tag='belt') + staves(17, 19, 23, 25, n, 'navy', 'south up down', 180, 0, 0, tag='hoop')
+    out = lathe([(21, 0), (21, 1.9), (17.4, 2.4), (17.4, 1.2), (6.4, 2.4)], n, ('blue', 'blue', 'grey', 'grey'), tag='foot')
+    out += lathe([(8, 1.9), (6.4, 4), (8.3, 7.2), (14.9, 11.7), (18, 18)], n, 'navy', tag='bowl')
+    out += lathe([(18, 18), (18.5, 23)], n, 'white', tag='belt') + lathe([(18.4, 22.8), (19.1, 24), (18, 25.1)], n, 'navy', tag='hoop')
     plates, r, y = dome(18, 25, ((20, 6), (48, 7), (74, 7)), n, 'navy', 180)
     out += plates + knob(y - 0.7, y + 0.8, 5, 'grey', 'cap')
-    cable = [e for e in staves(20.4, 21.8, 7, 8.4, n, 'navy', 'south north up down', 180, 0, 0, tag='cable') if e.c[2] < 12]
+    cable = [e for e in lathe([(21.1, 6.7), (22, 7.7), (21.1, 8.7), (20.2, 7.7), (21.1, 6.7)], n, 'navy', tag='cable') if e.c[2] < 12]
     for s in (-1, 1):                                          # the cable round its back, down to the foot in front
         a = math.degrees(math.acos(12 / 21.1)) + 2
         cable.append(El(rot(y=a * s) @ np.array([0, 4.8, 21.1]), (1.6, 6.4, 1.6), rot(y=a * s), 'navy', 'south north east west', tag='cable'))
@@ -524,24 +554,15 @@ def refinery_body():
     return Machine('refinery_formed_body', [q.put(8, 0, 8) for q in (Group(out, stuff), port)])
 
 
-def dome_down(r, y, rings, n, mat='navy', tag='bowl'):
-    """The same the other way up: rings that lean in downwards, from radius r at height y."""
-    out = []
-    for lean, ln in rings:
-        out += staves(r - 1, r, y - ln, y, n, mat, 'south', 180, 0, 0, -lean, tag)
-        r, y = r - ln * math.sin(math.radians(lean)), y - ln * math.cos(math.radians(lean))
-    return out
-
-
 def refinery_chimneys():
     out = []
     for yaw in (0, 120, 240):
         m, at = rot(y=yaw) @ rot(x=36), rot(y=yaw) @ np.array([0, 0.6, 11.0])
-        part = staves(1.5, 3.5, -3, 1, 8, 'grey', 'south up', 180, 0, 0, tag='collar') + staves(0.6, 2.6, 1, 6, 8, 'navy', 'south', 180, 0, 0, tag='neck')
-        part += staves(1.6, 3.6, 6, 9, 8, 'grey', 'south up down', 180, 0, 0, tag='lid') + [box(-2, 2, 7, 9 - 2 * STEP, -2, 2, 'grey', 'up', tag='lid')]
+        part = lathe([(3.5, -3), (3.5, 0.8), (2.5, 1.1)], 8, 'grey', tag='collar') + lathe([(2.6, 1), (2.6, 6)], 8, 'navy', tag='neck')
+        part += lathe([(2.5, 5.9), (3.6, 6.1), (3.6, 8.7), (0, 9.2)], 8, 'grey', tag='lid')
         for e in part:
-            e.c, e.m, e.level = m @ e.c + at, m @ e.m, e.c[1]
-        out += part
+            e.level = e.c[1]
+        out += turned(part, m, at)
 
     def stuff(Q, M, tags, mat):
         n = tags == 'neck'
@@ -631,7 +652,11 @@ def cubes():
         fill(side, 4, 11, y, y, 'grey', 1)
         fill(side, 4, 11, y + 1, y + 1, 'grey', 0)
         fill(side, 4, 11, y + 2, y + 2, 'grey', 5)
-    return {f'textures/block/refinery_{n}.png': a for n, a in (('casing', casing(5)), ('terminal_front', front), ('base_top', top), ('base_side', side))}
+    files = {f'textures/block/refinery_{n}.png': a for n, a in (('casing', casing(5)), ('terminal_front', front), ('base_top', top), ('base_side', side))}
+    corner = 8.0 * np.array(np.meshgrid(*[(-1, 1)] * 3)).T.reshape(-1, 3)
+    look = {'particle': 'casing', 'north': 'casing', 'south': 'terminal_front', 'east': 'casing', 'west': 'casing', 'up': 'casing', 'down': 'casing'}
+    files['models/block/refinery.json'] = {'parent': 'minecraft:block/cube', 'textures': {k: f'mcslime:block/refinery_{v}' for k, v in look.items()}, 'display': poses(corner, 0, 0.4)}
+    return files
 
 
 MIDDLE = (0, 1, 0)                                             # the towers are drawn by their middle block
@@ -642,22 +667,47 @@ BUILD = {'auto_feeder_tower': (feeder, MIDDLE, 3, True), 'plort_collector_tower'
          **{n: (lambda n=n: small(n),) for n in ('auto_feeder', 'plort_collector', 'slime_music_box')}, 'refinery_blocks': (cubes,)}
 
 
+# what shows a machine as an item: (the model that only poses it, or None: its own; how far round its front is from the south; how large it is in the hand)
+ITEMS = {'auto_feeder_tower': ('block/auto_feeder_item', 0, 0.25), 'plort_collector_tower': ('block/plort_collector_item', 0, 0.25), 'slime_music_box_tower': ('block/slime_music_box_item', 0, 0.25),
+         'plort_intake': (None, 0, 0.4), 'garden_dome': ('item/garden_dome', 0, 0.4), 'harvester': (None, 0, 0.4), 'plort_price_sign': ('item/plort_price_sign', 0, 0.4),
+         'silo_p1': (None, 180, 0.35), 'market_link_shell': (None, 180, 0.4), 'refinery_link_shell': (None, 180, 0.4)}
+
+
+def poses(P, front, hand):
+    """An item's display. P: the model's corners, in px from the middle of its block; front: how many degrees its front is turned from the south. In the
+    inventory the front is on the left, where that light comes from, and the machine fills the slot; everywhere it is held by its middle."""
+    def pose(tilt, turn, scale, at=(0, 0, 0), size=None):
+        Q = P @ (rot(x=tilt) @ rot(y=turn)).T
+        lo, hi = Q.min(0), Q.max(0)
+        s = round(min(scale, size / (hi - lo)[:2].max()) if size else scale, 3)
+        t = np.array(at) - s * (lo + hi) / 2 * ((1, 1, 0) if size else (1, 1, 1))
+        return {'rotation': [tilt, turn % 360, 0], 'translation': [K.num(v, 2) for v in t], 'scale': [s] * 3}
+    held = pose(0, 315 - front, hand)
+    return {'gui': pose(30, 315 - front, 0.625, size=15.0), 'fixed': pose(0, 180 - front, 0.5, size=14.0), 'ground': pose(0, 0, 0.7 * hand, (0, 3, 0)),
+            'thirdperson_righthand': pose(75, 225 - front, 0.9 * hand, (0, 2.5, 0)), 'firstperson_righthand': held, 'firstperson_lefthand': held}
+
+
 def build(n):
     """{file: what it holds} of one machine, and a line about it."""
     if n == 'refinery_blocks':
         files = cubes()
-        return files, f'{n:28s} {len(files)} textures'
+        return files, f'{n:28s} {len(files)} files'
     make, cell, tiers, diag = (*BUILD[n], (0, 0, 0), 1, False)[:4] if len(BUILD[n]) == 1 else BUILD[n]
     files, t = {}, make().bake()
     bad, (els, faces) = flicker(t.els), t.counts()
-    P = np.concatenate([e.c + (e.m @ (e.h * np.array(np.meshgrid(*[(-1, 1)] * 3)).T.reshape(-1, 3)).T).T for e in t.els])
+    P = np.concatenate([e.c + (e.m @ (e.h * np.array(np.meshgrid(*[(-1, 1)] * 3)).T.reshape(-1, 3)).T).T for e in t.els + t.eyes])
     line = f'{n:28s} {els:4d} elements {faces + sum(len(e.faces) for e in t.eyes):4d} faces  {t.tw} x {t.th}  px {np.round(P.min(0), 1)} .. {np.round(P.max(0), 1)}  eyes {[list(np.round(e.c, 1)) for e in t.eyes]}  too near {len(bad)}'
     for q in sorted({(t.els[i].tag, f, t.els[j].tag, g, float(p)) for i, f, j, g, p, a in bad}):
         line += f'\n      {q}'
-    old = ASSETS / f'models/block/{n}.json'
-    pose = json.loads(old.read_text(encoding='utf-8')).get('display') if old.exists() else None
     files[f'textures/block/{n}.png'] = t.rgba
-    files[f'models/block/{n}.json'] = t.model(cell) | ({'display': pose} if pose else {})
+    files[f'models/block/{n}.json'] = t.model(cell)
+    if n in ITEMS:
+        item, front, hand = ITEMS[n]
+        shown = {'display': poses(P - 16.0 * np.array(cell) - 8, front, hand)}
+        if item:
+            files[f'models/{item}.json'] = {'parent': f'mcslime:block/{n}'} | shown
+        else:
+            files[f'models/block/{n}.json'] |= shown
     if diag:
         files[f'models/block/{n}_diag.json'] = t.model(cell, 45)
     for k in range(2, tiers + 1):                              # the same model, other lamps lit

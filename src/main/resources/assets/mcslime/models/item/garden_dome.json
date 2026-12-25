@@ -1,10 +1,4 @@
 {
-  "parent": "mcslime:block/garden_dome",
-  "display": {
-    "gui": {
-      "rotation": [30, 225, 0],
-      "translation": [0.18, -1.97, 0],
-      "scale": [0.495, 0.495, 0.495]
-    }
-  }
+ "parent": "mcslime:block/garden_dome",
+ "display": {"gui": {"rotation": [30, 315, 0], "translation": [-0.12, -2.12, 0], "scale": [0.556, 0.556, 0.556]}, "fixed": {"rotation": [0, 180, 0], "translation": [0, -2.64, 0], "scale": [0.5, 0.5, 0.5]}, "ground": {"rotation": [0, 0, 0], "translation": [0, 1.52, -0.04], "scale": [0.28, 0.28, 0.28]}, "thirdperson_righthand": {"rotation": [75, 225, 0], "translation": [-0.08, 2.2, -1.66], "scale": [0.36, 0.36, 0.36]}, "firstperson_righthand": {"rotation": [0, 315, 0], "translation": [-0.08, -2.11, 0.08], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 315, 0], "translation": [-0.08, -2.11, 0.08], "scale": [0.4, 0.4, 0.4]}}
 }
