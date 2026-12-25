@@ -2,6 +2,8 @@ package com.pryuan.mcslime.mechanic.rising;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
+import com.pryuan.mcslime.block.LightSourceBlock;
+import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
@@ -77,7 +79,10 @@ final class Sinking {
         if (template.isEmpty()) McSlimeMod.LOGGER.error("[RisingRoute] no structure {}", structure);
         else read(template.get().save(new CompoundTag()));
         if (geyser != null) up.putAll(McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(geyser));
-        seen = BoundingBox.encapsulatingPositions(up.keySet()).orElse(new BoundingBox(low));
+        // down to the low corner: what hangs higher than that comes down to it whole
+        Set<BlockPos> corners = new HashSet<>(up.keySet());
+        corners.add(low);
+        seen = BoundingBox.encapsulatingPositions(corners).orElseThrow();
         for (int k = 0; k <= steps; k++) at(k).forEach((p, s) -> ever.computeIfAbsent(p, q -> new HashSet<>()).add(s));
         box = seen;
     }
@@ -158,14 +163,22 @@ final class Sinking {
         for (BlockPos p : before.keySet()) if (!now.containsKey(p)) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         now.forEach((p, s) -> level.setBlock(p, s, QUIET));
         geyser(level, down);
+        shine(level, now);
         riders.forEach(e -> carry(level, e));
         push(level, now);
-        if (!now.isEmpty()) dust(level, now);
+        if (comes || now.size() < before.size()) dust(level, up);
         next = level.getGameTime() + STEP;
         if (down < steps) return;
         down = -1;
         calm = CALM;
         RisingRoutes.chunks(box).forEach(done::add);
+    }
+
+    /** The beam of a light source that comes down with it: at once, for the one it had is gone with every step. */
+    private static void shine(ServerLevel level, Map<BlockPos, BlockState> now) {
+        now.forEach((p, s) -> {
+            if (s.getBlock() instanceof LightSourceBlock) RadiantBeamNetwork.traceAndCharge(level, p.above(), s.getValue(LightSourceBlock.FACING), 0);
+        });
     }
 
     /** Crumbs of it where it goes into the ground, or comes out of the wall. */

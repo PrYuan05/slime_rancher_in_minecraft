@@ -110,6 +110,21 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform"));
 
     /**
+     * The Dreamland's gate: the pillar with the light source sinks from 147 to 138 (feet), where its light can be led to the gate. The orb of the
+     * pathway does that too: SR2's files do not say, but in the recording the pillar comes down nine seconds after it, with nothing else in between
+     * (user 2026-12-25: as SR2 has it). The light source is placed with the gate's other mechanisms, at the top. dream_gate.nbt's own coordinates.
+     */
+    public static final RisingRoute DREAM_GATE = sinking(List.of(),
+            new Sink(McSlimeMod.id("sr2_bld/dream_gate_lift_raised"), new BlockPos(-94, 135, -64), 9, null, "gate:dream_pathway_platform"));
+
+    /**
+     * The Dreamland's central tower: its button lets the bent bridge with the geyser down from 169 to 162. The bridge hangs free, so all of it stays
+     * to be seen (SR2's CenterTower_Geyser; that this button does it is a guess). dream_central_tower.nbt's own coordinates.
+     */
+    public static final RisingRoute DREAM_CENTRAL_TOWER = sinking(List.of(new Switch(new BlockPos(-124, 162, -140), "switch:dream_central_tower_bridge")),
+            new Sink(McSlimeMod.id("sr2_bld/dream_central_tower_lift_raised"), new BlockPos(-122, 159, -151), 7, new BlockPos(-114, 169, -148), "switch:dream_central_tower_bridge"));
+
+    /**
      * The Waterworks' tower, as the user's recording of 2026-12-20 has it (300 to 334 s): the button on the hanging dish opens the lower east gate
      * and lets the platform before the round door out, the one on the lower floor opens the west gates, the one on the upper floor the upper east
      * gate and the round door to the sky. ww_tower.nbt's own coordinates; the platform's file, sr2_bld/ww_tower_platform, comes with that building.

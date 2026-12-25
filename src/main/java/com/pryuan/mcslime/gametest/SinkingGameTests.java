@@ -3,6 +3,7 @@ package com.pryuan.mcslime.gametest;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LightOrbBlockEntity;
+import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute;
 import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
 import com.pryuan.mcslime.progression.LinkNodeManager;
@@ -20,45 +21,50 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The platforms that sink ({@link RisingRoute.Sink}, 2026-12-25): the Dreamland's two, with the blocks they are built of. */
+/** The platforms that sink ({@link RisingRoute.Sink}, 2026-12-25): the Dreamland's four, with the blocks they are built of. */
 final class SinkingGameTests {
     private SinkingGameTests() {}
 
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
-    /** One of the two, with its middle over {@code foot} on a stone floor, and a flag of its own. */
-    private record Platform(ServerLevel level, BlockPos foot, RisingRoute route, RisingRoute.Sink sink, Map<BlockPos, BlockState> up, Map<BlockPos, BlockState> down) {
+    /** One of them, with its middle over {@code foot} on a stone floor, and a flag of its own. */
+    private record Platform(ServerLevel level, BlockPos foot, RisingRoute route, RisingRoute.Sink sink, Map<BlockPos, BlockState> up, Map<BlockPos, BlockState> down, BoundingBox around) {
         static Platform of(GameTestHelper helper, RisingRoute real, BlockPos rel, String name) {
             ServerLevel level = helper.getLevel();
             BlockPos foot = helper.absolutePos(rel);
             RisingRoute.Sink was = real.sinks().getFirst();
-            RisingRoute there = real.moved(new BlockPos(foot.getX() - was.geyser().getX(), foot.getY() - was.low().getY(), foot.getZ() - was.geyser().getZ()));
+            BlockPos middle = was.geyser() != null ? was.geyser() : was.low().offset(3, 0, 3);
+            RisingRoute there = real.moved(new BlockPos(foot.getX() - middle.getX(), foot.getY() - was.low().getY(), foot.getZ() - middle.getZ()));
             RisingRoute.Sink at = there.sinks().getFirst();
             String flag = "gate:test_" + name + "_" + level.getGameTime();
             RisingRoute.Sink sink = new RisingRoute.Sink(at.structure(), at.low(), at.drop(), at.geyser(), flag);
-            // a floor button by the platform, where the real one is in the next building
-            RisingRoute route = new RisingRoute(there.switches().stream().map(s -> new RisingRoute.Switch(foot.offset(-10, 0, 2), flag)).toList(),
-                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of(), List.of());
             Map<BlockPos, BlockState> up = RisingRouteGameTests.blocks(sink.structure(), sink.low()), down = new HashMap<>();
+            up.values().removeIf(BlockState::isAir);
             up.forEach((p, s) -> { if (p.getY() - sink.drop() >= foot.getY()) down.put(p.below(sink.drop()), s); });
-            return new Platform(level, foot, route, sink, up, down);
+            BoundingBox is = BoundingBox.encapsulatingPositions(up.keySet()).orElseThrow();
+            BoundingBox around = new BoundingBox(is.minX() - 1, foot.getY(), is.minZ() - 1, is.maxX() + 1, is.maxY() + 4, is.maxZ() + 1);
+            // a floor button by the platform, where the real one is in the next building
+            RisingRoute route = new RisingRoute(there.switches().stream().map(s -> new RisingRoute.Switch(new BlockPos(around.minX() - 5, foot.getY(), foot.getZ() + 2), flag)).toList(),
+                    List.of(), List.of(), List.of(), List.of(), List.of(), List.of(sink), List.of(), List.of());
+            return new Platform(level, foot, route, sink, up, down, around);
         }
 
         void build() {
             clear();
-            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-11, -1, -5), foot.offset(5, -1, 5))) level.setBlock(p, Blocks.STONE.defaultBlockState(), QUIET);
+            for (BlockPos p : BlockPos.betweenClosed(around.minX() - 8, foot.getY() - 1, around.minZ(), around.maxX(), foot.getY() - 1, around.maxZ())) level.setBlock(p, Blocks.STONE.defaultBlockState(), QUIET);
             up.forEach((p, s) -> level.setBlock(p, s, QUIET));
             RisingRoutes.TEST.add(new RisingRoutes.Trial(level, route));
         }
 
         private void clear() {
-            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-11, -1, -5), foot.offset(5, 18, 5))) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+            for (BlockPos p : BlockPos.betweenClosed(around.minX() - 8, foot.getY() - 1, around.minZ(), around.maxX(), around.maxY(), around.maxZ())) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         }
 
         void end() {
@@ -72,17 +78,17 @@ final class SinkingGameTests {
             Map<BlockPos, BlockState> want = isDown ? down : up;
             for (var e : want.entrySet()) if (level.getBlockState(e.getKey()) != e.getValue()) return "at " + e.getKey().subtract(foot).toShortString() + " is " + level.getBlockState(e.getKey()) + ", not " + e.getValue();
             BlockPos geyser = geyser(isDown);
-            var cells = McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(geyser);
-            for (BlockPos p : BlockPos.betweenClosed(foot.offset(-5, 0, -5), foot.offset(5, 18, 5))) {
+            Map<BlockPos, BlockState> cells = geyser == null ? Map.of() : McSlimeBlocks.LABYRINTH_GEYSER_SMALL.get().cells(geyser);
+            for (BlockPos p : BlockPos.betweenClosed(around.minX(), around.minY(), around.minZ(), around.maxX(), around.maxY(), around.maxZ())) {
                 BlockState is = level.getBlockState(p), part = cells.get(p);
                 if (part != null ? is != part : !want.containsKey(p) && !is.isAir()) return "at " + p.subtract(foot).toShortString() + " is " + is + (part != null ? ", not the geyser" : ", which should be gone");
             }
-            if (!(level.getBlockEntity(geyser) instanceof LabyrinthGeyserBlockEntity g) || g.asleep() == isDown) return "the geyser should " + (isDown ? "be awake" : "sleep");
+            if (geyser != null && !(level.getBlockEntity(geyser) instanceof LabyrinthGeyserBlockEntity g && g.asleep() != isDown)) return "the geyser should " + (isDown ? "be awake" : "sleep");
             return null;
         }
 
         BlockPos geyser(boolean isDown) {
-            return isDown ? sink.geyser().below(sink.drop()) : sink.geyser();
+            return sink.geyser() == null ? null : isDown ? sink.geyser().below(sink.drop()) : sink.geyser();
         }
 
         /** How fast the geyser throws up a player who stands on it. */
@@ -171,6 +177,85 @@ final class SinkingGameTests {
             for (Cow cow : cows) if (wrong[0] == null && (inBlocks(p.level, cow) || cow.getHealth() < cow.getMaxHealth())) wrong[0] = "nobody should be hurt or in a block: " + cow.position().subtract(Vec3.atLowerCornerOf(p.foot)) + ", health " + cow.getHealth();
             if (wrong[0] == null && Math.abs(cows[0].getY() - p.foot.getY()) > 0.01) wrong[0] = "who stood under it should stand beside it";
             if (wrong[0] == null && Math.abs(cows[1].getY() - p.foot.getY() - 1) > 0.01) wrong[0] = "who stood on it should stand on it still";
+            finish(helper, p, wrong[0], done, cows);
+        });
+    }
+
+    /** The pillar at the Dreamland's gate brings its light source down, with its beam all the way and none left above; in a world that was stopped halfway too. */
+    static void withTheLight(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 240, 2);
+        Platform p = Platform.of(helper, RisingRoute.DREAM_GATE, rel, "sink_light");
+        BlockPos lens = p.foot.above(13);
+        Cow[] cows = new Cow[1];
+        String[] wrong = {null};
+        PrismaPlortGameTests.whenLive(helper, rel, () -> {
+            p.build();
+            cows[0] = p.cow(-2, 12, 0);
+        }, (t, done) -> {
+            if (t == 25) {
+                wrong[0] = p.wrong(false);
+                if (wrong[0] == null) wrong[0] = beam(p, lens);
+                LinkNodeManager.unlock(p.level, p.sink.flag());
+            }
+            if (t > 30 && t < 60 && wrong[0] == null) {
+                BlockPos.MutableBlockPos at = lens.mutable();
+                while (at.getY() > p.foot.getY() && !p.level.getBlockState(at).is(McSlimeBlocks.PRISMA_UPPER.get())) at.move(0, -1, 0);
+                wrong[0] = beam(p, at.immutable());
+                if (wrong[0] != null) wrong[0] = "on its way, " + t + ": " + wrong[0];
+            }
+            if (t == 85) {
+                if (wrong[0] == null) wrong[0] = p.wrong(true);
+                if (wrong[0] == null) wrong[0] = beam(p, lens.below(9));
+                if (wrong[0] == null && (Math.abs(cows[0].getY() - p.foot.getY() - 3) > 0.01 || cows[0].getHealth() < cows[0].getMaxHealth())) wrong[0] = "who stood on it should stand on it still, unhurt: at " + (cows[0].getY() - p.foot.getY());
+                // as the server leaves it when it stops four blocks down
+                for (BlockPos q : BlockPos.betweenClosed(p.foot.offset(-3, 0, -3), p.foot.offset(3, 16, 3))) p.level.setBlock(q, Blocks.AIR.defaultBlockState(), QUIET);
+                p.up.forEach((q, s) -> { if (q.getY() - 4 >= p.foot.getY()) p.level.setBlock(q.below(4), s, QUIET); });
+                RisingRoutes.forget(p.route);
+            }
+            if (t < 112) return;
+            if (wrong[0] == null) wrong[0] = p.wrong(true);
+            if (wrong[0] == null) wrong[0] = beam(p, lens.below(9));
+            finish(helper, p, wrong[0], done, cows);
+        });
+    }
+
+    /** What is wrong with the beams from the pillar: there should be one, from {@code lens}. */
+    private static String beam(Platform p, BlockPos lens) {
+        List<BlockPos> from = RadiantBeamNetwork.activeIn(p.level).keySet().stream().filter(p.around::isInside).toList();
+        return from.equals(List.of(lens)) ? null : "the beam should come from " + lens.subtract(p.foot).toShortString() + ", but there are " + from.stream().map(q -> q.subtract(p.foot).toShortString()).toList();
+    }
+
+    /** The bent bridge hangs free: all of it comes down, with who stands on the disc and on the bridge, and who is under it is set aside. In an old world too. */
+    static void bridge(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(2, 270, 2);
+        Platform p = Platform.of(helper, RisingRoute.DREAM_CENTRAL_TOWER, rel, "sink_bridge");
+        BlockPos button = p.route.switches().getFirst().at();
+        Cow[] cows = new Cow[3];
+        String[] wrong = {null};
+        PrismaPlortGameTests.whenLive(helper, rel, () -> {
+            p.build();
+            McSlimeBlocks.LABYRINTH_FLOOR_BUTTON.get().cells(button, Direction.NORTH, false).forEach((q, s) -> p.level.setBlock(q, s, 3));
+            cows[0] = p.cow(2.6, 10, -1);
+            cows[1] = p.cow(0, 10, 6);
+            cows[2] = p.cow(0, 0, 0);
+        }, (t, done) -> {
+            if (t == 25) {
+                wrong[0] = p.wrong(false);
+                if (wrong[0] == null && p.down.size() != p.up.size()) wrong[0] = "all of it should come down: " + p.down.size() + " of " + p.up.size();
+                if (wrong[0] == null && p.thrown(helper, false) != 0) wrong[0] = "a geyser that sleeps should throw nobody up";
+                if (!LabyrinthFloorButtonBlock.press(p.level, button)) wrong[0] = "the button could not be pressed";
+            }
+            if (t == 85) {
+                if (wrong[0] == null) wrong[0] = p.wrong(true);
+                if (wrong[0] == null && p.thrown(helper, true) < 1) wrong[0] = "the geyser should throw up who stands on it now";
+                for (int i = 0; i < 3; i++) if (wrong[0] == null && (inBlocks(p.level, cows[i]) || cows[i].getHealth() < cows[i].getMaxHealth() || Math.abs(cows[i].getY() - p.foot.getY() - (i < 2 ? 3 : 0)) > 0.01))
+                    wrong[0] = "cow " + i + " should be unhurt and in no block: " + cows[i].position().subtract(Vec3.atLowerCornerOf(p.foot)) + ", health " + cows[i].getHealth();
+                for (BlockPos q : BlockPos.betweenClosed(p.around.minX(), p.around.minY(), p.around.minZ(), p.around.maxX(), p.around.maxY(), p.around.maxZ())) p.level.setBlock(q, Blocks.AIR.defaultBlockState(), QUIET);
+                p.up.forEach((q, s) -> p.level.setBlock(q, s, QUIET));              // unlocked, and loaded as it was before
+                RisingRoutes.forget(p.route);
+            }
+            if (t < 110) return;
+            if (wrong[0] == null) wrong[0] = p.wrong(true);
             finish(helper, p, wrong[0], done, cows);
         });
     }

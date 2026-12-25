@@ -1311,6 +1311,8 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "sinking_platform_by_the_button", FN_SINKING_PLATFORM_BY_THE_BUTTON.key());
         registerLive(event, env, emptyStructure, "sinking_platform_of_an_old_world", FN_SINKING_PLATFORM_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "platform_out_of_the_wall", FN_PLATFORM_OUT_OF_THE_WALL.key());
+        registerLive(event, env, emptyStructure, "sinking_pillar_with_the_light", FN_SINKING_PILLAR_WITH_THE_LIGHT.key());
+        registerLive(event, env, emptyStructure, "sinking_bridge", FN_SINKING_BRIDGE.key());
         registerLive(event, env, emptyStructure, "waterworks_tower_gates", FN_TOWER_GATES.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
@@ -4530,6 +4532,12 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLATFORM_OUT_OF_THE_WALL =
             TEST_FUNCTIONS.register("platform_out_of_the_wall", () -> PrismaPlortGameTests.logged("platform_out_of_the_wall", SinkingGameTests::outOfTheWall));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SINKING_PILLAR_WITH_THE_LIGHT =
+            TEST_FUNCTIONS.register("sinking_pillar_with_the_light", () -> PrismaPlortGameTests.logged("sinking_pillar_with_the_light", SinkingGameTests::withTheLight));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SINKING_BRIDGE =
+            TEST_FUNCTIONS.register("sinking_bridge", () -> PrismaPlortGameTests.logged("sinking_bridge", SinkingGameTests::bridge));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_TOWER_GATES =
             TEST_FUNCTIONS.register("waterworks_tower_gates", () -> PrismaPlortGameTests.logged("waterworks_tower_gates", TowerGateGameTests::byTheButton));
