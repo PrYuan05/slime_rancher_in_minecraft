@@ -141,29 +141,37 @@ final class KeptPlacesGameTests {
         BlockPos kept = helper.absolutePos(new BlockPos(0, 200, 0)), open = kept.above(20);
         KeptPlaces.Trial trial = new KeptPlaces.Trial(level, box(kept));
         KeptPlaces.TEST.add(trial);
-        // the place begins at x - 6: the one pushes a stone from x - 7 into it, the other has its head at x - 7 and a stone within
+        // the place begins at x - 6: the one pushes a stone from x - 7 into it, another has its head at x - 7 and a stone within,
+        // and a third holds that stone by a slime block at x - 7
         for (BlockPos c : List.of(kept, open)) {
             clear(level, c);
             level.setBlock(c.offset(-7, 0, 0), Blocks.STONE.defaultBlockState(), QUIET);
             level.setBlock(c.offset(-8, 0, 0), Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), Block.UPDATE_ALL);
             level.setBlock(c.offset(-8, 0, 4), Blocks.STICKY_PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), Block.UPDATE_ALL);
+            level.setBlock(c.offset(-9, 0, -4), Blocks.STICKY_PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST), Block.UPDATE_ALL);
+            level.setBlock(c.offset(-10, 0, -4), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
             for (int z : new int[]{0, 4}) level.setBlock(c.offset(-9, 0, z), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         }
         helper.runAfterDelay(10, () -> {
             for (BlockPos c : List.of(kept, open)) {
                 level.setBlock(c.offset(-6, 0, 4), Blocks.STONE.defaultBlockState(), QUIET);
                 level.setBlock(c.offset(-9, 0, 4), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(c.offset(-6, 0, -4), Blocks.STONE.defaultBlockState(), QUIET);
+                level.setBlock(c.offset(-7, 0, -4), Blocks.SLIME_BLOCK.defaultBlockState(), QUIET);
+                level.setBlock(c.offset(-10, 0, -4), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         });
         helper.runAfterDelay(20, () -> {
             boolean in = level.getBlockState(kept.offset(-6, 0, 0)).is(Blocks.STONE), there = level.getBlockState(kept.offset(-6, 0, 4)).is(Blocks.STONE);
             boolean openIn = level.getBlockState(open.offset(-6, 0, 0)).is(Blocks.STONE), openThere = level.getBlockState(open.offset(-6, 0, 4)).is(Blocks.STONE);
+            boolean held = level.getBlockState(kept.offset(-6, 0, -4)).is(Blocks.STONE), openHeld = level.getBlockState(open.offset(-6, 0, -4)).is(Blocks.STONE);
             KeptPlaces.TEST.remove(trial);
             clear(level, kept);
             clear(level, open);
             if (in) helper.fail("a piston pushed a stone into the kept place");
             else if (!there) helper.fail("a sticky piston pulled a stone out of the kept place");
-            else if (!openIn || openThere) helper.fail("the pistons should work elsewhere: pushed " + openIn + ", pulled " + !openThere);
+            else if (!held) helper.fail("a slime block pulled a stone out of the kept place");
+            else if (!openIn || openThere || openHeld) helper.fail("the pistons should work elsewhere: pushed " + openIn + ", pulled " + !openThere + ", pulled by slime " + !openHeld);
             else helper.succeed();
         });
     }

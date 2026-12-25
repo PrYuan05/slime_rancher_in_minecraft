@@ -3,7 +3,6 @@ package com.pryuan.mcslime.mechanic;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +11,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -63,8 +64,13 @@ public final class KeptPlaces {
     }
 
     public static boolean isKept(Level level, BlockPos pos) {
-        if (LabyrinthDimension.isLabyrinth(level)) for (BoundingBox b : ON_THE_MAP) if (b.isInside(pos)) return true;
-        for (Trial t : TEST) if (t.level == level && t.box.isInside(pos)) return true;
+        return isKept(level, pos, 0);
+    }
+
+    /** Whether a kept place is here or no more than {@code near} blocks away. */
+    private static boolean isKept(Level level, BlockPos pos, int near) {
+        if (LabyrinthDimension.isLabyrinth(level)) for (BoundingBox b : ON_THE_MAP) if (b.inflatedBy(near).isInside(pos)) return true;
+        for (Trial t : TEST) if (t.level == level && t.box.inflatedBy(near).isInside(pos)) return true;
         return false;
     }
 
@@ -124,18 +130,25 @@ public final class KeptPlaces {
         if (isKept(event.getEntity().level(), event.getEntity().blockPosition())) event.setCanGrief(false);
     }
 
-    /** A piston from outside. */
+    /** A piston from outside: it neither pushes anything in here nor pulls anything out. */
     @SubscribeEvent
     public static void onPiston(PistonEvent.Pre event) {
         if (!(event.getLevel() instanceof Level level)) return;
-        boolean out = event.getPistonMoveType().isExtend;
-        if (out && isKept(level, event.getFaceOffsetPos())) {
-            event.setCanceled(true);
-            return;
-        }
+        if (event.getPistonMoveType().isExtend ? pushes(level, event) : pulls(level, event)) event.setCanceled(true);
+    }
+
+    private static boolean pushes(Level level, PistonEvent.Pre event) {
+        if (isKept(level, event.getFaceOffsetPos())) return true;
         PistonStructureResolver moves = event.getStructureHelper();
-        if (moves == null || !moves.resolve()) return;
-        Direction way = out ? event.getDirection() : event.getDirection().getOpposite();
-        if (moves.getToDestroy().stream().anyMatch(p -> isKept(level, p)) || moves.getToPush().stream().anyMatch(p -> isKept(level, p) || isKept(level, p.relative(way)))) event.setCanceled(true);
+        return moves != null && moves.resolve() && (moves.getToDestroy().stream().anyMatch(p -> isKept(level, p))
+                || moves.getToPush().stream().anyMatch(p -> isKept(level, p) || isKept(level, p.relative(event.getDirection()))));
+    }
+
+    /** What it pulls cannot be worked out while its own head is still in the way, so with slime or honey on it a place within its reach is enough. */
+    private static boolean pulls(Level level, PistonEvent.Pre event) {
+        if (!event.getState().is(Blocks.STICKY_PISTON)) return false;
+        BlockPos first = event.getFaceOffsetPos().relative(event.getDirection());
+        BlockState state = level.getBlockState(first);
+        return !state.isAir() && isKept(level, first, state.isStickyBlock() ? PistonStructureResolver.MAX_PUSH_DEPTH : 0);
     }
 }
