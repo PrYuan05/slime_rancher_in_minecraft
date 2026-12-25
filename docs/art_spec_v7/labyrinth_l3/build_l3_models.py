@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """灰色迷宮 L3 的 3D 模型（工法 H：零重疊 UV＋世界座標著色），2026-12-12。
 
+2026-12-25 起，展示櫃 terrarium_display 改由 docs/art_spec_v7/labyrinth/build_ornaments.py 產生；再跑這支會蓋回舊的樣子。
+
 規格 4.7：labyrinth_pipe（直管、彎管、環形接頭，2×2 截面）、terrarium_display（展示櫃）。
 平面貼圖（磚、植物、珊瑚、玻璃、大蓮葉）在 paint_l3_textures.py。
 

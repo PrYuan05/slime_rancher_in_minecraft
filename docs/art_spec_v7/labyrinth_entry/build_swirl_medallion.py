@@ -1,5 +1,7 @@
 """Labyrinth waterworks swirl medallion (labyrinth_swirl_medallion), method H (tools/ssbrush_baker.py).
 
+Not in use since 2026-12-25: the medallion comes from docs/art_spec_v7/labyrinth/build_ornaments.py; --write here would put the old one back.
+
 Material brief
   1. Identity: the round relief plaques on the waterworks walls of the Grey Labyrinth (SR2 footage RPOdy1XP2WI 7:41:05
      and 7:41:09, beside the pipe outlet and the waterfalls): a scalloped disc, a raised ring with a spiral groove and a

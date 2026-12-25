@@ -68,8 +68,7 @@ public class LabyrinthRoundDoorBlockEntity extends BlockEntity {
         if (start == level.getGameTime()) return;            // its cells' neighbours ask again while they change
         start = level.getGameTime();
         setChanged();
-        // SR2's own (door_laby_ornate_open_01) is not among the mod's sounds yet: until then the copper gate's stone and metal
-        level.playSound(null, middle(), McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), SoundSource.BLOCKS, 1.5F, 1.2F);
+        level.playSound(null, middle(), McSlimeSounds.LABYRINTH_BRONZE_DOOR_OPEN.get(), SoundSource.BLOCKS, 1.5F, 1.0F);
         set(level, Integer.MIN_VALUE, Gate.SINKING);
     }
 

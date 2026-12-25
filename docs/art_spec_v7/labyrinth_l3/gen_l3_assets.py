@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """灰色迷宮 L3：blockstate、方塊／物品模型、物品定義（除了 build_l3_models.py 烘焙的 3D 模型）。
 
+2026-12-25 起，大蓮葉的模型 giant_lily_pad_* 改由 docs/art_spec_v7/labyrinth/build_ornaments.py 產生；再跑這支會蓋回舊的樣子。
+
 管子的旋轉：java 端 LabyrinthPipeBlock 的 CORNER、LabyrinthPipeBendBlock 的 OCTANT 說的是「管子中心線（接頭中心）在
 這個方塊的哪一邊」，這裡用和遊戲一樣的旋轉（blockstate 先轉 x 再轉 y；x=90 把北面轉到下面，y=90 把北面轉到東面）
 把標準方向的模型轉過去，找出每個 state 對應的 x、y。
