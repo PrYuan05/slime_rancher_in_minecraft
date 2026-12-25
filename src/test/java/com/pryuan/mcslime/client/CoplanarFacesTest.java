@@ -110,7 +110,7 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item
-            "block/labyrinth_stabilizing_gate/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
+            "block/labyrinth_stabilizing_gate/", "block/labyrinth_stabilizing_gate_small/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
             // textures/models 2026-12-24: the round door, its sinking leaf and what shines on it
             "block/labyrinth_round_door", "item/labyrinth_round_door", "part/labyrinth_round_door",
             // textures/models 2026-12-25: the bronze door in its stone arch and its sinking leaf
@@ -123,8 +123,13 @@ public class CoplanarFacesTest {
             "item/labyrinth_big_bell",
             // textures/models 2026-12-24: the two big barred shadow doors, the vaults' and the Sky's
             "block/shadow_sundial_door_vault_", "block/shadow_sundial_door_sr2_",
+            // textures/models 2026-12-25: the labyrinth's wall lamp and medallion, giant lily pad, plant under glass and trophy
+            "block/labyrinth_capsule_lamp", "block/labyrinth_swirl_medallion", "block/giant_lily_pad_", "block/terrarium_display", "block/prisma_core_trophy",
+            "item/labyrinth_capsule_lamp", "item/labyrinth_swirl_medallion", "item/giant_lily_pad",
             // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
-            "block/labyrinth_waterworks_lining/"
+            "block/labyrinth_waterworks_lining/",
+            // textures/models 2026-12-25: the portal switches that rise and sink (what moves: largePartsHaveNone)
+            "block/portal_switch/", "item/portal_switch", "item/labyrinth_portal_switch"
             // next area: one string per line here
     );
 

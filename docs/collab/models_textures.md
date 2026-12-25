@@ -619,6 +619,14 @@
 - 檢核（`inspect_vanilla_texture.py --kind item`／`handheld`）：留白 [15] 都修掉了；剩下的 [11]、[12] 是多材質混算的色相讀數，雪花的 [14] 是雪花本身的格狀花紋。
 - 截圖排：`batch_e_items`（旁邊放一顆 `pink_plort` 對照 3D 晶粉）、`sr2_res_1`～`sr2_res_3`（21 個資源）。
 
+## 迷宮的裝飾（2026-12-25，照 SR2 重做）
+
+- 五樣一次產生：`python -X utf8 docs/art_spec_v7/labyrinth/build_ornaments.py`（`--check` 只比對，`--out <資料夾>` 寫到別處）。燈和圓飾照 `labyLamp01b`、`labyPipeConnectorWall_02`，展示櫃照 `labyPlanter_glass03`，大蓮葉照 `objLabyLilypad01`；獎盃在 SR2 沒有對應的東西，只換黃銅底座，上面的寶石還是程式畫的。
+- `labyrinth_capsule_lamp`、`labyrinth_swirl_medallion`：模型正面朝南，背面在 z＝0 的牆上；方塊狀態的轉向跟舊的不一樣（南 0、西 90、北 180、東 270）。
+- `prisma_core_trophy`：四根爪子的內側離中心要留 4.3 px 以上，不然會碰到轉動的寶石（`PrismaCoreTrophyRenderer`）。
+- 拍照：`MCSLIME_CAPTURE_STAGE=labyrinth_ornaments`。
+- 現在沒有人用、但留著的舊圖：`item/labyrinth_capsule_lamp.png`、`item/labyrinth_swirl_medallion.png`、`block/giant_lily_pad_under.png`、`block/terrarium_display_glass.png`。
+
 ## 手繪定稿的貼圖（2026-12-22）
 
 - 11 張作物和 17 張雞的物品圖示還原成 12/9 `b69eb1980` 之前的版本。那次用 `sr2_icons.py --set food / birds` 重畫，蓋掉了原本的圖。

@@ -1,0 +1,122 @@
+{
+ "building": "sky_lava_exit",
+ "origin_mod_y100": [
+  95,
+  61,
+  35
+ ],
+ "size": [
+  72,
+  95,
+  116
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub_C/cellHub_LavaExit",
+ "build_note": "scripts/sr2/sky_lava_exit_70.py。露天的岩島。走法：西邊弧形橋腳高 87 → 圓台 87 → 草地 89～93 → 兩道斜坡 → 洞口前的岩台 97 → 山洞坡道 → 圓門前 100。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "東（熔岩）": "x ≤ 166 是這一棟，x ≥ 167 由熔岩「出口隧道」蓋：圓門中心 (167, 102, 87)。分界處腳高 100，淨空 z 83..91、y 100..107。",
+  "西（天空）": "弧形橋從「右側通道」的圓台邊開始（圓台中心 (89.5, 50.5)、半徑 7.6，sky_right_pathway），腳高 87。先放哪一棟都可以，沒有共用格。",
+  "北邊圓柱頂": "腳高 133，照 SR2 用飛的上去。"
+ },
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（寶石收集器）",
+   "sr2_node": "objLabyShadowPlortCollector / ShadowPlortDial",
+   "sr2_centre_mod": [
+    135.1,
+    134.8,
+    45.1
+   ],
+   "facing": "west",
+   "block": "mcslime:shadow_plort_collector[claimed=false,facing=west,fill=0,small=true]",
+   "links_to": "待查（和塔 C 的收集器一樣）",
+   "struct": [
+    39,
+    73,
+    9
+   ],
+   "mod": [
+    134,
+    134,
+    44
+   ]
+  }
+ ],
+ "lava": "岩漿照原版的流法排好（scripts/sr2/lava_flow.py），放進遊戲不會再流動。最下面流進雲裡的那一段停在岩石接住的小池。",
+ "not_built": {
+  "可以打破的箱子 objLabyrinthContainers": [
+   [
+    104.0,
+    86.5,
+    55.4
+   ],
+   [
+    104.0,
+    87.2,
+    55.4
+   ],
+   [
+    120.6,
+    95.9,
+    58.5
+   ],
+   [
+    123.2,
+    94.4,
+    87.5
+   ],
+   [
+    127.2,
+    97.6,
+    98.2
+   ],
+   [
+    130.9,
+    87.0,
+    45.8
+   ],
+   [
+    134.8,
+    87.2,
+    45.0
+   ],
+   [
+    134.8,
+    89.0,
+    45.0
+   ],
+   [
+    134.8,
+    113.2,
+    45.0
+   ],
+   [
+    134.9,
+    107.9,
+    44.9
+   ],
+   [
+    134.9,
+    111.9,
+    44.9
+   ],
+   [
+    135.0,
+    121.6,
+    44.8
+   ]
+  ],
+  "Gigi 投影機": [
+   [
+    134.9,
+    97.2,
+    92.5
+   ]
+  ]
+ },
+ "decor": {
+  "先用代替品的": "石頭上的沙堆 moundSand 沒做（錄影沒拍到，模型沒有顏色）"
+ }
+}

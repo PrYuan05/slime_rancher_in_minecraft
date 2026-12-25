@@ -72,10 +72,12 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
+                    || "labyrinth_ornaments".equals(CAPTURE_STAGE) /* the labyrinth's lamp, medallion, lily pad, plant under glass, trophy */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -91,6 +93,7 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
@@ -210,10 +213,12 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
+                    || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
+                    || "labyrinth_ornaments".equals(CAPTURE_STAGE) /* the labyrinth's lamp, medallion, lily pad, plant under glass, trophy */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
                     || "steel_copper".equals(CAPTURE_STAGE) /* labyrinth steel and sky copper band, continuous */
@@ -229,6 +234,7 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
@@ -697,10 +703,14 @@ public final class StageCaptureHelper {
             PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("stabilizing_gate_small".equals(CAPTURE_STAGE)) {
+            StabilizingGateStage.tickSmall(mc, server, t);   // the small one, beside the large one and in a low room (MCSLIME_CAPTURE_STAGE=stabilizing_gate_small)
         } else if ("unstable_wall".equals(CAPTURE_STAGE)) {
             UnstableWallStage.tick(mc, server, t);   // the unstable walls' film in three doorways (MCSLIME_CAPTURE_STAGE=unstable_wall)
         } else if ("beam_devices".equals(CAPTURE_STAGE)) {
             BeamDevicesStage.tick(mc, server, t);   // the light puzzle's emitter, projector and receiver (MCSLIME_CAPTURE_STAGE=beam_devices)
+        } else if ("labyrinth_ornaments".equals(CAPTURE_STAGE)) {
+            LabyrinthOrnamentsStage.tick(mc, server, t);   // the labyrinth's lamp, medallion, lily pad, plant under glass, trophy (MCSLIME_CAPTURE_STAGE=labyrinth_ornaments)
         } else if ("rainbow_flames".equals(CAPTURE_STAGE)) {
             RainbowFlamesStage.tick(mc, server, t);   // the walls of rainbow flames in tower C and on a plain floor (MCSLIME_CAPTURE_STAGE=rainbow_flames)
         } else if ("steel_copper".equals(CAPTURE_STAGE)) {
@@ -731,6 +741,8 @@ public final class StageCaptureHelper {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
         } else if ("bronze_door".equals(CAPTURE_STAGE)) {
             BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
+        } else if ("portal_switch".equals(CAPTURE_STAGE)) {
+            PortalSwitchStage.tick(mc, server, t);   // the portal switches that rise and sink (MCSLIME_CAPTURE_STAGE=portal_switch)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
             RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {

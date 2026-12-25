@@ -19,10 +19,11 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * {@link #SCALE} sizes the blades: 1 (placed by hand) is the part models as drawn, a 2.9-block tip radius; the Sky's
  * landmark towers (L6 routes A4, user: 「燈塔的尺寸要非常大 同時葉片也要轉」) set it higher so the blades span about
- * 3-4 times the tower's width. Only the renderer reads it; the block's own axle and wall plate stay one block.
+ * 3-4 times the tower's width, and Dreamland's huge windmill has the largest (10, a 29-block tip radius). Only the
+ * renderer reads it; the block's own axle and wall plate stay one block.
  */
 public class LabyrinthWindmillHubBlock extends LabyrinthWallMountBlock implements EntityBlock {
-    public static final IntegerProperty SCALE = IntegerProperty.create("scale", 1, 8);
+    public static final IntegerProperty SCALE = IntegerProperty.create("scale", 1, 10);
 
     public LabyrinthWindmillHubBlock(BlockBehaviour.Properties properties, VoxelShape northShape) {
         super(properties, northShape);
