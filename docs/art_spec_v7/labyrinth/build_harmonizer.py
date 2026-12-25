@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_big_bell as big  # noqa: E402
 import sky_kit as kit  # noqa: E402
 from build_big_bell import WORN, Parts, cone, eight, on, ring  # noqa: E402
-from sky_kit import COPPER, STEP, El, Thing, box, fine, flicker, hexes, num, rot, save  # noqa: E402
+from sky_kit import ROSE, STEP, El, Thing, box, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 TOP, SIGN, YOKE = 28.6, 17.2, 23.2                              # px up: where it hangs, the sign's middle, the middle of the yoke's arch
 LEG = 5.8                                                       # the legs' inner sides are that far from the middle
@@ -170,7 +170,7 @@ class Small(big.Bell):
         steep = is_('shoulder', 'cap')
         lv = lv + np.where(dark, 0, np.where(up, 0.1, np.where(steep, 0.5, 1.0)))
         steps = np.round(2 * lv).astype(int)
-        cv.paint_ramp(fine(COPPER), m, 0, steps)
+        cv.paint_ramp(fine(ROSE), m, 0, steps)
         blot = self.soft((3, 2), 0.24) > 0
         wet = is_('barrel') & front & (row == 0) & (self.soft((4, 9), 0.4) > 0) | is_('barrel', 'shoulder') & blot & (row > 0) & last | is_('lobe') & front
         cv.paint_ramp(fine(WORN), m & wet, 0, steps)
@@ -210,7 +210,7 @@ def signs():
 
 
 def files():
-    b, t = Small(bell()).bake(), Thing('harmonizer_stand', yoke(), seed=3, extra=tones, patina=green)
+    b, t = Small(bell()).bake(), Thing('harmonizer_stand', yoke(), seed=3, extra=tones, patina=green, copper=ROSE)
     t.bake()
     sheet, uv = signs()
     tex = lambda n: {'textures': {'all': f'mcslime:block/{n}', 'particle': f'mcslime:block/{n}'}}
