@@ -82,7 +82,10 @@ final class OverworldPortalsStage {
             // Powderfall Bluffs' snow terraces and huddles of ice blocks
             new View("pb_west", true, -352, 16, -1428, -404, 80, -1352), new View("pb_blocks", true, -300, 14, -1405, -330, 78, -1384),
             new View("pb_east", true, 300, 5, -1405, 398, 76, -1348), new View("pb_cliff", true, 262, 3, -1555, 330, 76, -1552),
-            new View("pb_north", true, -300, 10, -1965, -384, 80, -1900), new View("pb_air", false, 240, 150, -1380, 390, 72, -1490));
+            new View("pb_north", true, -300, 10, -1965, -384, 80, -1900), new View("pb_air", false, 240, 150, -1380, 390, 72, -1490),
+            // the arrival's ice cave on the summit: from beside the Saber Gordo, from its mouth, and out of it
+            new View("pb_cave_front", false, 38, 120, -1666, 6, 114, -1716), new View("pb_cave_mouth", false, 5, 112, -1698, 9, 115, -1726),
+            new View("pb_cave_inside", false, -1, 113.5, -1735, 12, 113, -1712));
 
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
