@@ -391,11 +391,11 @@ def lamps():
         trim.bar(p + UP * 148.0, p + UP * (top - .2), X, .12, .12, 'copper', step=1.4)
         for y in np.arange(149.0, top - .8, 1.6):
             trim.arc(p + UP * y, X * .17, UP * .2, Z, 0, 360, .1, .14, 'copper', step=.4)
-        for k in range(2):
+        for k in range(4):                                                                   # eight sided lid and foot
             d = ray(k * np.pi / 4)
             c = np.cross(UP, d)
-            trim.box(p + UP * 147.8, d, c, UP, (.42, .42, .2), 'copper', (1, 1, 1, 1, 1, 1))
-            trim.box(p + UP * 146.2, d, c, UP, (.42, .42, .2), 'copper', (1, 1, 1, 1, 1, 1))
+            trim.box(p + UP * 147.8, d, c, UP, (.5, .217, .2), 'copper', (1, 1, 0, 0, 1, 1))
+            trim.box(p + UP * 146.2, d, c, UP, (.5, .217, .2), 'copper', (1, 1, 0, 0, 1, 1))
         for s, d in ((1, X), (-1, X), (1, Z), (-1, Z)):
             trim.pane(p + d * s * .34 + UP * 147.0, np.cross(UP, d), UP, d * s, .68, 1.2)
         trim.bar(p + UP * 146.4, p + UP * 147.3, X, .3, .3, 'lamp', step=2)

@@ -251,7 +251,7 @@ def flower():
             inside = [_in(edge, r + i * w, q + j * w) for i in (-.5, 0, .5) for j in (-.5, 0, .5)]
             if all(inside):
                 s = lift(r + w / 2) - lift(r - w / 2)
-                trim.pane(C + d * r + t * q + UP * (lift(r + w / 2) + lift(r - w / 2)) / 2, t, d * w + UP * s, up(r), w, np.hypot(w, s))
+                trim.pane(C + d * r + t * q + UP * (lift(r + w / 2) + lift(r - w / 2)) / 2, t, d * w + UP * s, up(r), w - .004, np.hypot(w, s) - .004)
             elif any(inside):
                 if w > .6:
                     for i in (-.25, .25):
@@ -259,7 +259,7 @@ def flower():
                             leaf(r + i * w, q + j * w, w / 2)
                 elif inside[4]:
                     s = lift(r + w / 2) - lift(r - w / 2)
-                    trim.pane(C + d * r + t * q + UP * lift(r), t, d * w + UP * s, up(r), w, np.hypot(w, s))
+                    trim.pane(C + d * r + t * q + UP * lift(r), t, d * w + UP * s, up(r), w - .004, np.hypot(w, s) - .004)
         for r in np.arange(20.0, 34, 1.9):
             for q in np.arange(-8.55, 9, 1.9):
                 leaf(r, q, 1.9)
