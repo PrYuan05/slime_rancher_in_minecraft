@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class PortalRingSitesTest {
     @ParameterizedTest
     @CsvSource({"rf_pink_geyser_ledge,22,5,49,false", "rf_cotton_cave,24,5,57,false", "ev_ember_arrival,12,2,12,false", "ss_starlight_arrival,12,2,12,false",
-            "ev_tabby_plateau,15,24,15,false", "pb_saber_return,29,1,29,false", "pb_saber_return,29,1,62,true",
+            "ev_tabby_plateau,15,24,15,false", "pb_saber_return,29,1,29,false", "pb_saber_spring,10,1,10,true",
             "ss_ringtail_terrace,26,12,24,false"})
     void theRingIsWhole(String id, int cx, int y, int cz, boolean small) {
         StoryStructureBuilder.TemplateGrid g = StoryStructureBuilder.gridForTest(id, 0);
