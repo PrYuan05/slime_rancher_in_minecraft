@@ -4,7 +4,7 @@
   <name>_rocks.npz    the hills and cliffs, column by column: solid from y0 to y1, and what lies on top (0 rock, 1 green, 2 purple, 3 it is masonry)
 
 Frame: x = 0.7(sx-1378), y = 100+0.7(sy-73), z = 20-0.7(sz+1059); s = SR2's own read-out.
-Run from the root of the repo: python -I scripts/sr2/dream_measure.py <SceneHierarchyObject> <scene> <cell> <name> [pattern of more rocks]
+Run from the root of the repo: python -I scripts/sr2/dream_measure.py <SceneHierarchyObject> <scene> <cell[,cell]> <name> [pattern of more rocks]
 """
 import json
 import os
@@ -32,7 +32,7 @@ def cells(scenes, scene, cell):
         n = g['nodes'][i]
         name = n.get('name', '')
         W = W @ B.local(n)
-        path = path + [name] if path is not None else [] if name == cell else None
+        path = path + [name] if path is not None else [] if name in cell.split(",") else None
         if path and BAD.search(name):
             continue
         todo += [(c, W, path) for c in n.get('children', [])]

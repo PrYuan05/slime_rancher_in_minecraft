@@ -597,6 +597,35 @@ def heap(p, state=SMOOTH):
     LOG_['heaps of stone'] += 1
 
 
+FACES = {1: 'laughing', 2: 'smiling', 3: 'sleeping', 4: 'startled', 6: 'cracked'}
+MIDDLE, LARGEST = .45, 8                                                                  # RuinStatueMesh.MIDDLE, RuinSlimeStatueBlockEntity.MAX_SCALE
+SLIMES = []
+
+
+def slimes(own=lambda p: None):
+    """ruinSlimeStatue01 to 06: SR2's stone slimes, as large as there, looking down (or up) as there and with no stone inside them.
+    own(p): the cell where one is to stand upright, where that is not SR2's own place; False: leave it out"""
+    for p in parts('ruinSlimeStatue0[1-6].*'):
+        face, size = FACES[int(p['mesh'][16])], min(LARGEST, round(p['size'][1], 1))
+        look, mid, at = p['look'], p['mid'], own(p)
+        if at is False:
+            continue
+        tilt = round(float(np.degrees(np.arcsin(-look[1])))) if abs(look[1]) > .3 and not at else 0
+        turn = round(np.degrees(np.arctan2(-look[0], look[2])) / 22.5) % 16
+        x, y, z = at or (int(np.floor(mid[0])), int(round(mid[1] - MIDDLE * size)), int(np.floor(mid[2])))
+        c = np.array((x + .5, y + MIDDLE * size, z + .5))
+        for q in box((x - 5, x + 5), (y - 1, y + 9), (z - 5, z + 5)):
+            d = np.linalg.norm(np.array(q) + .5 - c)
+            if not at and d < size * .36:
+                G.pop(q, None)
+            if d < size * .6 and q != (x, y, z) and abs(q[0] - x) < 4 and abs(q[2] - z) < 4 and q[1] < y + 6:
+                KEEP.add(q)
+        G[x, y, z] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{size},Tilt:{tilt}}}'
+        d = np.array(look if tilt else (look[0], 0, look[2])) / np.linalg.norm(look if tilt else (look[0], 0, look[2]))
+        sight = [tuple(np.floor(c + d * t).astype(int).tolist()) in G for t in np.arange(.5 * size + .6, size + 5, .5)]
+        SLIMES.append(((x, y, z), face, size, tilt, turn, 'stone before its face' if any(sight) else 'in sight'))
+
+
 # --- what stands on the ground ---
 
 def ground(p, on=(MOSS, LILAC, PAVING, SMOOTH, ROCK)):

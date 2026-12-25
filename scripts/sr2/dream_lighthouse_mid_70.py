@@ -29,8 +29,6 @@ WEST_END, EAST_END = -332, -281
 PIERS = ((-322, -320), (-304, -301), (-287, -281))               # the bridge's piers along x; the last one is part of the tower
 NORTH_STAIRS, EAST_STAIRS = (-287, -283), (-148, -146)           # x of the stairs from the bridge, z of those from the balcony
 BARE, PAVILION = (-277.5, -121.5), (-306, -137)                  # the two round towers
-FACES = {1: 'laughing', 2: 'smiling', 3: 'sleeping', 4: 'startled', 6: 'cracked'}
-MIDDLE = .45                                                     # RuinStatueMesh.MIDDLE: how high a stone slime's middle is, for one a block wide
 
 
 def under(d, r):
@@ -224,28 +222,7 @@ def low_walls():
         rail(x, z1 + 1, 2 * DECK, 2)
 
 
-def slimes():
-    """the stone slimes: one in the pavilion, the others in the rock under the dish, looking down as SR2's do"""
-    for p in parts('ruinSlimeStatue0[1-6].*'):
-        face, size = FACES[int(p['mesh'][16])], round(p['size'][1], 1)
-        look, mid = p['look'], p['mid']
-        tilt = round(float(np.degrees(np.arcsin(-look[1])))) if abs(look[1]) > .3 else 0
-        turn = round(np.degrees(np.arctan2(-look[0], look[2])) / 22.5) % 16
-        if tilt:
-            x, y, z = int(np.floor(mid[0])), int(round(mid[1] - MIDDLE * size)), int(np.floor(mid[2]))
-        else:
-            x, y, z = -306, 154, -138
-        for q in box((x - 4, x + 4), (y - 1, y + 8), (z - 4, z + 4)):                    # no stone inside it
-            if np.linalg.norm(np.array(q) + .5 - (x + .5, y + MIDDLE * size, z + .5)) < size * .36 and tilt:
-                G.pop(q, None)
-        G[x, y, z] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{size},Tilt:{tilt}}}'
-        KEEP.update(q for q in box((x - 3, x + 3), (y - 1, y + 5), (z - 3, z + 3)) if q != (x, y, z) and np.linalg.norm(np.array(q) + .5 - (x + .5, y + MIDDLE * size, z + .5)) < size * .6)
-        c, d = np.array((x + .5, y + MIDDLE * size, z + .5)), np.array((look[0], look[1], look[2])) if tilt else np.array((0, 0, 1.))
-        sight = [tuple(np.floor(c + d * t).astype(int).tolist()) in G for t in np.arange(.5 * size + .6, size + 5, .5)]
-        SLIMES.append(((x, y, z), face, size, tilt, turn, 'stone before its face' if any(sight) else 'in sight'))
-
-
-SLIMES, OPEN = [], []
+OPEN = []
 
 
 def fittings():
@@ -298,7 +275,7 @@ def build():
     kit.hollow()
     kit.soffit(OPEN)
     G.update(kit.NEAR)
-    slimes()
+    kit.slimes(lambda p: (-306, 154, -138) if abs(p['look'][1]) < .3 else None)
     low_walls()
     fittings()
     kit.no_pits(shut=False)
@@ -328,7 +305,7 @@ def check():
     print('loose pieces', [(n, p, G[p]) for n, p in kit.pieces()[:20] if p not in kit.NEAR])
     odd = [p for p in kit.bumps() if p not in kit.NEAR]
     print('single blocks that stick out', len(odd), [(p, G[p].split('_')[-1]) for p in odd[:40]])
-    print('stone slimes', SLIMES)
+    print('stone slimes', kit.SLIMES)
 
 
 def lists():
