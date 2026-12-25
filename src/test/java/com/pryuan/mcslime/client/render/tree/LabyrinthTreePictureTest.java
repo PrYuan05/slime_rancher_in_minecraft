@@ -52,9 +52,16 @@ class LabyrinthTreePictureTest {
 
     @Test
     void theScriptKnowsTheLeaves() throws Exception {
-        String script = Files.readString(Path.of("scripts/sr2/mod_trees.py")), game = Files.readString(Path.of("src/main/java/com/pryuan/mcslime/client/render/tree/WildTrees.java"));
+        Path root = root();
+        String script = Files.readString(root.resolve("scripts/sr2/mod_trees.py")), game = Files.readString(root.resolve("src/main/java/com/pryuan/mcslime/client/render/tree/WildTrees.java"));
         String crowns = script.substring(script.indexOf("CROWNS = "), script.indexOf(")}", script.indexOf("CROWNS = ")));
         assertEquals(names(game, "leaves\\(\"(\\w+)\""), names(crowns, "'(\\w+)'"));
+    }
+
+    /** Gradle runs the tests in a folder below the project's. */
+    private static Path root() {
+        for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent()) if (Files.exists(cur.resolve("build.gradle"))) return cur;
+        return Path.of("").toAbsolutePath();
     }
 
     private static Set<String> names(String text, String pattern) {
