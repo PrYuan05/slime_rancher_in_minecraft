@@ -36,9 +36,10 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     public static final int MAX_LIFT = 64;
     /** 有寫 {@code Lift} 的噴泉接得住離中心多近的人（格）：開關房的井半徑 6.8，塔 D 的 7.4，兩座的噴泉都不在正中央。 */
     public static final double CATCH = 9.0;
-    private static final String LIFT = "Lift";
+    private static final String LIFT = "Lift", ASLEEP = "Asleep";
     private float height, heightO;
     private int lift;
+    private boolean asleep;
     private double speed = GordoGeyserBlock.LAUNCH_VELOCITY_Y;
 
     public LabyrinthGeyserBlockEntity(BlockPos pos, BlockState state) {
@@ -68,7 +69,7 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     /** 用戶端每刻：水柱升得快、落得慢。 */
     void tickJet(Level level) {
         heightO = height;
-        height = Mth.clamp(height + (spouting(level, getBlockPos()) ? RISE : -SINK), 0.0F, 1.0F);
+        height = Mth.clamp(height + (!asleep && spouting(level, getBlockPos()) ? RISE : -SINK), 0.0F, 1.0F);
     }
 
     /** 用戶端的聲音（{@link GeyserSounds}）：水柱看得到的時候才有噴水聲。 */
@@ -80,6 +81,19 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     /** 水柱現在的高度，0 到 1。 */
     public float height(float partialTick) {
         return Mth.lerp(partialTick, heightO, height);
+    }
+
+    // --- 睡著：不噴水也不推人，只是一塊地板。會降下來的圓台上的小噴泉，降到定位才醒（RisingRoute.Sink） ---
+
+    public boolean asleep() {
+        return asleep;
+    }
+
+    public void setAsleep(boolean asleep) {
+        if (this.asleep == asleep) return;
+        this.asleep = asleep;
+        setChanged();
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     // --- 推多高 ---
@@ -141,12 +155,14 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         if (lift > 0) out.putInt(LIFT, lift);
+        if (asleep) out.putBoolean(ASLEEP, true);
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         take(in.getIntOr(LIFT, 0));
+        asleep = in.getBooleanOr(ASLEEP, false);
     }
 
     /** 玩家自己的飛行由客戶端算，所以客戶端也要知道。 */

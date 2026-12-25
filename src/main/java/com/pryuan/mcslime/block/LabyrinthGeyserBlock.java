@@ -35,6 +35,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * 迷宮噴泉（SR2 {@code mesh_labyGeyser01}：塔 A、塔 E、Dreamland、Waterworks、Terrarium 入口）：5×5×1 的石領圓台，
  * 中間一片波浪紋的金屬格柵。有人靠近，或每隔一陣子，水柱才從格柵往上噴（{@link LabyrinthGeyserBlockEntity}）。模型由 {@code scripts/sr2/labyrinth_geyser_model.py} 產生。
@@ -144,6 +147,7 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
         super.stepOn(level, pos, state, entity);
         if (!(entity instanceof LivingEntity living)) return;
         BlockPos mid = middle(pos, state);
+        if (level.getBlockEntity(mid) instanceof LabyrinthGeyserBlockEntity geyser && geyser.asleep()) return;
         double x = living.getX() - mid.getX() - 0.5, z = living.getZ() - mid.getZ() - 0.5;
         double k = scale(), mouth = MOUTH * k;
         if (living.getY() < mid.getY() + top() - 0.05 || x * x + z * z > mouth * mouth) return;
@@ -200,6 +204,7 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
             if (!(be instanceof LabyrinthGeyserBlockEntity geyser)) return;
             geyser.tickJet(l);
             GeyserSounds.near(l, p, geyser);
+            if (geyser.asleep()) return;
             double q = scale();
             var random = l.getRandom();
             if (geyser.height(1.0F) < 0.3F) {               // 沒在噴：偶爾冒一點熱氣
@@ -217,6 +222,13 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     }
 
     // --- 整座一起放、一起拆 ---
+
+    /** 整座的每一格，中心在 {@code mid}。 */
+    public final Map<BlockPos, BlockState> cells(BlockPos mid) {
+        Map<BlockPos, BlockState> out = new HashMap<>();
+        for (int c = 0; c < boxes().length; c++) out.put(mid.offset(dx(c), 0, dz(c)), defaultBlockState().setValue(cells(), c));
+        return out;
+    }
 
     /** 手放：點的那格是中心，整座的每一格都要能放，不然不放。 */
     @Override

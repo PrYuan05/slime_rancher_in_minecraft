@@ -35,7 +35,7 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 | Starlight | Angler（`link:ss_angler_cave`） | C | 洞內間歇泉（上方封頂） | 間歇泉噴上高處岩棚 |
 | Starlight | Hunter（`link:ss_hunter_cave`） | C | 洞穴後方的捷徑隧道 | 隧道通往洞外 |
 | Starlight | Flutter（`link:ss_flutter_rift`） | A | 裂縫前 | 光束機關，同 Boom → Waterworks |
-| Powderfall | Saber（`link:pb_saber_return`） | B | 開闊處，坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 C） |
+| Powderfall | Saber（`link:pb_saber_return`） | B | 溫泉西邊的懸崖高台上（`pb_saber_spring`），坐在隱藏傳送台上 | 傳送台升起 → 回 Rainbow（高原壁龕 C） |
 
 另外兩隻在灰色迷宮（其他 session 的維度，這裡只記錄）：Twin、Sloomber 是 B 型（Sloomber 回出生高原）。
 
@@ -47,10 +47,10 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 | 2 | A | `overworld_to_starlight`（Cotton 山腳遺跡台） | `starlight_from_overworld`（`ss_starlight_arrival`，Starlight 的岩台遺跡） | `switch:rf_starlight_portal` | 按 Cotton 洞底的開關 |
 | 3 | A | `labyrinth_lava_overworld`（Boom 大廳的斷拱前） | `labyrinth_lava_dim` | `gate:ev_labyrinth_beam` | 光束打進接收器 |
 | 4 | A | `labyrinth_water_overworld`（Flutter 裂縫後） | `labyrinth_water_dim` | `gate:ss_labyrinth_beam` | 光束打進接收器 |
-| 5 | 雕像 | `ember_to_powderfall`（寶庫） | `powderfall_to_ember`（Saber 區） | `gate:ev_waterfall_vault` | 寶庫三座雕像都餵過（例外：Powderfall 的回程與雕像同一個旗標） |
+| 5 | 雕像 | `ember_to_powderfall`（寶庫） | `powderfall_to_ember`（山頂的抵達冰洞，`pb_saber_return`） | `gate:ev_waterfall_vault` | 寶庫三座雕像都餵過（例外：Powderfall 的回程與雕像同一個旗標） |
 | 6 | B | `shortcut_ember_tabby`（Tabby 岩台） | `niche_ember`（高原壁龕 A） | `link:ev_tabby_return` | 打爆 Tabby |
 | 7 | B | `shortcut_starlight`（Gordo 洞群） | `niche_starlight`（高原壁龕 B） | `link:ss_ringtail_return` | 打爆 Ringtail |
-| 8 | B | `shortcut_saber`（Powderfall） | `niche_saber`（高原壁龕 C） | `link:pb_saber_return` | 打爆 Saber |
+| 8 | B | `shortcut_saber`（溫泉西邊的懸崖高台，`pb_saber_spring`） | `niche_saber`（高原壁龕 C） | `link:pb_saber_return` | 打爆 Saber |
 
 - Ember 的抵達點從 Rock 洞搬出來，放在 Ember 盆地的天然岩台上（`ev_ember_arrival`，區塊約 (-52, -30)）；Starlight 的抵達點同樣（`ss_starlight_arrival`，區塊約 (52, 50)）。
 - 每個 `Pad` 的 fallback 座標都更新到新位置；`findPad` 會在 fallback 附近 3 個區塊內找實際的傳送門，並優先停在 3 × 3 的中間那格。
@@ -60,6 +60,7 @@ Gordo 擋路一律用 `gordoWall(...)` 填 `mcslime:gordo_barrier`：擋住會�
 | 東西 | 實作 |
 | --- | --- |
 | 開關（A） | `PortalSwitchBlock`（#76，材質 session 的方塊，沒改）。`PortalSwitchFlow` 攔右鍵：呼叫 `PortalSwitchBlock.activate`（亮燈、音效），再解鎖 48 格內最近一座 `switch:` 傳送門的旗標。開關本身不存任何設定。 |
+| 開關（灰色迷宮的路線） | `PortalSwitchFlow` 先問 `RisingRoutes.pressed`：這顆開關在某條路線上，就解鎖那條路線的旗標，不找傳送門。路線的旗標也用 `switch:` 開頭（例：`switch:laby_core_road`），故事傳送門填同一個旗標就會一起亮。 |
 | 隱藏傳送台（B） | 九格 `story_portal` 在 Gordo 坐的石台**下面一格**，NBT `Hidden:true`：不記錄錨點、沒有光柱、不傳送。旗標解鎖後每格與上面那塊石頭交換（傳送台升到 Gordo 原本的位置，石頭沉到下面），九格同一刻一起升（`StoryPortalBlockEntity.beginRise`）：石頭當下就沉到下面，上面一格先放 `story_portal_rising`（看不見、可站、30 tick），動畫是石台抖動→邊石往外傾斜下沉→傳送台從地下升起、微微超出再落定；時間到換成和舊的瞬間交換完全相同的 `story_portal` 狀態與連結設定（`placeRisen`），光柱再從底部長起來。有人在升起途中傳送過來，`findPad` 會讓整組立刻升完；區塊睡著時錯過的仍走瞬間 `rise()`。GameTest `portal_rise_same_end` 確認兩種結果一樣。 |
 | 傳送過渡 | 站上去 19 tick 時伺服器送 `PortalFadePayload(目的地維度)` → 客戶端 `TeleportTransition.play`（#78）；第 30 tick（約在 #78 的 PEAK 0.95 秒）伺服器實際傳送。傳送由伺服器決定，不靠客戶端 onPeak。 |
 | 傳送門台座 | `portalSite(...)`：在地岩石台、遺跡鋪面、斷拱、殘柱、矮牆，3 × 3 外圍留一圈空格；全部用 `LocalStoneProcessor` 標記（換成各區自己的石頭）。 |

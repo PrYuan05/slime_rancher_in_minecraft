@@ -7,6 +7,7 @@ import com.pryuan.mcslime.block.PortalSwitchFlow;
 import com.pryuan.mcslime.block.StoryPortalBlockEntity;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,9 +25,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 /** The portal switches that hide under their lids, come up and, in the Labyrinth, go down again once pressed (2026-12-25). */
 final class PortalSwitchGameTests {
@@ -145,6 +150,33 @@ final class PortalSwitchGameTests {
             for (int i = 0; i < 30; i++) guest.tick();
             if (guest.getY() > one.getY() + 0.1) helper.fail("who stood on it should have come down, but the guest is " + (guest.getY() - one.getY()) + " up");
             arena(level, c);
+            helper.succeed();
+        });
+    }
+
+    /** One sound of its own when it begins to come up and one when it begins to go down, each at its pace; pressing it has another, and the copper gate's is not heard. */
+    static void heard(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos up = helper.absolutePos(new BlockPos(2, 2, 5)), down = helper.absolutePos(new BlockPos(9, 2, 5));
+        for (BlockPos p : List.of(up, down)) level.setBlock(p.below(), Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(up, McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState().setValue(PortalSwitchBlock.LIFT, Lift.DOWN), 3);
+        level.setBlock(down, McSlimeBlocks.LABYRINTH_PORTAL_SWITCH.get().defaultBlockState(), 3);
+        List<String> heard = new ArrayList<>();
+        Consumer<PlayLevelSoundEvent.AtPosition> l = e -> {
+            if (e.getLevel() != level || e.getSound() == null) return;
+            String which = Map.of(McSlimeSounds.PORTAL_SWITCH_RISE.get(), "rise", McSlimeSounds.PORTAL_SWITCH_SINK.get(), "sink", McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), "gate").get(e.getSound().value());
+            if (which == null) return;
+            for (BlockPos p : List.of(up, down)) if (e.getPosition().distanceTo(Vec3.atCenterOf(p)) < 3) heard.add((p == up ? "up " : "down ") + which + " " + e.getOriginalPitch());
+        };
+        NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, l);
+        PortalSwitchBlock.rise(level, up);
+        PortalSwitchFlow.press(level, down);
+        List<String> atOnce = List.copyOf(heard);
+        helper.runAfterDelay(PortalSwitchBlockEntity.LIT + SINKS + 3, () -> {
+            NeoForge.EVENT_BUS.unregister(l);
+            Lift one = lift(level, up), other = lift(level, down);
+            if (one != Lift.UP || other != Lift.DOWN) helper.fail("one should be up and one down: " + one + ", " + other);
+            if (!atOnce.equals(List.of("up rise 1.0")) || !heard.equals(List.of("up rise 1.0", "down sink 1.0"))) helper.fail("heard " + atOnce + " at once and " + heard + " in all");
             helper.succeed();
         });
     }

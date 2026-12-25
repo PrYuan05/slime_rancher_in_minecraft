@@ -10,6 +10,7 @@ Step 0:
 
 What stays from before: the blocks, their states, widths and collision; one bait block whose food state changes the toy; the teleporter's spinning ring and
 its sphere (PlayerTeleporterRenderer, ring at 8.5 px); the way home on the same pad in violet (user 2026-12-19).
+A baited snare has the same model as an empty one: GordoSnareRenderer puts the very food on the lamp in the middle of its plate (user 2026-12-25).
 
 The shapes and the painting come from round_kit.py: 16 texels a block, nothing scaled, round things of plates that meet edge to edge.
 Run from the repository's root: python -X utf8 docs/art_spec_v7/facilities/build_small_gadgets.py [names] [--check] [--to assets]
@@ -127,12 +128,6 @@ def snare(tier):
             g.append(Group(tube(way, 2.6, 2, 'steel')).put(yaw=turn))
             g += [Group([box(-2, 2, 1, 4.5, 9.8, 11.4, 'tan', 'south up down east west', tag='socket')]).put(yaw=turn + q) for q in ((180, 270) if tier == 2 else (180,))]
     return g
-
-
-def fruit_on_the_plate():
-    """What a baited snare holds: a round fruit in the middle of its plate."""
-    out = lathe([(1.6, 4.4), (2.9, 5.6), (3.1, 7.2), (2.2, 8.8), (0, 9.4)], 8, 'red', tag='ball')
-    return [Group(out + [El((0.3, 10, 0), (1, 2, 1), rot(z=-15), 'brown', 'south north east west up', tag='stem'), El((-1.4, 10.2, 0), (3, 0.8, 2), rot(z=-20), 'teal', tag='leaf')])]
 
 
 # ------------------------------------------------------------------------------------------------ hydro turret
@@ -303,14 +298,7 @@ def build(name):
     pic = PICTURES.get(name, name)
     files = {f'textures/block/{pic}.png': t.rgba, f'models/block/{name}.json': t.model(texture=pic) | shown}
     if name.endswith('_gordo_snare'):
-        fruit = machine('gordo_snare_bait', fruit_on_the_plate()).bake()
-        files['textures/block/gordo_snare_bait.png'] = fruit.rgba
-        more, m = fruit.model()['elements'], t.model(texture=pic)
-        for e in more:
-            for f in e['faces'].values():
-                f['texture'] = '#1'
-        m['textures']['1'] = 'mcslime:block/gordo_snare_bait'
-        files[f'models/block/{name}_baited.json'] = m | {'elements': m['elements'] + more} | shown
+        files[f'models/block/{name}_baited.json'] = {'parent': f'mcslime:block/{name}'}      # the food on its plate is drawn by GordoSnareRenderer
         files[f'models/item/{name}.json'] = {'parent': f'mcslime:block/{name}'}
     if name.startswith('teleporter'):                          # the other colours: the same shape, painted anew
         for ch, ramp in CHANNELS.items():
