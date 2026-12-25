@@ -29,6 +29,7 @@ NAME = 'terr_lab'
 FEET = 142                                                                                   # the garden; the terrace 153, the ledge in the south-west 155
 load = lambda kind: json.load(open(f'{kit.HERE}/{NAME}_{kind}.json', encoding='utf-8'))
 STONES, TRIMS = load('stones'), load('trims')
+SUNK = (25, 26)
 # the wall in plan, its face to the garden, from the archway to the east
 LOW = [(404.1, -14.0), (404.1, -1.6), (407.5, -1.5), (408.1, -2.7), (409.0, -3.9), (410.2, -5.0), (411.8, -5.8), (413.6, -6.2), (421.6, -8.2), (422.3, -9.5), (423.1, -11.1),
        (424.3, -12.2), (425.7, -12.7), (434.0, -14.75), (436.0, -15.0), (437.6, -14.6), (438.6, -13.9), (443.6, -15.1)]
@@ -110,14 +111,14 @@ def ledge():
     for i in range(n):
         a = np.pi * (i + .5) / n
         d = np.array([np.sin(a), 0, np.cos(a)])
-        play.chunk(m + d * (wide - .8), (UP, np.cross(d, UP), d), (2.05, wide * np.tan(np.pi / n / 2), .8), 'stone', (1, 1, 0, 0, 0, 1))
+        play.chunk(m + d * (wide - .8), (UP, np.cross(d, UP), d), (2.05, wide * np.tan(np.pi / n / 2) + .025, .8), 'stone', (1, 1, 0, 0, 0, 1))
     for y in (150.35, 151.7):
         trim.arc(np.array([m[0], y, m[2]]), Z * (wide + .06), X * (wide + .06), UP, 0, 180, .26, .3, 'copper', step=.8)
 
 
 def band(y):
     """where SR2's stone bands lie on the wall"""
-    return 174 <= y < 179 or y >= 189
+    return 174 <= y < 178 or y >= 189
 
 
 def walls():
@@ -259,7 +260,13 @@ def statues():
 
 
 def bronze():
-    for t in TRIMS:
+    for i, t in enumerate(TRIMS):
+        if i in SUNK:                                                                        # the big arcs round the upper windows: half inside our wall, so brought forward, and only between the bands
+            at, (A, B, C) = np.array(t['at']) + np.array([-.203, 0, -.979]) * .55, np.array(t['m']).T
+            deg, r, w, h = trim.KINDS[t['kind']]
+            on = [a for a in range(deg + 1) if 178.9 < (at + A * r * np.cos(np.radians(a)) + C * r * np.sin(np.radians(a)))[1] < 189]
+            trim.arc(at + B * h / 2, A * r, C * r, B, on[0], on[-1], 2 * w * np.linalg.norm(A), np.linalg.norm(B) * h)
+            continue
         trim.sr2(t)
 
 
@@ -271,6 +278,7 @@ def build():
     kit.measured(NAME)
     kit.KEEP.clear()
     play.FEET = FEET
+    play.LAP = .025
     before = ('terr_jungle', 'terr_tower', 'terr_secrets', 'terr_play')
     built = set().union(*(hall.built(n) for n in before))
     ground()

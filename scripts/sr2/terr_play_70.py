@@ -110,6 +110,9 @@ def order(axes, faces):
     return tuple(faces)
 
 
+LAP = 0.0                                                                                    # how far the pieces of an arc go into each other, so that no seam shows the sky
+
+
 def stone_arc(t):
     c, r0, r1, deg = ARCS[t['kind']]
     at, (A, B, C) = np.array(t['at']), np.array(t['m']).T
@@ -126,7 +129,7 @@ def stone_arc(t):
         for a, b in zip(angle, angle[1:]):
             p, q = mid + ray(a) * rr, mid + ray(b) * rr
             out = ray((a + b) / 2)
-            long = n(q - p) / 2 * (1 + wide / bands / 2 / rr)
+            long = n(q - p) / 2 * (1 + wide / bands / 2 / rr) + LAP
             for j in range(layers):
                 m = (p + q) / 2 + d * high * ((j + .5) / layers - .5)
                 seen = [0, 0, i == 0, i == bands - 1, j == 0, j == layers - 1]
