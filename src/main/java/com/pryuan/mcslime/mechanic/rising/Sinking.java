@@ -183,6 +183,7 @@ final class Sinking {
 
     /** Crumbs of it where it goes into the ground, or comes out of the wall. */
     private void dust(ServerLevel level, Map<BlockPos, BlockState> now) {
+        if (now.isEmpty()) return;   // its structure is missing
         Vec3 at = AABB.of(box).getCenter().add(Vec3.atLowerCornerOf(towards.getUnitVec3i()).multiply(box.getXSpan() / 2.0, box.getYSpan() / 2.0, box.getZSpan() / 2.0).scale(comes ? -1 : 1));
         double x = towards.getAxis() == Direction.Axis.X ? 0.1 : 1.2, y = towards.getAxis() == Direction.Axis.Y ? 0.1 : 1.2, z = towards.getAxis() == Direction.Axis.Z ? 0.1 : 1.2;
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, now.values().iterator().next()), at.x, at.y + (towards == Direction.DOWN ? 0.2 : 0), at.z, 24, x, y, z, 0.05);
