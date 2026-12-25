@@ -79,8 +79,8 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-23: the sky buildings' lamps with their chain, the stones from square to round
             "block/labyrinth_arch_lamp", "block/labyrinth_niche_lamp", "block/labyrinth_wall_lamp", "block/labyrinth_staff_lamp", "block/labyrinth_hanging_lamp",
             "block/labyrinth_ring_lamp", "block/labyrinth_ceiling_lamp", "block/labyrinth_lamp_chain", "block/labyrinth_sky_arch_corner", "block/labyrinth_sky_arch_post", "block/round_corner",
-            "block/labyrinth_sky_round_corner", "block/labyrinth_sky_copper_band_round_corner", "block/labyrinth_sky_wide_round_corner",
-            "block/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_sky_round_corner", "item/labyrinth_sky_copper_band_round_corner",
+            "block/labyrinth_sky_round_corner", "block/labyrinth_sky_copper_band_round_corner", "block/labyrinth_terrarium_bronze_band_round_corner", "block/labyrinth_sky_wide_round_corner",
+            "block/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_sky_round_corner", "item/labyrinth_sky_copper_band_round_corner", "item/labyrinth_terrarium_bronze_band_round_corner",
             "item/labyrinth_sky_wide_round_corner", "item/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_arch_lamp", "item/labyrinth_niche_lamp",
             "item/labyrinth_wall_lamp", "item/labyrinth_staff_lamp", "item/labyrinth_hanging_lamp", "item/labyrinth_ring_lamp", "item/labyrinth_ceiling_lamp",
             "item/labyrinth_lamp_chain", "item/labyrinth_sky_arch_corner", "item/labyrinth_sky_arch_post",
