@@ -533,10 +533,14 @@ def leaf(c, kind):
         G[c] = LEAF[kind]
 
 
+#        the middles of SR2's StabilizingFieldSpawners, balls of 2.8 blocks
+FIELDS = [(59.9, 113.3, 155.6), (61.0, 120.9, 176.8), (16.6, 116.2, 156.6), (38.6, 122.3, 169.3), (41.9, 115.8, 160.0), (26.1, 110.8, 170.1)]
+
+
 class Away:
-    """where no tree may be: where one walks, and outside the wall"""
+    """where no tree may be: where one walks, in a stabilizing field, and outside the wall"""
     def __contains__(self, c):
-        return c in KEEP or far(c[0], c[2], MID) >= RADIUS + 1
+        return c in KEEP or any(math.dist((c[0] + .5, c[1] + .5, c[2] + .5), f) < 1.9 for f in FIELDS) or far(c[0], c[2], MID) >= RADIUS + 1
 
 
 def grow(kind, x, y, z, high, wide, mid, crowns):
