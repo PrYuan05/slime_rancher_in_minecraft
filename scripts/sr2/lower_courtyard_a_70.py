@@ -39,6 +39,7 @@ C, R, LOW, F = (38.05, 30.1), 31.9, 68, 87
 POND = (30.5, 31.5)
 MIDDLE = [((30.6, 73.8), 29.1), ((15.05, 61.65), 17.95)]                                 # the middle courtyard's round walls: middle, radius
 STAIRS = (47.4, 27.85)
+GAP = [(69, z) for z in span(30, 33)]                                                     # in the low wall along the drop: the right pathway starts there
 
 
 def neighbours():
@@ -115,7 +116,7 @@ def walls():
     edge = [(x, z) for x, z in ring(C, R - 1.2, R) if (x, F - 1, z) in G and (x, F, z) not in G]
     for x, z in edge:                                                                    # what is left of a low wall along the drop
         a = np.degrees(np.arctan2(z + .5 - C[1], x + .5 - C[0])) % 360
-        if int(a / 9) % 5 not in (1, 3):
+        if int(a / 9) % 5 not in (1, 3) and (x, z) not in GAP:
             body([(x, z)], F, F + 1, over=False)
 
 
@@ -304,6 +305,7 @@ def write_list(lo, size):
         'joins': [
             {'to': 'core_road', 'where': '長路南端的山丘頂（腳高 86）往南走上中庭的草地（腳高 87），x 24–31、z 5–6'},
             {'to': 'tower_d', 'where': '中庭的彎樓梯往上到塔 D 西花園（腳高 90），x 43–46、z 21–25'},
+            {'to': 'sky_right_pathway', 'where': '草地東邊（腳高 87）往東走上右側通道的橋，x 69–70、z 30–33；(69,87,30..33) 的矮邊留了缺口'},
             {'to': '中庭 cellHub_MidCourtyard（還沒有人蓋）', 'where': '南邊兩道圓牆的後面留空。SR2 從中庭往下到這裡靠一座彎樓梯，在 x 18.5–24.6、z 36.7–46，屬於中庭那一棟'},
         ],
         'mechs': [wall('PrismaBarrier (9)', [20.4, 29.5], [85.4, 100], [14.4, 14.9], 'x'), wall('PrismaBarrier (8)', [40.1, 49.1], [88.9, 98.9], [13.5, 14.2], 'x'),
