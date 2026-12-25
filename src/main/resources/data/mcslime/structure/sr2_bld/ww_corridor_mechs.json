@@ -379,7 +379,7 @@
      235
     ]
    ],
-   "block": "labyrinth_water_gate 要先有固定不開的模式，現在是實牆"
+   "block": "蓋在建築裡（灰鋼的花窗和玻璃），固定不開"
   }
  ],
  "ambient_sounds": [

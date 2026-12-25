@@ -809,6 +809,9 @@ def write(root=''):
                 elif t.startswith('#steel_'):
                     k = t[1:]
                     tex[k] = 'mcslime:block/labyrinth_steel_flat_' + k[6:]
+                elif t.startswith(('#grey_', '#bronze_')):
+                    k = t[1:]
+                    tex[k] = 'mcslime:block/waterworks_' + k.replace('grey_', 'grey_steel_flat_').replace('bronze_', 'bronze_flat_')
                 elif t == '#pane':
                     k = 'pane'
                     tex[k] = 'minecraft:block/light_blue_stained_glass'

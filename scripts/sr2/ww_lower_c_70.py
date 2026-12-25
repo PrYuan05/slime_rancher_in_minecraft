@@ -228,20 +228,24 @@ def panel(y):
     return 'lilac' if 69 < y < 77 else 'stone' if y <= 69 else 'pale'
 
 
-def steel_box(L_, m, n, out, size):
+def steel_box(L_, m, n, out, size, metal='steel', both=False):
     """a steel piece before a wall that looks along n: size: along, outward (out), deep. Its own x or z is the axis n lies along, so that on a straight wall it is turned about that alone"""
     long, wide, deep = size
-    if abs(n[0]) > .99:
+    if n[1] > .99:                                            # it lies on the ground
+        Q, box, fronts = np.stack([np.cross(n, out), n, out], 1), (long, deep, wide), ('up', 'up', 'north', 'south')
+    elif abs(n[0]) > .99:
         e = np.array((1., 0, 0))
-        Q, box, fronts = np.stack([e, out, np.cross(e, out)], 1), (deep, wide, long), ('east' if n[0] > 0 else 'west', 'up', 'down')
+        Q, box, fronts = np.stack([e, out, np.cross(e, out)], 1), (deep, wide, long), ('east' if n[0] > 0 else 'west', 'west' if n[0] > 0 else 'east', 'up', 'down')
     else:
         e = n if abs(n[2]) < .99 else np.array((0, 0, 1.))
-        Q, box, fronts = np.stack([np.cross(out, e), out, e], 1), (long, wide, deep), ('south' if e @ n > 0 else 'north', 'up', 'down')
-    tone = lambda v: '#steel_' + ('light' if v[1] > .5 else 'deep' if v[1] < -.5 else 'mid' if v @ n > .7 else 'dark')
+        Q, box, fronts = np.stack([np.cross(out, e), out, e], 1), (long, wide, deep), ('south' if e @ n > 0 else 'north', 'north' if e @ n > 0 else 'south', 'up', 'down')
+    if not both:                                              # both: its back is seen too
+        fronts = fronts[:1] + fronts[2:]
+    tone = lambda v: f'#{metal}_' + ('light' if v[1] > .5 else 'deep' if v[1] < -.5 else 'mid' if abs(v @ n) > .7 else 'dark')
     L_.box(m, Q, box, {f: {'uv': [4, 4, 5, 5], 'texture': tone(Q @ np.array(lin.WAY[f], float))} for f in fronts}, m)
 
 
-def bar(L_, a, b, n, high, deep, front):
+def bar(L_, a, b, n, high, deep, front, **look):
     """a straight steel bar from a to b (blocks), n: the way it looks, its face so many px before that line"""
     a, b, n = np.array(a, float), np.array(b, float), np.array(n, float)
     long = np.linalg.norm(b - a) * 16
@@ -253,43 +257,92 @@ def bar(L_, a, b, n, high, deep, front):
         if size < 1:
             continue
         m = a * 16 + w * (i * 16 + size / 2) + n * (front - deep / 2 - i % 2)
-        steel_box(L_, m, n, out, (size, high, deep))
+        steel_box(L_, m, n, out, (size, high, deep), **look)
 
 
-def arc(L_, c, w, n, r, wide, deep, front, a0, a1, step=None):
+def arc(L_, c, w, n, r, wide, deep, front, a0, a1, step=None, up=(0, 1., 0), **look):
     """a steel arc in a wall. c: its middle (blocks); w: sideways, n: the way it looks; r: blocks; a0, a1: degrees from w up"""
-    k = max(2, int(np.ceil(abs(np.radians(a1 - a0)) * r * 16 / 13)))
+    k = max(2, int(np.ceil(abs(np.radians(a1 - a0)) * r * 16 / 13)), int(np.ceil(abs(a1 - a0) / 22.5 - .01)))
     d = np.radians(a1 - a0) / k
     for i in range(k):
         phi = np.radians(a0) + (i + .5) * d
-        out = np.cos(phi) * w + np.sin(phi) * np.array((0, 1., 0))
+        out = np.cos(phi) * w + np.sin(phi) * np.array(up)
         size = int(np.ceil(2 * (r * 16 + wide / 2) * np.tan(abs(d) / 2)))
         m = np.array(c, float) * 16 + out * r * 16 + n * (front - deep / 2 - i % 2)
-        steel_box(L_, m, n, out, (size, wide, deep))
+        steel_box(L_, m, n, out, (size, wide, deep), **look)
 
 
-def swirl(L_, a, b, y0, y1, n, front):
-    """SR2's openwork: a quarter of a disc in the lower corner by a, another in the upper corner by b: a band with a wave in it, two arcs inside. a, b: the window's ends, blocks"""
+def swirl(L_, a, b, y0, y1, n, front, **look):
+    """SR2's openwork: a quarter of a disc in the lower corner by a, another in the upper corner by b: a band with a wave in it, two arcs inside. a, b: the window's ends, blocks. Seen from both sides, in SR2's grey steel"""
+    look = {'metal': 'grey', 'both': True} | look           # no two faces in one plane, before or behind (every other piece lies 1 px deeper): bars 2 before front,
+    # the big arcs at front, the small ones 2 behind it, the glass 4 behind it, and the same way out again on the far side
     a, b, n = np.array(a, float), np.array(b, float), np.array(n, float)
     w = (b - a) / np.linalg.norm(b - a)
     wide, high = np.linalg.norm(b - a), y1 - y0
     big = min(high - .35, wide - .4)
     for c, turn, r in ((a + (0, y0, 0), 0, big), (b + (0, y1, 0), 180, np.hypot(wide, high) - big - .5)):       # they touch, as SR2's do
-        arc(L_, c, w, n, r, 7, 6, front, turn, turn + 90)
+        arc(L_, c, w, n, r, 7, 8, front, turn, turn + 90, **look)
         if r < 3.6:
-            arc(L_, c, w, n, r * .5, 6, 5, front - 2, turn, turn + 90)
+            arc(L_, c, w, n, r * .5, 6, 4, front - 2, turn, turn + 90, **look)
             continue
         inner = r - (1.8 if r > 5.5 else 1.4)
-        arc(L_, c, w, n, inner, 7, 6, front, turn, turn + 90)
-        arc(L_, c, w, n, inner * .62, 6, 5, front - 2, turn, turn + 90)
-        arc(L_, c, w, n, inner * .32, 6, 5, front - 2, turn, turn + 90)
+        arc(L_, c, w, n, inner, 7, 8, front, turn, turn + 90, **look)
+        arc(L_, c, w, n, inner * .62, 6, 4, front - 2, turn, turn + 90, **look)
+        arc(L_, c, w, n, inner * .32, 6, 4, front - 2, turn, turn + 90, **look)
         k = 5 if r > 5.5 else 3
         for i in range(k):                                    # half rings by turns on the outer arc and on the inner one
             deg = turn + 90 * (i + .5) / k
             out = np.cos(np.radians(deg)) * w + np.sin(np.radians(deg)) * np.array((0, 1., 0))
-            arc(L_, c + out * (r - .2 if i % 2 else inner + .2), w, n, .62 if r > 5.5 else .5, 4, 4, front - 2, deg + (90 if i % 2 else -90), deg + (270 if i % 2 else 90))
-    bar(L_, a + (0, y0 + .1875, 0), b + (0, y0 + .1875, 0), n, 6, 6, front + 2)
-    bar(L_, a + (0, y1 - .1875, 0), b + (0, y1 - .1875, 0), n, 6, 6, front + 2)
+            arc(L_, c + out * (r - .2 if i % 2 else inner + .2), w, n, .62 if r > 5.5 else .5, 4, 4, front - 2, deg + (90 if i % 2 else -90), deg + (270 if i % 2 else 90), **look)
+    bar(L_, a + (0, y0 + .1875, 0), b + (0, y0 + .1875, 0), n, 6, 12, front + 2, **look)
+    bar(L_, a + (0, y1 - .1875, 0), b + (0, y1 - .1875, 0), n, 6, 12, front + 2, **look)
+
+
+GLAZED = {'uv': [7, 7, 8, 8], 'texture': '#pane'}
+
+
+def pane_over(L_, a, w, y0, y1, wide, n, front, m, r):
+    """glass from y0 to y1 but for a quarter of a disc: its middle at height m on the end a, r blocks. Along the round the cells are cut in strips of 2 px, upright where it
+    lies flat and level where it stands, so that no step is more than 2 px: an arc as deep as the glass hides them"""
+    a, n = np.array(a, float) * (1, 0, 1), np.array(n, float)
+    Q, f = np.stack([np.cross((0, 1., 0), n), (0, 1., 0), n], 1), {'uv': [7, 7, 8, 8], 'texture': '#pane'}
+    R = r * 16
+
+    def put(u0, u1, v0, v1):
+        if u1 > u0 and v1 > v0:
+            q = a * 16 + w * (u0 + u1) / 2 + (0, (v0 + v1) / 2, 0) + n * (front - .5)
+            L_.box(q, Q, (u1 - u0, v1 - v0, 1), {'north': f, 'south': f}, q)
+    for i in range(int(round(wide))):
+        for y in range(y0, y1):
+            u0, u1, v0, v1 = i * 16, i * 16 + 16, y * 16, min(y * 16 + 16, y1 * 16 - 1)
+            if np.hypot(u0, max(0, v0 - m * 16)) >= R:
+                put(u0, u1, v0, v1)
+            elif np.hypot(u1, v1 - m * 16) > R:
+                if y + .5 - m >= i + .5:
+                    for u in range(u0, u1, 2):
+                        put(u, u + 2, max(v0, int(round(m * 16 + np.sqrt(max(0, R * R - (u + 1) ** 2))))), v1)
+                else:
+                    for v in range(v0, v1, 2):
+                        put(max(u0, int(round(np.sqrt(max(0, R * R - (v + 1 - m * 16) ** 2))))), u1, v, min(v + 2, v1))
+
+
+def fill(L_, a, w, wide, high, n, front, face, inside, up=(0, 1., 0)):
+    """a sheet 1 px thick from the corner a along w and up: where inside(u, v) says so, blocks along either, in steps of 2 px, for bars to hide.
+    face(u0, u1, v0, v1): the look of a piece, px in its cell"""
+    a, n, up = np.array(a, float), np.array(n, float), np.array(up)
+    Q = np.stack([np.cross(up, n), up, n], 1)
+    g = (np.arange(8) + .5) / 8
+    for i in range(wide):
+        for y in range(high):
+            left = inside(*np.meshgrid(i + g, y + g, indexing='ij')).astype(bool)
+            while left.any():                                 # the largest rectangle first
+                best = max(((p1 - p0) * (q1 - q0), p0, p1, q0, q1) for p0 in range(8) for q0 in range(8) if left[p0, q0]
+                           for p1 in range(p0 + 1, 9) for q1 in range(q0 + 1, 9) if left[p0:p1, q0:q1].all())
+                _, p0, p1, q0, q1 = best
+                left[p0:p1, q0:q1] = False
+                m = a * 16 + w * (i * 16 + p0 + p1) + up * (y * 16 + q0 + q1) + n * (front - .5)
+                f = face(p0 * 2, p1 * 2, q0 * 2, q1 * 2)
+                L_.box(m, Q, ((p1 - p0) * 2, (q1 - q0) * 2, 1), {'north': dict(f), 'south': dict(f)}, a * 16 + w * (i * 16 + 8) + up * (y * 16 + 8) - n * 8 * (abs(n[1]) < .5))
 
 
 def pane(L_, a, b, y0, y1, n, front):
@@ -409,9 +462,9 @@ def linings():
 def window_lines():
     """every window: its ends on the wall's face, sill, top, the way it looks, how far back glass and steel stand (px)"""
     for _, a, b, y0, y1 in SLANTED:
-        yield at(a, TS), at(b, TS), y0, y1, NORTH, -14, -2
+        yield at(a, TS), at(b, TS), y0, y1, NORTH, -6, -2
     for _, a, b, y0, y1 in STRAIGHT:
-        yield (-63, 0, b), (-63, 0, a), y0, y1, np.array((1., 0, 0)), -13, -2
+        yield (-63, 0, b), (-63, 0, a), y0, y1, np.array((1., 0, 0)), -6, -2
 
 
 def lay(last):
@@ -602,7 +655,7 @@ def channels():
         c = [q for q in c if clear(*q)]
         ww.pool(name, c, 67, STONE and KIND[STONE])
         for x, z in c:
-            G[x, 68, z] = L + 'sky_copper_grate'
+            G[x, 68, z] = 'mcslime:waterworks_grey_steel_grate'
         for x, z in c:
             for a, b in FLAT:
                 q = (x + a, 68, z + b)

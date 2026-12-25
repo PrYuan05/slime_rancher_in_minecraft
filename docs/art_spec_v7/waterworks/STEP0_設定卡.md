@@ -12,3 +12,5 @@
 | 門上圓盤 disc、亮面 glow | 門中央的深色圓盤和三條藍光 | 盤啞光，藍光自發光 | 儀表盤 | oxidized_copper、sea_lantern |
 | 闊葉 leaf、枝珊瑚 twig／twig_tip | 鋼之聖所花槽，SR2 上層闊葉、下層深色細枝亮尖 | 有機 | 蜘蛛抱蛋、軸孔珊瑚 | azalea_leaves、tube_coral |
 | 會彎的水 water | 出水口落下的水：labyrinth_water_stream 的動畫，透明處照舊、其餘不透明（圖 64） | 流動 | 細瀑布 | water_flow |
+| 灰鋼 grey_steel_flat、grey_steel_grate | 花窗、水閘、地板凹槽、水溝格柵，SR2 envTechLabMetalTrim01（88,90,99） | 金屬、霧面、偏冷灰，沒有綠鏽 | 老水閘的鑄鋼格 | iron_block 的低對比 |
+| 青銅 bronze_flat | 涼亭的破窗和它下面的花台圈，SR2 envLabyrinthBronzeTrim01；色碼照 build_sky_bronze.py 的乙 | 包漿的淡青銅 | 青銅窗框 | exposed_copper |

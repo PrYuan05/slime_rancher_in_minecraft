@@ -292,36 +292,40 @@ def gate_middle(y0, y1):
     return y0 if y1 - y0 > 9 else y0 - 3
 
 
-GLASS, BARS = -13, -2
-
-
-def glass_from(y0, y1, r, u):
-    """the glass stands on the arc over the open quarter: from what height, at so many blocks from a"""
-    m = gate_middle(y0, y1)
-    return max(y0, m + np.sqrt(max(0, r * r - u * u))) if r else y0
+GLASS, BARS = -6, -2                                            # the glass stands inside the arc, which hides its edge; the depths, see low.swirl
+LOOK = {'metal': 'grey', 'both': True}
 
 
 def window(L_, a, b, y0, y1, n, r):
     a, b = np.array(a, float), np.array(b, float)
-    w = (b - a) / np.linalg.norm(b - a)
     wide = np.linalg.norm(b - a)
-    f = {'uv': [7, 7, 8, 8], 'texture': '#pane'}
-    for i in range(int(round(wide))):
-        y = int(np.floor(glass_from(y0, y1, r, i + .5) * 16))
-        while y < y1 * 16 - 1:
-            h = min(16 * (y // 16 + 1), y1 * 16) - y
-            m = a * 16 + w * (i * 16 + 8) + (0, y + h / 2, 0) + n * (GLASS - .5)
-            L_.box(m, np.stack([np.cross((0, 1., 0), n), (0, 1., 0), n], 1), (16, h, 1), {'north': f, 'south': f}, m)
-            y += h
+    w = (b - a) / wide
+    m = gate_middle(y0, y1)
+    low.pane_over(L_, a, w, y0, y1, wide, n, GLASS, m, r)
     if not r:
         low.swirl(L_, a, b, y0, y1, n, BARS)
         return
-    m = gate_middle(y0, y1)
     cut = lambda lo_: np.degrees(np.arcsin(min(1, max(0, (y0 - lo_)) / r)))
-    arc(L_, a + (0, m, 0), w, n, r, 9, 7, BARS, cut(m), 90 if m + r < y1 else np.degrees(np.arcsin((y1 - m) / r)))
+    arc(L_, a + (0, m, 0), w, n, r, 9, 8, BARS, cut(m), 90 if m + r < y1 else np.degrees(np.arcsin((y1 - m) / r)), **LOOK)
     for k in (4.6, 3, 1.5) if y1 - y0 > 9 else ():            # SR2's openwork in the upper corner
-        arc(L_, b + (0, y1, 0), w, n, k, 6, 5, BARS - 2, 180, 270)
-    bar(L_, a + (0, y1 - .1875, 0), b + (0, y1 - .1875, 0), n, 6, 6, BARS + 2)
+        arc(L_, b + (0, y1, 0), w, n, k, 6, 4, BARS - 2, 180, 270, **LOOK)
+    bar(L_, a + (0, y1 - .1875, 0), b + (0, y1 - .1875, 0), n, 6, 12, BARS + 2, **LOOK)
+    recess(L_, a, w, wide, y0, n, 1)
+    recess(L_, a, w, wide, y1, n, -1)
+
+
+def recess(L_, a, w, wide, y, n, way):
+    """SR2's labyWater_gateFloorRecess01: a rail on either side of the slot the gate sinks into, 12 .. 1 px behind the wall's face; way -1: the one overhead.
+    Its cells are sought before the wall, not in the opening: the gate's own blocks stand there"""
+    up = np.array((0, 1., 0))
+    k = int(np.argmax(np.abs(w)))                               # along x or z; the pieces' own axes are the world's, or a cell's limits are held against the wrong side
+    sides = ('north', 'south') if k == 0 else ('west', 'east')
+    for i in range(int(round(wide))):
+        for d0, d1, h in ((-16, -12, 3), (-1, 3, 3), (-12, -1, 1)) if way > 0 else ((-19, -14, 3), (1, 4, 3)):
+            q = a * (16, 0, 16) + w * (i * 16 + 8) + n * (d0 + d1) / 2 + up * (y * 16 + way * h / 2)
+            top, side = ('deep' if h == 1 else 'light' if way > 0 else 'deep'), ('up' if way > 0 else 'down')
+            tone = lambda t: {'uv': [4, 4, 5, 5], 'texture': '#grey_' + t}
+            L_.box(q, np.eye(3), (16, h, d1 - d0) if k == 0 else (d1 - d0, h, 16), {side: tone(top), **({v: tone('mid') for v in sides} if h > 1 else {})}, a * (16, 0, 16) + w * (i * 16 + 8) + n * 8 + up * (y * 16 + way * 8))
 
 
 def pane_cells():
@@ -333,9 +337,7 @@ def pane_cells():
             c = tuple(int(v) for v in np.array(c) + (lo[0], y0, lo[2]))
             g = np.array(c) + QUARTERS
             u = (g - a) @ w
-            hit = (np.abs((g - a) @ n - GLASS / 16 + .03) < .17) & (u > 0) & (u < np.linalg.norm(b - a))
-            if r:
-                hit &= g[:, 1] > np.array([glass_from(y0, y1, r, v) for v in np.floor(u) + .5]) - .1
+            hit = (np.abs((g - a) @ n - GLASS / 16 + .03) < .17) & (u > 0) & (u < np.linalg.norm(b - a)) & (np.hypot(u, np.maximum(0, g[:, 1] - gate_middle(y0, y1))) >= r)
             if hit.any():
                 CUT.setdefault(c, 'leg')
                 PANES[c] = sum(1 << int(j) for j in np.flatnonzero(hit))

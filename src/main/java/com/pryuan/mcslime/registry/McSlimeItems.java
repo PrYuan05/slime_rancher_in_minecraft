@@ -861,6 +861,7 @@ public final class McSlimeItems {
             McSlimeBlocks.WATERWORKS_STONES.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
     public static final DeferredItem<BlockItem> WATERWORKS_GATE_ITEM = ITEMS.registerSimpleBlockItem("waterworks_gate", McSlimeBlocks.WATERWORKS_GATE);
     public static final DeferredItem<BlockItem> WATERWORKS_GATE_SMALL_ITEM = ITEMS.registerSimpleBlockItem("waterworks_gate_small", McSlimeBlocks.WATERWORKS_GATE_SMALL);
+    public static final DeferredItem<BlockItem> WATERWORKS_GREY_STEEL_GRATE_ITEM = ITEMS.registerSimpleBlockItem("waterworks_grey_steel_grate", McSlimeBlocks.WATERWORKS_GREY_STEEL_GRATE);
 
     public static final DeferredItem<BlockItem> LABYRINTH_PORTAL_SWITCH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_portal_switch", McSlimeBlocks.LABYRINTH_PORTAL_SWITCH);
 

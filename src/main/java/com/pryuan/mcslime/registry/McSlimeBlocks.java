@@ -1475,6 +1475,9 @@ public final class McSlimeBlocks {
 
     /** The Waterworks' own stone and steel, large smooth blocks (SR2 envLabyrinthWallBrick01, envLabSteelTrim01; user 2026-12-25, sheet 63). Written by scripts/sr2/ww_stones.py. */
     public static final java.util.List<DeferredBlock<? extends Block>> WATERWORKS_STONES = waterworksStones();
+    /** The sky area's grate in SR2's grey steel (envTechLabMetalTrim01): the gratings over the gutters of lower tunnel C. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGrateBlock> WATERWORKS_GREY_STEEL_GRATE =
+            BLOCKS.registerBlock("waterworks_grey_steel_grate", com.pryuan.mcslime.block.LabyrinthCopperGrateBlock::new);
 
     private static java.util.List<DeferredBlock<? extends Block>> waterworksStones() {
         java.util.List<DeferredBlock<? extends Block>> all = new java.util.ArrayList<>();

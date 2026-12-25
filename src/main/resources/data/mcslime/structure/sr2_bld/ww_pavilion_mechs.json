@@ -17,7 +17,7 @@
   "python -I scripts/sr2/ww_lower_c_70.py（窗外改成涼亭的廊）",
   "python -I scripts/sr2/ww_pavilion_70.py（要先有主中庭、4a、4b、4c、主塔、上層隧道的 nbt）"
  ],
- "joins": "北面 8 號門洞（z 198，地板 69）接 ww_lower_a；西面 7 號門（x -128，地板 84，柵門在 x -127）、大漩渦窗和上層房間的開口接 ww_courtyard；東北和東邊的窗是 ww_lower_c 的漩渦窗；南廊東端的圓洞（x -77，地板 75）接 ww_tower。",
+ "joins": "北面 8 號門洞（z 198，地板 69）接 ww_lower_a；西面 7 號門（x -128，地板 84，柵門在 x -127）、破掉的大漩渦窗（右下角是開的，走廊走得到南花台）和上層房間的開口接 ww_courtyard；東北和東邊的窗是 ww_lower_c 的漩渦窗；南廊東端的圓洞（x -77，地板 75）接 ww_tower。",
  "note": "結構座標 = mod − origin。除了 7 號柵門，機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。海面 y 51 以下是水，海底 y 45；SR2 的海更深。",
  "rounds": [
   {

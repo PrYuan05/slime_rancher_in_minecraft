@@ -264,6 +264,42 @@ def gate():
         G[c] = lin.part(L_.els[c], bits[c] | GATE3.bits(c), 'stone')
 
 
+BELL_WINDOWS = [(221, 1), (236, -1)]                           # z of the wall's face, the way it looks
+WINDOW_X, WINDOW_Y = (-281, -271), (77, 85)
+BEHIND = set()                                                  # the windows' cells: a whole face to the room
+
+
+def bell_windows():
+    """SR2's two swirl windows in the bell room, in its grey steel (labyWater_gate, envTechLabMetalTrim01): a quarter of a disc hangs from the upper west corner,
+    stone between its bands, glass inside and beside it. In the wall, whose face stays whole for what hangs on it"""
+    import ww_lower_c_70 as low
+    (x0, x1), (y0, y1) = WINDOW_X, WINDOW_Y
+    cut = {(x, y, z if way < 0 else z - 1): way for z, way in BELL_WINDOWS for x in range(x0, x1) for y in range(y0, y1)}
+    for x, y, z in cut:
+        assert (x, y, z) in G and (x, y, z - cut[x, y, z]) in G, ('no wall for a window', (x, y, z))
+        del G[x, y, z], G[x, y, z - cut[x, y, z]]
+    BEHIND.update(cut)
+    L_ = lin.Lining(set(cut))
+    w, look, big, mid, small = np.array((1., 0, 0)), {'metal': 'grey', 'both': True}, 7.3, 4.9, 3.1
+    for z, way in BELL_WINDOWS:
+        n, a = np.array((0., 0, way)), np.array((x0, y1, z), float)
+        for r in (big, mid):
+            low.arc(L_, a, w, n, r, 7, 8, -2, 270, 360, **look)
+        low.arc(L_, a, w, n, small, 7, 8, -2, 270, 360, **look)
+        for i in range(5):                                    # the wave between the two outer bands
+            deg = 270 + 90 * (i + .5) / 5
+            out = np.array((np.cos(np.radians(deg)), np.sin(np.radians(deg)), 0))
+            low.arc(L_, a + out * (big - .2 if i % 2 else mid + .2), w, n, .75, 4, 4, -4, deg + (90 if i % 2 else -90), deg + (270 if i % 2 else 90), **look)
+        for y in (y0 + .1875, y1 - .1875):
+            low.bar(L_, (x0, y, z), (x1, y, z), n, 6, 12, 0, **look)
+        away = lambda u, v: np.hypot(u, y1 - y0 - v)
+        low.fill(L_, (x0, y0, z), w, x1 - x0, y1 - y0, n, -6, lambda *q: low.GLAZED, lambda u, v: (away(u, v) < small) | (away(u, v) > big))
+        low.fill(L_, (x0, y0, z), w, x1 - x0, y1 - y0, n, -6, lambda *q: {'uv': lin.PLAIN['pale'](*q), 'texture': '#pale@100'}, lambda u, v: (away(u, v) >= small) & (away(u, v) <= big))
+    assert not L_.lost, L_.lost
+    for c, way in cut.items():                                # solid from the face to behind the glass
+        G[c] = lin.part(L_.els[c], sum(1 << j for j in range(64) if (j // 16 >= 2) == (way > 0)), 'glass')
+
+
 def seen(o):
     """as in ww_lower_c_70.py, with the open space here"""
     import ww_lower_c_70 as low
@@ -289,7 +325,7 @@ def pool(name, cells, y, floor=FLOOR):
 
 def full(p):
     b = G.get(p)
-    return b is not None and (b == L + 'coral_block' or not any(w in b for w in ('_stairs', '_slab', 'water', 'lamp', 'coral', 'ivy', 'kelp', 'pot_', 'nest', 'statue', 'grass', 'anemone', 'pipe', 'chain', 'corner', 'ring_d', 'brass_band')))
+    return b is not None and (p in BEHIND or b == L + 'coral_block' or not any(w in b for w in ('_stairs', '_slab', 'water', 'lamp', 'coral', 'ivy', 'kelp', 'pot_', 'nest', 'statue', 'grass', 'anemone', 'pipe', 'chain', 'corner', 'ring_d', 'brass_band')))
 
 
 def bank(x, z):
@@ -788,7 +824,7 @@ def write_mechs(path, lo, size):
         entry('瀑布（從開口的水管流下）', 'Waterfall', None, None, near=[-263.6, 77.5, 191.9], block='缺'),
         entry('落沙（十字間天花板的格柵）', 'falling sand', None, None, near=[-283.8, 81.7, 191.1], block='缺'),
         entry('噴泉水柱 ×2', 'fountain stream', None, None, near=[[-273.1, 78, 222], [-273.1, 78, 235]], block='缺'),
-        entry('漩渦水窗 ×2（鐘房南北牆）', 'swirl window', None, None, near=[[-275.5, 71, 221], [-275.5, 71, 235]], block='labyrinth_water_gate 要先有固定不開的模式，現在是實牆'),
+        entry('漩渦水窗 ×2（鐘房南北牆）', 'swirl window', None, None, near=[[-275.5, 71, 221], [-275.5, 71, 235]], block='蓋在建築裡（灰鋼的花窗和玻璃），固定不開'),
     ]
     sounds = [('envLabSplashPool', (976.5, 40, -1356.6)), ('envLabWatertroughTiny', (1073.7, 47.8, -1349.3)), ('envLabWatertroughTiny', (1087.2, 48.9, -1350.3)),
               ('envLabWatertroughTiny', (1096.4, 47.8, -1349.8)), ('envLabWatertroughTiny', (1108.2, 47.8, -1349.7)), ('envLabWatertroughTiny', (1070.6, 47.8, -1364.5)),
@@ -845,6 +881,7 @@ def build():
     gate()
     water(cells)
     bell_room(cells)
+    bell_windows()
     s = pipes()
     pillars()
     fountain(221, 1)

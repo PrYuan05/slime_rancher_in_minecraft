@@ -14,7 +14,8 @@ from PIL import Image
 A = 'src/main/resources/assets/mcslime/'
 W, FRAMES, STEP = 32, 8, 2                     # px across; a frame a tick, 2 px down: the pattern repeats every 16 px, so every cell is the same
 SANDS = [(176, 148, 126), (188, 160, 139), (201, 178, 155), (210, 194, 168), (219, 207, 181), (229, 222, 196)]       # sr2_sand's own colours, and one darker
-WATERS = [(74, 150, 176), (92, 172, 192), (116, 192, 205), (150, 212, 218), (190, 232, 232), (222, 246, 242)]
+# the pool's own hue, a little lighter than it looks in the game, (42, 141, 140): the biome's water_color #2DD4BF on the game's water; the last is the foam's
+WATERS = [(26, 118, 115), (34, 136, 132), (44, 152, 147), (56, 166, 160), (80, 184, 177), (198, 236, 230)]
 SIDE, BEND, X0, Z = 8, 35, 4, 11               # the wide sheet: three strips of 8 px, the outer two turned back by 35 degrees; where its picture begins; its front
 THIN, LEAN = 6, 20                             # the thin one: two strips of 6 px, turned back by 20
 
@@ -29,9 +30,9 @@ def water():
         for i in range(n):
             slow[(y0 + i) % 16, x] += rnd.choice((-1, 1)) if i == 0 else 0
             slow[(y0 + i) % 16, x] = slow[(y0 + i - 1) % 16, x] if i else slow[y0, x]
-    for _ in range(15):                        # what falls faster: foam
+    for k in range(15):                        # what falls faster: foam, a little of it (only the first 8 are drawn; the edges' numbers come after)
         x, y0, n = rnd.randrange(X0, W - X0), rnd.randrange(16), rnd.randrange(2, 6)
-        for i in range(n):
+        for i in range(n if k < 8 else 0):
             fast[(y0 + i) % 16, x] = True
     ragged = {x: (rnd.randrange(16), rnd.randrange(*((9, 13) if d == 0 else (5, 8) if d == 1 else (2, 4)))) for d in range(3) for x in (X0 + d, W - 1 - X0 - d)}
     out = np.zeros((W * FRAMES, W, 4), np.uint8)
