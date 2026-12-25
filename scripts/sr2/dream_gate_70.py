@@ -129,16 +129,19 @@ def rings():
     for i, (a, h) in enumerate(cells):                                                    # the mod's beam door: its frame, on both sides of the wall
         G[X0 + a, FEET + h, -80] = f'mcslime:strand_beam_door[facing=south,part={i}]'
         G[X0 - a, FEET + h, -84] = f'mcslime:strand_beam_door[facing=north,part={i}]'
-    for u, y, r, d in ((0, 151, 3.6, 7), (-9, 142, 2.6, 5), (9, 142, 2.6, 5)):            # the sleeping face, and a lamp in a ring to either side
+    for u, y, r, d in ((0, 151, 3.6, 0), (-9, 142, 2.6, 5), (9, 142, 2.6, 5)):            # the sleeping face, and a lamp in a ring to either side
         for a, b in disc((X0 + u + .5, y + .5), r):
             G.setdefault((a, b, -80), COPPER)
-        kit.ring(d, (X0 + u, y, -79), 'south')
         if u:
+            kit.ring(d, (X0 + u, y, -79), 'south')
             G[X0 + u, y, -79] = L + 'capsule_lamp[facing=south]'
-    for u, y in ((-2, 152), (2, 152), (-1, 150), (0, 150), (1, 150)):                     # closed eyes and a smile, cut into it
-        del G[X0 + u, y, -80]
     for z, way in ((-80, 'south'), (-84, 'north')):
         kit.ring(17, (X0, RING, z), way, lambda p: p[1] >= FEET)
+    plate = [(X0 - 3 + a, 148 + b) for b in range(7) for a in range(7) if 0 < a < 6 or 0 < b < 6]         # labyFlatSlimeDeco, LabyrinthSlimeFaceBlock.CELLS: frame and face in one
+    for i, (x, y) in enumerate(plate):
+        behind = G.setdefault((x, y, -80), COPPER)                                       # the wall, or the great ring, which goes on behind the plate
+        assert (behind in FULL or behind.startswith(L + 'brass_ring_d17')) and (x, y, -79) not in G
+        G[x, y, -79] = f'{L}slime_face[cell={i},facing=south]'
     kit.ring(11, (X0, 169, -80), 'south')
     for d in (17, 11, 5):
         kit.ring(d, (X0, FEET, -80), 'up', lambda p: p[2] > -79 or p[2] < -84)
@@ -365,7 +368,7 @@ def lists():
                           'note': f'柱子在上面（腳高 {UP}）時，光從頭頂射過去，只有柱頂接得到，也轉不到受光球。降下來（{DOWN}）之後，把投影器放在樓梯上，朝東北，光會自己吸過去，再吸到受光球。every_place 是解得開的每一格，都走得到。'}},
         ],
         'not_built': {'寶箱': node('/nodeCrate'), '史萊姆生成點': node('/nodeSlime'), '右後方的大方塊 labyBlock_Cube03': '被大拱和入口庭院擋住，等第 3 棟一起看'},
-        'decor': {'先用代替品的': '壁畫上的浮雕花紋（現在是銅環和凹凸）、睡臉（用銅的半磚刻的）、牆上的紫藤（現在是紫色葉子加垂下的 dream_wisteria）'}}
+        'decor': {'先用代替品的': '壁畫上的浮雕花紋（現在是銅環和凹凸）、牆上的紫藤（現在是紫色葉子加垂下的 dream_wisteria）'}}
 
 
 def main():
