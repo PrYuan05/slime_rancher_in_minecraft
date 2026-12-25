@@ -26,6 +26,7 @@ import numpy as np
 import check_building
 import connection_70 as south
 import garden_70 as garden
+import mod_trees
 import sky_bridges_70
 import sr2_building
 from garden_70 import COPPER, FLAT, G, L, MOSS, PAVING, SMOOTH, WATER, add, body, box2, disc, empty, far, log, ring, span
@@ -225,8 +226,12 @@ def grass():
                 G[x, top - 1, z] = MOSS
 
 
-#        foot (x, z), feet, crown: middle, half width, from, to, leaves: labyTree01 (2), 01b
-TREES = [((55, 31), 90, (53.4, 31), 5.8, 95, 101, 0), ((38, 22), 88, (38.6, 22.4), 2.7, 91, 94, 0)]
+#        SR2's tree, foot, how high, how wide its crown: labyTree01 (2), which SR2 has two blocks further west, in the prisma wall, and 01b;
+#        then the four small ones of the recording
+TREES = [('ball', (54, 88, 30), 15, 12), ('ball', (39, 87, 22), 7, 5), ('ball', (52, 87, 47), 5, 3.4), ('ball', (20, 87, 20), 5, 3.4),
+         ('cypress', (24, 87, 41), 6, 2), ('cypress', (52, 87, 44), 6, 2)]
+#        where the three prisma walls will stand (PrismaBarrier 7 to 9): from, to, feet, top
+PRISMA = [((50.2, 29.1), (46.1, 37.1), 85, 100), ((49.1, 14.2), (40.1, 13.5), 88, 99), ((29.5, 14.4), (20.5, 14.9), 85, 100)]
 BUSH = [(10, 34, 87, 3), (51, 42, 87, 3), (58, 41, 87, 3), (41, 25, 88, 3), (17, 40, 87, 3), (26, 40, 87, 3), (33, 42, 87, 2), (20, 17, 87, 2), (22, 18, 87, 2), (49, 42, 87, 2), (59, 40, 87, 2),
         (43, 45, 87, 2), (32, 43, 87, 2), (31, 13, 87, 3), (31, 16, 87, 2), (16, 42, 87, 2), (14, 42, 87, 2), (39, 28, 87, 2), (64, 40, 87, 2), (62, 33, 87, 3)]
 ROCKS = [('boulder', 58, 40, 87), ('boulder_group', 31, 42, 87), ('boulder', 21, 10, 87), ('boulder_tall', 19, 8, 87), ('boulder_tall', 38, 24, 87), ('boulder', 21, 16, 87), ('boulder_tall', 59, 31, 87),
@@ -240,11 +245,26 @@ VINES = [(51, 91, 51, 4, 3), (36, 92, 44, 4, 1), (48, 91, 49, 3, 2), (40, 92, 46
          (28, 89, 44, 2, 2), (56, 93, 55, 5, 2), (10, 89, 43, 2, 2), (60, 89, 31, 2, 2), (48, 89, 30, 2, 2), (38, 90, 44, 3, 1)]
 
 
+def trees():
+    """the mod's own (mod_trees.py), at SR2's places and in SR2's sizes; none grows into a prisma wall's place"""
+    keep = set(garden.KEEP)
+    for a, b, low, top in PRISMA:
+        for t in np.linspace(0, 1, 40):
+            x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            keep.update((int(np.floor(x + i)), y, int(np.floor(z + k))) for i in (-.5, 0, .5) for k in (-.5, 0, .5) for y in span(low, top))
+    crowns = set()
+    for kind, foot, high, wide in TREES:
+        t = mod_trees.plant(G, kind, foot, high, wide=wide, keep=keep, trees=crowns, stands=lambda v: v in (MOSS, SMOOTH))
+        assert t, ('no place for a tree', kind, foot)
+        print(kind, foot, '->', t['foot'], len(t['leaves']), 'leaves')
+        log['trees'] += 1
+
+
 def plants():
     for x, z in ring(POND, 5.7, 8.4):                                                    # round the pond one can walk
         garden.KEEP.add((x, F, z))
-    garden.TREES, garden.SMALL, garden.CYPRESS, garden.BUSH, garden.POTS, garden.ROCKS = TREES, [(52, 47, 87), (20, 20, 87)], [(24, 41, 87, 6, 2), (52, 44, 87, 6, 2)], BUSH, [], ROCKS
-    garden.trees()
+    garden.BUSH, garden.POTS, garden.ROCKS = BUSH, [], ROCKS
+    trees()
     garden.bushes()
     garden.VINES = VINES
     garden.vines()
