@@ -64,8 +64,20 @@ class LabyrinthRoundPartsTest {
     @Test
     void everyPartOfTheRoundPaneIsDrawn() throws IOException {
         try (var list = Files.list(assets().resolve("models/block/labyrinth_round_pane"))) {
-            assertEquals(LabyrinthRoundPaneBlock.PARTS, list.map(f -> f.getFileName().toString().split("_")[0]).distinct().count());
+            assertEquals(LabyrinthRoundPaneBlock.PARTS, list.map(f -> f.getFileName().toString().split("_")[0]).filter(n -> !n.equals("ring")).distinct().count());
         }
+    }
+
+    /**
+     * Some parts draw a brass ring's cell as well. The rings' models may hold pieces with a tint number, for BrassRingModels to choose from; drawn here
+     * they would all show. If this fails, run scripts/sr2/dream_garden_entrance_70.py: it writes copies without them.
+     */
+    @Test
+    void theRoundPaneDrawsNoSparePieces() throws IOException {
+        List<String> bad = new java.util.ArrayList<>();
+        var models = java.util.regex.Pattern.compile("mcslime:(block/[^\"]*ring_d[^\"]*)").matcher(Files.readString(assets().resolve("blockstates/labyrinth_round_pane.json")));
+        while (models.find()) if (Files.readString(assets().resolve("models/" + models.group(1) + ".json")).contains("tintindex")) bad.add(models.group(1));
+        assertEquals(List.of(), bad);
     }
 
     /** Its stone, glass and rim are models of their own, drawn in one place: no two of their faces may lie in one plane. */

@@ -291,6 +291,9 @@ class Panes:
                     if e:
                         arches.dump(f'models/block/{NAME}/{n}_{f}.json', model(f, e))
             G[p] = f'mcslime:{NAME}[part={known[key]}]'
+        for f in os.listdir(FOLDER):
+            if f.startswith('ring_'):
+                os.remove(os.path.join(FOLDER, f))
         while parts and parts[-1] is None:
             parts.pop()
         with open(PARTS, 'w', encoding='utf-8', newline='\r\n') as f:
@@ -306,7 +309,19 @@ def drawn(state):
     """what the block state file of a brass ring says for one of its states"""
     name, rest = state.split(':')[1][:-1].split('[')
     with open(os.path.join(arches.ROOT, 'blockstates', name + '.json'), encoding='utf-8') as f:
-        return json.load(f)['variants'][rest]
+        v = json.load(f)['variants'][rest]
+    path = v['model'].split(':')[1]
+    with open(os.path.join(arches.ROOT, 'models', path + '.json'), encoding='utf-8') as f:
+        m = json.load(f)
+    if 'tintindex' not in json.dumps(m):
+        return v
+    # the rings' models hold more than a ring's cell draws: what BrassRingModels picks from by the neighbours is marked with a tint number. Here only the cell itself
+    for e in m['elements']:
+        e['faces'] = {side: face for side, face in e['faces'].items() if 'tintindex' not in face}
+    m['elements'] = [e for e in m['elements'] if e['faces']]
+    own = 'ring_' + path.split('/')[-1]
+    arches.dump(f'models/block/{NAME}/{own}.json', m)
+    return {**v, 'model': f'mcslime:block/{NAME}/{own}'}
 
 
 SHEETS = {}
