@@ -28,7 +28,7 @@ from hand_painted import locked  # noqa: E402
 from sky_kit import El, Thing, box, flicker, hexes, rot, save, slant, within  # noqa: E402
 
 STEP = K.STEP
-MEET = 0.04                                                    # px that plates reach over the edge they share, so that no hair stays open
+MEET = 0.002                                                   # px that plates reach over the edge they share, so that no hair stays open; more shows as a thin line or as teeth where two colours meet
 ASSETS = Path(__file__).resolve().parents[3] / 'src/main/resources/assets/mcslime'
 RAMPS = {   # name: (dark to light, tones up)
     'white': (hexes('#6d7199', '#878bb0', '#a2a6c5', '#bbbfd7', '#d0d3e5', '#e0e2ee', '#ebecf4', '#f3f4f9', '#fafafd'), 1.5),
@@ -528,7 +528,7 @@ def refinery_body():
     n = 24
     out = lathe([(21, 0), (21, 1.9), (17.4, 2.4), (17.4, 1.2), (6.4, 2.4)], n, ('blue', 'blue', 'grey', 'grey'), tag='foot')
     out += lathe([(8, 1.9), (6.4, 4), (8.3, 7.2), (14.9, 11.7), (18, 18)], n, 'navy', tag='bowl')
-    out += lathe([(18, 18), (18.5, 23)], n, 'white', tag='belt') + lathe([(18.4, 22.8), (19.1, 24), (18, 25.1)], n, 'navy', tag='hoop')
+    out += lathe([(18, 18), (18.5, 23)], n, 'white', tag='belt') + lathe([(18.4, 22.8), (19.1, 24), (17.8, 25.1)], n, 'navy', tag='hoop')
     plates, r, y = dome(18, 25, ((20, 6), (48, 7), (74, 7)), n, 'navy', 180)
     out += plates + knob(y - 0.7, y + 0.8, 5, 'grey', 'cap')
     cable = [e for e in lathe([(21.1, 6.7), (22, 7.7), (21.1, 8.7), (20.2, 7.7), (21.1, 6.7)], n, 'navy', tag='cable') if e.c[2] < 12]
