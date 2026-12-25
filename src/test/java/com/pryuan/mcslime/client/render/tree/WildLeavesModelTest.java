@@ -74,7 +74,7 @@ class WildLeavesModelTest {
     void inTheLabyrinthItIsTheOldModel() {
         for (boolean dense : new boolean[] {false, true}) {
             Old old = new Old();
-            WildLeavesModel model = new WildLeavesModel(old, null, dense, () -> false);
+            WildLeavesModel model = new WildLeavesModel(old, null, dense, false, () -> false);
             List<BlockStateModelPart> parts = new ArrayList<>();
             RandomSource random = RandomSource.create(1);
             model.collectParts(null, BlockPos.ZERO, null, random, parts);
@@ -83,7 +83,7 @@ class WildLeavesModelTest {
             assertSame(old.part, parts.getFirst());
             assertSame(KEY, model.createGeometryKey(null, BlockPos.ZERO, null, random));
             assertEquals(5, model.materialFlags(null, BlockPos.ZERO, null));
-            assertNull(new WildLeavesModel(old, null, dense, () -> true).createGeometryKey(null, BlockPos.ZERO, null, random));
+            assertNull(new WildLeavesModel(old, null, dense, false, () -> true).createGeometryKey(null, BlockPos.ZERO, null, random));
         }
     }
 
