@@ -83,9 +83,16 @@ final class OverworldPortalsStage {
             new View("pb_west", true, -352, 16, -1428, -404, 80, -1352), new View("pb_blocks", true, -300, 14, -1405, -330, 78, -1384),
             new View("pb_east", true, 300, 5, -1405, 398, 76, -1348), new View("pb_cliff", true, 262, 3, -1555, 330, 76, -1552),
             new View("pb_north", true, -300, 10, -1965, -384, 80, -1900), new View("pb_air", false, 240, 150, -1380, 390, 72, -1490),
-            // the arrival's ice cave on the summit: from beside the Saber Gordo, from its mouth, and out of it
+            // the arrival's ice cave on the summit: from the open snow before it, from its mouth, and out of it
             new View("pb_cave_front", false, 38, 120, -1666, 6, 114, -1716), new View("pb_cave_mouth", false, 5, 112, -1698, 9, 115, -1726),
-            new View("pb_cave_inside", false, -1, 113.5, -1735, 12, 113, -1712));
+            new View("pb_cave_inside", false, -1, 113.5, -1735, 12, 113, -1712),
+            // the Saber Gordo's table west of the springs: close by, all of it, from the springs' bank, the path up its north side, the cave with the geyser;
+            // then the summit it left, the way down from there, and the map node
+            new View("pb_saber_near", false, -94, 100.6, -1430, -109, 102, -1448), new View("pb_saber_table", false, -58, 113, -1392, -104, 97, -1447),
+            new View("pb_saber_from_springs", true, 2, 3, -1440, -92, 90, -1440), new View("pb_saber_path", false, 20, 100, -1500, -92, 86, -1440),
+            new View("pb_saber_cave", false, -23, 68, -1431, -88, 73, -1428), new View("pb_saber_geyser", false, -62, 79.6, -1424, -88, 85, -1426),
+            new View("pb_saber_summit", false, -8, 113, -1672, 9, 113, -1726), new View("pb_saber_way_down", false, -90, 112, -1590, -40, 100, -1660),
+            new View("pb_saber_map_node", false, 82, 67, -1402, 95, 63.5, -1391));
 
     private record Shot(String name, Vec3 eye, Vec3 at, Runnable before) {}
 
