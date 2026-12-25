@@ -77,17 +77,17 @@
    "struct": [
     33,
     54,
-    7
+    6
    ],
    "mod": [
     63,
     120,
-    -111
+    -112
    ],
    "facing": "north",
-   "block": "還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替；nbt 裡是空的。",
-   "cells": "門洞 5×5×2：x 61–65、y 118–122、z -112–-111",
-   "rule": "按了開關房的按鈕才開，之後一直開著。按鈕離它約 55 格，現成的 24 格範圍搆不到，要另外接線。沒接好之前，從外面的平台可以繞過圓門。"
+   "block": "mcslime:labyrinth_bronze_door[facing=north,gate=shut,part=0..49]，不在 nbt 裡，放進地圖時要另外放。",
+   "cells": "門洞 5×5×2：x 61–65、y 118–122、z -112–-111，共 50 格；struct／mod 是正面正中央那一格（part 12），每一格用 LabyrinthRoundDoorBlock.cells(中間那格, facing) 取。門檻往前後各伸出 8 px，z -113 和 -110 的地面也空著。",
+   "rule": "按了開關房的按鈕才開，之後一直開著。按鈕離它約 55 格，現成的 24 格範圍搆不到，由 RisingRoute 的 doors 打開。沒接好之前門打不開，井底只能搭噴泉回小屋。"
   },
   {
    "kind": "labyrinth_geyser（迷宮大噴泉 5×5，把人往上推回小屋）",

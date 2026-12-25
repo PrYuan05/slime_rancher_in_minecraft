@@ -78,10 +78,14 @@ public final class DoorRockTint {
             for (double[] b : GemDoorMove.wall(size, i, j)) area += (b[2] - b[0]) * (b[3] - b[1]);
             if (area == 0.0) continue;
             BlockPos cell = be.getBlockPos().relative(along, i).above(j);
-            int[] c = mean(GemDoorWall.beside(level, cell, face, size, i, j), level, cell);
-            if (c == null) continue;
-            for (int k = 0; k < 3; k++) sum[k] += (float) (area * c[k] / 255.0);
-            much += area;
+            for (int way = -1; way <= 1; way += 2) {                                          // the middle column: half of it like either side
+                if (i * way < 0) continue;
+                int[] c = mean(GemDoorWall.beside(level, cell, face, size, i, j, way), level, cell);
+                if (c == null) continue;
+                double part = i == 0 ? area / 2.0 : area;
+                for (int k = 0; k < 3; k++) sum[k] += (float) (part * c[k] / 255.0);
+                much += part;
+            }
         }
         return much == 0.0 ? null : new float[]{(float) (sum[0] / much), (float) (sum[1] / much), (float) (sum[2] / much)};
     }

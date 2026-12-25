@@ -38,7 +38,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * <p>
  * MCSLIME_TL_PARTS, any of: wild (each wild leaf and flower where the world has most of it), show (a floor in the sky with every
  * tree, plank, sapling, loose leaves, shelf fungus and falling leaves), lab (the same leaves in the labyrinth), perf (frame times
- * at the wild spots). MCSLIME_TL_TAG names the shots. MCSLIME_TL_SPOTS is a file: the first run writes the wild spots there and
+ * at the wild spots), plan (what the file MCSLIME_TL_PLAN says, in the labyrinth: "place template x y z", "set x y z block[state]",
+ * "stop name eye x y z at x y z ticks", ticks of timing or 0). MCSLIME_TL_TAG names the shots. MCSLIME_TL_SPOTS is a file: the first run writes the wild spots there and
  * later runs, of other builds too, go to the same ones. Blocks are asked for by name, so the file also runs on an older build.
  */
 final class TreeLeavesStage {
@@ -90,6 +91,7 @@ final class TreeLeavesStage {
                 if (parts.contains("wild") || parts.contains("perf")) wild(server, parts);
                 if (parts.contains("show")) show(server);
                 if (parts.contains("lab")) labyrinth(server);
+                if (parts.contains("plan")) plan(server);
             } catch (Throwable e) {
                 McSlimeMod.LOGGER.error("[TL] plan failed", e);
             }
@@ -319,6 +321,31 @@ final class TreeLeavesStage {
             set(level, x0 + i * 5 + 1, y0, z0 + 3, leaf);
         }
         for (int i = 0; i < 3; i++) stop("lab_" + (i + 1), LABYRINTH, new Vec3(x0 + i * 20 + 9, y0 + 5, z0 + 11), new Vec3(x0 + i * 20 + 8, y0 + 0.5, z0 - 2), i == 0 ? 300 : 40, null);
+    }
+
+    /** Buildings and trees put down away from the labyrinth itself, so that a building's new trees can be seen before they are in its file. */
+    private static void plan(IntegratedServer server) throws Exception {
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, McSlimeMod.id("grey_labyrinth")));
+        int set = 0;
+        for (String line : Files.readAllLines(Path.of(System.getenv("MCSLIME_TL_PLAN")))) {
+            String[] w = line.split(" ");
+            if (w[0].equals("place")) {
+                BlockPos p = new BlockPos(Integer.parseInt(w[2]), Integer.parseInt(w[3]), Integer.parseInt(w[4]));
+                var building = server.getStructureTemplateManager().get(net.minecraft.resources.Identifier.parse(w[1])).orElseThrow();
+                building.placeInWorld(level, p, p, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setKnownShape(true).setIgnoreEntities(true),
+                        RandomSource.create(1), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                McSlimeMod.LOGGER.info("[TL] {} at {}, {}", w[1], p, building.getSize());
+            } else if (w[0].equals("set")) {
+                set(level, Integer.parseInt(w[1]), Integer.parseInt(w[2]), Integer.parseInt(w[3]),
+                        net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, w[4], false).blockState());
+                set++;
+            } else if (w[0].equals("stop")) {
+                double[] v = new double[6];
+                for (int i = 0; i < 6; i++) v[i] = Double.parseDouble(w[i + 2]);
+                STOPS.add(new Stop(w[1], LABYRINTH, new Vec3(v[0], v[1], v[2]), new Vec3(v[3], v[4], v[5]), STOPS.isEmpty() ? 500 : 120, null, Integer.parseInt(w[8])));
+            }
+        }
+        McSlimeMod.LOGGER.info("[TL] plan: {} blocks set, {} stops", set, STOPS.size());
     }
 
     // ------------------------------------------------------------------------------------------------ small things
