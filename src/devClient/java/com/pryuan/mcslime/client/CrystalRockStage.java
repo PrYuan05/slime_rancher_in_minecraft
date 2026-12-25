@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * MCSLIME_CAPTURE_STAGE=crystal_rock: the four leaning crystals of sheet 78 built of the six steps of labyrinth_crystal_rock, out in the labyrinth's
- * empty sky, the steps side by side as a wall, and the items; then a corner of a hall out of labyrinth_glacier_ice. Pictures crystal_rock_*.png.
+ * empty sky, the steps side by side as a wall, and the items; then a corner of a hall out of labyrinth_glacier_ice, its right half of the deep one. Pictures crystal_rock_*.png.
  */
 final class CrystalRockStage {
     private CrystalRockStage() {}
@@ -47,6 +47,7 @@ final class CrystalRockStage {
                 p.setGameMode(GameType.CREATIVE);
                 for (int i = 0; i < 6; i++) p.getInventory().setItem(i, new ItemStack(McSlimeItems.LABYRINTH_CRYSTAL_ROCK_ITEMS.get(i).get()));
                 p.getInventory().setItem(6, new ItemStack(McSlimeItems.LABYRINTH_GLACIER_ICE_ITEM.get()));
+                p.getInventory().setItem(7, new ItemStack(McSlimeItems.LABYRINTH_DEEP_GLACIER_ICE_ITEM.get()));
             }, (s, i) -> {}));
 
     static void tick(Minecraft mc, IntegratedServer server, int now) { SHOTS.tick(mc, server, now); }
@@ -78,7 +79,7 @@ final class CrystalRockStage {
             level.setBlock(ICE.offset(x, -1, z), McSlimeBlocks.SR2_SNOW.get().defaultBlockState(), 3);
             for (int y = 0; y < 15; y++) {
                 boolean wall = z <= (x < 9 ? y / 5 : 0) || x == 29, shelf = x > 21 && y < 3 && z < 5;
-                if (wall || shelf) level.setBlock(ICE.offset(x, y, z), McSlimeBlocks.LABYRINTH_GLACIER_ICE.get().defaultBlockState(), 3);
+                if (wall || shelf) level.setBlock(ICE.offset(x, y, z), (x < 15 ? McSlimeBlocks.LABYRINTH_GLACIER_ICE : McSlimeBlocks.LABYRINTH_DEEP_GLACIER_ICE).get().defaultBlockState(), 3);
             }
         }
     }
