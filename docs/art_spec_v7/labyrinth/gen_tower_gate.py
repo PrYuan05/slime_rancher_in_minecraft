@@ -1,7 +1,7 @@
 """主塔水閘會沉下去的下片（labyrinth_tower_gate；SR2 objLaby_waterGateDoor01 的下片，2026-12-25）。
 
 水工廠主塔四扇水閘的上片（玻璃和大弧）蓋在建築裡（scripts/sr2/ww_tower_70.py 的 window），不會動。下片是大弧底下的四分之一圓：
-外弧、一條包著圓環的大波浪、內弧，最裡面的四分之一圓是玻璃（使用者錄影 12-20 03:32，302 秒看得最清楚）。
+外弧、中弧、內弧，外弧和中弧之間一條 S 形、一個圓環和三個小拱，最裡面的四分之一圓是玻璃（照使用者錄影 12-20 的 302.5 秒描的）。
 鋼色和同一座塔的固定花窗（ww_lower_c_70.swirl）同四階。兩種大小跟著建築的兩種開口：
   tall 上層：圓心在地板，建築的弧半徑 9.5
   low  下層：圓心在地板下 3 格，半徑 10.2
@@ -42,24 +42,33 @@ def line(out, points, wide, front, deep):
         out.append(((x0 + x1) / 2, (y0 + y1) / 2, long + 1.5, wide, math.degrees(math.atan2(y1 - y0, x1 - x0)) + 90, front, deep))
 
 
-def at(r, deg):
-    return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
+def curve(points, k=3):
+    """穿過這些點的平滑曲線（Catmull-Rom），每兩點之間切 k 段"""
+    q = [points[0], *points, points[-1]]
+    out = []
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        for t in (i / k for i in range(k)):
+            out.append(tuple(.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t ** 3) for m in (0, 1)))
+    return out + [points[-1]]
+
+
+# 照使用者錄影 302.525 秒那一格描的中線：圖上的 px，圓心在 (800, 495)，外弧半徑橫 510、直 565（鏡頭有一點斜）
+WAVE = [(340, 495), (340, 430), (365, 380), (420, 345), (470, 310), (492, 260), (497, 190), (495, 120), (520, 70), (570, 42), (625, 45), (670, 75), (710, 100), (750, 106), (800, 104)]
+RING = [(652, 145), (638, 112), (600, 95), (560, 110), (545, 145), (552, 175), (572, 198)]
+HANG = [[(410, 145), (445, 190), (440, 240), (410, 280), (370, 297), (325, 292)], [(681, -52), (690, 5), (705, 30), (735, 45), (800, 45)]]
+SMALL = [(392, 495), (392, 430), (415, 395), (470, 385)]
 
 
 def leaf(kind):
-    big = SIZES[kind] * 16 - 4.5 - 1 - 3.5          # 外弧中線
-    bars, glass = [], big * .42
-    arc(bars, 0, 0, big, 7, 0, 90)
-    arc(bars, 0, 0, glass, 7, 0, 90)
-    wave = lambda deg: big * (.70 + .155 * math.cos(math.radians((deg - 22) * 8)))        # 波峰在 22 和 67 度
-    line(bars, [at(wave(d), d) for d in [i * 90 / 32 for i in range(33)]], 6, FRONT - 1, 5)
-    for deg in (22, 67):                            # 波峰裡面一個圓環，兩個波峰之間從外弧掛下來一個拱
-        x, y = at(big * .655, deg)
-        line(bars, [(x + big * .085 * math.cos(math.radians(a)), y + big * .085 * math.sin(math.radians(a))) for a in range(0, 361, 36)], 5, FRONT - 1, 4)
-        line(bars, [at(big * .43, deg), at(big * .58, deg)], 5, FRONT - 1, 4)
-    for deg in (44.5, 89):
-        line(bars, [at(big * (1 - .20 * math.sin(math.radians(k * 22.5))), deg + 9.5 * math.cos(math.radians(k * 22.5))) for k in range(9)
-                    if deg + 9.5 * math.cos(math.radians(k * 22.5)) <= 90], 5, FRONT - 1, 4)
+    big = SIZES[kind] * 16 - 4.5 - 1 - 4.5          # 外弧中線
+    bars, glass = [], big * .46
+    trace = lambda pts: [((800 - x) / 510 * big, (495 - y) / 565 * big) for x, y in curve(pts)]
+    for r in (big, big * .65, glass):
+        arc(bars, 0, 0, r, 9, 0, 90)
+    line(bars, trace(WAVE), 7, FRONT - 1, 4.5)
+    for pts in (RING, *HANG, SMALL):
+        line(bars, trace(pts), 6, FRONT - 1.5, 3.5)
+    bars.append((3, big / 2, big, 6, 0, FRONT + .7, 7.4))                                   # 靠柱子的直框，跟著下片一起沉
     return bars, glass
 
 
