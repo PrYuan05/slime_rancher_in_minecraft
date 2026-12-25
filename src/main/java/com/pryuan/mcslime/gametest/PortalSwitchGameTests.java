@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
@@ -115,10 +116,11 @@ final class PortalSwitchGameTests {
         BlockState ball = McSlimeBlocks.LABYRINTH_PORTAL_SWITCH.get().defaultBlockState();
         for (BlockPos p : List.of(one, stored)) level.setBlock(p, ball, 3);
         if (!top(level, one) || lift(level, one) != Lift.UP) { helper.fail("a switch stands from the first, as the old ones do: " + level.getBlockState(one)); return; }
-        Mob pig = EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-        pig.setNoAi(true);
-        pig.setPos(Vec3.atBottomCenterOf(one.above(2)));
-        level.addFreshEntity(pig);
+        // somebody stands on it. Not part of the level, which may not let anything move in the next chunk; a mob without AI would not fall at all
+        LivingEntity guest = EntityTypes.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        guest.setPos(Vec3.atBottomCenterOf(one.above(2)));
+        for (int i = 0; i < 10; i++) guest.tick();
+        if (guest.getY() < one.getY() + 1.99) { helper.fail("it carries who stands on it, but the guest is " + (guest.getY() - one.getY()) + " up"); return; }
         for (BlockPos p : List.of(one, stored)) PortalSwitchFlow.press(level, p);
         if (!pressed(level, one) || lift(level, one) != Lift.UP || !top(level, one)) { helper.fail("just pressed, it stands lit for a moment: " + level.getBlockState(one)); return; }
         int lit = PortalSwitchBlockEntity.LIT;
@@ -140,8 +142,8 @@ final class PortalSwitchGameTests {
                 if (PortalSwitchBlock.rise(level, p)) helper.fail("a pressed switch does not come back");
                 if (level.getBlockState(p).getLightEmission(level, p) != 0) helper.fail("nothing shines through shut lids");
             }
-            if (pig.getY() > one.getY() + 1.9) helper.fail("who stood on it should have come down, but the pig is " + (pig.getY() - one.getY()) + " up");
-            pig.discard();
+            for (int i = 0; i < 30; i++) guest.tick();
+            if (guest.getY() > one.getY() + 0.1) helper.fail("who stood on it should have come down, but the guest is " + (guest.getY() - one.getY()) + " up");
             arena(level, c);
             helper.succeed();
         });
