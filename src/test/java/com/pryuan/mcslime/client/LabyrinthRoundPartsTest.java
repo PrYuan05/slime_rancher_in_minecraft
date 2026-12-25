@@ -58,14 +58,18 @@ class LabyrinthRoundPartsTest {
         }
     }
 
-    /** The game refuses a whole model when one of its elements has no face: the part is then the pink and black cube. */
+    /** The trims' models stand in their blockstate file, one for each part; the game refuses an element without a face. */
     @Test
-    void everyElementOfTheTrimsHasAFace() throws IOException {
-        List<String> empty = new ArrayList<>();
-        try (var list = Files.list(assets().resolve("models/block/labyrinth_copper_trim"))) {
-            for (Path f : list.toList())
-                if (Files.readString(f).replaceAll("\\s", "").contains("\"faces\":{}")) empty.add(f.getFileName().toString());
-        }
-        assertTrue(empty.isEmpty(), "elements without a face: " + empty);
+    void everyTrimHasAModelAndEveryElementAFace() throws IOException {
+        var root = com.google.gson.JsonParser.parseString(Files.readString(assets().resolve("blockstates/labyrinth_copper_trim.json"))).getAsJsonObject();
+        var parts = root.getAsJsonArray("parts");
+        assertEquals(com.pryuan.mcslime.block.LabyrinthCopperTrimBlock.PARTS, parts.size());
+        List<Integer> empty = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++)
+            for (var e : com.google.gson.JsonParser.parseString(parts.get(i).getAsString()).getAsJsonArray())
+                if (e.getAsJsonObject().getAsJsonObject("faces").isEmpty()) empty.add(i);
+        assertTrue(empty.isEmpty(), "parts with an element without a face: " + empty);
+        for (var t : root.getAsJsonObject("textures").entrySet())
+            assertTrue(Files.exists(assets().resolve("textures/" + t.getValue().getAsString().replace("mcslime:", "") + ".png")), "no texture " + t);
     }
 }

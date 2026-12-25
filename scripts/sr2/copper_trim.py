@@ -35,7 +35,7 @@ RIB = 'copper_rib'                                                    # the rais
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80)}}   # the maze's smooth stone as the game shades it on each side
-PLAIN = {'lamp': 'labyrinth_brass_flat_hi'}                              # one colour whichever way it looks
+PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
 
@@ -345,28 +345,13 @@ def write():
     b = book()
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
         f.write('[\n' + ',\n'.join(json.dumps(t) for t in b) + '\n]\n')
-    folder = os.path.join(RES, 'models', 'block', NAME)
-    os.makedirs(folder, exist_ok=True)
-    masks = []
-    for i, text in enumerate(b):
-        els = json.loads(text)
-        masks.append(mask(els))
-        tex = {}
-        for m in ('copper', 'steel', 'stone'):
-            for t in TONES:
-                if f'"#{m}_{t}"' in text:
-                    tex[f'{m}_{t}'] = f'mcslime:block/labyrinth_{m}_flat_{t}'
-        for m, name in (GLASS | PLAIN).items():
-            if f'"#{m}"' in text:
-                tex[m] = 'mcslime:block/' + name
-        model = {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if '"#glass"' in text else {}),
-                 'textures': {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **tex}, 'elements': [e for e in els if e['faces']]}   # the game refuses a model with an element of no faces
-        with open(os.path.join(folder, f'p{i}.json'), 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(model, f, separators=(',', ':'))
-            f.write('\n')
-    os.makedirs(os.path.join(RES, 'blockstates'), exist_ok=True)
+    masks = [mask(json.loads(t)) for t in b]
+    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem') for t in TONES},
+           **{m: 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
+    # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
+    seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
     with open(os.path.join(RES, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\n') as f:
-        f.write('{"variants": {\n' + ',\n'.join(f'  "part={i}": {{"model": "mcslime:block/{NAME}/p{i}"}}' for i in range(len(b))) + '\n}}\n')
+        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
     full = 300                                                           # rows to a string: Java takes 65535 characters in one
     text = ['package com.pryuan.mcslime.block;', '', '/** Written by scripts/sr2/copper_trim.py: what each part of {@link LabyrinthCopperTrimBlock} fills. */', 'final class LabyrinthCopperTrimData {',
