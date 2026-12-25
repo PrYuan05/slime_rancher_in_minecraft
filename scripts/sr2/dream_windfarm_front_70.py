@@ -144,23 +144,11 @@ def stones():
 
 
 def oak():
-    """the great tree: SR2's own trunk with its roots and boughs, in the bark of the mod's aurora pine, under the crown"""
-    wood = next(i for i, p in enumerate(kit.PARTS) if p['mesh'] == 'labyTree01a_LOD00')
-    cells = {(x, y, z) for x, z, y0, y1, _, i in np.load(f'{kit.HERE}/{NAME}_rocks.npz')['spans'].tolist() if i == wood for y in range(y0, y1) if y >= FEET}
-    for y in span(FEET, 166):                                    # nowhere thinner than three blocks
-        row = [(x, z) for x, h, z in cells if h == y and far(x, z, (-341, -371.5)) < 3]
-        mid = tuple(np.mean(row, 0) + .5)
-        cells |= {(x, y, z) for x, z in disc(mid, 1.7 if y > 160 else 2.2)}
-    for x, y, z in sorted(cells):                                # no bough hangs on by an edge only
-        if y > FEET and not any(add((x, y, z), d) in cells for d in kit.SIX):
-            near = [(x + a, y + h, z + b) for h in (-1, 0) for a in (-1, 0, 1) for b in (-1, 0, 1) if (x + a, y + h, z + b) in cells and (a or b)]
-            if near:
-                cells.add((near[0][0], y, near[0][2]))
-    for p in cells:
-        if p not in kit.NEAR:
-            G[p] = 'mcslime:aurora_pine_log[axis=y]'
+    """the great tree: the trunk of the mod's midday tree with its roots and as much of its boughs as SR2's crown has room for"""
     crown = max(parts('labyTree01_leaves.*'), key=lambda p: p['size'][0])
-    kit.crown_of((crown['mid'][0], crown['mid'][2]), crown['size'][0] / 2 - .6, 167, 180, (PURPLE, VIOLET), waves=.12)
+    mid, r = (crown['mid'][0], crown['mid'][2]), crown['size'][0] / 2 - .6
+    inside = lambda p: p[1] < 167 or (far(p[0], p[2], mid) / (r - 1.5)) ** 2 + (max(0, p[1] - 171) / 7) ** 2 < 1
+    kit.tree('ss_midday_tree/midday_2', kit.spot((-340, FEET, -372)), mid, r, 167, 180, (PURPLE, VIOLET), waves=.12, wood_at=inside)
 
 
 def hang():
