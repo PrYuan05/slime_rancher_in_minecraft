@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/pogofruit_slab"
+    },
+    "type=double": {
+      "model": "mcslime:block/pogofruit_planks"
+    },
+    "type=top": {
+      "model": "mcslime:block/pogofruit_slab_top"
+    }
+  }
+}

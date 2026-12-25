@@ -38,8 +38,7 @@ class RegionMapTest {
             if (region[j * n + i] >= 0 && i + 1 < n && region[j * n + i + 1] >= 0 && region[j * n + i + 1] != region[j * n + i]) r = g = bl = 20;
             img.setRGB(i, j, (r << 16) | (g << 8) | bl);
         }
-        new File("build/previews").mkdirs();
-        javax.imageio.ImageIO.write(img, "png", new File("build/previews/region_map_seed777.png"));
+        Previews.write(img, new File("build/previews/region_map_seed777.png"));
     }
 
     /** Offline previews of what the M screen draws: the client's own painting, with the cloud puffs on top. */
@@ -67,12 +66,12 @@ class RegionMapTest {
             // one loose puff beside the cover, the look of a cloud breaking off while it clears
             g.drawImage(cloud, 40, 40, 64, 64, null);
             g.dispose();
-            javax.imageio.ImageIO.write(img, "png", new File("build/previews/region_map_client_" + c[0] + ".png"));
+            Previews.write(img, new File("build/previews/region_map_client_" + c[0] + ".png"));
         }
         int lm = com.pryuan.mcslime.client.map.RegionMapClient.LAB_SIZE;
         BufferedImage lab = new BufferedImage(lm, lm, BufferedImage.TYPE_INT_ARGB);
         lab.setRGB(0, 0, lm, lm, com.pryuan.mcslime.client.map.RegionMapClient.paintLabyrinthPixels(), 0, lm);
-        javax.imageio.ImageIO.write(lab, "png", new File("build/previews/region_map_client_labyrinth.png"));
+        Previews.write(lab, new File("build/previews/region_map_client_labyrinth.png"));
         assertFalse(puffs.isEmpty());
     }
 

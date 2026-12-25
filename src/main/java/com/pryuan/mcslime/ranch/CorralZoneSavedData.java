@@ -670,11 +670,28 @@ public class CorralZoneSavedData extends SavedData {
                 || mob instanceof com.pryuan.mcslime.entity.slime.BaseSlimeEntity slime && slime.inVacpackHands();
         boolean held = enforce(data.zones, (zone, px, pz) -> baseAt(zone, postBaseYs(serverLevel, zone), px, pz), m,
                 Math.max(0.35, mob.getBbWidth() * 0.5), vacShotGrace, carried);
-        if (m.x != x || m.y != y || m.z != z) mob.setPos(m.x, m.y, m.z);
+        if (m.x != x || m.y != y || m.z != z) mob.setPos(clearOfBlocks(serverLevel, mob, new Vec3(m.x, m.y, m.z), last));
         if (m.vx != vel.x || m.vy != vel.y || m.vz != vel.z) mob.setDeltaMovement(m.vx, m.vy, m.vz);
         if (m.last == null) { if (last != null) LAST_INSIDE.remove(mob); }
         else if (m.last != last) LAST_INSIDE.put(mob, m.last);
         return held;
+    }
+
+    /**
+     * The walls above know nothing of blocks: where a mob slides along one, or is put back a hair further in, there may be a block. Then it
+     * goes back to where it last stood, if that is as near, or as far as the blocks let it.
+     */
+    private static Vec3 clearOfBlocks(ServerLevel level, Mob mob, Vec3 to, double @org.jetbrains.annotations.Nullable [] last) {
+        if (fits(level, mob, to) || !fits(level, mob, mob.position())) return to;
+        if (last != null) {
+            Vec3 stood = new Vec3(last[0], last[1], last[2]);
+            if (stood.closerThan(to, 0.13) && fits(level, mob, stood)) return stood;
+        }
+        return mob.position().add(net.minecraft.world.entity.Entity.collideBoundingBox(mob, to.subtract(mob.position()), mob.getBoundingBox(), level, List.of()));
+    }
+
+    private static boolean fits(ServerLevel level, Mob mob, Vec3 at) {
+        return level.noBlockCollision(mob, mob.getBoundingBox().move(at.subtract(mob.position())).deflate(1.0E-3));
     }
 
     /**

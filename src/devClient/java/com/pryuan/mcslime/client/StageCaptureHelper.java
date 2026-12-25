@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
@@ -203,6 +204,7 @@ public final class StageCaptureHelper {
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
+                    || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
                     || "beam_devices".equals(CAPTURE_STAGE) /* the light puzzle's emitter, projector and receiver */
                     || "nest_soil".equals(CAPTURE_STAGE) /* chicken nests + wild tilled soil */
                     || "playtest_1219".equals(CAPTURE_STAGE) /* playtest 12-19: crop poses, irregular fields, teleporter sphere */
@@ -658,6 +660,8 @@ public final class StageCaptureHelper {
             tickStageSeaCoast(mc, server, t);        // 材質 session: Slime Sea depth colour on the real Rainbow Fields shores (MCSLIME_CAPTURE_SEED=777)
         } else if ("night_audit".equals(CAPTURE_STAGE)) {
             NightAuditStage.tick(mc, server, t);     // 夜間檢查 session：故事結構以外的生成物（MCSLIME_CAPTURE_SEED=777）
+        } else if (TreeLeavesStage.STAGE.equals(CAPTURE_STAGE)) {
+            TreeLeavesStage.tick(mc, server, t);     // trees, leaves, wood and small plants (MCSLIME_CAPTURE_SEED=777, MCSLIME_TL_PARTS／TAG／SPOTS)
         } else if ("overworld_light".equals(CAPTURE_STAGE)) {
             OverworldLightStage.tick(mc, server, t); // 光影 session：主世界柔光＋god rays（MCSLIME_CAPTURE_SEED=777，MCSLIME_OWL_TIME／TAG／EXTRA）
         } else if ("review_terrain_fixes4".equals(CAPTURE_STAGE)) {
