@@ -91,8 +91,7 @@ public class PortalSwitchBlockEntity extends BlockEntity {
     void begin(ServerLevel level, Lift way) {
         since = level.getGameTime();
         setChanged();
-        // SR2's own sounds for it are not among the mod's yet: until then the copper gate's stone and metal
-        level.playSound(null, worldPosition, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), SoundSource.BLOCKS, 0.8F, 1.35F);
+        level.playSound(null, worldPosition, (way == Lift.RISING ? McSlimeSounds.PORTAL_SWITCH_RISE : McSlimeSounds.PORTAL_SWITCH_SINK).get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         level.setBlock(worldPosition, getBlockState().setValue(PortalSwitchBlock.LIFT, way), Block.UPDATE_ALL);
     }
 

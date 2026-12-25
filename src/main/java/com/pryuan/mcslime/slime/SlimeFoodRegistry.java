@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.slime;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -39,6 +40,11 @@ public final class SlimeFoodRegistry {
             return null;
         }
         return ITEM_FOOD_DIETS.get(path);
+    }
+
+    /** The item paths of all slime foods in the {@code mcslime} namespace, by name. */
+    public static List<String> foodPaths() {
+        return ITEM_FOOD_DIETS.keySet().stream().sorted().toList();
     }
 
     public static boolean isSlimeEdibleItem(SlimeDiet slimeDiet, String namespace, String path) {
