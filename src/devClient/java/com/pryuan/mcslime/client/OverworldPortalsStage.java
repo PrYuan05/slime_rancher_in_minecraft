@@ -66,7 +66,7 @@ final class OverworldPortalsStage {
             // Starlight Strand's rock clusters
             new View("ss_far", false, 1000, 75, 640, 1130, 90, 720), new View("ss_cliffs", true, 1060, 5, 800, 1150, 104, 716),
             new View("ss_dome", true, 1112, 3, 742, 1144, 116, 712), new View("ss_air", false, 1290, 140, 900, 1130, 82, 710),
-            new View("ss_ridge", true, 1305, 4, 985, 1366, 76, 1035), new View("ss_south", true, 905, 6, 1300, 1000, 98, 1210),
+            new View("ss_ridge", false, 1300, 104, 975, 1366, 76, 1035), new View("ss_south", true, 905, 6, 1300, 1000, 98, 1210),
             new View("ss_foot", true, 1140, 3, 830, 1140, 96, 720),
             new View("rf_far", true, 95, 24, -150, 250, 98, -275), new View("rf_foot", true, 150, 3, -262, 262, 92, -270),
             new View("rf_ridge", true, 190, 3, -130, 120, 80, -175), new View("rf_south", true, 60, 14, 215, 150, 84, 315),
