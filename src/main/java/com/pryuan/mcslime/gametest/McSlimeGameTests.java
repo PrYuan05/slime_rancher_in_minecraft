@@ -1196,7 +1196,8 @@ public final class McSlimeGameTests {
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         event.registerTest(McSlimeMod.id("plort_statue_body"), new FunctionGameTestInstance(FN_PLORT_STATUE_BODY.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 500, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
-        register(event, env, emptyStructure, "saber_moved", FN_SABER_MOVED.key());
+        event.registerTest(McSlimeMod.id("saber_moved"), new FunctionGameTestInstance(FN_SABER_MOVED.key(),
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 400, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "route_a_moondew_flower", FN_ROUTE_A_MOONDEW_FLOWER.key());
         event.registerTest(McSlimeMod.id("labyrinth_m4_beam_room"), new FunctionGameTestInstance(FN_LABYRINTH_M4_BEAM_ROOM.key(),   // the light, then 85 ticks for the stone
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 300, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
@@ -1439,6 +1440,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "outdoor_tree_leaves_fall", FN_OUTDOOR_TREE_LEAVES_FALL.key());
         register(event, env, emptyStructure, "outdoor_tree_saplings_grow", FN_OUTDOOR_TREE_SAPLINGS_GROW.key());
         register(event, env, emptyStructure, "outdoor_tree_big_few_saplings", FN_OUTDOOR_TREE_BIG_FEW_SAPLINGS.key());
+        register(event, env, emptyStructure, "outdoor_tree_leaves_of_old_saves", FN_OUTDOOR_TREE_LEAVES_OF_OLD_SAVES.key());
         event.registerTest(McSlimeMod.id("shadow_vault_small_door"), new FunctionGameTestInstance(FN_SHADOW_VAULT_SMALL_DOOR.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 40, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // Tower B's moon ring at 70 % (textures/models, 2026-12-23)
@@ -4305,6 +4307,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_BIG_FEW_SAPLINGS =
             TEST_FUNCTIONS.register("outdoor_tree_big_few_saplings", () -> OutdoorTreeGameTests::bigTreesGiveFewSaplings);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_OUTDOOR_TREE_LEAVES_OF_OLD_SAVES =
+            TEST_FUNCTIONS.register("outdoor_tree_leaves_of_old_saves", () -> OutdoorTreeGameTests::leavesOfOldSaves);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SHADOW_VAULT_SMALL_DOOR =
             TEST_FUNCTIONS.register("shadow_vault_small_door", () -> McSlimeGameTests::testShadowVaultSmallDoor);

@@ -18,7 +18,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A wild tree's leaf block: leaves shaped by the trunk and the leaves near ({@link LeafShape.Style#WILD}) in place of the cube.
- * Where {@code shaped} says no (the Grey Labyrinth, whose buildings use the same blocks) it is the old model and nothing else.
+ * Where {@code shaped} says no (the leaves on the walls and floors of the Grey Labyrinth, whose buildings use the same blocks) it is the
+ * old model and nothing else.
  *
  * @param dense the block lets no light through, so its own place is dark: each leaf is lit from the open side it lies on
  */

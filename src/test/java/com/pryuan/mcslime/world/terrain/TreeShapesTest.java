@@ -114,4 +114,20 @@ class TreeShapesTest {
             assertEquals(leaves > 0 ? k.shapes().length : 0, hubs, k.id);
         }
     }
+
+    /** The labyrinth's straight trunks come after the wild cypresses: those keep their numbers (old saves), and nothing in the wild takes the new ones. */
+    @Test
+    void theStraightTrunksAreTheLabyrinths() {
+        TreeShapes.Kind cypress = TreeShapes.Kind.RF_CYPRESS;
+        assertEquals(3, cypress.count());
+        assertEquals(List.of("cypress_1", "cypress_2", "cypress_3", "straight_1", "straight_2"), java.util.Arrays.stream(cypress.shapes()).map(TreeShapes.Shape::name).toList());
+        String[] boxes = {"4 0 1 15 16 15", "2 0 1 16 16 15"};   // the third shape's two pieces, the last ones there were
+        for (int p = 0; p < 2; p++) assertEquals(boxes[p], String.join(" ", java.util.Arrays.stream(cypress.parts()[4 + p].box()).mapToObj(String::valueOf).toList()));
+        assertEquals(11, cypress.parts().length);
+        for (int p = 6; p < 11; p++) {
+            TreeShapes.Wood w = cypress.parts()[p];
+            assertTrue(w.x() == 0 && w.z() == 0 && w.width() == 8 && w.box()[0] + w.box()[3] == 16 && w.box()[2] + w.box()[5] == 16, "piece " + p + " is not upright in the middle of its block: " + w);
+        }
+        for (TreeShapes.Kind k : TreeShapes.Kind.values()) if (k != cypress) assertEquals(k.shapes().length, k.count(), k.id);
+    }
 }

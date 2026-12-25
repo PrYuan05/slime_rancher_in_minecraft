@@ -6,6 +6,9 @@ import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -45,6 +48,19 @@ class GemDoorWallModelTest {
             }
             assertEquals(face, piece.direction());
         }
+    }
+
+    /** Where the stones on the left and right differ, each fills its half of the middle column and nothing is drawn twice. */
+    @Test
+    void theMiddleColumnIsSharedInTheMiddle() {
+        List<double[]> boxes = List.of(new double[]{0, 11, 16, 16}, new double[]{0, 4, 3, 11}, new double[]{13, 4, 16, 11});
+        List<double[]> left = GemDoorWallModel.half(boxes, -1), right = GemDoorWallModel.half(boxes, 1);
+        assertEquals(2, left.size());
+        assertEquals(2, right.size());
+        assertArrayEquals(new double[]{0, 11, 8, 16}, left.get(0));
+        assertArrayEquals(new double[]{0, 4, 3, 11}, left.get(1));
+        assertArrayEquals(new double[]{8, 11, 16, 16}, right.get(0));
+        assertArrayEquals(new double[]{13, 4, 16, 11}, right.get(1));
     }
 
     @Test

@@ -51,6 +51,7 @@ WALL = (10.2, 12.2)                     # the house's
 PIT, LEDGE, UP = 6.8, 5.6, (8, 9.9)     # the shaft's radius, that of the hole over it, the wall round the hole
 FLOOR, SWITCH, PLAZA, TOP, SILL, FOOT = 146, 149, 151, 156, 153, 118                     # feet
 DOOR = (CX, 155, -78)                   # the round door's middle cell, in front
+EXIT = (CX, 120, -112)                  # the bronze door's at the foot of the well; it faces north
 GEYSER, LIFT = (CX, FOOT, -102), 36
 WELL = 127                              # from here up its shaft is round
 STAND = (75, FLOOR, -53)                # the stabilizing gate's middle
@@ -361,7 +362,7 @@ def shaft():
     for x, z in disc(S, UP[0]):                                                          # the lip
         if (x, z) not in hole and any((x + a, z + b) in hole for a, b in FLAT):
             G[x, 150, z] = COPPER
-    empty(box((61, 65), (FOOT, 122), (-112, -111)))                                      # the bronze door's own cells
+    empty(EXIT_CLEAR)                                                                    # the bronze door's own cells
     cut, _ = lining.cells('well108')                                                     # truly round from over the ivy up to the lip, a gold bar along its lower end and one higher up
     cut = [(63 + a, -104 - q, a, q) for a, q in cut]
     for y in range(WELL, 149):
@@ -574,12 +575,16 @@ def trees():
             crown(mid, r, lo, lo + layers - 1, leaves, free)
 
 
+# the bronze door's 5 x 5 x 2 cells, and on the ground a cell more before and behind it, where its sill lies
+EXIT_CLEAR = {*box((CX - 2, CX + 2), (FOOT, FOOT + 4), (EXIT[2], EXIT[2] + 1)), *box((CX - 2, CX + 2), (FOOT, FOOT), (EXIT[2] - 1, EXIT[2] + 2))}
+
+
 def drape(kind, places):
     """ivy on whatever wall is nearest, longest in the middle; it goes on under what stands in its way"""
     for x, top, z, long, wide in places:
         holds = lambda c, y: [d for d in FLAT if G.get((c[0] + d[0], y, c[1] + d[1])) in HOLD]
         near = [(a * a + b * b + 3 * h * h, (x + a, z + b), top - 1 - h) for a in range(-4, 5) for b in range(-4, 5) for h in range(3)
-                if (x + a, top - 1 - h, z + b) not in G and (x + a, top - 1 - h, z + b) not in BESIDE and holds((x + a, z + b), top - 1 - h)]
+                if not any((x + a, top - 1 - h, z + b) in d for d in (G, BESIDE, EXIT_CLEAR)) and holds((x + a, z + b), top - 1 - h)]
         if not near:
             log['no wall for ivy'] += 1
             continue
@@ -591,7 +596,7 @@ def drape(kind, places):
             runs = [[]]
             for y in range(y0, y0 - max(2, round(long * (1 - .5 * t * t) + random.uniform(-.9, .9))), -1):
                 on = [SIDE[d] for d in holds(c, y)]
-                if (c[0], y, c[1]) in G or (c[0], y, c[1]) in BESIDE or not on:
+                if any((c[0], y, c[1]) in d for d in (G, BESIDE, EXIT_CLEAR)) or not on:
                     runs.append([])
                 else:
                     runs[-1].append(((c[0], y, c[1]), on))
@@ -631,6 +636,7 @@ def plants():
         G[x, SILL - 1, -76] = 'mcslime:ember_teal_tuft'
     held = lambda x, z: abs(x - STAND[0]) < 5 and abs(z - STAND[2]) < 3 or far(x, z, GORDO) < 5 or abs(x - GEYSER[0]) < 3 and abs(z - GEYSER[2]) < 3
     tower_d.TUFTS([(p, v) for p, v in G.items() if p not in BESIDE and p[1] != 136 and not held(p[0], p[2])])
+    empty(EXIT_CLEAR)
 
 
 # --- checks and the list of what is left out ---
@@ -653,6 +659,8 @@ def check():
     x, y, z = GEYSER
     for p in box((x - 2, x + 2), (FOOT, 159), (z - 2, z + 2)):
         assert p not in G, ('in the way of the geyser', p, G[p])
+    for p in EXIT_CLEAR:
+        assert p not in G, ('in the way of the bronze door', p, G[p])
     x, y, z = STAND
     for p in box((x - 4, x + 4), (y, y + 5), (z - 2, z + 2)):
         assert p not in G, ("in the stabilizing gate's cells", p, G[p])
@@ -694,9 +702,9 @@ def write_list(lo, size):
             {'kind': 'round_door（圓門 labyDoorOrnate_bronze）', 'sr2_node': 'Constructs/labyDoorOrnate_bronze', **at(*DOOR), 'sr2_centre_mod': [63.6, 153.8, -78.8], 'facing': 'south',
              'cells': '門洞 5×5×2：x 61–65、y 153–157、z -79–-78，已經放在 nbt 裡（gate=shut）；struct／mod 是正面那一層的中心格（part 12）', 'opened_by': 'portal_switch，打開後一直開著',
              'rule': '門關著的時候沒有別的路進小屋（離線走路檢查過）。'},
-            {'kind': 'exit_door（井底的銅拱門 labyDoorSolid_bronze）', 'sr2_node': 'Constructs/labyDoorSolid_bronze', 'sr2_centre_mod': [63.3, 117.9, -111.7], **at(CX, 120, -111), 'facing': 'north',
-             'block': '還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替；nbt 裡是空的。', 'cells': '門洞 5×5×2：x 61–65、y 118–122、z -112–-111',
-             'rule': '按了開關房的按鈕才開，之後一直開著。按鈕離它約 55 格，現成的 24 格範圍搆不到，要另外接線。沒接好之前，從外面的平台可以繞過圓門。'},
+            {'kind': 'exit_door（井底的銅拱門 labyDoorSolid_bronze）', 'sr2_node': 'Constructs/labyDoorSolid_bronze', 'sr2_centre_mod': [63.3, 117.9, -111.7], **at(*EXIT), 'facing': 'north',
+             'block': 'mcslime:labyrinth_bronze_door[facing=north,gate=shut,part=0..49]，不在 nbt 裡，放進地圖時要另外放。', 'cells': '門洞 5×5×2：x 61–65、y 118–122、z -112–-111，共 50 格；struct／mod 是正面正中央那一格（part 12），每一格用 LabyrinthRoundDoorBlock.cells(中間那格, facing) 取。門檻往前後各伸出 8 px，z -113 和 -110 的地面也空著。',
+             'rule': '按了開關房的按鈕才開，之後一直開著。按鈕離它約 55 格，現成的 24 格範圍搆不到，由 RisingRoute 的 doors 打開。沒接好之前門打不開，井底只能搭噴泉回小屋。'},
             {'kind': 'labyrinth_geyser（迷宮大噴泉 5×5，把人往上推回小屋）', 'sr2_node': 'Constructs/labyGeyser', **at(*GEYSER), 'sr2_centre_mod': [63.1, 118.1, -102.4], 'block': 'mcslime:labyrinth_geyser[cell=12,patina=false]',
              'cells': '5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）', 'block_entity': {'Lift': LIFT}, 'lift': LIFT, 'target_y': PLAZA, 'clear_to_y': 160,
              'height_note': f'從腳高 {FOOT} 到小屋的地板 {PLAZA}，要升 33 格。中心格要寫 Lift={LIFT}（從格柵頂面算的格數，LabyrinthGeyserBlockEntity）。有寫 Lift 的噴泉也會接住從井口跳下來的人，落在井底哪裡都不扣血。',
