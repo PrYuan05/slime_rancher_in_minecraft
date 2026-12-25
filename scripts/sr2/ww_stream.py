@@ -1,7 +1,7 @@
 """The Waterworks' thin streams (SR2 "Sand Stream", "Waterfall_Thin_Long"): one bent sheet, 1.3 blocks wide, falling from a crack or a pipe's mouth.
 Writes the pictures, models, block states and items of mcslime:labyrinth_sand_stream and mcslime:labyrinth_water_stream. Run from the root of the repo: python -I scripts/sr2/ww_stream.py [--root=<folder>]
 
-  part   fall: a cell of the sheet; foot: the lowest, going on below its cell (sand 14 px, for steps half a block high; water 2 px, to the pool); crack: the same going on for 14 px above its cell, into the round vault over it; lip: the top, coming over from a mouth
+  part   fall: a cell of the sheet; foot: the lowest, going on below its cell (sand 16 px, for steps a block high; water 2 px, to the pool); crack: the same going on for 16 px above its cell, into the round vault over it; lip: the top, coming over from a mouth
          1.3 blocks behind
   facing where the sheet's bow points, away from the mouth
   thin   0.7 blocks wide, not 1.3
@@ -135,7 +135,7 @@ def main():
     dump = lambda p, v: (os.makedirs(os.path.dirname(root + A + p), exist_ok=True), open(root + A + p, 'w', encoding='utf-8', newline='\r\n').write(json.dumps(v, indent=1) + '\n'))
     for d in ('block', 'item'):
         os.makedirs(f'{root}{A}textures/{d}', exist_ok=True)
-    parts = {(part, thin): els(thin) for thin in (False, True) for part, els in (('fall', lambda t: sheet(0, 16, t)), ('foot', lambda t: sheet(0, 16, t)), ('crack', lambda t: sheet(0, 16, t) + sheet(16, 30, t)), ('lip', lip))}
+    parts = {(part, thin): els(thin) for thin in (False, True) for part, els in (('fall', lambda t: sheet(0, 16, t)), ('foot', lambda t: sheet(0, 16, t)), ('crack', lambda t: sheet(0, 16, t) + sheet(16, 32, t)), ('lip', lip))}
     for kind in ('sand', 'water'):
         name, states, p = f'labyrinth_{kind}_stream', {}, sand() if kind == 'sand' else water()
         t = f'mcslime:block/{name}'
@@ -143,7 +143,7 @@ def main():
         dump(f'textures/block/{name}.png.mcmeta', {'animation': {'width': W, 'height': W, 'frametime': 1}})
         for (part, thin), els in parts.items():
             m = f'{name}_{part}' + '_thin' * thin
-            els = els + (sheet(-14, 0, thin) if kind == 'sand' else sheet(-2, 0, thin)) if part == 'foot' else els
+            els = els + (sheet(-16, 0, thin) if kind == 'sand' else sheet(-2, 0, thin)) if part == 'foot' else els
             if kind == 'sand':  # as light as the sand it falls on: a side in the game's own shade is half as dark again
                 els = [e | {'shade_direction_override': 'up'} for e in els]
             dump(f'models/block/{m}.json', {'render_type': 'minecraft:translucent' if kind == 'water' else 'minecraft:cutout', 'ambientocclusion': False,

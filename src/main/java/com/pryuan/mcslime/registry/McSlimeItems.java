@@ -854,5 +854,10 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SAND_STREAM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sand_stream", McSlimeBlocks.LABYRINTH_SAND_STREAM);
     public static final DeferredItem<BlockItem> LABYRINTH_WATER_STREAM_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_water_stream", McSlimeBlocks.LABYRINTH_WATER_STREAM);
 
+    public static final java.util.List<DeferredItem<BlockItem>> WATERWORKS_STONE_ITEMS =
+            McSlimeBlocks.WATERWORKS_STONES.stream().map(b -> ITEMS.registerSimpleBlockItem(b.getId().getPath(), b)).toList();
+    public static final DeferredItem<BlockItem> WATERWORKS_GATE_ITEM = ITEMS.registerSimpleBlockItem("waterworks_gate", McSlimeBlocks.WATERWORKS_GATE);
+    public static final DeferredItem<BlockItem> WATERWORKS_GATE_SMALL_ITEM = ITEMS.registerSimpleBlockItem("waterworks_gate_small", McSlimeBlocks.WATERWORKS_GATE_SMALL);
+
     private McSlimeItems() {}
 }

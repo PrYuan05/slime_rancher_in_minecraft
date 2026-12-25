@@ -493,6 +493,11 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
                 com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
         );
+        // the Waterworks' steel gates (2026-12-25)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.WATERWORKS_GATE.get(),
+                com.pryuan.mcslime.client.render.WaterworksGateRenderer::new
+        );
         // the round door's leaf on its way into the wall under it (textures/models, 2026-12-24)
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_ROUND_DOOR.get(),

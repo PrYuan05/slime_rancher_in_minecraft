@@ -20,10 +20,12 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy import ndimage
 import sr2_building, check_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 import ww_strand_70 as st
 import ww_lower_c_70 as low
 import ww_lining as lin
+import ww_gate
 from ww_lining import Round, Box, Dome, Bowl
 from ww_lower_c_70 import CUT, PANES, TAKEN, T, S, TO, TF, GALLERY, NORTH, ALONG, at, bar, arc, steel_box, swirl, pane, trough, legs, upright
 from ww_corridor_70 import G, MECH, POOLS, L, WATER, FLAT, SIX, add, put, ivy, kelp, reef, log
@@ -46,9 +48,8 @@ LOW_A, LOW_B = (-101, 218, 6.5, 58), (-92, 224, 6.5, 60)
 DAIS = (-115, 244, 3, 79)                                      # the rune button's
 BALCONY = (-118, -104, 64, 69, 204, 210)
 LANDING = (-94, -88, 58, 64, 204, 210)
-DOOR7, DOOR8 = (89, 244, 4), (-109.5, 73, 4.5)                   # y, z, r; x, y, r. 7 is 8 wide, so that the gate, 4 wide, stands in its middle
-GATE7 = (-127, 84, 245)                                        # labyrinth_copper_gate's first cell (part 0), its line runs north; wall fills the way round it
-SEAL7 = (90, 244, .9)                                          # SR2's round plate over the gate, on both sides: y, z, inner radius
+DOOR8 = (-109.5, 73, 4.5)                                       # x, y, r
+GATE7 = ww_gate.Gate(-125, -128, -127, 244, 84, True)          # in the west wall (WEST); its leaf fills the opening
 BAY = (-117, 117, 134, 219, 237)                               # its face, from y, to y, z
 BASINS = [('7 號門上花台（北）', 247), ('7 號門上花台（南）', 262)]            # round (WEST, z), radius 6, top 101
 WINDOW = (101, 111, 257, 266)
@@ -63,8 +64,8 @@ SLANT = tuple(at(48, TF)[::2])
 TROUGHS = [((-101, 0, 267), (0, 0, -1), 16, 1.75, 90, 'pink'), ((-101, 0, 267), (0, 0, -1), 16, 1.75, 97, 'blue')] \
     + [(p, n, 3, 1.75, y, 'blue') for y in (90, 97) for p, n in (((-100, 0, 204), (0, 0, 1)), ((SLANT[0], 0, SLANT[1]), tuple(-NORTH)), ((EAST, 0, 220), (-1, 0, 0)), ((EAST, 0, 233), (-1, 0, 0)))] \
     + [((WEST, 0, 230), (1, 0, 0), 3, 1.75, 90, 'pink'), ((WEST, 0, 257), (1, 0, 0), 3, 1.75, 90, 'pink')]
-LAMPS = [((x, 71.75, 204), (0, 0, 1)) for x in (-116.25, -102.75)] + [((WEST, 87.5, z), (1, 0, 0)) for z in (238.75, 250.25)]       # SR2's round orange ones
-MEDALS = [('z', 204, 1, 73, -109.5, 6.75, True), ('x', WEST, 1, 89.5, 244.5, 6, True)]
+LAMPS = [((x, 71.75, 204), (0, 0, 1)) for x in (-116.25, -102.75)]       # SR2's round orange ones; two more by gate 7 (ww_gate)
+MEDALS = [('z', 204, 1, 73, -109.5, 6.75, True)]
 GRATES = [(x, 84, 1.25) for x in (-116, -101, -94, -87)] + [(x, 107.5, 1.5) for x in (-112, -101, -90)]        # in the south wall
 
 
@@ -106,8 +107,7 @@ def shapes():
             Round('swell', (WEST, TOP, 257), (1, 0, 0), 'x', 11, WEST, EAST, step_of(11), solid='in', half=False, when=lambda x, y, z: (y < TOP) & (z < 257))]
     # ways
     floor = lambda y: ((0, -1, 0), -y)
-    y, z, r = DOOR7
-    out += [Round('door 7', (-128, y, z), (1, 0, 0), 'x', r, a, b, step_of(r), long=1, clip=(floor(84),)) for a, b in ((GATE7[0] + 1, WEST), (-128, GATE7[0]))]
+    out += GATE7.rounds(step_of(GATE7.r / 16))
     x, y, r = DOOR8
     out.append(Round('door 8', (x, y, 198), (0, 0, 1), 'z', r, 198, 204, step_of(r), long=1, clip=(floor(69),)))
     out.append(Round('bay door', (-119, 125, 228), (1, 0, 0), 'x', 4, -119, BAY[0], step_of(4), half=False, long=1, clip=(floor(122),)))
@@ -175,8 +175,6 @@ def flat(p):
     a |= b(-84, -77, 75, 81, 262, 272)                         # to the tower's hole
     y0, y1, z0, z1 = WINDOW
     a |= b(-128, WEST + .1, y0, y1, z0, z1)
-    x0, y0, z1 = GATE7
-    a |= b(x0 - .1, x0 + 1.1, y0, y0 + 3, z1 - 3, z1 + 1) | b(x0 - .1, x0 + 1.1, y0, y0 + 4, z1 - 2, z1)       # the gate leaves its two top corners to the wall
     a &= ~b(-127, BAY[0], *BAY[1:])
     for q in (BALCONY, LANDING):
         a &= ~b(*q)
@@ -332,27 +330,17 @@ def medals():
     return out
 
 
-def seals():
-    """the round plate over gate 7, on both sides of the wall it stands in: a ring of steel"""
-    y, z, r = SEAL7
-    for t, way in ((GATE7[0] + 1, 1), (GATE7[0], -1)):
-        for h in range(-2, 2):
-            for a in range(-2, 2):
-                c = (t if way > 0 else t - 1, int(y) + h, int(z) + a)
-                if c in ww.INSIDE and c not in G:
-                    CUT.setdefault(c, 'leg')
-                    ww.INSIDE.discard(c)
-        yield Round('seal', (t, y, z), (1, 0, 0), 'x', r, t - 1, t + 1, 22.5, half=False), t, way
-
-
-RINGS, SEALS = [], []
+RINGS = []
 
 
 def linings():
     """twice: what stands out into cells no curve cuts gets those cells too"""
     pane_cells()
     RINGS.extend(medals())
-    SEALS.extend(seals())
+    for c in GATE7.front_cells():
+        if c in ww.INSIDE and c not in G:
+            CUT.setdefault(c, 'leg')
+            ww.INSIDE.discard(c)
     lost = lay(False)
     more = {c for c in lost if c not in CUT and (c not in G or 'minecraft:light[' in G[c]) and c not in MECH and (c in ww.INSIDE or any(add(c, d) in ww.INSIDE for d in SIX)) and c not in TAKEN and not ends(*(np.array(c) + .5))}
     ww.INSIDE.difference_update(more)
@@ -387,38 +375,6 @@ def plate(L_, m, n, out, size, picture, lift=0.0, sides=True):
     L_.box(np.array(m, float) * 16 + n * (lift + deep / 2), Q, size, f, np.array(m, float) * 16 + n)
 
 
-GLOW, COPPER = '!minecraft:block/ochre_froglight_side', '!minecraft:block/cut_copper'
-
-
-def round_lamp(L_, c, n):
-    """SR2's round lamp beside a gate: a lit disc in a copper ring, two waves across it"""
-    c, n, up = np.array(c, float), np.array(n, float), np.array((0, 1., 0))
-    w = np.cross(up, n)
-    spin = lambda deg: np.cos(np.radians(deg)) * w + np.sin(np.radians(deg)) * up
-    for i in range(4):
-        plate(L_, c, n, spin(45 * i), (12, 28, 1), GLOW, (1, 1.5, 2, .5)[i], False)
-    for i in range(12):
-        plate(L_, c + spin(30 * i) * .96, n, spin(30 * i), (9, 4, 4 + i % 2), COPPER)
-    for y, way in ((.26, 1), (-.26, -1)):
-        for j, (x, tilt) in enumerate(((-.42, 25), (0, -20), (.42, 25))):
-            plate(L_, c + w * x + up * (y + way * 0), n, spin(90 + tilt), (8, 3, 4 + j % 2), COPPER)
-
-
-def lamp_cells():
-    """the cells before the wall that hold a round lamp: they shine"""
-    out = set()
-    for c, n in LAMPS:
-        for d in np.ndindex(3, 3):
-            q = np.array(c, float) + np.array(n) * .1 + (d[0] - 1) * .7 * np.array((0, 1., 0)) + (d[1] - 1) * .7 * np.cross((0, 1., 0), n)
-            out.add(tuple(int(v) for v in np.floor(q)))
-    return out
-
-
-def lit(els):
-    """a cell with only the copper ring in it does not shine"""
-    return any(f['texture'] == GLOW for e in els for f in e['faces'].values())
-
-
 def grate(L_, x, y, r):
     """SR2's round grate in the south wall: a ring, an S in it"""
     c, w, s = np.array((x, y, 267.)), np.array((1., 0, 0)), np.array((0, 0, -1.))
@@ -447,7 +403,7 @@ def steelwork(L_):
     for q in GRATES:
         grate(L_, *q)
     for q in LAMPS:
-        round_lamp(L_, *q)
+        ww_gate.lamp(L_, *q)
     a, b, y0, y1, way = window_line()
     swirl(L_, a, b, y0, y1, way, -2)
     pane(L_, a, b, y0, y1, way, -13)
@@ -487,8 +443,8 @@ def buttresses(L_):
 
 def lay(last):
     faces = []
-    d7, d8, bay = (by(n)[0] for n in ('door 7', 'door 8', 'bay door'))
-    faces += [(d7, *v) for v in upright(d7, -128, WEST, 84, WEST - 1)] + [(d8, *v) for v in upright(d8, 198, 204, 69, 203)]
+    d8, bay = (by(n)[0] for n in ('door 8', 'bay door'))
+    faces += [(d8, *v) for v in upright(d8, 198, 204, 69, 203)]
     for o in by('small window'):
         faces += [(o, *v) for v in upright(o, o.t0, o.t1, int(-o.clip[0][1]), int(o.t0))]
     L_ = lin.Lining(set(CUT))
@@ -503,19 +459,14 @@ def lay(last):
             L_.dome(o)
     for o, c, inner, y in faces:
         L_.jamb(c, inner, y, o.stone, o.tone)
-    for o, t, way, y0 in ((d7, WEST, 1, 84), (d8, 204, 1, 69)):
+    back = by('gate back')[0]
+    for o, t, way, y0 in ((back, -128, -1, 84), (d8, 204, 1, 69)):
         L_.frame(o, t, way)
         legs(L_, o, t, way, y0)
+    GATE7.surround(L_)
     L_.frame(bay, BAY[0], 1)
     for o, t, way in RINGS:
         L_.frame(o, t, way)
-    for o, t, way in SEALS:
-        L_.frame(o, t, way, metal='steel')
-        for h, y0 in ((0, 0), (-1, 1)):                       # what the ring lies round, half a pixel before the wall: its corners are under the ring
-            for w, z0 in ((0, 0), (-1, 1)):
-                c = (t if way > 0 else t - 1, SEAL7[0] + h, SEAL7[1] + w)
-                x0, x1 = (0, .5) if way > 0 else (15.5, 16)
-                L_.els[c].append({'from': [x0, y0, z0], 'to': [x1, y0 + 15, z0 + 15], 'shade_direction_override': 'up', 'faces': {'east' if way > 0 else 'west': {'uv': [4, 4, 5, 5], 'texture': '#steel_deep'}}})
     walls(L_)
     buttresses(L_)
     steelwork(L_)
@@ -533,12 +484,13 @@ def lay(last):
         return L_.lost
     stone = sorted(CUT)                                       # the parts' numbers go by it
     bits = lids(L_, stone)
-    shine = lamp_cells()
     whole = (1 << 64) - 1
     for c in stone:
         if c in PANES:
             bits[c] = PANES[c]
-        G[c] = lin.part(L_.els[c], bits[c], 'glass' if c in PANES else 'lamp' if c in shine and lit(L_.els[c]) else 'wet' if c[1] < SEA and bits[c] != whole else 'stone')
+        if GATE7.back - 1 < c[0] <= GATE7.wall and abs(c[2] + .5 - 244) < 10 and 83 < c[1] < 95:
+            bits[c] |= GATE7.bits(c)
+        G[c] = lin.part(L_.els[c], bits[c], 'glass' if c in PANES else 'lamp' if ww_gate.lit(L_.els[c]) else 'wet' if c[1] < SEA and bits[c] != whole else 'stone')
         log['cells of round lining'] += 1
         log['of them with nothing drawn'] += not L_.els[c]
     for p, s in G.items():                                    # the pipes' ports: SR2's blue glowing water
@@ -793,11 +745,11 @@ def light():
 
 
 def gate():
-    """rune gate 7, shut: part of the building's file, LabyrinthCopperGateBlock.step's cells"""
-    x, y, z = GATE7
-    for part in range(16):
-        if part not in (12, 15):
-            G[x, y + part // 4, z - part % 4] = f'{L}copper_gate[gate=shut,part={part},turn=2]'
+    """rune gate 7, shut: part of the building's file, WaterworksGateBlock's cells. The opening's cells that are whole are just those"""
+    cells = GATE7.parts()
+    open_ones = {c for c in ww.INSIDE if c[0] == GATE7.leaf and 84 <= c[1] < 92 and abs(c[2] + .5 - 244) < 4}
+    assert open_ones == set(cells), sorted(open_ones ^ set(cells))
+    G.update(cells)
     ww.INSIDE.difference_update(G)
 
 
@@ -862,7 +814,7 @@ def write_mechs(path, lo, size):
     x, z, _, y = DAIS
     mechs = [
         entry('符文按鈕', 'objLabySwitchSimple', (x - 2, y, z - 2), block='mcslime:labyrinth_floor_button[rune=true]（4×4）', opens='符文鋼門 7（往主中庭）', note='SR2 在 (-116.4, 79.6, 244.3)。開 7 號門是推論。'),
-        entry('符文鋼門 7', 'DoorBlocker_B', GATE7, block='mcslime:labyrinth_copper_gate[gate=shut,turn=2]', cells='已經在 nbt 裡，關著。4 寬 4 高：x -127、y 84..87、z 242..245，mod／struct 是第一格（part 0）。', state='按涼亭的符文按鈕後往下沉'),
+        entry('符文鋼門 7', 'DoorBlocker_B', (-127, 84, 244), block='mcslime:waterworks_gate[axis=z,gate=shut]', cells='已經在 nbt 裡，關著。整個落在門洞裡的 38 格：x -127、y 84..90、z 241..246；mod／struct 是有方塊實體的那格（part 4）。門扇半徑 53 px、圓心離地 70 px。', state='按涼亭的符文按鈕後整扇往下沉，沉完就一直開著。'),
         entry('暗影收集器', 'ShadowPlortCollector', (-128, 75, 265), block='mcslime:shadow_plort_collector', note='SR2 在 (-128.1, 74.8, 265.7)，南廊西端。我們的南廊從 x -125 開始，要往東移 3 格。'),
         entry('小間歇泉（大圓島）', 'mesh_rockGeyser', (ISLAND[0] - 1, 78, ISLAND[1] - 1), block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3×1。'),
         entry('小間歇泉（低圓島）', 'mesh_rockGeyser', (LOW_A[0] - 1, 58, LOW_A[1] - 1), block='mcslime:labyrinth_geyser_small[patina=true]', note='3×3×1。'),
@@ -880,7 +832,7 @@ def write_mechs(path, lo, size):
             runs.setdefault((x, z), []).append(y)
         falls.append({'name': name, 'columns_mod': [[x, z, min(v), max(v)] for (x, z), v in sorted(runs.items())]})
     num = lambda v: [round(float(x), 6) for x in v]
-    rounds = [(o, seen(o)) for o in ALL if isinstance(o, Round)]
+    rounds = [(o, seen(o) if o.name != 'gate slot' else []) for o in ALL if isinstance(o, Round)]
     doc = {'building': 'ww_pavilion', 'sr2_cell': 'zoneLabStrandEntrance/cellWaterWorks_CentralPavilion', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_lower_c_70.py（窗外改成涼亭的廊）', 'python -I scripts/sr2/ww_pavilion_70.py（要先有主中庭、4a、4b、4c、主塔、上層隧道的 nbt）'],
@@ -891,7 +843,7 @@ def write_mechs(path, lo, size):
            'stand_ins': ['西牆比 SR2 往東 4 格：主中庭的外牆已經在那裡', '發光管的窗：浮冰的材質，會發光', '大水管照 SR2 的走法轉彎，但都是直角彎（模組的大水管沒有 45 度的彎）；SR2 有幾段是斜的', '低圓島西邊一圈往上的石階是我們加的，掉進海裡的人才上得來'],
            'not_built': ['8 號門的門板', '大圓島上方管口流下來的水', '樹珊瑚']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -928,7 +880,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'dry' not in opt:
         print('linings:', lin.write(opt.get('root', '')))

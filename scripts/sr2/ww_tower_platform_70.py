@@ -12,6 +12,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import sr2_building
+import ww_stones as stones
 import ww_lining as lin
 from ww_lining import Round
 from ww_tower_70 import PLATFORM, SBLD, ZM, step_of
@@ -87,7 +88,7 @@ def main():
     assert all(PLATFORM[2 * i] <= p[i] < PLATFORM[2 * i + 1] for p in cells for i in range(3)), 'more than the tower keeps clear'
     lo, hi = np.min(list(cells), 0), np.max(list(cells), 0) + 1
     print('linings:', lin.write())
-    sr2_building.write_structure(np.zeros(hi - lo, np.int8), OUT, {tuple(int(v) for v in np.array(p) - lo): b for p, b in sorted(cells.items())}, True)
+    sr2_building.write_structure(np.zeros(hi - lo, np.int8), OUT, {tuple(int(v) for v in np.array(p) - lo): b for p, b in sorted(stones.ours(cells).items())}, True)
     doc = {'building': 'ww_tower_platform', 'sr2_cell': 'zoneLabStrandEntranceMain_B/cellWaterworksTowerMain/Sector/Constructs/EntryPlatform', 'origin_mod_y100': lo.tolist(), 'size': (hi - lo).tolist(), 'scale': .7,
            'build_steps': ['python -I scripts/sr2/ww_tower_70.py', 'python -I scripts/sr2/ww_tower_platform_70.py'],
            'note': f'出口平台伸出後的樣子。平常收在牆裡，按東側吊盤的按鈕後往西滑 {SLIDES} 格（SR2 是 10.6 格）。牆面在 x {WALL_X}：只有 x 小於 {WALL_X} 的格子看得見，牆裡的部分不在檔案裡。這個範圍在 ww_tower.nbt 裡是空的。',
@@ -96,7 +97,7 @@ def main():
            'rounds': [{'name': f'{o.name} y{o.t0}', 'at': [float(v) for v in o.at], 'along': [float(v) for v in o.u], 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [],
                        'seen': seen(o)} for o in SHAPES]}
     with open(OUT[:-4] + '_mechs.json', 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
     print('origin', lo.tolist(), 'size', (hi - lo).tolist(), len(cells), 'blocks')
 

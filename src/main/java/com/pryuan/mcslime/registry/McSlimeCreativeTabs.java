@@ -479,6 +479,9 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_GEYSER_SMALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SAND_STREAM_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_WATER_STREAM_ITEM.get());
+                        McSlimeItems.WATERWORKS_STONE_ITEMS.forEach(i -> out.accept(i.get()));
+                        out.accept(McSlimeItems.WATERWORKS_GATE_ITEM.get());
+                        out.accept(McSlimeItems.WATERWORKS_GATE_SMALL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());

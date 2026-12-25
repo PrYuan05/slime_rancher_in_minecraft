@@ -24,11 +24,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building
+import ww_gate
+import ww_lining as lin
+import ww_stones as stones
 from pipe_lines import Laid, footing
 
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/ww_corridor.nbt'
 LO, HI = np.array((-308, 66, 160)), np.array((-172, 106, 246))
 L = 'mcslime:labyrinth_'
+GATE3 = ww_gate.Gate(-255, -257, -256, 228, 77, False)      # the smaller steel gate, from Gigi's hall into the long corridor
 WALL, STONE, FLOOR, STEEL, DUSK = (L + n for n in ('pale_brick', 'stone_brick', 'wine_brick', 'steel', 'dusk_brick'))
 SAND, GLASS, WATER = 'mcslime:sr2_sand', 'mcslime:terrarium_glass', 'minecraft:water'
 FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -104,8 +108,8 @@ def rooms():
     corner = (X > -269) & (np.abs(Z - 228.5) > 4.5) & (np.hypot(X + 269, np.abs(Z - 228.5) - 4.5) > 3)
     R['bell'] = between(Y, 77, 85) & ((X < BELL[0]) & (d < BELL[2]) | between(X, -281.5, -266) & between(Z, 221, 236) & ~corner)
     R['bell door'] = box(-266, -262, 77, 80, 227, 230)
-    R['gate'] = box(-257, -255, 77, 81, 226, 230) & ~(box(-257, -255, 80, 81, 226, 227) | box(-257, -255, 80, 81, 229, 230))
-    middle = np.abs(Z - 228) < 2
+    R['gate'] = box(-257, -255, 77, 80, 226, 230) | box(-257, -255, 80, 81, 227, 229)       # its whole cells; gate() cuts the round ones
+    middle = np.abs(Z - 228) < np.where(X < -251, 3, 2)       # as wide before the gate as its round stones, as SR2 has it
     steps = lambda x0, x1, a: np.where(X < x0, a, a + .5)     # half a step in the block that ends at x1
     way = np.select([X < -251, X < -250, X < -245, X < -244, X < -243, X < -232, X < -231, X < -220, X < -219],
                     [77, 77.5, 78, 78.5, 79.5, 80, 80.5, 81, 81.5], 82)
@@ -196,7 +200,7 @@ def recolour(cells):
             if any(a <= p[0] < b for a, b in ribs):
                 to(p, STONE)
     for (x, y, z) in list(G):                                 # the frames of the doorways
-        if (x in (-266, -263) and 226 <= z <= 230 and 77 <= y <= 80) or (x in (-257, -256) and 225 <= z <= 230 and 77 <= y <= 81) \
+        if (x in (-266, -263) and 226 <= z <= 230 and 77 <= y <= 80) \
                 or (z in (180, 188) and -287 <= x <= -281 and 74 <= y <= 79) or (x == -276 and 188 <= z <= 194 and 74 <= y <= 79) \
                 or (x == -263 and 209 <= z <= 218 and 77 <= y <= 81) or (x in (-181, -179) and 82 <= y < 98) or (z == 194 and -271 <= x <= -264 and 74 <= y <= 81):
             to((x, y, z), STONE)
@@ -216,6 +220,59 @@ def arches():
                 G[x, y, z] = STONE
         for z in range(190, 193):
             G[x, 78, z] = STONE
+
+
+CUT, ROUNDS = {}, GATE3.rounds(90 / 4)
+
+
+def open_(p):
+    """what is open about the gate: its opening, the hall before it, the corridor behind it"""
+    x, y, u = p[..., 0], p[..., 1] - GATE3.floor, np.abs(p[..., 2] - GATE3.z)
+    spring = GATE3.spring / 16
+    way = np.where(y < spring, u, np.hypot(u, y - spring)) < GATE3.r / 16
+    return (y > 0) & np.where(x < GATE3.back, (x > -262) & (u < 5), np.where(x > GATE3.wall, u < 3, way))
+
+
+def gate():
+    """the round opening and what stands round it: linings where a cell is cut, or holds a piece"""
+    import ww_lower_c_70 as low                               # that one builds on this file
+    v = np.linspace(.001, .999, 17)
+    grid = np.stack(np.meshgrid(v, v, v, indexing='ij'), -1).reshape(-1, 3)
+    for c in [(x, y, z) for x in (-257, -256) for y in range(77, 84) for z in range(223, 233)]:
+        near = np.array(c) + grid
+        o = open_(near)
+        if o.all():
+            assert c not in G, c
+        elif o.any() or open_((near - (0, GATE3.floor + GATE3.spring / 16, GATE3.z)) * (1, .96, .96) + (0, GATE3.floor + GATE3.spring / 16, GATE3.z)).any():
+            G.pop(c, None)
+            CUT[c] = 'stone'
+    for c in GATE3.front_cells():
+        assert c not in G, (c, G[c])
+        CUT.setdefault(c, 'leg')
+    INSIDE.difference_update(CUT)
+    L_ = lin.Lining(set(CUT))
+    L_.loose = .3
+    for o in ROUNDS:
+        L_.pieces(o)
+    back = next(o for o in ROUNDS if o.name == 'gate back')
+    L_.frame(back, GATE3.back, -1)
+    low.legs(L_, back, GATE3.back, -1, GATE3.floor)
+    GATE3.surround(L_)
+    assert not L_.lost, L_.lost
+    bits = lin.solid_bits(CUT, open_)
+    for c in sorted(CUT):
+        G[c] = lin.part(L_.els[c], bits[c] | GATE3.bits(c), 'stone')
+
+
+def seen(o):
+    """as in ww_lower_c_70.py, with the open space here"""
+    import ww_lower_c_70 as low
+    saved = low.open_, low.ENDS
+    low.open_, low.ENDS = open_, lambda *p: False
+    try:
+        return low.seen(o)
+    finally:
+        low.open_, low.ENDS = saved
 
 
 # --- water: every pool lies level with the floor round it, one block deep ---
@@ -704,9 +761,7 @@ WALL_1 = [(x, y, z) for x in (-265, -264) for y in range(77, 80) for z in range(
 def mechanisms():
     for p in WALL_1:
         MECH[p] = 'mcslime:unstable_wall'
-    for part in range(16):                                    # LabyrinthCopperGateBlock.step: turned by a quarter, its line runs north from its first cell
-        if part not in (12, 15):
-            MECH[-256, 77 + part // 4, 229 - part % 4] = f'{L}copper_gate[gate=shut,part={part},turn=2]'
+    MECH.update(GATE3.parts())
     MECH[-282, 77, 228] = 'mcslime:harmonizer_blue[active=false,facing=east]'           # stand-in: the great bell (3.15 x 6.16 x 3.15, y 78.3..84.5) is not made yet
     MECH[-260, 77, 233] = STEEL                               # Gigi's projector
     for p in MECH:
@@ -726,8 +781,8 @@ def write_mechs(path, lo, size):
               links_to='核心大廳的 Gigi', note='只是擺著的投影機，不收 plort，也不給 Nullifier 藍圖；藍圖到核心找她才給（使用者 12-25 決定，蓋過 12-20）。沒有台詞來源，不編台詞。'),
         entry('大鐘 labySwitchBell（調和器，藍）', 'labySwitchBell', [-282, 77, 228], (976.4, 46, -1356.7), block='暫代：mcslime:harmonizer_blue[active=false,facing=east]',
               sr2_size='3.15 × 6.16 × 3.15（70%），y 78.3..84.5', note='現有的鐘先不搬：等 Nullifier 流程測過、這一棟進了地圖才搬。'),
-        entry('labyrinth_copper_gate（鋼柵門，暫用銅柵門）', 'labyDoorSimple_steel', [-256, 77, 229], (1012, 41, -1357), block='mcslime:labyrinth_copper_gate[gate=shut,turn=2]',
-              cells='4 格寬、4 格高：part = 欄 + 欄數 × 高；欄的方向是 -z，mod／struct 是 part=0', skip_parts=[12, 15], note=unknown),
+        entry('小鋼柵門 3', 'labyDoorSimple_steel', [-256, 77, 228], (1012, 41, -1357), block='mcslime:waterworks_gate_small[axis=z,gate=shut]',
+              cells=f'整個落在門洞裡的 {len(GATE3.parts())} 格：x -256、y 77..80、z 226..229；part = 8 × 高 + 橫 + 4（橫 -2..1，往南加），mod／struct 是有方塊實體的那格（part 4）。門扇半徑 35 px、圓心離地 38 px。', parts=sorted(int(v.split('part=')[1][:-1]) for v in GATE3.parts().values()), note=unknown),
         entry('金環門 goldRingDoor', 'goldRingDoor', None, (973, 40, -1269), block='缺：現在是空的門洞，寬 7、高 8', note=unknown),
         entry('stabilizing_gate（SR2 穩定場生成器）', 'StabilizingFieldSpawner', None, None, near=[-216.2, 85.9, 228.5], sr2_size='球，直徑 2.8（70%）'),
         entry('瀑布（從開口的水管流下）', 'Waterfall', None, None, near=[-263.6, 77.5, 191.9], block='缺'),
@@ -740,6 +795,7 @@ def write_mechs(path, lo, size):
               ('envLabWatertroughTiny', (1083.7, 48.4, -1364.1)), ('envLabWatertroughTiny', (1096.7, 47.8, -1364.6)), ('envLabWatertroughTiny', (1106.2, 49.4, -1363.9)),
               ('envLabPipesGrateTiny', (1054.3, 46, -1361.5)), ('envLabPipesGrateTiny', (1054, 46, -1352.5)), ('envLabPipesGrateTiny', (1036.5, 44.1, -1361.4)),
               ('envLabPipesGrateTiny', (1036.7, 44.1, -1352.2)), ('envLabPipes', (990.7, 41.1, -1297.8)), ('envCaveLabCorners', (1003.7, 42.7, -1332.2)), ('envCaveLabCorners', (949.3, 35.2, -1303.8))]
+    num = lambda v: [round(float(x), 6) for x in v]
     pools = []
     for name, c in POOLS.items():
         y = next(iter(c))[1]
@@ -748,6 +804,7 @@ def write_mechs(path, lo, size):
     doc = {'building': 'ww_corridor', 'sr2_cell': 'zoneLabStrandEntrance/cellWaterWorks_EntryCooridor + cellWaterworks_RefugeOfBells', 'origin_mod_y100': [int(v) for v in lo],
            'size': [int(v) for v in size], 'scale': .7, 'scale_note': '使用者：「用 70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_corridor_70.py：照 SR2 模型量的尺寸直接切出房間，不經過 sr2_building.py'],
+           'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': seen(o) if o.name != 'gate slot' else []} for o in ROUNDS],
            'note': '結構座標 = mod − origin。機關不放進 nbt（要看全貌：--with-mechs=<檔案>）。near 是 SR2 的位置，還沒定到格子。', 'mechs': mechs,
            'ambient_sounds': [{'sr2_source': n, 'mod': at(*p)} for n, p in sounds],
            'sound_note': 'ambient_sounds 是 SR2 的音源位置，這裡都還沒放音源方塊；水管聲、格柵聲和燈聲由方塊標籤 mcslime:ambience/* 自己播。',
@@ -756,7 +813,7 @@ def write_mechs(path, lo, size):
                          '黃色手指珊瑚：現有珊瑚加隱形光源', '寬葉海草：現有的兩種海草', '曲面玻璃：方塊玻璃', '天花板大圓環和鐘下的圓形圖騰：現有銅環和銅邊條（SR2 是雕花木金盤，中間是整片圓盤）'],
            'not_built': ['x < -298 外面的粗水管（缺粗管零件）', 'labyFlatSlimeDeco 地面壁畫', '東端 SR2 圓平台 x -187..-167（算第 3 棟庭院）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -780,10 +837,12 @@ def grates():
 
 def build():
     random.seed(7)
+    lin.open_parts()
     cells = shell()
     INSIDE.update(p for c in cells.values() for p in c)
     recolour(cells)
     arches()
+    gate()
     water(cells)
     bell_room(cells)
     s = pipes()
@@ -813,10 +872,11 @@ def build():
 def main():
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
     build()
+    print('linings:', lin.write())
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'with-mechs' in opt:
         sr2_building.write_structure(empty, opt['with-mechs'], local({**G, **MECH}), True)

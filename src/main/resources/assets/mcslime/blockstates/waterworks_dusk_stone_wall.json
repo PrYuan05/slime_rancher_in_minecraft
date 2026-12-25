@@ -1,0 +1,2727 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_0"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_1"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_2"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_3"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_4"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_5"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_6"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_7"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_8"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_9"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_10"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_11"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_12"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_13"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_14"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_15"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_16"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_17"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_18"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_19"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_20"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_21"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_22"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_23"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_24"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_25"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_26"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_27"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_28"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_29"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_30"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_31"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_32"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_33"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_34"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_35"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_36"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_37"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_38"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_39"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_40"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_41"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_42"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_43"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_44"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_45"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_46"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_47"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_48"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_49"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_50"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_51"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_52"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_53"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_54"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_55"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_56"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_57"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_58"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_59"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_60"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_61"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_62"
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_post_63"
+          }
+        ]
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_0",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_1",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_2",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_3",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_4",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_5",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_6",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_7",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_8",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_9",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_10",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_11",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_12",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_13",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_14",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_15",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_16",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_17",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_18",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_19",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_20",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_21",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_22",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_23",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_24",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_25",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_26",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_27",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_28",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_29",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_30",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_31",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_32",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_33",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_34",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_35",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_36",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_37",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_38",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_39",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_40",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_41",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_42",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_43",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_44",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_45",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_46",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_47",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_48",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_49",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_50",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_51",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_52",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_53",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_54",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_55",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_56",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_57",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_58",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_59",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_60",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_61",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_62",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_63",
+            "uvlock": true
+          }
+        ]
+      },
+      "when": {
+        "north": "low"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_0",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_1",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_2",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_3",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_4",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_5",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_6",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_7",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_8",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_9",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_10",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_11",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_12",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_13",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_14",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_15",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_16",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_17",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_18",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_19",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_20",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_21",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_22",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_23",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_24",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_25",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_26",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_27",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_28",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_29",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_30",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_31",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_32",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_33",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_34",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_35",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_36",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_37",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_38",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_39",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_40",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_41",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_42",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_43",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_44",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_45",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_46",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_47",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_48",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_49",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_50",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_51",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_52",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_53",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_54",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_55",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_56",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_57",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_58",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_59",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_60",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_61",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_62",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_63",
+            "uvlock": true,
+            "y": 90
+          }
+        ]
+      },
+      "when": {
+        "east": "low"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_0",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_1",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_2",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_3",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_4",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_5",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_6",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_7",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_8",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_9",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_10",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_11",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_12",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_13",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_14",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_15",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_16",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_17",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_18",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_19",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_20",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_21",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_22",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_23",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_24",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_25",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_26",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_27",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_28",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_29",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_30",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_31",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_32",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_33",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_34",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_35",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_36",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_37",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_38",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_39",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_40",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_41",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_42",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_43",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_44",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_45",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_46",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_47",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_48",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_49",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_50",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_51",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_52",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_53",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_54",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_55",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_56",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_57",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_58",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_59",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_60",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_61",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_62",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_63",
+            "uvlock": true,
+            "y": 180
+          }
+        ]
+      },
+      "when": {
+        "south": "low"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_0",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_1",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_2",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_3",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_4",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_5",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_6",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_7",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_8",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_9",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_10",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_11",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_12",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_13",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_14",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_15",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_16",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_17",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_18",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_19",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_20",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_21",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_22",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_23",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_24",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_25",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_26",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_27",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_28",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_29",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_30",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_31",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_32",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_33",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_34",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_35",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_36",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_37",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_38",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_39",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_40",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_41",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_42",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_43",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_44",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_45",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_46",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_47",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_48",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_49",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_50",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_51",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_52",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_53",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_54",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_55",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_56",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_57",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_58",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_59",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_60",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_61",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_62",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_63",
+            "uvlock": true,
+            "y": 270
+          }
+        ]
+      },
+      "when": {
+        "west": "low"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_0",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_1",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_2",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_3",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_4",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_5",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_6",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_7",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_8",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_9",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_10",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_11",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_12",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_13",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_14",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_15",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_16",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_17",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_18",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_19",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_20",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_21",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_22",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_23",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_24",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_25",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_26",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_27",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_28",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_29",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_30",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_31",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_32",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_33",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_34",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_35",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_36",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_37",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_38",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_39",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_40",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_41",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_42",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_43",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_44",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_45",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_46",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_47",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_48",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_49",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_50",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_51",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_52",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_53",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_54",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_55",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_56",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_57",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_58",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_59",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_60",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_61",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_62",
+            "uvlock": true
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_63",
+            "uvlock": true
+          }
+        ]
+      },
+      "when": {
+        "north": "tall"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_0",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_1",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_2",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_3",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_4",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_5",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_6",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_7",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_8",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_9",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_10",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_11",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_12",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_13",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_14",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_15",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_16",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_17",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_18",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_19",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_20",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_21",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_22",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_23",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_24",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_25",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_26",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_27",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_28",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_29",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_30",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_31",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_32",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_33",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_34",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_35",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_36",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_37",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_38",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_39",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_40",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_41",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_42",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_43",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_44",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_45",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_46",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_47",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_48",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_49",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_50",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_51",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_52",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_53",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_54",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_55",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_56",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_57",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_58",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_59",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_60",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_61",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_62",
+            "uvlock": true,
+            "y": 90
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_63",
+            "uvlock": true,
+            "y": 90
+          }
+        ]
+      },
+      "when": {
+        "east": "tall"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_0",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_1",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_2",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_3",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_4",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_5",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_6",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_7",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_8",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_9",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_10",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_11",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_12",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_13",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_14",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_15",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_16",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_17",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_18",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_19",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_20",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_21",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_22",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_23",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_24",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_25",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_26",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_27",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_28",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_29",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_30",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_31",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_32",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_33",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_34",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_35",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_36",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_37",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_38",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_39",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_40",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_41",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_42",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_43",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_44",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_45",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_46",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_47",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_48",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_49",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_50",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_51",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_52",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_53",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_54",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_55",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_56",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_57",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_58",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_59",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_60",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_61",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_62",
+            "uvlock": true,
+            "y": 180
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_63",
+            "uvlock": true,
+            "y": 180
+          }
+        ]
+      },
+      "when": {
+        "south": "tall"
+      }
+    },
+    {
+      "apply": {
+        "type": "mcslime:position_tiled",
+        "size": 8,
+        "tiles": [
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_0",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_1",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_2",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_3",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_4",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_5",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_6",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_7",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_8",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_9",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_10",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_11",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_12",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_13",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_14",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_15",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_16",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_17",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_18",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_19",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_20",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_21",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_22",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_23",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_24",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_25",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_26",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_27",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_28",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_29",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_30",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_31",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_32",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_33",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_34",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_35",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_36",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_37",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_38",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_39",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_40",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_41",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_42",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_43",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_44",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_45",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_46",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_47",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_48",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_49",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_50",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_51",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_52",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_53",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_54",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_55",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_56",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_57",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_58",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_59",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_60",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_61",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_62",
+            "uvlock": true,
+            "y": 270
+          },
+          {
+            "model": "mcslime:block/tiles/waterworks_dusk_stone_wall_side_tall_63",
+            "uvlock": true,
+            "y": 270
+          }
+        ]
+      },
+      "when": {
+        "west": "tall"
+      }
+    }
+  ]
+}

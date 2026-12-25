@@ -193,16 +193,19 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
         return true;
     }
 
-    /** Opens every shut gate within {@link #REACH} blocks of a switch. Returns how many gates stand there, open ones too. */
+    /** Opens every shut gate within {@link #REACH} blocks of a switch, the Waterworks' steel ones ({@link WaterworksGateBlock}) too. Returns how many gates stand there, open ones too. */
     public static int openNear(ServerLevel level, BlockPos at) {
         int n = 0, r = (REACH >> 4) + 1;
         for (int cx = (at.getX() >> 4) - r; cx <= (at.getX() >> 4) + r; cx++) {
             for (int cz = (at.getZ() >> 4) - r; cz <= (at.getZ() >> 4) + r; cz++) {
                 if (!level.hasChunk(cx, cz)) continue;
                 for (BlockPos p : List.copyOf(level.getChunk(cx, cz).getBlockEntitiesPos())) {
-                    if (!p.closerThan(at, REACH) || !(level.getBlockEntity(p) instanceof LabyrinthCopperGateBlockEntity)) continue;
+                    if (!p.closerThan(at, REACH)) continue;
+                    BlockEntity be = level.getBlockEntity(p);
+                    if (be instanceof LabyrinthCopperGateBlockEntity) open(level, p);
+                    else if (be instanceof WaterworksGateBlockEntity) WaterworksGateBlock.open(level, p);
+                    else continue;
                     n++;
-                    open(level, p);
                 }
             }
         }

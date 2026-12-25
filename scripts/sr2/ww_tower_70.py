@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building, check_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 import ww_strand_70 as st
 import ww_courtyard_70 as yard
@@ -806,7 +807,7 @@ def write_mechs(path, lo, size):
            'stand_ins': ['屋頂：SR2 往上看不到頂（牆到 y 186），這裡在 y 138 封平', '深淵底是海（和下層隧道 B 一樣），SR2 看不到底', '塔底東北角的碎石階：SR2 沒有，讓掉進水裡的人爬得回來', '碗形水盤：一圈圈圓盤疊起來', '粗鏈：細管', '長壁燈：壁龕燈', '發光珊瑚：珊瑚扇加隱形光源'],
            'not_built': ['會動的水閘下片、塔心三段', '14 號門上的 Batty 像', '南側小室的斷牆']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -835,7 +836,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'dry' not in opt:
         print('linings:', lin.write(opt.get('root', '')))

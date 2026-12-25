@@ -16,6 +16,80 @@
  "build_steps": [
   "python -I scripts/sr2/ww_corridor_70.py：照 SR2 模型量的尺寸直接切出房間，不經過 sr2_building.py"
  ],
+ "rounds": [
+  {
+   "name": "gate slot",
+   "at": [
+    -257.0,
+    79.375,
+    228.0
+   ],
+   "along": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "run": "x",
+   "r": 2.1875,
+   "t": [
+    -256,
+    -255
+   ],
+   "half": true,
+   "leg": 2.1875,
+   "solid": "out",
+   "clip": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     -77.0
+    ]
+   ],
+   "seen": []
+  },
+  {
+   "name": "gate back",
+   "at": [
+    -257.0,
+    79.375,
+    228.0
+   ],
+   "along": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "run": "x",
+   "r": 2.1875,
+   "t": [
+    -257,
+    -256
+   ],
+   "half": true,
+   "leg": 2.1875,
+   "solid": "out",
+   "clip": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     -77.0
+    ]
+   ],
+   "seen": [
+    [
+     -257.0,
+     -256.0,
+     "ffffff"
+    ]
+   ]
+  }
+ ],
  "note": "結構座標 = mod − origin。機關不放進 nbt（要看全貌：--with-mechs=<檔案>）。near 是 SR2 的位置，還沒定到格子。",
  "mechs": [
   {
@@ -151,7 +225,7 @@
     77.6,
     232.8
    ],
-   "block": "暫代：mcslime:labyrinth_steel",
+   "block": "暫代：mcslime:waterworks_steel",
    "links_to": "核心大廳的 Gigi",
    "note": "只是擺著的投影機，不收 plort，也不給 Nullifier 藍圖；藍圖到核心找她才給（使用者 12-25 決定，蓋過 12-20）。沒有台詞來源，不編台詞。"
   },
@@ -178,28 +252,40 @@
    "note": "現有的鐘先不搬：等 Nullifier 流程測過、這一棟進了地圖才搬。"
   },
   {
-   "kind": "labyrinth_copper_gate（鋼柵門，暫用銅柵門）",
+   "kind": "小鋼柵門 3",
    "sr2_node": "labyDoorSimple_steel",
    "struct": [
     48,
     8,
-    64
+    63
    ],
    "mod": [
     -256,
     77,
-    229
+    228
    ],
    "sr2_centre_mod": [
     -256.2,
     77.6,
     228.6
    ],
-   "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=2]",
-   "cells": "4 格寬、4 格高：part = 欄 + 欄數 × 高；欄的方向是 -z，mod／struct 是 part=0",
-   "skip_parts": [
+   "block": "mcslime:waterworks_gate_small[axis=z,gate=shut]",
+   "cells": "整個落在門洞裡的 14 格：x -256、y 77..80、z 226..229；part = 8 × 高 + 橫 + 4（橫 -2..1，往南加），mod／struct 是有方塊實體的那格（part 4）。門扇半徑 35 px、圓心離地 38 px。",
+   "parts": [
+    2,
+    3,
+    4,
+    5,
+    10,
+    11,
     12,
-    15
+    13,
+    18,
+    19,
+    20,
+    21,
+    27,
+    28
    ],
    "note": "SR2 的開法查不到，先一直開著。"
   },

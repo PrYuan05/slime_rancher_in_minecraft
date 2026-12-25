@@ -17,12 +17,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building, check_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 import ww_strand_70 as st
 import ww_lower_c_70 as low
 import ww_steel_70 as sn
 import ww_lining as lin
 import ww_stream
+import ww_detail as detail
 from ww_lining import Round
 from ww_lower_c_70 import CUT, TAKEN, arc, steel_box, legs, upright
 from ww_steel_70 import cup, round_bar, step_of, BLUE, PINK
@@ -230,24 +232,10 @@ def bronze_ring(L_, c, r, y):
         L_.box(m, Q, (wide, 6 - i % 2 * 2, 5), {'south': f, 'north': dict(f), 'down': {'uv': [0, 0, wide, 5], 'texture': BRONZE}}, m)
 
 
-def grate(L_, a):
-    """SR2's steel plate with four round lobes, a ring and an S in it, before the west hollow's wall"""
+def spout_at(a):
+    """a spout's middle on the west hollow's wall, and the way out of it"""
     n = -np.array((np.cos(a), 0, np.sin(a)))
-    c = np.array((WX, GRATE_Y, AXIS)) - n * WEST_R
-    w, up = np.cross((0, 1., 0), n), np.array((0, 1., 0))
-    for turn in range(4):                                     # the plate, eight sides, and the dark behind the openwork
-        d = np.radians(45 * turn)
-        out = np.cos(d) * up + np.sin(d) * w
-        Q = np.stack([np.cross(out, n), out, n], 1)
-        L_.box(c * 16 + n * (turn * .4 - .8), Q, (12, 28, 8), {k: {'uv': [4, 4, 5, 5], 'texture': '#steel_dark'} for k in ('south', 'up', 'down')}, c * 16 + n * 4)
-        L_.box(c * 16 + n * (4.4 + turn * .2), Q, (10, 24, 1), {'south': {'uv': [0, 0, 10, 16], 'texture': '!minecraft:block/black_concrete'}}, c * 16 + n * 4)
-    for i in range(4):
-        d = np.radians(90 * i)
-        out = np.cos(d) * w + np.sin(d) * up
-        arc(L_, c + out * .8, w, n, .72, 6, 14, 14 - i % 2 * 2, 90 * i - 100, 90 * i + 100)
-    arc(L_, c, w, n, .86, 5, 5, 9, 0, 360)
-    for turn in (0, 180):
-        arc(L_, c + w * (.42 if turn else -.42), w, n, .42, 4, 3, 7, turn, turn + 180)
+    return np.array((WX, GRATE_Y, AXIS)) - n * WEST_R, n
 
 
 def steelwork(L_):
@@ -261,7 +249,7 @@ def steelwork(L_):
     for c in LAMPS:
         bronze_ring(L_, c, 1.5, 66.5625)
     for a in GRATES:
-        grate(L_, a)
+        detail.spout(L_, *spout_at(a))
 
 
 def wall_at(c, r, deg, y, d=.3):
@@ -360,16 +348,9 @@ def shells(L_):
 def nets(L_):
     """SR2's fishing nets on poles, in the south hollow"""
     for a, b, h in (((-202, 235.2), (-199.6, 237.6), 2.6), ((-199.6, 237.6), (-197.8, 235), 2.2)):
-        A, B = np.array((a[0], 60, a[1])), np.array((b[0], 60, b[1]))
-        rod(L_, A, A + (.15, 3.1, .1), 4, WOOD, True)
-        point = lambda s, t: A + (B - A) * s + np.array((0, .15 + h * t * (1 - .9 * s) - .35 * np.sin(np.pi * s) * t, 0))
-        way = lin.norm(np.cross(B - A, (0, 1., 0))) * .07     # the ropes along lie before those up and down
-        for s in np.linspace(.2, 1, 5):
-            rod(L_, point(s, 0), point(s, 1), 1, ROPE)
-        for t in (.05, .35, .68, 1):
-            for s0, s1 in ((0, .34), (.34, .67), (.67, 1)):
-                rod(L_, point(s0, t) + way, point(s1, t) + way, 1, ROPE)
-    rod(L_, (-197.8, 59.5, 235), (-197.7, 62.2, 235.1), 4, WOOD, True)
+        detail.pole(L_, a[0], 59.5, a[1], 3.6)
+        detail.net(L_, (a[0], 60, a[1]), (b[0], 60, b[1]), h)
+    detail.pole(L_, -197.8, 59.5, 235, 2.9)
 
 
 def vines(L_):
@@ -459,6 +440,8 @@ def lay(last):
     crates(L_)
     shells(L_)
     nets(L_)
+    for a, name in zip(GRATES, ('北', '南')):
+        FALLS[f'西池落水（{name}）'] = detail.pour(L_, *spout_at(a), GRATE_Y + .1, 9)
     for q in vines(L_):
         c = tuple(int(v) for v in np.floor(q))
         if c in L_.els:
@@ -476,7 +459,8 @@ def lay(last):
     for c in stone:
         q = np.array(c) + QUARTERS
         wet = c[1] < FLOOR_Y and (dist(q[:, 0], q[:, 2], (WX, AXIS)) < POOL_R).any()
-        G[c] = lin.part(L_.els[c], bits[c], 'lamp' if lit(L_.els[c]) else 'wet' if wet and bits[c] != whole else 'stone')
+        PLACED[c] = L_.els[c], bits[c], 'lamp' if lit(L_.els[c]) else 'wet' if wet and bits[c] != whole else 'stone'
+        G[c] = lin.part(*PLACED[c])
         log['cells of round lining'] += 1
         log['of them with nothing drawn'] += not L_.els[c]
     return L_.lost
@@ -494,7 +478,7 @@ def recolour():
 
 # --- water, furniture, plants ---
 
-FALLS, SANDS = {}, []
+FALLS, SANDS, PLACED = {}, [], {}          # the water's own cells: linings that show it
 
 
 def water():
@@ -545,16 +529,7 @@ def light():
 
 
 def falls():
-    """the water out of the two grates, and the sand out of the ceiling"""
-    for a, name in zip(GRATES, ('北', '南')):
-        x, z = WX + np.cos(a) * (WEST_R - 1.3), AXIS + np.sin(a) * (WEST_R - 1.3)
-        cells = [(int(np.floor(x)), y, int(np.floor(z))) for y in range(62, 58, -1)]
-        cells = [p for p in cells if p in ww.INSIDE and p not in G and p not in CUT]
-        FALLS[f'西池落水（{name}）'] = cells
-        log['no fall'] += not cells
-        way = 'south' if name == '北' else 'north'
-        for i, p in enumerate(cells):
-            G[p] = f"mcslime:labyrinth_water_stream[facing={way},part={'lip' if not i else 'fall' if i < len(cells) - 1 else 'foot'},thin=false]"
+    """the sand out of the ceiling; the water out of the two spouts is part of the linings"""
     free = {p for p in ww.INSIDE if p not in G and p not in CUT and p not in ww.KEEP}
     sand, runs = ww_stream.lay('sand', SANDFALLS, free)
     G.update(sand)
@@ -606,7 +581,7 @@ def write_mechs(path, lo, size):
            'stand_ins': ['桌形珊瑚、紅指狀珊瑚、漁網、藤：畫在圓拱零件裡，沒有碰撞', '立燈：現有的壁龕燈，站在水池旁邊；SR2 是嵌在牆裡', '藍箱 3 個（浮在西池上）：畫在圓拱零件裡，踩得上去，但打不開；真的藍箱要另外做一種方塊', '貝殼和海星：畫在圓拱零件裡，沒有碰撞'],
            'not_built': []}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -626,6 +601,8 @@ def build(root=''):
     recolour()
     furnish()
     linings()
+    for c, more in detail.sand_on(SANDS, G, open_, PLACED).items():      # the sand comes out of the vault itself
+        G[c] = lin.part(PLACED[c][0] + more, *PLACED[c][1:])
     for c in POOLS.values():
         c -= {p for p in c if p in CUT or G.get(p) != WATER}
 
@@ -636,7 +613,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'dry' not in opt:
         print('linings:', lin.write(opt.get('root', '')))
