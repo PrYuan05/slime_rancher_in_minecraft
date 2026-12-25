@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
+import com.pryuan.mcslime.block.PlortDoorBlockEntity;
 import com.pryuan.mcslime.client.ShotList.Shot;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
@@ -25,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * MCSLIME_CAPTURE_STAGE=bronze_door: the bronze door in its place at the foot of the switch room's well, out in the labyrinth's empty sky: shut,
- * going down, open, from both sides; then four more in walls of other stone, one between two different walls under a course that juts out, and
- * the item. Pictures bronze_door_*.png.
+ * going down, open, from both sides; then four more in walls of other stone, one between two different walls under a course that juts out, a
+ * plort door with other stone over it, and the item. Pictures bronze_door_*.png.
  */
 final class BronzeDoorStage {
     private BronzeDoorStage() {}
@@ -56,6 +57,8 @@ final class BronzeDoorStage {
             still("15_wall_pale_corner", 40, s -> look(s, 26.6, -0.2, 2.2, WALLS, 28.6, 1.7, 0)),
             still("18_left_and_right_differ", 40, s -> look(s, 36.0, -0.4, 6.5, WALLS, 36.0, 0, 0)),
             still("19_left_and_right_differ_near", 40, s -> look(s, 35.2, 0.4, 2.6, WALLS, 36.4, 1.9, 0)),
+            still("20_plort_door_under_other_stone", 40, s -> look(s, -9.0, -0.4, 6.5, WALLS, -9.0, 0, 0)),
+            still("21_plort_door_corner", 40, s -> look(s, -9.6, 0.4, 2.6, WALLS, -7.4, 1.9, 0)),
             new Shot("16_in_the_hand", 40, 1, 0, CameraType.FIRST_PERSON, true, s -> { hold(s); look(s, 13.5, 0.5, 14, WALLS, 13.5, 0, 0); }, (s, i) -> {}),
             new Shot("17_inventory", 59, 1, 0, CameraType.FIRST_PERSON, true, s -> ShotList.player(s).setGameMode(GameType.CREATIVE), (s, i) -> {}));
 
@@ -79,7 +82,7 @@ final class BronzeDoorStage {
                 .placeInWorld(level, ROOM, ROOM, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         put(level, DOOR);
         BlockState paving = McSlimeBlocks.LABYRINTH_SKY_PAVING.get().defaultBlockState();
-        for (int x = -4; x <= 40; x++) for (int z = -16; z <= 6; z++) level.setBlock(WALLS.offset(x, -3, z), paving, 2);
+        for (int x = -13; x <= 40; x++) for (int z = -16; z <= 6; z++) level.setBlock(WALLS.offset(x, -3, z), paving, 2);
         for (int i = 0; i < STONES.size(); i++) {
             BlockState stone = BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(STONES.get(i))).defaultBlockState();
             for (int x = -4; x <= 4; x++) for (int y = -2; y <= 5; y++) for (int z = 0; z < 2; z++) level.setBlock(WALLS.offset(9 * i + x, y, z), stone, 2);
@@ -91,6 +94,15 @@ final class BronzeDoorStage {
             level.setBlock(last.offset(x, y, z), BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(stone)).defaultBlockState(), 2);
         }
         put(level, last);
+        BlockPos plort = WALLS.offset(-9, -2, 0);
+        for (int x = -4; x <= 4; x++) for (int y = 0; y < 8; y++) if (Math.abs(x) > 2 || y >= 5) {
+            level.setBlock(plort.offset(x, y, 0), BuiltInRegistries.BLOCK.getValue(McSlimeMod.id(y < 5 ? "labyrinth_pale_brick" : "labyrinth_stone_brick")).defaultBlockState(), 2);
+        }
+        level.setBlock(plort, McSlimeBlocks.PLORT_DOOR.get().defaultBlockState(), 3);
+        if (level.getBlockEntity(plort) instanceof PlortDoorBlockEntity door) {
+            door.setGateId("gate:shot_under_other_stone");
+            door.setSize(PlortDoorBlockEntity.STORY_SIZE, PlortDoorBlockEntity.STORY_SIZE);
+        }
     }
 
     private static void put(ServerLevel level, BlockPos middle) {
