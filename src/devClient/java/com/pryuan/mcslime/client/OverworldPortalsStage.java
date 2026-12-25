@@ -72,7 +72,7 @@ final class OverworldPortalsStage {
             new View("rf_ridge", true, 190, 3, -130, 120, 80, -175), new View("rf_south", true, 60, 14, 215, 150, 84, 315),
             new View("rf_east", true, 255, 8, 70, 345, 88, 95), new View("rf_air", false, 60, 150, -90, 260, 80, -280),
             // Powderfall Bluffs' snow terraces and huddles of ice blocks
-            new View("pb_west", true, -300, 14, -1405, -404, 78, -1352), new View("pb_blocks", true, -289, 4, -1412, -321, 74, -1385),
+            new View("pb_west", true, -352, 16, -1428, -404, 80, -1352), new View("pb_blocks", true, -300, 14, -1405, -330, 78, -1384),
             new View("pb_east", true, 300, 5, -1405, 398, 76, -1348), new View("pb_cliff", true, 262, 3, -1555, 330, 76, -1552),
             new View("pb_north", true, -300, 10, -1965, -384, 80, -1900), new View("pb_air", false, 240, 150, -1380, 390, 72, -1490));
 
