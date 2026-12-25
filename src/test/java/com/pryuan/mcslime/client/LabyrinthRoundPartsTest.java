@@ -58,10 +58,12 @@ class LabyrinthRoundPartsTest {
         }
     }
 
-    /** Ours in the project folder, the game's own ("minecraft:block/pink_stained_glass") in its resources. */
+    /** Ours in the project folder, the game's own ("minecraft:block/pink_stained_glass") in Minecraft's jar, where there is one. */
     private static boolean hasTexture(String name) {
-        if (name.startsWith("minecraft:"))
-            return LabyrinthRoundPartsTest.class.getClassLoader().getResource("assets/minecraft/textures/" + name.substring(10) + ".png") != null;
+        if (name.startsWith("minecraft:")) {
+            var jar = CoplanarFacesTest.jar();
+            return jar == null || jar.getEntry("assets/minecraft/textures/" + name.substring(10) + ".png") != null;
+        }
         return Files.exists(assets().resolve("textures/" + name.replace("mcslime:", "") + ".png"));
     }
 
