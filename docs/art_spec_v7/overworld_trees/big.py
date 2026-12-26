@@ -114,7 +114,45 @@ def mangrove(seed):
     return lines, crown, 'strand'
 
 
-SHAPES = {'great_1': great, 'midday_1': lambda: midday(0), 'midday_2': lambda: midday(1),
+# SR2's round tree of the labyrinth, labyTree01a, cut from its model: x y z and radius in metres, the ground at 0
+ROUND = [
+    [(.79, .5, .38, 1.3), (.73, 1.25, .25, 1.18), (.5, 2.0, .1, 1.04), (.51, 2.75, .05, .94), (.54, 3.5, -.07, .97), (.5, 4.25, -.18, 1.04),
+     (.3, 4.9, -.05, .95), (-.1, 5.4, .2, .76), (-.46, 5.9, .42, .64), (-.66, 6.5, .64, .54), (-1.1, 7.0, .72, .42), (-1.45, 7.4, .78, .35), (-1.53, 8.0, 1.09, .3), (-1.71, 8.75, 1.05, .28), (-2.31, 9.6, .78, .15)],
+    [(-.4, 5.9, .5, .5), (-.2, 6.6, .62, .46), (.14, 7.25, .67, .41), (.51, 8.0, .44, .3), (.61, 8.8, .5, .18)],
+    [(.5, 4.3, -.3, .7), (.4, 5.0, -.8, .66), (.37, 5.75, -1.37, .56), (.44, 6.5, -2.0, .48), (.75, 7.25, -1.95, .43), (1.15, 7.9, -2.3, .42), (1.67, 8.75, -3.3, .33), (1.95, 9.5, -3.8, .16)],
+    [(.7, 4.4, 0, .66), (1.4, 5.2, .35, .56), (2.12, 5.75, .54, .5), (2.9, 6.1, .8, .43), (3.3, 6.5, .85, .4), (3.65, 7.25, .93, .32), (3.92, 8.0, 1.13, .22)],
+]
+# the foot of its trunk and its three roots: as they lie on flat ground, and under the great one, which stands up on them
+LYING = [
+    [(.85, -.7, .4, 1.55), (.8, -.1, .38, 1.45)],
+    [(.2, 2.3, .1, .75), (-.5, 1.25, .1, .82), (-1.35, .3, -.05, .64), (-1.8, -.08, 0, .47), (-2.02, -.32, .06, .34), (-2.2, -.6, .12, .22)],
+    [(.9, 2.2, .5, .72), (1.55, 1.05, 1.2, .82), (2.09, .3, 2.1, .68), (2.35, -.06, 2.75, .48), (2.5, -.5, 3.25, .28)],
+    [(1.0, 2.2, 0, .72), (1.9, 1.0, 0, .86), (2.75, .15, -.3, .72), (3.2, -.15, -.55, .54), (3.55, -.42, -.8, .36), (3.85, -.75, -1.0, .22)],
+]
+STANDING = [
+    [(.85, -2.2, .4, 1.2), (.85, -1.2, .4, 1.22), (.8, -.2, .38, 1.26)],
+    [(.2, 2.0, .1, .8), (-.6, 1.0, .05, .86), (-1.63, .05, -.1, .76), (-2.36, -.5, 0, .62), (-2.95, -.95, .12, .54), (-3.59, -1.12, .34, .46), (-4.19, -1.2, .32, .4), (-4.75, -1.4, .26, .32), (-5.2, -1.9, .2, .2)],
+    [(.9, 2.0, .5, .76), (1.6, .9, 1.3, .86), (2.09, 0, 2.17, .76), (2.35, -.6, 2.9, .64), (2.6, -1.0, 3.45, .5), (3.0, -1.4, 3.85, .36), (3.3, -1.95, 4.1, .22)],
+    [(1.0, 2.0, 0, .76), (1.9, .8, 0, .9), (2.83, -.2, -.33, .86), (3.5, -.7, -.76, .74), (4.0, -1.02, -1.17, .6), (4.6, -1.3, -1.6, .44), (5.1, -1.85, -2.0, .26)],
+]
+# labyTree01b, the middling one: a curved trunk without branches, on two broad roots
+SLIM = [
+    [(-.05, -.6, -.1, 1.25), (-.05, .1, -.1, 1.15), (-.03, .7, -.25, 1.05), (.06, 1.3, -.4, .74), (.15, 1.9, -.51, .56), (.02, 2.5, -.69, .46), (-.23, 3.1, -.81, .41), (-.45, 3.7, -.65, .37), (-.5, 4.3, -.57, .33),
+     (-.36, 4.9, -.78, .28), (-.29, 5.5, -1.01, .2), (-.3, 6.1, -1.1, .12)],
+    [(-.2, 1.15, -.2, .56), (-.8, .58, .22, .66), (-1.25, .24, .55, .5), (-1.55, -.08, .82, .36), (-1.85, -.45, 1.1, .22)],
+    [(.3, 1.2, -.42, .58), (.85, .58, -.58, .7), (1.35, .16, -.82, .54), (1.65, -.12, -1.02, .36), (1.95, -.5, -1.25, .22)],
+]
+
+
+def laby(wood, base, crown, k, ground, foot, bark):
+    """A round tree of the labyrinth at k blocks a metre: the ground is at this height of the model, the trunk's middle at foot. The crown's balls have a seventh number: no leaves lower than that."""
+    at = lambda x, y, z, *r: ((x - foot[0]) * k, (y - ground) * k, (z - foot[1]) * k, *(v * k for v in r))
+    return [[at(*p) for p in line] for line in [base[0] + wood[0], *wood[1:], *base[1:]]], [(*at(*c[:6]), (c[6] - ground) * k) for c in crown], bark
+
+
+LOBES = [(.95, 9.4, -.75, 6.1, 4.4, 5.75, 7.2), (1.1, 12.6, -.1, 4.7, 4.3, 4.3, 7.2)]        # x y z, half sizes, its flat underside: SR2's is at 6.45, but the blades hang down over half a block
+SHAPES = {'laby_1': lambda: laby(ROUND, LYING, LOBES, .83, 0, (.79, .38), 'laby'), 'laby_2': lambda: laby(SLIM, [[]], [(-.5, 6.3, -.6, 3.2, 3.5, 3.2, 4.8)], .82, 0, (-.05, -.1), 'laby'),
+          'laby_3': lambda: laby(ROUND, STANDING, LOBES, 1.2, -1.49, (.8, .38), 'dream'), 'great_1': great, 'midday_1': lambda: midday(0), 'midday_2': lambda: midday(1),
           'mangrove_1': lambda: mangrove(0), 'mangrove_2': lambda: mangrove(1), 'mangrove_3': lambda: mangrove(2)}
 
 BARK = {'midday_1': flared, 'midday_2': flared}                      # their bark follows other lines than their wood
@@ -141,8 +179,9 @@ def hidden(p, crown):
     return any((((q - c[:3]) / np.maximum(0.5, np.array(c[3:]) - 1.4)) ** 2).sum(1).max() < 1 for c in crown)
 
 
-def plates(lines, curve, crown, even=False):
-    """[El], the lines' runs in px (for inside). even: the next ring has as many plates as the last one where it can, so that their edges meet."""
+def plates(lines, curve, crown, even=False, thin=THIN, least=6, twist=0.0):
+    """[El], the lines' runs in px (for inside). even: the next ring has as many plates as the last one where it can, so that their edges meet.
+    thin: up to this many px it is bars; least: the fewest plates round; twist: how far the trunk turns about itself, radians a px"""
     runs = []
     for p in lines:
         c = curve(np.array(p, float) * 16 + (8, 0, 8, 0))
@@ -171,7 +210,7 @@ def plates(lines, curve, crown, even=False):
         round_ = max(24, int(round(2 * math.pi * big / 4)) * 4)
         last = 0
         for k in range(len(P) - 1):
-            if max(P[k, 3], P[k + 1, 3]) <= THIN:
+            if max(P[k, 3], P[k + 1, 3]) <= thin:
                 u, v = P[k, :3], P[k + 1, :3]
                 d, ln, r = (v - u) / np.linalg.norm(v - u), np.linalg.norm(v - u), max(P[k, 3], P[k + 1, 3])
                 box = np.array([u + a * r * F[k][0] + b * r * F[k][1] for a in (-1, 1) for b in (-1, 1)] + [v + a * r * F[k + 1][0] + b * r * F[k + 1][1] for a in (-1, 1) for b in (-1, 1)])
@@ -182,14 +221,15 @@ def plates(lines, curve, crown, even=False):
                 m = np.column_stack([x, d, np.cross(x, d)])
                 for q in range(2):
                     w = 2 * r * 0.94 - 0.35 * (k % 2) - 0.3 * q
-                    e = El((u + v) / 2, (w, min(31, ln + 0.45 * r - 0.5 * q), w), m @ rot(y=45 * q), 'stone', 'north south east west', tag='16')
+                    e = El((u + v) / 2, (w, min(31, ln + (0.45 if thin == THIN else 1.1) * r - 0.5 * q), w), m @ rot(y=45 * q), 'stone', 'north south east west', tag='16')
                     e.line, e.side, e.skin = i, q, (0, 0, cut[k], cut[k + 1], False, round_, ln, 0.0, 4)
                     out.append(e)
                 continue
-            n = max(6, math.ceil(2 * math.pi * max(P[k, 3], P[k + 1, 3]) / (PLATE * 16 * (1 if P[k, 3] > 26 else 0.72))))
+            n = max(least, math.ceil(2 * math.pi * max(P[k, 3], P[k + 1, 3]) / (PLATE * 16 * (1 if P[k, 3] > 26 else 0.72))))
             n = last if even and n <= last <= n + 2 else n
             last = n
             def corner(j, a):
+                a += twist * cut[j] * (i == 0)
                 r = P[j, 3] * (1 + rib * math.cos(turns * a + cut[j] / 95 + i)) / math.cos(math.pi / n) ** 0.5
                 return P[j, :3] + r * (F[j][0] * math.cos(a) + F[j][1] * math.sin(a))
             for j in range(n):

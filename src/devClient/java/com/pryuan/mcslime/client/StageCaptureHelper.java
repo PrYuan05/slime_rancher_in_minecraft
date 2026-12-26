@@ -72,6 +72,7 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "bell_lamp".equals(CAPTURE_STAGE) /* the bell lamps and the core's pipe lights */
                     || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "plaza_tower".equals(CAPTURE_STAGE) /* the plaza tower of the Strand court and its hoops */
                     || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
@@ -225,6 +226,7 @@ public final class StageCaptureHelper {
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
                     || "bell_lamp".equals(CAPTURE_STAGE) /* the bell lamps and the core's pipe lights */
                     || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "plaza_tower".equals(CAPTURE_STAGE) /* the plaza tower of the Strand court and its hoops */
                     || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
@@ -742,6 +744,8 @@ public final class StageCaptureHelper {
             TowerGatesStage.tick(mc, server, t);   // the water gates of the Waterworks' tower (MCSLIME_CAPTURE_STAGE=tower_gates)
         } else if ("sinking_platform".equals(CAPTURE_STAGE)) {
             SinkingPlatformStage.tick(mc, server, t);   // the Dreamland's platform that sinks (MCSLIME_CAPTURE_STAGE=sinking_platform)
+        } else if ("plaza_tower".equals(CAPTURE_STAGE)) {
+            PlazaTowerStage.tick(mc, server, t);   // the plaza tower of the Strand court and its hoops (MCSLIME_CAPTURE_STAGE=plaza_tower)
         } else if ("waterworks_pit".equals(CAPTURE_STAGE)) {
             WaterworksPitStage.tick(mc, server, t);   // the walkway that rises in the Waterworks' pit (MCSLIME_CAPTURE_STAGE=waterworks_pit)
         } else if ("stabilizing_gate_small".equals(CAPTURE_STAGE)) {

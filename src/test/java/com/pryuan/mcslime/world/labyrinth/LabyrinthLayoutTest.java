@@ -1457,6 +1457,23 @@ class LabyrinthLayoutTest {
         assertNotNull(s.at(r[0] + 1, r[1] + 2, r[2]), "the swirl set in the wall behind it");
     }
 
+    /** User 2026-12-26: the plaza tower's three hoops were narrow and wide by turns. Every hoop is one width all round, that of a ring as wide as its tower. */
+    @Test
+    void everyBrassHoopOfTheStrandCourtIsOneWidthAllRound() {
+        int[][] towers = {LabyrinthLayout.SC_PLAZA, LabyrinthLayout.SC_MILLS[0], LabyrinthLayout.SC_MILLS[1], LabyrinthLayout.SC_MILLS[2]};
+        java.util.Map<String, java.util.Set<Integer>> widths = new java.util.TreeMap<>();
+        for (int[] b : layout.strandBands()) {
+            int i = 0;
+            while (Math.abs(b[0] - towers[i][0]) > 9 || Math.abs(b[2] - towers[i][1]) > 9) i++;
+            widths.computeIfAbsent((i == 0 ? "plaza " : "mill ") + i + ", y " + b[1], k -> new java.util.TreeSet<>()).add(b[3]);
+        }
+        assertEquals(3 + 3 * 5, widths.size(), "three hoops round the plaza tower, five round each windmill: " + widths);
+        widths.forEach((hoop, w) -> {
+            int across = hoop.startsWith("plaza") ? (int) (2 * LabyrinthLayout.SC_PLAZA_TOWER_R) : Integer.parseInt(hoop.substring(hoop.lastIndexOf(' ') + 1)) < 80 ? 13 : 11;
+            assertEquals(java.util.Set.of(com.pryuan.mcslime.block.BrassRingMath.RING_WIDTH[across]), w, hoop + ", a tower " + across + " across");
+        });
+    }
+
     /**
      * The jump route (SR2 2109/2133; coordinator: a 2x2 bounce bloom in the middle of each disc, 4-5 up a step, gaps a
      * bounce clears): each bloom is there on ground with a clear flight over it, each step rises less than the bloom's
