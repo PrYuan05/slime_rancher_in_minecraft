@@ -202,7 +202,7 @@ def plants():
     door = set(box((SCREEN - 4, SCREEN + 3), (FEET, FEET + 9), (NOOK[1][0], NOOK[1][1])))
     for p in [p for p, v in G.items() if p in door and ('leaves' in v or 'wisteria' in v or 'canopy' in v)]:         # nothing hangs before the shrine's arch
         del G[p]
-    for p in [p for p, v in G.items() if 'leaves' in v and not any(add(p, d) in G for d in kit.SIX)]:
+    for p in [p for p, v in G.items() if 'leaves' in v and p not in kit.NEAR and p not in kit.CROWNED and not any(add(p, d) in G for d in kit.SIX)]:
         del G[p]
 
 

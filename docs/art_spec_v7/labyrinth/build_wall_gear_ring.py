@@ -301,13 +301,13 @@ def texture():
       BR (32..63, 32..63): warm copper shadow (recessed groove)
     """
     stone = [(226, 224, 229), (218, 215, 221), (209, 206, 213), (200, 198, 205)]
-    # Compact, clean 6-color hue-shifted copper ramp (highlights ochre-copper -> shadows plum-brown)
-    c_hi   = (196, 134, 92)
-    c_m1   = (176, 114, 78)
-    c_mid  = (156, 94, 66)
-    c_m2   = (134, 78, 56)
-    c_sh   = (112, 64, 48)
-    c_deep = (88, 50, 42)
+    # The pale bronze of the Sky area: six shades of build_sky_bronze.py's RAMP
+    c_hi   = (207, 150, 107)
+    c_m1   = (196, 135, 95)
+    c_mid  = (187, 123, 86)
+    c_m2   = (173, 110, 80)
+    c_sh   = (154, 96, 73)
+    c_deep = (138, 84, 64)
 
     rng = random.Random(17)
     lat = [[rng.random() for _ in range(16)] for _ in range(16)]

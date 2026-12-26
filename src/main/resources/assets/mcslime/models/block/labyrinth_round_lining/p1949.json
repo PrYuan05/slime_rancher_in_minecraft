@@ -3,9 +3,9 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
-  "g_dark": "mcslime:block/labyrinth_brass_flat_dark",
-  "g_mid": "mcslime:block/labyrinth_brass_flat_mid",
-  "g_light": "mcslime:block/labyrinth_brass_flat_light"
+  "m_dark": "mcslime:block/labyrinth_lacquer_flat_dark",
+  "m_mid": "mcslime:block/labyrinth_lacquer_flat_mid",
+  "m_light": "mcslime:block/labyrinth_lacquer_flat_light"
  },
  "elements": [
   {
@@ -37,7 +37,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#m_mid"
     },
     "down": {
      "uv": [
@@ -46,7 +46,7 @@
       12,
       6
      ],
-     "texture": "#g_dark"
+     "texture": "#m_dark"
     },
     "up": {
      "uv": [
@@ -55,7 +55,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#m_light"
     }
    }
   },

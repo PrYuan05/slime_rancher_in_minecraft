@@ -3,10 +3,10 @@
  "render_type": "minecraft:translucent",
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "g_dark": "mcslime:block/labyrinth_brass_flat_dark",
-  "g_mid": "mcslime:block/labyrinth_brass_flat_mid",
-  "g_light": "mcslime:block/labyrinth_brass_flat_light",
-  "g_hi": "mcslime:block/labyrinth_brass_flat_hi",
+  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
+  "b_light": "mcslime:block/labyrinth_bronze_flat_light",
+  "b_hi": "mcslime:block/labyrinth_bronze_flat_hi",
   "pane": "minecraft:block/light_blue_stained_glass"
  },
  "elements": [
@@ -81,7 +81,7 @@
       12,
       6
      ],
-     "texture": "#g_hi"
+     "texture": "#b_hi"
     },
     "down": {
      "uv": [
@@ -90,7 +90,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     },
     "up": {
      "uv": [
@@ -99,7 +99,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     }
    }
   },
@@ -132,7 +132,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   },
@@ -165,7 +165,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     },
     "down": {
      "uv": [
@@ -174,7 +174,7 @@
       12,
       6
      ],
-     "texture": "#g_dark"
+     "texture": "#b_dark"
     },
     "up": {
      "uv": [
@@ -183,7 +183,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   },
@@ -258,7 +258,7 @@
       12,
       6
      ],
-     "texture": "#g_hi"
+     "texture": "#b_hi"
     },
     "down": {
      "uv": [
@@ -267,7 +267,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     },
     "up": {
      "uv": [
@@ -276,7 +276,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     }
    }
   },
@@ -309,7 +309,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   },
@@ -342,7 +342,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     },
     "down": {
      "uv": [
@@ -351,7 +351,7 @@
       12,
       6
      ],
-     "texture": "#g_dark"
+     "texture": "#b_dark"
     },
     "up": {
      "uv": [
@@ -360,7 +360,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   }

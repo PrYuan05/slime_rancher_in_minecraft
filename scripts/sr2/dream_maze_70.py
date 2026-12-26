@@ -357,7 +357,7 @@ def plants():
     feet = lambda x, y, z: y < FEET + 4 and any(far(x - .5, z - .5, (a + .5, b + .5)) < 5 for a, b in SLIMES)
     path = lambda x, y, z: y < FEET + 6 and -384 < x < -371 and -38 < z < -24                                                 # before the unstable walls only thin ones
     kit.vines(lambda p: p['size'][1] > 1.2 and not feet(*p['mid']) and not ('Thin' not in p['mesh'] and path(*p['mid'])))
-    for p in [p for p, v in G.items() if 'leaves' in v and not any(add(p, d) in G for d in kit.SIX)]:
+    for p in [p for p, v in G.items() if 'leaves' in v and p not in kit.NEAR and p not in kit.CROWNED and not any(add(p, d) in G for d in kit.SIX)]:
         del G[p]
         log['lone leaves taken away'] += 1
 
