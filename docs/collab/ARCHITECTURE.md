@@ -135,6 +135,10 @@
   - 天空區門的第 21～25 格也單獨當柵窗用（`LabyrinthBronzeGrilleBlock`），那五格的零件不能超出自己的格子。產生器會檢查。
   - 碰撞在方塊類別裡，跟模型無關。神殿門和寶石門還是 2 px 厚的平圖（`paint_shadow_door_styles.py`）。
   - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
+- 銅柵拱門和兩種暗影金庫門頂上的圓弧石磚，畫在門自己的格子裡，舊存檔的門也有。形狀在 `DoorArch`（貼著門框外緣，每 22.5° 一段直邊），`DoorArchModel` 在模型載入後包住門的模型，blockstate 不用改。石頭抄門洞左右兩邊同一排的牆（`GemDoorWall`），所以洞外要先有牆。
+  - 門沉下去或打開後，石磚留在牆上，也照樣擋人。斜放的銅柵門沒有石磚。
+  - 門洞左上、右上兩格，地圖上可以放牆的石頭、`LabyrinthArchCornerBlock` 或門自己的格子（銅柵門的 part 12、15；大金庫門 1、5；小金庫門 1、4）。放了拱角方塊的那一側，門就不畫石磚；空著的話，由旁邊那格代畫。
+  - 拍照場地是 `DoorArchStage`（`MCSLIME_CAPTURE_STAGE=door_arch`），後半段是迷宮裡用淡青銅的東西。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
 - 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的地方由 `DoorInWallModel` 抄門洞**左右兩邊**牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。左半抄左邊那面牆的同一排，右半抄右邊；上面那排不算，只有左右都沒有石頭時才用。規則在 `GemDoorWall`，寶石門的洞邊也用它。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。

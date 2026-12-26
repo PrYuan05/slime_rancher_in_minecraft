@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Unmineable Shadow Sundial treasure vault door opened by feeding Shadow Plorts.
  */
-public class ShadowSundialDoorBlock extends Block implements EntityBlock {
+public class ShadowSundialDoorBlock extends Block implements EntityBlock, DoorArch.Door {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     /**
      * Which cell of the arched SR2 door picture this block shows (L6's Sky doors): 0 is the plain cube door (Dream
@@ -152,8 +152,8 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        if (state.getValue(OPEN)) return state.getValue(PART) > 0 ? pillarShape(state) : OPEN_FRAME;   // an opened picture door is gone, its side pillars stay
-        return closedShape(state);
+        if (!state.getValue(OPEN)) return Shapes.block();
+        return state.getValue(PART) > 0 ? leftShape(state) : OPEN_FRAME;
     }
 
     /**
@@ -173,56 +173,28 @@ public class ShadowSundialDoorBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return state.getValue(OPEN) ? pillarShape(state) : closedShape(state);
+        return state.getValue(OPEN) ? leftShape(state) : Shapes.block();
+    }
+
+    /** What an opened picture door leaves in its cell: its side pillars, or the stone over its round top. */
+    private static VoxelShape leftShape(BlockState state) {
+        DoorArch.Cell at = archCell(state.getValue(STYLE), state.getValue(PART), state.getValue(AXIS));
+        return at == null ? pillarShape(state) : at.shape();
     }
 
     /**
-     * The vault door is round-topped (user: 「上角改透明」, nothing of it in its corners): its cells at the
-     * top follow the outline, pixel row by pixel row, so neither the outline nor the player's step catches on the clear
-     * corners. The outline is that of build_shadow_door_big.py's window: a circle of radius 34 px about (40, 40) over the
-     * 80 x 96 px picture, 16 px a cell, the square below it.
+     * The vault doors have a round top, and the cells there hold the wall's stone over it ({@link DoorArch}) as well: shut, door and stone fill them between
+     * them; opened, the stone stays. In the hole's two top corners the wall's own blocks or a {@link LabyrinthArchCornerBlock} may stand instead.
      */
-    private static final VoxelShape[][] VAULT_SHAPES = roundTopped(5, 6, 40, 34);
-    /**
-     * The small vault door's, 64 x 64 px: a half circle of radius 32 px about (32, 32), the square below it. Its two top
-     * corners (parts 1 and 4) draw nothing; an arch's corner stone may stand there instead.
-     */
-    private static final VoxelShape[][] VAULT_SMALL_SHAPES = roundTopped(4, 4, 32, 32);
-
-    /** The cells of a round-topped door picture along x and along z, by part: a circle of {@code radius} px about (middle, middle), square below. */
-    private static VoxelShape[][] roundTopped(int columns, int rows, int middle, int radius) {
-        VoxelShape[][] shapes = new VoxelShape[2][columns * rows + 1];
-        for (int part = 1; part <= columns * rows; part++) {
-            int col = (part - 1) % columns, row = (part - 1) / columns;
-            VoxelShape alongX = Shapes.empty(), alongZ = Shapes.empty();
-            for (int py = 0; py < 16; py++) {
-                int x0 = -1;
-                for (int px = 0; px <= 16; px++) {
-                    double fx = col * 16 + px + 0.5, fy = row * 16 + py + 0.5;
-                    boolean in = px < 16 && (fy >= middle || Math.hypot(fx - middle, fy - middle) <= radius);
-                    if (in && x0 < 0) x0 = px;
-                    if (!in && x0 >= 0) {
-                        alongX = Shapes.or(alongX, Block.box(x0, 15 - py, 0, px, 16 - py, 16));
-                        alongZ = Shapes.or(alongZ, Block.box(0, 15 - py, x0, 16, 16 - py, px));
-                        x0 = -1;
-                    }
-                }
-            }
-            shapes[0][part] = alongX.optimize();
-            shapes[1][part] = alongZ.optimize();
-        }
-        return shapes;
+    static DoorArch.@Nullable Cell archCell(Style style, int part, Direction.Axis axis) {
+        DoorArch arch = style == Style.VAULT ? DoorArch.FIVE_WIDE : style == Style.VAULT_SMALL ? DoorArch.FOUR_WIDE : null;
+        if (arch == null || part < 1 || part > arch.columns * arch.rows) return null;
+        return new DoorArch.Cell(arch, axis, (part - 1) % arch.columns, arch.rows - 1 - (part - 1) / arch.columns);
     }
 
-    /** What a shut door's cell fills. A part its picture does not have is a plain block, like the plain door's. */
-    static VoxelShape closedShape(Style style, int part, Direction.Axis axis) {
-        VoxelShape[][] shapes = style == Style.VAULT ? VAULT_SHAPES : style == Style.VAULT_SMALL ? VAULT_SMALL_SHAPES : null;
-        if (shapes == null || part == 0 || part >= shapes[0].length) return Shapes.block();
-        return shapes[axis == Direction.Axis.X ? 0 : 1][part];
-    }
-
-    private static VoxelShape closedShape(BlockState state) {
-        return closedShape(state.getValue(STYLE), state.getValue(PART), state.getValue(AXIS));
+    @Override
+    public DoorArch.@Nullable Cell archCell(BlockState state) {
+        return archCell(state.getValue(STYLE), state.getValue(PART), state.getValue(AXIS));
     }
 
     /** A picture door is thinner than its cells: counted as solid blocks they would blacken the doorway's sides and top, which show round it. */
