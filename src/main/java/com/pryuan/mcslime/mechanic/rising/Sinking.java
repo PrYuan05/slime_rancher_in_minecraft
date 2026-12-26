@@ -4,6 +4,7 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
 import com.pryuan.mcslime.block.LightSourceBlock;
 import com.pryuan.mcslime.mechanic.beam.RadiantBeamNetwork;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Leaf;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
@@ -39,8 +40,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Lets the platform of a {@link Sink} down, or that of a {@link Slide} out of its wall, a block at a time, when its flag is unlocked and all of
- * it is loaded. Otherwise, and after the server was stopped on the way, each chunk gets the platform as it is in the end, at the next look.
+ * Lets the platform of a {@link Sink} or a {@link Leaf} down, or that of a {@link Slide} out of its wall, a block at a time, when its flag is unlocked
+ * and all of it is loaded. Otherwise, and after the server was stopped on the way, each chunk gets the platform as it is in the end, at the next look.
  * Of what else is in those places nothing is touched.
  */
 final class Sinking {
@@ -56,8 +57,8 @@ final class Sinking {
     /** The way it goes, and the structure's own box: nothing of it is to be seen outside that. */
     private final Direction towards;
     private final BoundingBox seen;
-    /** Whether the structure is how it stands in the end, and not at first. */
-    private final boolean comes;
+    /** Whether the structure is how it stands in the end, and not at first; and whether it is the leaf of a door, seen only in its own hole. */
+    private final boolean comes, leaf;
     /** The structure's blocks, with the geyser, and every block that is ever at a place while it moves. */
     private final Map<BlockPos, BlockState> up = new HashMap<>();
     private final Map<BlockPos, Set<BlockState>> ever = new HashMap<>();
@@ -68,13 +69,13 @@ final class Sinking {
     private long next;
     private int calm;
 
-    private Sinking(ServerLevel level, Identifier structure, BlockPos low, Direction towards, int steps, @Nullable BlockPos geyser, boolean comes) {
+    private Sinking(ServerLevel level, Identifier structure, BlockPos low, Direction towards, int steps, @Nullable BlockPos geyser, boolean comes, boolean leaf) {
         this.structure = structure;
         this.low = low;
         this.towards = towards;
-        this.steps = steps;
         this.geyser = geyser;
         this.comes = comes;
+        this.leaf = leaf;
         var template = level.getServer().getStructureTemplateManager().get(structure);
         if (template.isEmpty()) McSlimeMod.LOGGER.error("[RisingRoute] no structure {}", structure);
         else read(template.get().save(new CompoundTag()));
@@ -83,7 +84,8 @@ final class Sinking {
         Set<BlockPos> corners = new HashSet<>(up.keySet());
         corners.add(low);
         seen = BoundingBox.encapsulatingPositions(corners).orElseThrow();
-        for (int k = 0; k <= steps; k++) at(k).forEach((p, s) -> ever.computeIfAbsent(p, q -> new HashSet<>()).add(s));
+        this.steps = leaf ? seen.getYSpan() : steps;
+        for (int k = 0; k <= this.steps; k++) at(k).forEach((p, s) -> ever.computeIfAbsent(p, q -> new HashSet<>()).add(s));
         box = seen;
     }
 
@@ -99,11 +101,15 @@ final class Sinking {
     }
 
     static Sinking of(ServerLevel level, Sink s) {
-        return ALL.computeIfAbsent(s, k -> new Sinking(level, s.structure(), s.low(), Direction.DOWN, s.drop(), s.geyser(), false));
+        return ALL.computeIfAbsent(s, k -> new Sinking(level, s.structure(), s.low(), Direction.DOWN, s.drop(), s.geyser(), false, false));
+    }
+
+    static Sinking of(ServerLevel level, Leaf l) {
+        return ALL.computeIfAbsent(l, k -> new Sinking(level, l.structure(), l.low(), Direction.DOWN, 0, null, false, true));
     }
 
     static Sinking of(ServerLevel level, Slide s) {
-        return ALL.computeIfAbsent(s, k -> new Sinking(level, s.structure(), s.low(), s.towards(), s.steps(), null, true));
+        return ALL.computeIfAbsent(s, k -> new Sinking(level, s.structure(), s.low(), s.towards(), s.steps(), null, true, false));
     }
 
     static void forget(Record platform) {
@@ -119,7 +125,7 @@ final class Sinking {
         Map<BlockPos, BlockState> out = new HashMap<>();
         up.forEach((p, s) -> {
             BlockPos to = p.relative(towards, comes ? k - steps : k);
-            if (seen.isInside(to)) out.put(to, s);
+            if (leaf ? up.containsKey(to) : seen.isInside(to)) out.put(to, s);
         });
         return out;
     }
@@ -133,13 +139,15 @@ final class Sinking {
         down = 0;
         next = level.getGameTime() + STEP;
         Vec3 at = AABB.of(box).getCenter();
-        level.playSound(null, at.x, at.y, at.z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), SoundSource.BLOCKS, 1.5F, 0.8F);
+        if (leaf) level.playSound(null, at.x, at.y, at.z, McSlimeSounds.PLORT_DOOR_OPEN.get(), SoundSource.BLOCKS, 1.6F, 1.0F);
+        else level.playSound(null, at.x, at.y, at.z, McSlimeSounds.LABYRINTH_GRATE_DOOR_MOVE.get(), SoundSource.BLOCKS, 1.5F, 0.8F);
         McSlimeMod.LOGGER.info("[RisingRoute] {} goes {} blocks {} at {}", structure, steps, towards, low.toShortString());
     }
 
     void tick(ServerLevel level, boolean unlocked, boolean look) {
         if (!unlocked) {
             if (look && geyser != null && loaded(level)) geyser(level, 0);
+            if (look && leaf && loaded(level)) shut(level);
             return;
         }
         if (down >= 0) {
@@ -155,6 +163,12 @@ final class Sinking {
             ease(level);
         }
         if (look) settle(level);
+    }
+
+    /** Puts the leaf in its hole, but never on somebody. A block that stands there already stays. */
+    private void shut(ServerLevel level) {
+        if (!level.getEntities((Entity) null, AABB.of(box), e -> !e.isSpectator() && !e.noPhysics).isEmpty()) return;
+        up.forEach((p, s) -> { if (level.getBlockState(p).isAir()) level.setBlock(p, s, QUIET); });
     }
 
     private void step(ServerLevel level) {

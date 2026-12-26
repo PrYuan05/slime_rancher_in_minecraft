@@ -24,10 +24,11 @@ import java.util.List;
  * @param gates    water gates of the Waterworks' tower that stand shut until their flag is unlocked
  * @param slides   platforms that come out of a wall when their flag is unlocked
  * @param all      flags that are unlocked once others are, all of them
+ * @param leaves   leaves of doors that are built of blocks, shut until their flag is unlocked
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves) {
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides) {
-        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, List.of());
+        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, List.of(), List.of());
     }
 
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft) {
@@ -37,6 +38,11 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     /** A way of switches and the doors they open. */
     private static RisingRoute doors(List<Switch> switches, List<Door> doors) {
         return new RisingRoute(switches, List.of(), List.of(), doors, List.of(), List.of());
+    }
+
+    /** A door with a leaf of blocks. A statue or a light orb needs no switch here: its own GateId is the leaf's flag. */
+    private static RisingRoute leaf(Leaf leaf) {
+        return new RisingRoute(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(leaf));
     }
 
     /** A way of one platform that sinks. A light orb needs no switch here: its own GateId is the platform's flag. */
@@ -81,6 +87,12 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
      * the building's open quarter; {@code at} is that quarter's lowest corner, where the arc's middle is, {@code facing} the way out of the tower.
      */
     public record Gate(BlockPos at, Direction facing, boolean tall, String flag) {}
+
+    /**
+     * The leaf of a door that no door block has the shape for: askew, or cut round. The route puts the structure into the building's open hole, its
+     * low corner at {@code low}, until {@code flag} is unlocked; then it sinks into the ground, seen in that hole only, and is gone.
+     */
+    public record Leaf(Identifier structure, BlockPos low, String flag) {}
 
     /** The button in the switch room: its round door and the bronze door at the bottom of the well open, and the rainbow ball comes up. */
     public static final String SWITCH_ROOM = "link:laby_switch_room";
@@ -128,7 +140,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             List.of(new Switch(new BlockPos(-200, 150, -134), "switch:dream_lighthouse_platform")), List.of(), List.of(),
             List.of(new Door(new BlockPos(-238, 152, -105), "gate:dream_lighthouse_gate")), List.of(), List.of(),
             List.of(new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform")),
-            List.of(), List.of(), List.of(new All(List.of("gate:dream_lighthouse_orb_west", "gate:dream_lighthouse_orb_east"), "gate:dream_lighthouse_gate")));
+            List.of(), List.of(), List.of(new All(List.of("gate:dream_lighthouse_orb_west", "gate:dream_lighthouse_orb_east"), "gate:dream_lighthouse_gate")), List.of());
 
     /**
      * From the lighthouse landing to the rotunda south of it: the button in the landing's pavilion opens the rotunda's arched bronze door, 47 blocks
@@ -178,6 +190,10 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                     new Door(new BlockPos(440, 144, -46), "switch:terr_jungle_c"), new Door(new BlockPos(449, 144, -52), "switch:terr_jungle_d"),
                     new Door(new BlockPos(426, 144, -54), "switch:terr_jungle_e")));
 
+    /** The round doors that the Hunter statue in the museum and the Angler statue over the ice hall's end open, each when it is fed: the statue's GateId is the flag. */
+    public static final RisingRoute TERRARIUM_HUNTER_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_hunter_door"), new BlockPos(399, 148, -124), "gate:terr_hunter_door"));
+    public static final RisingRoute TERRARIUM_ANGLER_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_angler_door"), new BlockPos(535, 158, -122), "gate:terr_angler_door"));
+
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
                 switches.stream().map(s -> new Switch(s.at.offset(by), s.flag)).toList(),
@@ -189,6 +205,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag)).toList(),
                 gates.stream().map(g -> new Gate(g.at.offset(by), g.facing, g.tall, g.flag)).toList(),
                 slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList(),
-                all);
+                all,
+                leaves.stream().map(l -> new Leaf(l.structure, l.low.offset(by), l.flag)).toList());
     }
 }

@@ -139,7 +139,7 @@ final class PairedGateGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos rel = new BlockPos(0, 100, 1700), by = helper.absolutePos(rel).subtract(new BlockPos(-226, 143, -112));
         RisingRoute real = RisingRoute.DREAM_LIGHTHOUSE_GATE.moved(by);
-        RisingRoute route = new RisingRoute(List.of(), List.of(), List.of(), real.doors(), List.of(), List.of(), List.of(), List.of(), List.of(), real.all());
+        RisingRoute route = new RisingRoute(List.of(), List.of(), List.of(), real.doors(), List.of(), List.of(), List.of(), List.of(), List.of(), real.all(), List.of());
         List<BlockPos> orbs = new java.util.ArrayList<>();
         BlockPos at = place(one("dream_lighthouse_gate", "labyrinth_copper_gate"), "mod").offset(by);
         Map<BlockPos, BlockState> laid = new HashMap<>();
