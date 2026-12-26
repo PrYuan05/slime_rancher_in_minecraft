@@ -121,5 +121,7 @@
 | 陶罐、彩色玻璃 | `labyrinth_pot_clay`、`labyrinth_stained_glass_orange` | 不是金屬 |  |  |  |
 | 光和記號 | `strand_beam_light`、`labyrinth_round_door_light*`、`harmonizer_sign`、`labyrinth_big_bell_sign` | 不是金屬 |  |  |  |
 | 沙流 | `labyrinth_sand_stream`、`item/labyrinth_sand_stream` | 不是金屬 |  |  |  |
+| 水裡和地上的沙堆 | `labyrinth_drift_sand` | 不是金屬 |  | zoneLabStrandEntranceMain_B 的 moundSand01b、02b、04b：材質 envReefSand01（沙） |  |
+| 黃手指珊瑚 | `labyrinth_yellow_finger_coral` | 不是金屬 |  | bushReef03（35 叢）：材質 objReefBush01_PinkGlow（珊瑚） |  |
 | 水工廠的繩子、木頭、燈光 | `waterworks_rope`、`waterworks_wood`、`waterworks_lamp` | 不是金屬 |  |  |  |
 | 溫室的單色火光 | `labyrinth_ember_flat` | 不是金屬 |  |  |  |

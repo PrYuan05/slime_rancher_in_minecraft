@@ -112,6 +112,8 @@
   {"what": "陶罐、彩色玻璃", "textures": "labyrinth_pot_clay labyrinth_stained_glass_orange", "state": "other"},
   {"what": "光和記號", "textures": "strand_beam_light labyrinth_round_door_light* harmonizer_sign labyrinth_big_bell_sign", "state": "other"},
   {"what": "沙流", "textures": "labyrinth_sand_stream item/labyrinth_sand_stream", "later": "PR 359", "state": "other"},
+  {"what": "水裡和地上的沙堆", "textures": "labyrinth_drift_sand", "sr2": "zoneLabStrandEntranceMain_B 的 moundSand01b、02b、04b：材質 envReefSand01（沙）", "state": "other"},
+  {"what": "黃手指珊瑚", "textures": "labyrinth_yellow_finger_coral", "sr2": "bushReef03（35 叢）：材質 objReefBush01_PinkGlow（珊瑚）", "state": "other"},
   {"what": "水工廠的繩子、木頭、燈光", "textures": "waterworks_rope waterworks_wood waterworks_lamp", "later": "PR 364", "state": "other"},
   {"what": "溫室的單色火光", "textures": "labyrinth_ember_flat", "later": "PR 357", "state": "other"}
  ]
