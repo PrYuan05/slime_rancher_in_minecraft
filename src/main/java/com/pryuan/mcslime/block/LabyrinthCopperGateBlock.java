@@ -2,6 +2,7 @@ package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
@@ -42,10 +43,14 @@ import java.util.Map;
  *
  * <p>It stands on a line that {@link #TURN} turns by 45 degrees at a time from east, by way of north-east, so also across the
  * corner of a room. {@link #PART} counts its cells along that line ({@link #columns}: 4, or 3 that touch at their corners when it
- * stands askew) and then up. Standing straight it leaves its two top corners free: the arch's corners are cut off there, and
- * wall belongs in those cells ({@link #has}). What stops you is thin, as a fence is.
+ * stands askew) and then up. Standing straight it leaves its two top corners free ({@link #has}): the arch's corners are cut off
+ * there. What stops you is thin, as a fence is.
+ *
+ * <p>Over the arch of a straight gate its cells hold the wall's stone ({@link DoorArch}), and that stays when the gate has sunk. The
+ * two corner cells are parts of it that hold nothing else; by hand they go down as well, where nothing stands yet, but a
+ * {@link LabyrinthArchCornerBlock} or the wall's own blocks do as well.
  */
-public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
+public class LabyrinthCopperGateBlock extends Block implements EntityBlock, DoorArch.Door {
     /** The gate's height in blocks, and how far it sinks. */
     public static final int HEIGHT = 4;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 4 * HEIGHT - 1);
@@ -77,6 +82,17 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
             out = Shapes.or(out, north ? Block.box(x0, 0, 16 - x1, x1, 16, 16 - x0) : Block.box(x0, 0, x0, x1, 16, x1));
         }
         return out;
+    }
+
+    /** By turn and part: the stone over the arch, and with the gate standing in it. */
+    private static final VoxelShape[][] STONE = new VoxelShape[4][4 * HEIGHT], SHUT = new VoxelShape[4][4 * HEIGHT];
+
+    static {
+        for (int turn = 0; turn < 4; turn++) for (int part = 0; part < 4 * HEIGHT; part++) {
+            DoorArch.Cell at = archCell(turn, part);
+            STONE[turn][part] = at == null ? Shapes.empty() : at.shape();
+            SHUT[turn][part] = at != null && !has(turn, part) ? STONE[turn][part] : Shapes.or(BARS[turn], STONE[turn][part]);
+        }
     }
 
     public LabyrinthCopperGateBlock(Properties properties) {
@@ -120,11 +136,34 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
 
     /** All its cells, shut, from the bottom row's first. */
     public Map<BlockPos, BlockState> cells(BlockPos origin, int turn) {
+        return cells(origin, turn, false);
+    }
+
+    /** The same, and with {@code corners} the two that hold only stone. */
+    public Map<BlockPos, BlockState> cells(BlockPos origin, int turn, boolean corners) {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
         for (int part = 0, n = columns(turn); part < n * HEIGHT; part++) {
-            if (has(turn, part)) out.put(step(origin, turn, part % n).above(part / n), defaultBlockState().setValue(PART, part).setValue(TURN, turn));
+            if (has(turn, part) || corners && archCell(turn, part) != null) {
+                out.put(step(origin, turn, part % n).above(part / n), defaultBlockState().setValue(PART, part).setValue(TURN, turn));
+            }
         }
         return out;
+    }
+
+    /** Where a cell lies under the stone over the arch; null for an askew gate, which has none. */
+    static DoorArch.@Nullable Cell archCell(int turn, int part) {
+        if (turn % 2 != 0) return null;
+        return new DoorArch.Cell(DoorArch.FOUR_WIDE, turn == 0 ? Direction.Axis.X : Direction.Axis.Z, turn == 0 ? part % 4 : 3 - part % 4, part / 4);   // turned to 2 they are counted north
+    }
+
+    @Override
+    public DoorArch.@Nullable Cell archCell(BlockState state) {
+        return archCell(state.getValue(TURN), state.getValue(PART));
+    }
+
+    @Override
+    public boolean stands(BlockState state) {
+        return state.getValue(GATE) == Gate.SHUT;
     }
 
     /** The state with its line {@code eighth} times 45 degrees round from east; a line that runs backwards is counted from its other end. */
@@ -156,19 +195,19 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int turn = state.getValue(TURN);
-        if (state.getValue(GATE) != Gate.OPEN) return BARS[turn];
-        return state.getValue(PART) < columns(turn) ? SLOT[turn] : Shapes.empty();
+        int turn = state.getValue(TURN), part = state.getValue(PART);
+        if (state.getValue(GATE) != Gate.OPEN) return SHUT[turn][part];
+        return part < columns(turn) ? SLOT[turn] : STONE[turn][part];
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(GATE) == Gate.OPEN ? Shapes.empty() : BARS[state.getValue(TURN)];
+        return (state.getValue(GATE) == Gate.OPEN ? STONE : SHUT)[state.getValue(TURN)][state.getValue(PART)];
     }
 
     @Override
     protected RenderShape getRenderShape(BlockState state) {
-        return state.getValue(GATE) == Gate.SHUT ? RenderShape.MODEL : RenderShape.INVISIBLE;
+        return stands(state) || !STONE[state.getValue(TURN)][state.getValue(PART)].isEmpty() ? RenderShape.MODEL : RenderShape.INVISIBLE;
     }
 
     @Override
@@ -233,7 +272,9 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
 
     private Map<BlockPos, BlockState> planned(BlockPlaceContext ctx) {
         int turn = Math.floorMod(-Mth.floor(ctx.getRotation() / 45.0F + 0.5F), 4);
-        return cells(step(ctx.getClickedPos(), turn, -1), turn);
+        Map<BlockPos, BlockState> out = cells(step(ctx.getClickedPos(), turn, -1), turn, true);
+        out.entrySet().removeIf(e -> !has(turn, e.getValue().getValue(PART)) && !HandPlacement.free(ctx, e.getKey(), e.getValue()));      // the gate goes in without its corners too
+        return out;
     }
 
     @Override
@@ -244,13 +285,13 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        HandPlacement.placeRest(level, pos, cells(originOf(state, pos), state.getValue(TURN)));
+        HandPlacement.placeRest(level, pos, cells(originOf(state, pos), state.getValue(TURN), true));
     }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         List<BlockPos> rest = new ArrayList<>();
-        cells(originOf(state, pos), state.getValue(TURN)).forEach((p, shut) -> {
+        cells(originOf(state, pos), state.getValue(TURN), true).forEach((p, shut) -> {
             if (sameCell(level.getBlockState(p), shut)) rest.add(p);
         });
         HandPlacement.breakRest(level, pos, rest);

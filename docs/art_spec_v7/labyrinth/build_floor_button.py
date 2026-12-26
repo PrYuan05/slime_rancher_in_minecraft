@@ -32,6 +32,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import AX, El, STEP, Thing, arc, box, euler, fine, flicker, hexes, lid, num, rot, save, staves  # noqa: E402
 
 GAPS = [0.3, 18.3, 66.85, 84.55, 132.4]                       # degrees; the step looks the same turned half round
@@ -42,7 +43,7 @@ LEAN, FOOT, LONG, NECK = 14.5, 2.5, 17, 8.7                   # the bell: its si
 SLOPE = (FOOT, NECK + LONG * math.sin(math.radians(LEAN)))    # height and radius of the side's lower edge
 # labyrinth stone, evenly lit, a little violet as in SR2, its edges nearly white
 PALE = hexes('#625e6e', '#77737f', '#8d8995', '#a09ca8', '#b0acb7', '#bebac5', '#cac7d1', '#d6d3dc', '#e3e0e8', '#efedf3')
-STEEL = hexes('#232b38', '#2c3644', '#3c4a57', '#4a5b66', '#556a71', '#5f767b', '#6e878a', '#8ba3a2', '#a9bdba')         # labyrinth_steel's
+STEEL = ramp('steel')                                      # labyrinth_steel's
 sky_kit.MATS['stone'] = (PALE, -1.1, 0.0, 0.6, 0.0)
 sky_kit.MATS['metal'] = (STEEL, -0.9, 0.0, 0.6, 0.0)
 RAINBOW = hexes('#dcc4f6', '#f7cbe6', '#fae0c6', '#f5f5c2', '#d5f6cb', '#c5f0f2', '#ccd7f9')
@@ -192,8 +193,8 @@ class Button(Thing):
 
 def things():
     name = 'labyrinth_floor_button'
-    return [Button(f'{name}_step', step(), 2, seed=5, extra=tones), Button(name, bell(), 2, seed=5, extra=tones),
-            Button(f'{name}_rune', bell('metal', SIGN), 2, seed=5, extra=tones), Button(f'{name}_cap', cap(), 2, seed=9, extra=tones)]
+    return [Button(name + part, els, 2, seed=seed, extra=tones, copper=sky_kit.ROSE)                      # materials.json: the button keeps the rose copper
+            for part, els, seed in (('_step', step(), 5), ('', bell(), 5), ('_rune', bell('metal', SIGN), 5), ('_cap', cap(), 9))]
 
 
 def cell_of(e):

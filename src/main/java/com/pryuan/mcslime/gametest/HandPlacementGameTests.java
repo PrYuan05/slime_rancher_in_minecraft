@@ -388,7 +388,7 @@ final class HandPlacementGameTests {
                 boolean open = e.getKey() == Direction.NORTH || e.getKey() == Direction.EAST;
                 Map<BlockPos, BlockState> door = found(level, e.getValue(), block);
                 if (door.size() != 30 || door.entrySet().stream().anyMatch(d -> d.getValue().getValue(ShadowSundialDoorBlock.OPEN) != open
-                        || open && !d.getValue().getCollisionShape(level, d.getKey()).isEmpty())) {
+                        || open && d.getValue().getCollisionShape(level, d.getKey()).isEmpty() == stoneOverVault(d.getValue().getValue(ShadowSundialDoorBlock.PART)))) {
                     helper.fail("the whole door looking " + e.getKey() + " should be " + (open ? "open" : "shut") + ": " + door);
                     return;
                 }
@@ -402,6 +402,12 @@ final class HandPlacementGameTests {
             arena(level, later);
             helper.succeed();
         });
+    }
+
+    /** Which cells of a vault door hold some of the stone over its round top, which stays: the top row, and the outer ones of the two rows under it. */
+    private static boolean stoneOverVault(int part) {
+        int row = (part - 1) / 5, column = (part - 1) % 5;
+        return row == 0 || row < 3 && (column == 0 || column == 4);
     }
 
     /** Uses {@code count} Shadow plorts on the door cell at {@code at}. */

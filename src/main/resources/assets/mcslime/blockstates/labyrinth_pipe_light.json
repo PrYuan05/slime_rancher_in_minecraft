@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "active=false,color=gold": {
+   "model": "mcslime:block/labyrinth_pipe_light_gold_off"
+  },
+  "active=true,color=gold": {
+   "model": "mcslime:block/labyrinth_pipe_light_gold_on"
+  },
+  "active=false,color=blue": {
+   "model": "mcslime:block/labyrinth_pipe_light_blue_off"
+  },
+  "active=true,color=blue": {
+   "model": "mcslime:block/labyrinth_pipe_light_blue_on"
+  },
+  "active=false,color=red": {
+   "model": "mcslime:block/labyrinth_pipe_light_red_off"
+  },
+  "active=true,color=red": {
+   "model": "mcslime:block/labyrinth_pipe_light_red_on"
+  },
+  "active=false,color=violet": {
+   "model": "mcslime:block/labyrinth_pipe_light_violet_off"
+  },
+  "active=true,color=violet": {
+   "model": "mcslime:block/labyrinth_pipe_light_violet_on"
+  },
+  "active=false,color=emerald": {
+   "model": "mcslime:block/labyrinth_pipe_light_emerald_off"
+  },
+  "active=true,color=emerald": {
+   "model": "mcslime:block/labyrinth_pipe_light_emerald_on"
+  }
+ }
+}

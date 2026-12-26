@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/core_plort_lights", "particle": "mcslime:block/core_plort_lights"},
+ "elements": [
+  {"from": [11.5, -8, 26.4], "to": [20.5, 1, 26.8], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [0.5, 0.5, 5, 5], "texture": "#0"}}},
+  {"from": [10, 25.6, 13.4], "to": [22, 26.6, 13.8], "shade_direction_override": "up", "light_emission": 15, "faces": {"south": {"uv": [0.5, 6.5, 6.5, 7], "texture": "#0"}}}
+ ]
+}

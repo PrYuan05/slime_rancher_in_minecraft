@@ -877,9 +877,9 @@ public final class McSlimeBlocks {
                     .sound(SoundType.GRASS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
     /** The Dream Land's purple puff-ball tree crowns (9:47): leaf-like, see-through between the puffs, never decays. */
-    public static final DeferredBlock<Block> DREAM_CANOPY = BLOCKS.registerSimpleBlock("dream_canopy",
-            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).noOcclusion()
-                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false));
+    public static final DeferredBlock<Block> DREAM_CANOPY = BLOCKS.registerBlock("dream_canopy",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).noOcclusion()
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> DREAM_WISTERIA = BLOCKS.registerBlock("dream_wisteria",
             p -> new com.pryuan.mcslime.block.GlowVineBlock(p.mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak()
                     .sound(SoundType.CAVE_VINES).noOcclusion().replaceable()));
@@ -1058,8 +1058,8 @@ public final class McSlimeBlocks {
     /** Cobalt grass ground (SR2 #479BE6 family) and the blue leaves of its trees. */
     public static final DeferredBlock<Block> LABYRINTH_COBALT_GRASS = BLOCKS.registerSimpleBlock("labyrinth_cobalt_grass",
             p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
-    public static final DeferredBlock<Block> LABYRINTH_COBALT_LEAVES = BLOCKS.registerSimpleBlock("labyrinth_cobalt_leaves",
-            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredBlock<Block> LABYRINTH_COBALT_LEAVES = BLOCKS.registerBlock("labyrinth_cobalt_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS).noOcclusion()));
     /** Lava Depths ruby grass (SR2 #D54B4D family): dark-red spiky tufts in the cracks, two shapes. */
     public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_RUBY_GRASS = BLOCKS.registerBlock("labyrinth_ruby_grass",
             p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
@@ -1353,6 +1353,13 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBigBellPartBlock> LABYRINTH_BIG_BELL_PART = BLOCKS.registerBlock("labyrinth_big_bell_part",
             p -> new com.pryuan.mcslime.block.LabyrinthBigBellPartBlock(p.mapColor(MapColor.TERRACOTTA_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
                     .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    /** Whether a region's bell has been rung: the lamp on the way to its bell room, and the end of its pipe on the wall of the Prisma Core's hall. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBellLampBlock> LABYRINTH_BELL_LAMP = BLOCKS.registerBlock("labyrinth_bell_lamp",
+            p -> new com.pryuan.mcslime.block.LabyrinthBellLampBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeLightBlock> LABYRINTH_PIPE_LIGHT = BLOCKS.registerBlock("labyrinth_pipe_light",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeLightBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     // 餘燼山谷迷宮入口（SR2 zoneGorgeGateTransfer 的 70%）：隧道的大圓拱、浮空歪石、焦黑枯樹、鐘乳石尖
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLilacArchBlock> LABYRINTH_LILAC_ARCH = BLOCKS.registerBlock("labyrinth_lilac_arch",
@@ -1421,6 +1428,37 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundDoorBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    // --- the last battle in the Prisma Core hall (mechanic/corefight); looks: docs/art_spec_v7/labyrinth/build_core_fight.py and client/render/CoreFightRenderer
+    /** A Tarr growth that comes up in the first part. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreTarrGrowthBlock> CORE_TARR_GROWTH = BLOCKS.registerBlock("core_tarr_growth",
+            p -> new com.pryuan.mcslime.block.CoreTarrGrowthBlock(p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).sound(SoundType.SLIME_BLOCK)
+                    .noLootTable().noOcclusion().isSuffocating((s, l, q) -> false).lightLevel(s -> s.getValue(com.pryuan.mcslime.block.CoreTarrGrowthBlock.PART) == com.pryuan.mcslime.block.CoreTarrGrowthBlock.MAIN ? 5 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Plorts are shot into it in the second part. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CorePlortIntakeBlock> CORE_PLORT_INTAKE = BLOCKS.registerBlock("core_plort_intake",
+            p -> new com.pryuan.mcslime.block.CorePlortIntakeBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.CorePlortIntakeBlock.LIT) ? 12 : 0).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Beside the intake; shows how many plorts are in. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CorePlortGaugeBlock> CORE_PLORT_GAUGE = BLOCKS.registerBlock("core_plort_gauge",
+            p -> new com.pryuan.mcslime.block.CorePlortGaugeBlock(p.mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS)
+                    .noLootTable().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** The Vacpack fills its water tank there. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreWaterStandBlock> CORE_WATER_STAND = BLOCKS.registerBlock("core_water_stand",
+            p -> new com.pryuan.mcslime.block.CoreWaterStandBlock(p.mapColor(MapColor.WATER).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().noOcclusion().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.CoreWaterStandBlock.PART) == com.pryuan.mcslime.block.CoreWaterStandBlock.MAIN ? 8 : 0).pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Under the dome; its water opens the barrier, which is drawn from it too. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.CoreSprinklerBlock> CORE_SPRINKLER = BLOCKS.registerBlock("core_sprinkler",
+            p -> new com.pryuan.mcslime.block.CoreSprinklerBlock(p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
+    /** Shuts the way out while the battle lasts. The prism curtain itself lets everyone through. */
+    public static final DeferredBlock<Block> CORE_EXIT_SEAL = BLOCKS.registerSimpleBlock("core_exit_seal",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST).noOcclusion().noLootTable().lightLevel(s -> 10)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE));
 
     /** SR2's bronze trims of the Terrarium (labyTrim_*) and its askew windows' glass, one piece a cell; no item, the structures alone use it. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperTrimBlock> LABYRINTH_COPPER_TRIM = BLOCKS.registerBlock("labyrinth_copper_trim",

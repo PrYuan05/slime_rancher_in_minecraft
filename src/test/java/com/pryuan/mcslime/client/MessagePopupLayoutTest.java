@@ -1,7 +1,10 @@
 package com.pryuan.mcslime.client;
 
 import com.pryuan.mcslime.client.MessagePopupLayout.Box;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import org.junit.jupiter.api.Test;
+
+import java.util.BitSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,6 +54,69 @@ class MessagePopupLayoutTest {
             }
             assertFalse(MessagePopupLayout.covers(s[0], 0, null, mid - 20, 2, mid + 20, 40), "nothing is there");
         }
+    }
+
+    /** Where the card was, and how it slid, before it knew of notices (2026-12-26). */
+    @Test
+    void nothingChangesWhenNothingIsThere() {
+        assertEquals(new Box(166, 6, 314, 30), MessagePopupLayout.place(480, 270, 112, 1, false, 0, 0));
+        assertEquals(new Box(120, 6, 360, 36), MessagePopupLayout.place(480, 270, 204, 2, false, 0, 0));
+        assertEquals(new Box(139, 6, 287, 30), MessagePopupLayout.place(427, 240, 112, 1, true, 0, 0));
+        assertEquals(new Box(166, 22, 314, 46), MessagePopupLayout.place(480, 270, 112, 1, false, 17, 0));
+        for (int[] s : SCREENS) for (int text : new int[]{40, 112, 204}) for (int lines = 1; lines <= 4; lines++) for (int under : UNDER)
+            assertEquals(MessagePopupLayout.place(s[0], s[1], text, lines, false, under), MessagePopupLayout.place(s[0], s[1], text, lines, false, under, 0));
+        Box b = MessagePopupLayout.place(480, 270, 112, 1, false, 0, 0);
+        assertEquals(0, MessagePopupLayout.edge(b, 0, 0));
+        for (float slide = 0; slide <= 1; slide += 0.125F)
+            assertEquals(6 - (6 + 24 + 4) * (1 - slide) * (1 - slide) * (1 - slide), MessagePopupLayout.slideY(6, 24, 0, slide), 1e-4F);
+    }
+
+    @Test
+    void keepsBelowTheNoticesThatWouldLieOnIt() {
+        int below = 0, stays = 0;
+        for (int[] s : SCREENS) for (int text : new int[]{40, 112, MessagePopupLayout.textWidth(s[0])}) for (int lines = 1; lines <= 4; lines++) for (int under : UNDER) for (int notices = 1; notices <= 5; notices++) {
+            Box usual = MessagePopupLayout.place(s[0], s[1], text, lines, false, under), b = MessagePopupLayout.place(s[0], s[1], text, lines, false, under, notices);
+            String at = s[0] + "x" + s[1] + ", " + notices + " notices, under " + under + ": " + b;
+            assertTrue(b.x0() == usual.x0() && b.x1() == usual.x1() && b.y0() >= 0 && b.y1() <= s[1] / 2 - 10, at);
+            boolean clear = b.x1() <= s[0] - MessagePopupLayout.TOAST_W || b.y0() >= notices * MessagePopupLayout.TOAST_SLOT;
+            if (!b.equals(usual)) { below++; assertTrue(clear && b.y0() > usual.y0(), at); }
+            else if (!clear) { stays++; assertFalse(MessagePopupLayout.room(s[1], lines, false, notices), "it had room below, " + at); }
+        }
+        assertTrue(below > 0 && stays > 0);
+    }
+
+    @Test
+    void slidesOutFromUnderWhatItRestsBelow() {
+        for (int[] s : SCREENS) for (int under : UNDER) for (int notices = 0; notices <= 3; notices++) {
+            Box b = MessagePopupLayout.place(s[0], s[1], 180, 2, false, under, notices);
+            int h = b.y1() - b.y0(), edge = MessagePopupLayout.edge(b, under, notices);
+            assertTrue(edge >= 0 && edge <= b.y0(), "a card at rest is cut: " + b + ", " + edge);
+            assertTrue(MessagePopupLayout.slideY(b.y0(), h, edge, 0) + h < edge || edge == 0, "some of it shows at first");
+            assertEquals(b.y0(), MessagePopupLayout.slideY(b.y0(), h, edge, 1));
+        }
+        assertEquals(17, MessagePopupLayout.edge(MessagePopupLayout.place(480, 270, 112, 1, false, 17, 0), 17, 0), "the boss bar's lower edge");
+    }
+
+    /** Notices that come and go all the time move the card down once, and up once when they have been gone for a while. */
+    @Test
+    void doesNotGoUpAndDownWithTheNotices() {
+        var n = new MessagePopupLayout.Notices();
+        assertEquals(0, n.seen(0, true, 1));
+        for (int i = 0; i < 10; i++) {
+            assertEquals(1, n.seen(1, true, 1));
+            for (int t = 0; t < MessagePopupLayout.CALM - 1; t++) assertEquals(1, n.seen(0, true, 1), "up again too soon");
+        }
+        assertEquals(0, n.seen(0, true, 1));
+        assertEquals(2, n.seen(2, true, 1));
+        for (int t = 0; t < 100; t++) assertEquals(2, n.seen(4, false, 1), "no room below four: it stays where it is");
+        n.clear();
+        assertEquals(0, n.seen(4, false, 1));
+    }
+
+    /** MessagePopup reads this and does without it if it is gone; after an update of the game that should not pass unseen. */
+    @Test
+    void theGameStillKeepsItsNoticesThere() throws ReflectiveOperationException {
+        assertEquals(BitSet.class, ToastManager.class.getDeclaredField("occupiedSlots").getType());
     }
 
     @Test

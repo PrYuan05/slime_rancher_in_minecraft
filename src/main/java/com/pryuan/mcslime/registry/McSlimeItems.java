@@ -832,6 +832,9 @@ public final class McSlimeItems {
         }).get();
     }
 
+    public static final DeferredItem<BlockItem> LABYRINTH_BELL_LAMP_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bell_lamp", McSlimeBlocks.LABYRINTH_BELL_LAMP);
+    public static final DeferredItem<BlockItem> LABYRINTH_PIPE_LIGHT_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pipe_light", McSlimeBlocks.LABYRINTH_PIPE_LIGHT);
+
     // 餘燼山谷迷宮入口
     public static final DeferredItem<BlockItem> LABYRINTH_FLOATING_STONE_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_floating_stone", McSlimeBlocks.LABYRINTH_FLOATING_STONE);
     public static final DeferredItem<BlockItem> EMBER_DEAD_TREE_ITEM = ITEMS.registerSimpleBlockItem("ember_dead_tree", McSlimeBlocks.EMBER_DEAD_TREE);

@@ -5123,7 +5123,7 @@ public final class LabyrinthLayout {
     final List<int[]> strandBlooms = new ArrayList<>();
 
     public List<int[]> strandBlooms() { return Collections.unmodifiableList(strandBlooms); }
-    /** The court's brass hoops (#136 labyrinth_brass_band, coordinator round 3): air cells {x, y, z} beside a tower or column. */
+    /** The court's brass hoops (#136 labyrinth_brass_band, coordinator round 3): air cells {x, y, z} beside a tower or column, and the band's width in px. */
     final List<int[]> strandBands = new ArrayList<>();
     public List<int[]> strandBands() { return Collections.unmodifiableList(strandBands); }
     /** The court's round brass frames (#136 labyrinth_brass_ring_d*): {bottom-middle x, y, z, facing (Dir ordinal), diameter}. */
@@ -5151,18 +5151,25 @@ public final class LabyrinthLayout {
         return corner ? stair(true, ex < 0 ? left : left.opposite(), ey > 0) : Mat.AIR;
     }
 
-    /** Every air cell at height {@code y} round a solid outline of {@code f} (its 8 neighbours) gets a brass band. */
+    /**
+     * Every air cell at height {@code y} round a solid outline of {@code f} (its 8 neighbours) gets a brass band. A hoop is one width all the way round, that
+     * of a ring as wide as the outline: on the map's own blocks, a tower with a room inside, only the piece of wall beside each cell would be measured.
+     */
     private void scHoop(int cx, int cz, int y, int reach, Shape f) {
+        com.pryuan.mcslime.block.BrassRingMath.Cells wall = (x, z) -> {
+            Mat m = f.at(x, y, z);
+            return m != null && m.supports();
+        };
+        int west = cx - reach;
+        while (west < cx && !wall.wall(west, cz)) west++;
+        int width = com.pryuan.mcslime.block.BrassRingMath.hoopWidth(com.pryuan.mcslime.block.BrassRingMath.measureDiameter(wall, west, cz, 1, 0));
         for (int x = cx - reach; x <= cx + reach; x++)
             for (int z = cz - reach; z <= cz + reach; z++) {
                 if (f.at(x, y, z) != null) continue;
                 boolean touch = false;
                 for (int ax = -1; ax <= 1 && !touch; ax++)
-                    for (int az = -1; az <= 1 && !touch; az++) {
-                        Mat m = f.at(x + ax, y, z + az);
-                        touch = m != null && m.supports();
-                    }
-                if (touch) strandBands.add(new int[]{x, y, z});
+                    for (int az = -1; az <= 1 && !touch; az++) touch = wall.wall(x + ax, z + az);
+                if (touch) strandBands.add(new int[]{x, y, z, width});
             }
     }
 
