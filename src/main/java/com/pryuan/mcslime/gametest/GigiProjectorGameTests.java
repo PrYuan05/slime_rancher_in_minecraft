@@ -44,6 +44,14 @@ final class GigiProjectorGameTests {
         return level.getEntitiesOfClass(GigiEntity.class, new AABB(p).inflate(2));
     }
 
+    /** Lets her live so many ticks, here: a test keeps only the chunk it begins in loaded, and in the next one blocks work but nobody moves. */
+    private static void pass(GigiEntity gigi, int ticks) {
+        for (int i = 0; i < ticks && !gigi.isRemoved(); i++) {
+            gigi.tickCount++;
+            gigi.tick();
+        }
+    }
+
     private static boolean lit(ServerLevel level, BlockPos p) {
         return level.getBlockState(p).getValue(GigiProjectorBlock.LIT);
     }
@@ -72,17 +80,19 @@ final class GigiProjectorGameTests {
         guest.setPos(lens.add(GigiProjectorBlockEntity.FAR + 0.5, 0, 0));
         helper.assertFalse(lamp.watched(List.of(guest)), "somebody this far away should not keep it lit");
 
-        helper.runAfterDelay(26, () -> {   // the level itself has no player here: the lamp's own look puts it out, and she fades
-            helper.assertTrue(!lit(level, p) && pictures(level, p).isEmpty(), "with nobody near it should be dark, but there are " + pictures(level, p));
+        helper.runAfterDelay(14, () -> {   // the level itself has no player here: the lamp's own look puts it out, and she fades
+            helper.assertTrue(!lit(level, p) && lamp.shown() == null, "with nobody near it should go out: " + level.getBlockState(p));
+            pass(shown.getFirst(), GigiEntity.FADE);
+            helper.assertTrue(pictures(level, p).isEmpty(), "she should have faded, but there are " + pictures(level, p));
             level.setBlock(p.above(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
             lamp.shine(level, true);
             helper.assertTrue(!lit(level, p) && pictures(level, p).isEmpty(), "she must not stand in a block");
             level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             lamp.shine(level, true);
             helper.assertTrue(pictures(level, p).size() == 1, "she should be back once the lens is free");
+            GigiEntity back = lamp.shown();
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        });
-        helper.runAfterDelay(48, () -> {
+            pass(back, 5 + GigiEntity.FADE);
             helper.assertTrue(pictures(level, p).isEmpty(), "she should be gone with her lamp");
             helper.succeed();
         });
@@ -119,9 +129,8 @@ final class GigiProjectorGameTests {
         picture.tick();
         helper.assertTrue(picture.position().distanceTo(at) < 1e-6, "she stays over her lamp, but stands at " + picture.position().subtract(at));
         level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        helper.runAfterDelay(20, () -> {
-            helper.assertTrue(pictures(level, p).isEmpty(), "she should be gone with her lamp");
-            helper.succeed();
-        });
+        pass(picture, 5 + GigiEntity.FADE);
+        helper.assertTrue(pictures(level, p).isEmpty(), "she should be gone with her lamp");
+        helper.succeed();
     }
 }
