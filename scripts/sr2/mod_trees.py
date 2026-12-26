@@ -43,7 +43,7 @@ TEAL, BLUE, PINK, VIOLET = ('mcslime:' + n + '_leaves' for n in ('rf_cypress', '
 COBALT = 'mcslime:labyrinth_cobalt_leaves'
 AURORA, SPRUCE, REDWOOD, CHAR = 'mcslime:aurora_pine_leaves', 'mcslime:crimson_spruce_leaves', 'mcslime:pb_spire_leaves', 'mcslime:ember_red_shrub'
 CROWNS = {'mcslime:' + n for n in ('starlight_pink_leaves', 'starlight_blue_leaves', 'starlight_violet_leaves', 'rf_cypress_leaves', 'rf_bonsai_leaves', 'ember_cypress_leaves',
-                                   'ember_red_shrub', 'crimson_spruce_leaves', 'pb_spire_leaves', 'pb_frost_shrub', 'aurora_pine_leaves')}     # the leaf blocks that have the state crown
+                                   'ember_red_shrub', 'crimson_spruce_leaves', 'pb_spire_leaves', 'pb_frost_shrub', 'aurora_pine_leaves', 'labyrinth_cobalt_leaves', 'dream_canopy')}     # the leaf blocks that have the state crown
 GAME_WOOD = re.compile(r'minecraft:(?:\w+_(?:log|wood|hyphae)|(?:stripped_)?(?:mushroom|crimson|warped)_stem)(?![a-z_])')
 CUBE_LOGS = re.compile(r'mcslime:(?!(?:stripped_)?(?:cuberry|pogofruit|prickle_pear|polaricherry|mint_mango|pomegranite|phase_lemon)_)\w+_(?:log|wood)(?![a-z_])')    # a fruit tree's log has the shape of a trunk
 OLD_WORLDS = {'ss_labyrinth_rift', 'ev_labyrinth_gate'}     # new worlds have the _v2 of these two (StoryStructureBuilder)
