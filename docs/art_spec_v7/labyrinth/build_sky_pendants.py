@@ -9,7 +9,7 @@
      labyrinth_copper_pendant_flower   labyHanging04        圓環裡一朵五顆珠子的花     11×11×4 px
      labyrinth_copper_pendant_loop     labyHanging05 ×1.18  長圓環                     8×16×2 px
 2. 特性：老銅，半啞光。邊緣磨亮，凹處偏暗，零星綠鏽（約一成）。不發光。
-   顏色和牆上的銅邊、圓框同一組淡青銅（build_sky_bronze.py 的 RAMP；使用者 2026-12-25 選的乙）。
+   顏色和牆上的銅邊、圓框同一組淡青銅（materials.json 的 bronze_kit；使用者 2026-12-25 選的乙）。
 3. 現實參照：包漿的青銅風鈴、銅門環。
 4. 原版基準：block/oxidized_copper 和 exposed_copper 的綠鏽面積比例；block/chain 的細桿粗細。
 尺寸照 SR2 模型 × 70%（1 m = 11.2 px），圓的部分都用 22.5 度的斜條拼。
@@ -23,14 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 import sky_kit  # noqa: E402
-from build_sky_bronze import ORDER, RAMP  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import El, Thing, arc, box, flicker, post, rot, save, staves  # noqa: E402
 
-# only here: the lamps and doors keep the kit's own darker copper. These models are drawn without the game's light by direction, so the ramp's
-# dark half is as dark as the band on a wall beside them.
-SHADE = (0.70, 0.75, 0.80, 0.84, 0.90, 0.95, 1.0, 1.0)
-sky_kit.MATS['copper'] = ([tuple(c * k for c in rgb) for rgb, k in zip(sky_kit.hexes(*(RAMP[t] for t in ORDER)), SHADE)] + sky_kit.hexes('#f1cfab'), *sky_kit.MATS['copper'][1:])
-sky_kit.PATINA = sky_kit.hexes('#524a35', '#635b42', '#776e50', '#8a805f', '#998f6d', '#afa582', '#c5bb99', '#d3caac', '#e0d9c0')
+sky_kit.PATINA = ramp('patina_pale')                       # paler than the doors'
 
 TURNS = (0.0, 22.5, 45.0, -22.5)
 FULL, EIGHT = [22.5 * k for k in range(16)], [45.0 * k for k in range(8)]

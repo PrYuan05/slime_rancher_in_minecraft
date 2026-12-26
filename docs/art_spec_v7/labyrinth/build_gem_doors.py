@@ -32,7 +32,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path('docs/art_spec_v7/labyrinth').resolve()))
 import sky_kit  # noqa: E402
-from build_sky_bronze import ORDER, RAMP  # noqa: E402
+from build_sky_bronze import ORDER  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import STEP, T16, T8, El, Thing, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 DOOR, GEMS, PLORT = 'labyrinth_tower_gem_door', 'labyrinth_tower_gem', 'plort_door'
@@ -57,8 +58,8 @@ dim = lambda f, ramp: [tuple(f * v for v in c) for c in ramp]
 WALL = hexes('#8f8d96', '#a19fa8', '#b3b1b9', '#c0bdc4', '#c8c6cd', '#d1ced5', '#dad7dd', '#e4e1e6')                      # labyrinth_sky_smooth's own
 PALE = dim(0.84, WALL)                                         # as bright as the game shows that block's front
 LILAC = hexes('#4d4860', '#5d5871', '#6d6881', '#7b758e', '#88829a', '#958fa6', '#a59eb4', '#bab2c5', '#d3c9d8')          # a step darker than the wall, as in all three recordings
-BRONZE = hexes(*(RAMP[k] for k in ORDER))                       # the frames' own, and what has tarnished in their grooves
-OLIVE = hexes(RAMP['olive'])
+BRONZE = ramp('bronze')                       # the frames' own, and what has tarnished in their grooves
+OLIVE = ramp('bronze_olive')
 # the cut gem: every side its own colour (the user's play5 at this door), dark, itself, light
 SIDES = {(-1, 1): hexes('#a08fd6', '#c6b4ee', '#e4dafb'), (1, 1): hexes('#d8a07c', '#f0cba4', '#fcebd0'),
          (-1, -1): hexes('#c8436e', '#ee6d8f', '#ffa9ba'), (1, -1): hexes('#7d49bd', '#a96fdc', '#d3a8f4')}
