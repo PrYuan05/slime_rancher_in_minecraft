@@ -2,13 +2,13 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "sand": "mcslime:block/labyrinth_drift_sand"
+  "sea": "mcslime:block/labyrinth_tank_sand"
  },
  "elements": [
   {
    "from": [
     0.0,
-    14.0,
+    0.0,
     0.0
    ],
    "to": [
@@ -20,82 +20,82 @@
    "faces": {
     "up": {
      "uv": [
-      1.875,
-      13.125,
-      3.875,
-      15.125
+      2.0,
+      12.0,
+      3.0,
+      13.0
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     }
    }
   },
   {
    "from": [
-    12.909,
-    11.767,
-    12.564
+    -9.483,
+    10.338,
+    -9.662
    ],
    "to": [
-    25.428,
-    15.287,
-    25.255
+    2.811,
+    13.858,
+    3.955
    ],
    "shade_direction_override": "up",
    "rotation": {
     "origin": [
-     19.168,
-     13.527,
-     18.91
+     -3.336,
+     12.098,
+     -2.853
     ],
-    "x": 38.28,
+    "x": -40.658,
     "y": 0.0,
-    "z": -37.016
+    "z": 29.836
    },
    "faces": {
     "up": {
      "uv": [
-      1.7175,
-      1.7068,
-      3.2825,
-      3.2932
+      9.3658,
+      2.3245,
+      10.1342,
+      3.1755
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "north": {
      "uv": [
-      1.7175,
-      1.7068,
-      3.2825,
-      2.1468
+      9.3658,
+      2.3245,
+      10.1342,
+      2.5445
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "south": {
      "uv": [
-      1.7175,
-      1.7068,
-      3.2825,
-      2.1468
+      9.3658,
+      2.3245,
+      10.1342,
+      2.5445
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "east": {
      "uv": [
-      1.7175,
-      1.7068,
-      3.3039,
-      2.1468
+      9.3658,
+      2.3245,
+      10.2169,
+      2.5445
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "west": {
      "uv": [
-      1.7175,
-      1.7068,
-      3.3039,
-      2.1468
+      9.3658,
+      2.3245,
+      10.2169,
+      2.5445
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     }
    }
   }

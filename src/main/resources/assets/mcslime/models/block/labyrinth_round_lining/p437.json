@@ -36,7 +36,8 @@
      ],
      "texture": "#tank"
     }
-   }
+   },
+   "light_emission": 15
   }
  ]
 }

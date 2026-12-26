@@ -371,9 +371,9 @@ def sand(dunes, columns, wet, keep=(), under=()):
             continue
         c = best[1]
         if c not in mine:
-            top = [parts.flat(np.array([16.0, 2, 16]), [0, 14, 0], parts.sand, n, ['up'])] if G.get(c) == SAND else []
+            top = [parts.bed(c) if wet else parts.flat(np.array([16.0, 2, 16]), [0, 14, 0], parts.sand, n, ['up'])] if G.get(c) == SAND else []
             mine[c] = [top, parts.FULL if wet else 0]
-        mine[c][0].append(parts.piece(at, angles, c, n))
+        mine[c][0].append(parts.piece(at, angles, c, n, wet))
     if not wet:                                                                         # what is knee-high can be stood on
         for c in mine:
             h = (np.mean([dunes(c[0] + i, c[2] + j) for i in (.25, .75) for j in (.25, .75)]) - c[1]) * 16
@@ -401,7 +401,7 @@ def tank():
         for s in range(8):
             v = np.array(at) + R @ (np.array(size) / 2 * [1 if s >> k & 1 else -1 for k in range(3)])
             assert np.hypot(v[0] - AXIS[0] - 0.5, v[1] - AXIS[1] - 0.5) > CLEAR, ('a slab in the glass', at, v.round(2))
-    lay({c: (els, parts.FULL) for c, els in parts.slabs(FALLEN, free).items()}, 'slab_wet')
+    lay({c: (els, parts.FULL) for c, els in parts.slabs(FALLEN, free, True).items()}, 'slab_wet')
     beds = [(x, z) for lo, hi in BAYS for z in span(lo, hi) for x in (*span(31, 34), *span(42, 45))]
     sand(dunes, beds, True, keep, [(x, y, z) for x, z in roots for y in range(112, level(x, z))])
     for kind, x, z in SEA:
@@ -410,6 +410,10 @@ def tank():
         assert G.get(c) == WATER and (under == SAND or 'round_lining' in under), (kind, c, G.get(c), under)
         put(c, f'{L}{PLANTS[kind]}[waterlogged=true]', WATER)
         log['in the tank: ' + kind] += 1
+    for c in [c for c, v in G.items() if v == SAND and any(lo <= c[2] <= hi for lo, hi in BAYS)]:              # and the bare bed between the dunes, which sinks into the water as they do
+        seen = [f for f, (k, d) in parts.SIDES.items() if G.get(add(c, (d * (k == 0), 0, d * (k == 2)))) == WATER or 'waterlogged=true' in G.get(add(c, (d * (k == 0), 0, d * (k == 2))), '')]
+        G[c] = parts.part('sand' if c[1] < 112 else 'sand_wet', [parts.bed(c, ['up', *seen])], parts.FULL)
+        log['bed'] += 1
     for a, b in BAYS:                                                                   # its sound and its light, unseen
         put((38, 120, (a + b) // 2), L + 'sound[sound=labyrinth_aquarium,waterlogged=true]', WATER)
         for z in range(a + 1, b, 4):

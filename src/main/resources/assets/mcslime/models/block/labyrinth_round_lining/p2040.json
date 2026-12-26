@@ -1,3 +1,7 @@
 {
- "parent": "mcslime:block/labyrinth_violet_boulder/1"
+ "parent": "mcslime:block/labyrinth_violet_boulder/1",
+ "textures": {
+  "0": "mcslime:block/labyrinth_tank_stone_violet",
+  "particle": "mcslime:block/labyrinth_tank_stone_violet"
+ }
 }

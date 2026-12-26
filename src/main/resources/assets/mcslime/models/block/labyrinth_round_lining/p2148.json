@@ -2,13 +2,13 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "sand": "mcslime:block/labyrinth_drift_sand"
+  "sea": "mcslime:block/labyrinth_tank_sand"
  },
  "elements": [
   {
    "from": [
     0.0,
-    14.0,
+    0.0,
     0.0
    ],
    "to": [
@@ -20,82 +20,82 @@
    "faces": {
     "up": {
      "uv": [
-      0.625,
-      12.375,
-      2.625,
-      14.375
+      2.0,
+      12.0,
+      3.0,
+      13.0
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     }
    }
   },
   {
    "from": [
-    -1.211,
-    23.808,
-    6.609
+    -0.911,
+    23.671,
+    -1.115
    ],
    "to": [
-    10.715,
-    27.328,
-    17.131
+    10.29,
+    27.191,
+    9.414
    ],
    "shade_direction_override": "up",
    "rotation": {
     "origin": [
-     4.752,
-     25.568,
-     11.87
+     4.69,
+     25.431,
+     4.149
     ],
-    "x": 4.236,
+    "x": -4.867,
     "y": 0.0,
-    "z": 25.371
+    "z": 23.157
    },
    "faces": {
     "up": {
      "uv": [
-      5.7547,
-      0.8424,
-      7.2453,
-      2.1576
+      9.9,
+      4.921,
+      10.6,
+      5.579
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "north": {
      "uv": [
-      5.7547,
-      0.8424,
-      7.2453,
-      1.2824
+      9.9,
+      4.921,
+      10.6,
+      5.141
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "south": {
      "uv": [
-      5.7547,
-      0.8424,
-      7.2453,
-      1.2824
+      9.9,
+      4.921,
+      10.6,
+      5.141
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "east": {
      "uv": [
-      5.7547,
-      0.8424,
-      7.0699,
-      1.2824
+      9.9,
+      4.921,
+      10.558,
+      5.141
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "west": {
      "uv": [
-      5.7547,
-      0.8424,
-      7.0699,
-      1.2824
+      9.9,
+      4.921,
+      10.558,
+      5.141
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     }
    }
   }

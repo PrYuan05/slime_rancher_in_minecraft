@@ -59,6 +59,35 @@ def sand(n, w, h, seed):
     return {'uv': [round(t, 4) for t in (u, v, u + min(w, 16) / 8, v + min(h, 16) / 8)], 'texture': '#sand'}
 
 
+MIDDLE = 38.5  # x of the tube's middle: from there the water is measured
+
+
+def drowned(at):
+    """the look of the ruin's stone in the tank, its middle at `at`: the farther from the glass, the more of it is water"""
+    row = int(np.clip(round((abs(at[0] - MIDDLE) * 16 - 60) / 20), 0, 3))
+
+    def look(n, w, h, seed):
+        k = int(np.abs(np.array(lining.SUNKEN) - (n[0] ** 2 * 0.6 + n[2] ** 2 * 0.8 + n[1] ** 2 * (1.0 if n[1] > 0 else 0.5))).argmin())
+        u0, v0 = seed * 13 % max(1, int(arches.SIDE - w)), seed * 7 % max(1, int(arches.SIDE - h))
+        return {'uv': [round(float(t) / 16, 4) for t in (k * 64 + u0, row * 64 + v0, k * 64 + u0 + w, row * 64 + v0 + h)], 'texture': '#sunk'}
+    return look
+
+
+def sea(n, x0, z0, w, h):
+    """sand in the tank, w px along x from x0 and h px along z from z0: its own tones, and px for px deeper in the water"""
+    k = int(np.abs(lining.SANDS - np.clip(n @ SUN / SUN[1], lining.SANDS[0], lining.SANDS[-1])).argmin())
+    a, b = (abs(x - MIDDLE * 16) - lining.NEAR for x in (x0, x0 + w))
+    a, b, v = np.clip(a, 0, 128), np.clip(b, 0, 128), k // 2 * 32 + z0 % 16
+    return {'uv': [round(float(t) / 16, 4) for t in (k % 2 * 128 + a, v, k % 2 * 128 + b, v + min(h, 16))], 'texture': '#sea'}
+
+
+def bed(cell, sides=('up',)):
+    """a whole cell of that sand"""
+    x, _, z = cell
+    look = lambda n, w, h, seed: sea(np.array([0.0, 1, 0]), x * 16, z * 16, 16, 16)
+    return flat(np.array([16.0, 16, 16]), [0, 0, 0], look, 0, sides)
+
+
 def lump(at, size, angles, cell, look, seed, faces=NORMALS):
     """one block of `size`, its middle at `at`, both in blocks, turned by `angles`, as an element of the model of `cell`"""
     p, s = (np.array(at) - cell) * 16, np.array(size) * 16
@@ -75,7 +104,7 @@ def lump(at, size, angles, cell, look, seed, faces=NORMALS):
     return e
 
 
-def slabs(things, free):
+def slabs(things, free, wet=False):
     """{cell: its elements}. things: (middle, size, angles); a long one is cut in two. free(cell): may a part stand there"""
     out = {}
     for n, (at, size, angles) in enumerate(things):
@@ -91,7 +120,7 @@ def slabs(things, free):
             assert near, ('nothing holds this slab', at, size)
             c = min(near, key=lambda c: float(((p - c - 0.5) ** 2).sum()))
             inner = {None: None, -1: ('east', 'up', 'south')[k], 1: ('west', 'down', 'north')[k]}[side]      # where the halves meet
-            out.setdefault(tuple(c.tolist()), []).append(lump(p, s, angles, c, stone, n * 5 + i, [f for f in NORMALS if f != inner]))
+            out.setdefault(tuple(c.tolist()), []).append(lump(p, s, angles, c, drowned(at) if wet else stone, n * 5 + i, [f for f in NORMALS if f != inner]))
     return out
 
 
@@ -128,14 +157,15 @@ class Dunes:
                     yield (x + i, h, z + j), (math.degrees(math.asin(n[2])), 0, math.degrees(math.atan2(-n[0], n[1])))
 
 
-def piece(at, angles, cell, seed):
+def piece(at, angles, cell, seed, wet=False):
     R = turn(angles)
     wide = [8 / 16 / max(0.5, math.cos(math.radians(angles[k]))) + 2.5 / 16 for k in (2, 0)]                # along its slope it is longer
     size = np.array([wide[0] + int(at[2] * 2) % 2 / 28, 0.22, wide[1] + int(at[0] * 2) % 2 / 28])         # no two neighbours end in one plane
     e = lump(np.array(at) - R @ np.array([0, size[1] / 2, 0]), size, angles, cell, sand, seed, ('up', 'north', 'south', 'east', 'west'))
     up = R @ np.array([0.0, 1, 0])                                          # the sand's picture runs on from piece to piece, and an edge is as light as the top
     for f, (w, h) in {'up': (size[0], size[2]), 'north': (size[0], 0.22), 'south': (size[0], 0.22), 'east': (size[2], 0.22), 'west': (size[2], 0.22)}.items():
-        e['faces'][f] = sand(up, w * 16, h * 16, (at[0] * 16 - size[0] * 8, at[2] * 16 - size[2] * 8))
+        x0, z0 = at[0] * 16 - size[0] * 8, at[2] * 16 - size[2] * 8
+        e['faces'][f] = sea(up, x0, z0, w * 16, h * 16) if wet else sand(up, w * 16, h * 16, (x0, z0))
     return e
 
 

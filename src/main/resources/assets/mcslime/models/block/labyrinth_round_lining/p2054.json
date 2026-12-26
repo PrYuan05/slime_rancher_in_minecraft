@@ -2,11 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "s50": "mcslime:block/labyrinth_bridge_arch_shade50",
-  "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
-  "s70": "mcslime:block/labyrinth_bridge_arch_shade70",
-  "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
-  "s90": "mcslime:block/labyrinth_bridge_arch_shade90"
+  "sunk": "mcslime:block/labyrinth_tank_stone"
  },
  "elements": [
   {
@@ -34,57 +30,57 @@
    "faces": {
     "east": {
      "uv": [
-      5.25,
-      1.25,
-      10.85,
-      6.85
+      9.3125,
+      4.3125,
+      10.7125,
+      5.7125
      ],
-     "texture": "#s80"
+     "texture": "#sunk"
     },
     "west": {
      "uv": [
-      8.5,
-      3.0,
-      14.1,
-      8.6
+      10.125,
+      4.75,
+      11.525,
+      6.15
      ],
-     "texture": "#s80"
+     "texture": "#sunk"
     },
     "up": {
      "uv": [
-      6.0,
-      4.75,
-      14.8,
-      10.35
+      5.5,
+      5.1875,
+      7.7,
+      6.5875
      ],
-     "texture": "#s70"
+     "texture": "#sunk"
     },
     "down": {
      "uv": [
-      2.25,
-      6.5,
-      11.05,
-      12.1
+      4.5625,
+      5.625,
+      6.7625,
+      7.025
      ],
-     "texture": "#s60"
+     "texture": "#sunk"
     },
     "south": {
      "uv": [
-      5.5,
-      8.25,
-      14.3,
-      13.85
+      1.375,
+      6.0625,
+      3.575,
+      7.4625
      ],
-     "texture": "#s50"
+     "texture": "#sunk"
     },
     "north": {
      "uv": [
-      1.75,
-      10.0,
-      10.55,
-      15.6
+      12.4375,
+      6.5,
+      14.6375,
+      7.9
      ],
-     "texture": "#s90"
+     "texture": "#sunk"
     }
    }
   }

@@ -2,13 +2,13 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "sand": "mcslime:block/labyrinth_drift_sand"
+  "sea": "mcslime:block/labyrinth_tank_sand"
  },
  "elements": [
   {
    "from": [
     0.0,
-    14.0,
+    0.0,
     0.0
    ],
    "to": [
@@ -20,12 +20,12 @@
    "faces": {
     "up": {
      "uv": [
+      2.0,
+      12.0,
       1.0,
-      13.0,
-      3.0,
-      15.0
+      13.0
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     }
    }
   },
@@ -54,48 +54,48 @@
    "faces": {
     "up": {
      "uv": [
-      13.7516,
-      12.8349,
-      15.2484,
-      14.1651
+      10.1242,
+      14.4174,
+      9.3758,
+      15.0826
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "north": {
      "uv": [
-      13.7516,
-      12.8349,
-      15.2484,
-      13.2749
+      10.1242,
+      14.4174,
+      9.3758,
+      14.6374
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "south": {
      "uv": [
-      13.7516,
-      12.8349,
-      15.2484,
-      13.2749
+      10.1242,
+      14.4174,
+      9.3758,
+      14.6374
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "east": {
      "uv": [
-      13.7516,
-      12.8349,
-      15.0819,
-      13.2749
+      10.1242,
+      14.4174,
+      9.4591,
+      14.6374
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     },
     "west": {
      "uv": [
-      13.7516,
-      12.8349,
-      15.0819,
-      13.2749
+      10.1242,
+      14.4174,
+      9.4591,
+      14.6374
      ],
-     "texture": "#sand"
+     "texture": "#sea"
     }
    }
   }

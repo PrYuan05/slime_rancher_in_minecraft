@@ -8349,6 +8349,86 @@
   },
   {
    "when": {
+    "part": "2363"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2363"
+   }
+  },
+  {
+   "when": {
+    "part": "2364"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2364"
+   }
+  },
+  {
+   "when": {
+    "part": "2365"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2365"
+   }
+  },
+  {
+   "when": {
+    "part": "2366"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2366"
+   }
+  },
+  {
+   "when": {
+    "part": "2367"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2367"
+   }
+  },
+  {
+   "when": {
+    "part": "2368"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2368"
+   }
+  },
+  {
+   "when": {
+    "part": "2369"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2369"
+   }
+  },
+  {
+   "when": {
+    "part": "2370"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2370"
+   }
+  },
+  {
+   "when": {
+    "part": "2371"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2371"
+   }
+  },
+  {
+   "when": {
+    "part": "2372"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_lining/p2372"
+   }
+  },
+  {
+   "when": {
     "part": "649"
    },
    "apply": {

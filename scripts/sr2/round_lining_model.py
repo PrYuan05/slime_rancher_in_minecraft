@@ -9,6 +9,8 @@ meshes have them. The cells outside are plain blocks, those inside are empty.
          two faces share a plane, and the wall round it is drawn flush: of the same stone, or of dark rock where it stands in water
   glass  a pane, with the metal ring of the stone beside it at an end, as SR2's rings sit between stone and glass: bronze at the lower
          end, dark steel at the higher one (the recording, 4:36: bronze is what one sees ahead on the way north)
+  water  such a pane before a tank: one sheet, with the water's own colour in it (water()), and lit by itself, as the rock behind it is:
+         thin where the sand and the corals are, nearly solid from the eyes upwards, so that nobody sees that there is a wall
   rock   the wall of the tank round the glass; its cells hold water
   rim    the other way about: the outside of a round thing, the stone within the circle
   trim   a round bar of dark steel (bar: or of magenta paint) along an end ('l': the lower one, 't': the upper one), as labyTrim_arch01 has round a room's wall
@@ -22,7 +24,7 @@ then +x and up is -z. connection_70.py lays the cells and
 calls write(); the numbers follow from what is laid, so there is no item, only structures that this script writes together.
 
 The stone is labyrinth_bridge_arch's texture and its shades (bridge_arch_model.py), the bronze the Sky area's own (BRONZE), the gold
-the flat tones of the brass rings, the glass one texel of vanilla's light blue stained glass. Light is painted in, for the game lights a turned face by its nearest axis.
+the flat tones of the brass rings, Tower D's glass one texel of vanilla's light blue stained glass. Light is painted in, for the game lights a turned face by its nearest axis.
 """
 import json
 import math
@@ -45,7 +47,7 @@ STEP = 11.25
 # lip: a glass section's ring lies behind its end and shows past its edge from below: every piece stands out so far that as much of the ring shows
 SECTIONS = {
     'tube': dict(r=62, cy=8, low=-3, band=3, even=True),            # labyBuildingCylinder_Hollow: 3.81 blocks
-    'bay': dict(r=71, cy=8, low=-3, band=2, glass=True),            # labyCurvedGlassFull: 4.42
+    'bay': dict(r=71, cy=8, low=-3, band=2, glass=True, water=True),            # labyCurvedGlassFull: 4.42
     'tank': dict(r=128, cy=8, low=-3, band=3, step=5.625, rock=True),
     'arch16': dict(r=16, cx=0, cy=0, low=0, band=3, step=22.5),     # the alcove's windows, two cells wide
     'arch40': dict(r=40, cy=0, low=0, band=6),
@@ -88,7 +90,16 @@ STEEL = 'labyrinth_steel_flat_'                                     # the same f
 EVEN = 'labyrinth_bridge_arch_even'                                 # 4 x 4 pictures of labyrinth_bridge_arch, 64 px each, from the darkest tone to the plain one
 EVENS = np.linspace(0.70, 0.99, 16)                                  # SR2's pipe: a little darker overhead (recording, 4:30)
 TANK = 'labyrinth_tank_rock'                                         # the rock about the water, 8 x 8 pieces of 16 px, each with 8 px about it of what lies beside it on the wall (the game takes a hair of that at a piece's edge), the topmost first: one gradient all the way down; from the fifth line on the rows of the plain walls
-TANKS = ((90, (35, 28, 104)), (55, (52, 50, 130)), (20, (80, 88, 158)), (-10, (100, 124, 182)), (-30, (108, 136, 190)))     # degrees over the middle: SR2's water, deep above, paler over the sand (recording, 4:36)
+TANKS = ((90, (9, 13, 44)), (45, (11, 16, 52)), (15, (15, 24, 70)), (-10, (25, 40, 98)), (-30, (38, 60, 126)))     # degrees over the middle: deep, still water without a mark in it. The user, 2026-12-27: dark outside, and the wall is not to be seen
+WATER = 'labyrinth_tank_water'                                       # the pane before it: 4 x 4 pieces of 16 px with 8 px about them, the topmost first
+WATERS = ((90, (13, 18, 56)), (60, (16, 22, 66)), (25, (22, 32, 88)), (0, (38, 57, 128)), (-25, (62, 94, 174)), (-55, (84, 124, 198)))     # degrees over the tube's middle; the eyes are 25 under it. SR2's hues (recording, 4:36), darker
+THICK = {'a': ((90, 0.90), (25, 0.84), (0, 0.62), (-25, 0.34), (-55, 0.26)), 'b': ((90, 0.98), (25, 0.96), (0, 0.84), (-25, 0.58), (-55, 0.48))}    # how much of what is behind it the pane covers: a the thinner, b the thicker
+PANE = os.environ.get('MCSLIME_TANK_PANE', 'b')                      # which of them
+SEA = 'labyrinth_tank_sand'                                          # sr2_sand in SEAS tones, 2 x 8 pictures of 128 x 32 px; along each it sinks into the water, px for px from NEAR px beside the tube's middle on
+SEAS, NEAR = np.linspace(0.66, 0.98, 16), 40
+SUNK = 'labyrinth_tank_stone'                                        # the ruin's stone in the tank: 4 x 4 pictures of 64 px, across the four tones of a block's sides, down the four steps into the water
+SUNKEN = (0.5, 0.6, 0.8, 1.0)
+DEEP = lambda px: 0.12 + 0.80 * np.clip((np.asarray(px, float) - 52) / 72, 0, 1) ** 0.8              # how much of a thing the water has taken, so many px beside the tube's middle
 SAND = 'labyrinth_drift_sand'                                        # sr2_sand, 4 x 4 pictures from its darkest tone to a little over its own
 SANDS = np.linspace(0.70, 1.06, 16)
 MADE = {}                                                             # of the sections with 'made': the elements of each part, or the name of the model it shows
@@ -140,7 +151,7 @@ def part(name, ends, axis, a, q, lamp=False):
 
 # --- models ---
 
-def turned(cell, s, r0, r1, phi, w, z0, z1, faces):
+def turned(cell, s, r0, r1, phi, w, z0, z1, faces, digits=3):
     """An element w along the curve from r0 to r1 px from the middle, looking phi degrees away from it: up is outward, down inward."""
     h = r1 - r0
     t = math.radians(phi - 90)
@@ -151,9 +162,9 @@ def turned(cell, s, r0, r1, phi, w, z0, z1, faces):
     org = np.linalg.solve(np.eye(2) - R, at - R @ (lo + np.array([w, h]) / 2)) if abs(t) > 1e-9 else np.zeros(2)
     if abs(t) <= 1e-9:
         lo = at - np.array([w, h]) / 2
-    e = {'from': [round(float(lo[0]), 3), round(float(lo[1]), 3), z0], 'to': [round(float(lo[0] + w), 3), round(float(lo[1] + h), 3), z1]}
+    e = {'from': [round(float(lo[0]), digits), round(float(lo[1]), digits), z0], 'to': [round(float(lo[0] + w), digits), round(float(lo[1] + h), digits), z1]}
     if abs(t) > 1e-9:
-        e['rotation'] = {'origin': [round(float(org[0]), 3), round(float(org[1]), 3), 8], 'axis': 'z', 'angle': round(phi - 90, 3)}
+        e['rotation'] = {'origin': [round(float(org[0]), digits), round(float(org[1]), digits), 8], 'axis': 'z', 'angle': round(phi - 90, 3)}
     assert all(-16 <= v <= 32 for v in e['from'] + e['to']), (cell, phi, e)
     e['shade_direction_override'] = 'up'
     e['faces'] = faces
@@ -199,7 +210,7 @@ def models(name, ends, axis, cut):
     out = {c: [] for c in cut}
     if 'flat' in s:
         for _, q in cut:
-            out[0, q].append({'from': [0, 0, 0], 'to': [16, 16, 16], 'shade_direction_override': 'up', 'faces': {f: {'uv': tank_row(q, 0, 0, 16, 16), 'texture': '#tank'} for f, e in (('north', 'l'), ('south', 'h')) if e in ends.lower()}})
+            out[0, q].append({'from': [0, 0, 0], 'to': [16, 16, 16], 'shade_direction_override': 'up', 'faces': {f: {'uv': tank_row(q, 0, 0, 16, 16), 'texture': '#tank'} for f, e in (('north', 'l'), ('south', 'h')) if e in ends.lower()}, 'light_emission': 15})
         return out
     near = lambda phi, r: min(cut, key=lambda c: (c[0] * 16 + 8 - s.get('cx', 8) - r * math.cos(math.radians(phi))) ** 2 + (c[1] * 16 + 8 - s['cy'] - r * math.sin(math.radians(phi))) ** 2)
     r, b = s['r'], s['band']
@@ -210,7 +221,11 @@ def models(name, ends, axis, cut):
         cell = near(phi, r)
         if s.get('glass'):
             w = round(2 * r * half, 3)
-            if (i, phi) in shown:
+            if (i, phi) in shown and s.get('water'):                    # one sheet, seen from the tube only. Its pieces meet in one line to the last digit: neither a gap nor a double layer between them
+                u, v = tank_at(int((90 - (phi if phi < 90 else 180 - phi if phi < 270 else phi - 360)) / STEP), 4)
+                u0, u1 = (u + 0.125, u + 1.875) if phi < 90 or phi > 270 else (u + 1.875, u + 0.125)
+                out[cell].append(turned(cell, s, r, r + b, phi, 2 * r * half, 0, 16, {'down': {'uv': [u0, v, u1, v + 2], 'texture': '#water'}}, 7) | {'light_emission': 15})
+            elif (i, phi) in shown:
                 out[cell].append(turned(cell, s, r, r + b, phi, w, 0, 16, {'down': {'uv': [6, 6, 7, 7], 'texture': '#pane'}, 'up': {'uv': [6, 6, 7, 7], 'texture': '#pane'}}))
             for r0, r1, deep, step in [(r + a, r + b, *t) for a, b, *t in RING] if ends else ():
                 w = math.ceil(2 * r1 * half) + 1
@@ -226,7 +241,7 @@ def models(name, ends, axis, cut):
         if s.get('rock'):                                           # its light is painted, so that it changes from px to px and not from piece to piece
             k = int((90 - (phi if phi < 90 else 180 - phi if phi < 270 else phi - 360)) / s['step'])
             u, v = tank_at(k)
-            out[cell].append(turned(cell, s, r, r + b, phi, 14, 0, 16, {'down': {'uv': [u + 0.0625, v, u + 0.9375, v + 1] if phi < 90 or phi > 270 else [u + 0.9375, v, u + 0.0625, v + 1], 'texture': '#tank'}}))
+            out[cell].append(turned(cell, s, r, r + b, phi, 14, 0, 16, {'down': {'uv': [u + 0.0625, v, u + 0.9375, v + 1] if phi < 90 or phi > 270 else [u + 0.9375, v, u + 0.0625, v + 1], 'texture': '#tank'}}) | {'light_emission': 15})
             continue
         if s.get('rim'):
             z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
@@ -341,9 +356,9 @@ def dome():
     return out
 
 
-def tank_at(k):
-    """where the k-th piece begins in the tank's picture, as uv"""
-    return k % 8 * 2 + 0.5, k // 8 * 2 + 0.5
+def tank_at(k, n=8):
+    """where the k-th piece begins in the tank's picture of n x n pieces, as uv"""
+    return (k % n + 0.25) * 16 / n, (k // n + 0.25) * 16 / n
 
 
 def tank_row(q, x0, y0, x1, y1):
@@ -373,7 +388,8 @@ def strips(els, q, solid, ends, flat):
             faces['north'] = {'uv': [(32 - x1) / 4, (32 - y1) / 4, (32 - x0) / 4, (32 - y0) / 4] if flat['l'] != '#rock' else tank_row(q, 16 - x1, y0, 16 - x0, y1), 'texture': flat['l'].replace('rock', 'tank'), 'cullface': 'north'}
         if 'h' in ends:
             faces['south'] = {'uv': [(16 + x0) / 4, (32 - y1) / 4, (16 + x1) / 4, (32 - y0) / 4] if flat['h'] != '#rock' else tank_row(q, x0, y0, x1, y1), 'texture': flat['h'].replace('rock', 'tank'), 'cullface': 'south'}
-        els.append({'from': [x0, y0, 0], 'to': [x1, y1, 16], 'shade_direction_override': 'up', 'faces': faces})
+        lit = {'light_emission': 15} if faces and all(v['texture'] == '#tank' for v in faces.values()) else {}      # the tank's wall: the same by day and by night, and no cell of it lighter than the next
+        els.append({'from': [x0, y0, 0], 'to': [x1, y1, 16], 'shade_direction_override': 'up', **lit, 'faces': faces})
 
 
 def write():
@@ -384,7 +400,7 @@ def write():
     made, shown, most = {}, [], 0
     for (name, ends, axis, a, q, lamp), n in PARTS.items():
         if 'made' in SECTIONS[name] and isinstance(MADE[name][a], str):          # another block's model
-            arches.dump(f'models/block/{NAME}/p{n}.json', {'parent': MADE[name][a]})
+            arches.dump(f'models/block/{NAME}/p{n}.json', {'parent': MADE[name][a], 'textures': {k: f'mcslime:block/{SUNK}_violet' for k in ('0', 'particle')}})
             shown.append({'when': {'part': str(n)}, 'apply': {'model': f'mcslime:block/{NAME}/p{n}'}})
             continue
         if 'made' in SECTIONS[name]:
@@ -416,6 +432,13 @@ def write():
             tex['tank'] = f'mcslime:block/{TANK}'
         if '"#sand"' in text:
             tex['sand'] = f'mcslime:block/{SAND}'
+        if '"#sea"' in text:
+            tex['sea'] = f'mcslime:block/{SEA}'
+        if '"#sunk"' in text:
+            tex['sunk'] = f'mcslime:block/{SUNK}'
+        if '"#water"' in text:
+            tex['water'] = f'mcslime:block/{WATER}'
+            model['render_type'] = 'minecraft:translucent'
         if '"#pane"' in text:
             tex['pane'] = 'minecraft:block/light_blue_stained_glass'
             model['render_type'] = 'minecraft:translucent'
@@ -434,6 +457,9 @@ def write():
     steel()
     even()
     tank()
+    water()
+    sea()
+    sunken()
     sand()
     bronze()
     arches.dump(f'blockstates/{NAME}.json', {'multipart': shown})
@@ -444,7 +470,7 @@ def write():
 def picture(name, px):
     """a block's picture, written only if it is another one: Windows often holds a file that was just read"""
     path = os.path.join(ROOT, 'textures', 'block', name + '.png')
-    if not os.path.exists(path) or not np.array_equal(np.array(Image.open(path).convert('RGB')), px):
+    if not os.path.exists(path) or not np.array_equal(np.array(Image.open(path).convert('RGB' if px.shape[2] == 3 else 'RGBA')), px):
         Image.fromarray(px).save(path)
 
 
@@ -467,24 +493,58 @@ def even():
 
 
 def tank():
-    """labyrinth_violet_rock's grain, lying along the tank, on the gradient. Across a piece's picture the wall goes down, 2 r px to a radian; 14 of its 16 px are used.
+    """The gradient alone, no grain: the water has taken it. Across a piece's picture the wall goes down, 2 r px to a radian; 14 of its 16 px are used.
     The plain walls have the round wall's tone at each height, so that no edge shows where they meet"""
-    folder = os.path.join(ROOT, 'textures', 'block')
-    rock = np.array(Image.open(os.path.join(folder, 'labyrinth_violet_rock.png')).convert('RGB'), float).mean(2)
-    grain = (rock - rock.mean()) * 0.55                                 # less of it: the water takes the detail
     at, tones = [t for t, _ in TANKS][::-1], np.array([c for _, c in TANKS][::-1], float)
     out, s, edge = np.zeros((256, 256, 3)), SECTIONS['tank'], np.arange(-8, 24)
     for q in SECTIONS['tank_end']['flat']:
         for py in edge:
             up = math.degrees(math.asin(min(1, (q * 16 + 7.5 - py) / s['r'])))
-            out[(40 - q) // 8 * 32 + 8 + py, (40 - q) % 8 * 32 + 8 + edge] = np.array([np.interp(up, at, tones[:, c]) for c in range(3)]) + grain[py % 16, edge % 16][:, None]
+            out[(40 - q) // 8 * 32 + 8 + py, (40 - q) % 8 * 32 + 8 + edge] = np.array([np.interp(up, at, tones[:, c]) for c in range(3)])
     for k in range(32):
         for px in edge:
             down = (k + 0.5) * s['step'] + math.degrees((px - 7.5) / s['r'])
-            row = int(math.radians(down) * s['r']) % 16
             tone = np.array([np.interp(90 - down, at, tones[:, c]) for c in range(3)])
-            out[k // 8 * 32 + 8 + edge, k % 8 * 32 + 8 + px] = tone + grain[row, edge % 16][:, None]
+            out[k // 8 * 32 + 8 + edge, k % 8 * 32 + 8 + px] = tone
     picture(TANK, np.clip(out, 0, 250).round().astype(np.uint8))
+
+
+def along(table, at):
+    """the colour, or the number, that stands at `at` degrees in a table from the top down"""
+    t, v = [t for t, _ in table][::-1], np.array([v for _, v in table][::-1], float).reshape(len(table), -1)
+    return np.array([np.interp(at, t, c) for c in v.T])
+
+
+def water():
+    """the pane before the tank: across a piece's picture it goes down the tube, one gradient from piece to piece"""
+    r, out = SECTIONS['bay']['r'], np.zeros((128, 128, 4))
+    for k in range(16):
+        for px in range(-8, 24):
+            up = 90 - (k + 0.5) * STEP - (px - 7.5) / 14 * STEP
+            out[k // 4 * 32:k // 4 * 32 + 32, k % 4 * 32 + 8 + px] = [*along(WATERS, up), 255 * along(THICK[PANE], up)[0]]
+    picture(WATER, out.round().astype(np.uint8))
+
+
+def sink(px, deep):
+    """that much of it the colour of the water by the sand"""
+    return px * (1 - deep) + np.array(along(TANKS, -30)) * deep
+
+
+def sea():
+    grain = np.array(Image.open(os.path.join(ROOT, 'textures', 'block', 'sr2_sand.png')).convert('RGB'), float)
+    grain = np.tile(grain, (2, 8, 1))
+    deep = DEEP(np.arange(128) + NEAR + 0.5)[None, :, None]
+    rows = [np.concatenate([sink(np.roll(grain, -NEAR, 1) * SEAS[i * 2 + j], deep) for j in range(2)], 1) for i in range(8)]
+    picture(SEA, np.concatenate(rows).round().astype(np.uint8))
+
+
+def sunken():
+    folder = os.path.join(ROOT, 'textures', 'block')
+    px = np.array(Image.open(os.path.join(folder, 'labyrinth_bridge_arch.png')).convert('RGB'), float)
+    steps = [DEEP(d) for d in (60, 80, 100, 120)]
+    picture(SUNK, np.concatenate([np.concatenate([sink(px * v * 0.9, d) for v in SUNKEN], 1) for d in steps]).round().astype(np.uint8))
+    px = np.array(Image.open(os.path.join(folder, 'labyrinth_violet_boulder.png')).convert('RGBA'), float)
+    picture(SUNK + '_violet', np.concatenate([sink(px[..., :3], DEEP(84)), px[..., 3:]], 2).round().astype(np.uint8))
 
 
 def sand():

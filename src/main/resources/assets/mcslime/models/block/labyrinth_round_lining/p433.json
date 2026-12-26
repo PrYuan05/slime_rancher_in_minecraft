@@ -36,7 +36,8 @@
      ],
      "texture": "#tank"
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [
@@ -69,7 +70,8 @@
      ],
      "texture": "#tank"
     }
-   }
+   },
+   "light_emission": 15
   }
  ]
 }
