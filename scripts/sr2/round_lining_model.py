@@ -40,6 +40,7 @@ STEP = 11.25
 # r: inner radius, px; cx, cy: where in its cell the middle lies, px across (8 if not given) and up; low: the lowest row of cells,
 # counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP; full: how much of a cell has to
 # lie inside to leave it empty; high: the highest row, if not all of them; metal: of both rings of a glass section ('b' bronze, 't' steel)
+# lip: a glass section's ring lies behind its end and shows past its edge from below: every piece stands out so far that as much of the ring shows
 SECTIONS = {
     'tube': dict(r=62, cy=8, low=-3, band=3),                       # labyBuildingCylinder_Hollow: 3.81 blocks
     'bay': dict(r=71, cy=8, low=-3, band=2, glass=True),            # labyCurvedGlassFull: 4.42
@@ -47,7 +48,7 @@ SECTIONS = {
     'arch16': dict(r=16, cx=0, cy=0, low=0, band=3, step=22.5),     # the alcove's windows, two cells wide
     'arch40': dict(r=40, cy=0, low=0, band=6),
     'arch56': dict(r=56, cy=0, low=0, band=6),
-    'vault56': dict(r=56, cy=0, low=0, band=3),
+    'vault56': dict(r=56, cy=0, low=0, band=3, lip=True),
     'vault72': dict(r=72, cy=0, low=0, band=3),
     'vault88': dict(r=88, cy=0, low=0, band=3),
     'frame88': dict(r=88, cy=0, low=-5, band=8),
@@ -215,7 +216,8 @@ def models(name, ends, axis, cut):
                     faces[f] = {'uv': uv(u0, v0 + 8, w, b), 'texture': flat}
             out[cell].append(turned(cell, s, r - b, r, phi, w, z0, z1, faces))
             continue
-        z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
+        far = 2.5 - i % 2 / 2 if s.get('lip') else 1 + i % 2             # (the ring's pieces are 5 and 4.5 px deep in turn)
+        z0, z1 = (-far if 'l' in ends else 0), (16 + far if 'h' in ends else 16)
         w = 2 * math.ceil((r + b if ends else r) * half)
         u0, v0 = i * 13 % (arches.SIDE - w), i * 7 % (arches.SIDE - 24)
         uv = lambda p, q, pw, ph: [round(v / 4, 4) for v in (p, q, p + pw, q + ph)]
