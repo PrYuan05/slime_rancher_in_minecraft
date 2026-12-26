@@ -185,14 +185,16 @@ def figure(arm=DOWN, breath=0, shut=False):
 
 
 def glow():
-    """The light behind her, 32 px wide, from the glass (the lowest row) up: a cone that fades; its alpha is how strong it is."""
+    """The cone of light behind her, from the lens up to her waist. The renderer adds it to what is behind: it fades by its colour, since a thinness under a tenth is left out."""
     im = np.zeros((CELL, CELL, 4), np.uint8)
-    y, x = np.mgrid[0:CELL, 0:CELL]
-    up, side = CELL - 1 - y, np.abs(x - 15.5)
-    wide = np.minimum(4.2 + 0.48 * up, 12.6)                   # half its width
-    v = np.clip((wide - side) / 3.2, 0, 1) ** 0.5 * np.clip(1 - up / 24.0, 0, 1) ** 0.8
-    lv = np.round(v * 7) / 7                                   # few steps, as pixels have them
-    im[..., :3], im[..., 3] = (74, 232, 196), np.where(lv > 0.13, np.round(150 * lv), 0)
+    for y in range(CELL):
+        up = CELL - 1 - y
+        for x in range(CELL):
+            side = abs(x + 0.5 - CELL / 2) / min(10.5, 4.0 + 0.5 * up)
+            f = max(0.0, 1 - up / 21) ** 0.9 * min(1.0, 2.6 * max(0.0, 1.05 - side))
+            f = round(f * 12) / 12                                       # steps, not an airbrush
+            if f > 0:
+                im[y, x] = (*(round(c * f) for c in (66, 220, 186)), 172)
     return im
 
 

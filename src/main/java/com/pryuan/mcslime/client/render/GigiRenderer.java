@@ -85,7 +85,7 @@ public class GigiRenderer extends EntityRenderer<GigiEntity, GigiRenderer.State>
         }
         int whole = (int) rows;
         for (int row = 0; row < whole; row++) {
-            float light = 1.0F - 0.17F * line(row + age * 0.04F);
+            float light = 1.0F - 0.28F * line(row + age * 0.04F);
             part(vc, at, pose, row, row + 1, 0, 0, 0, light, light, light, 0.9F);
         }
         if (rows < CELL && whole > 0) part(vc, at, POSES + pose, whole - 1, whole, 0, 0, 0.08F, 0.94F, 1.0F, 0.93F, 0.9F);   // where she is being drawn
