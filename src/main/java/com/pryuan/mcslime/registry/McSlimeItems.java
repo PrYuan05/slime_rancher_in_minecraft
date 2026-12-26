@@ -869,6 +869,12 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> WATERWORKS_GREY_STEEL_GRATE_ITEM = ITEMS.registerSimpleBlockItem("waterworks_grey_steel_grate", McSlimeBlocks.WATERWORKS_GREY_STEEL_GRATE);
 
     public static final DeferredItem<BlockItem> LABYRINTH_PORTAL_SWITCH_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_portal_switch", McSlimeBlocks.LABYRINTH_PORTAL_SWITCH);
+    public static final DeferredItem<BlockItem> LABYRINTH_BROAD_SEAWEED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_broad_seaweed", McSlimeBlocks.LABYRINTH_BROAD_SEAWEED);
+    public static final DeferredItem<BlockItem> LABYRINTH_BUBBLE_SEAWEED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_bubble_seaweed", McSlimeBlocks.LABYRINTH_BUBBLE_SEAWEED);
+    public static final DeferredItem<BlockItem> LABYRINTH_TALL_BUBBLE_SEAWEED_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_tall_bubble_seaweed", McSlimeBlocks.LABYRINTH_TALL_BUBBLE_SEAWEED);
+    public static final DeferredItem<BlockItem> LABYRINTH_BLUE_FINGER_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_blue_finger_coral", McSlimeBlocks.LABYRINTH_BLUE_FINGER_CORAL);
+    public static final DeferredItem<BlockItem> LABYRINTH_PINK_FINGER_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pink_finger_coral", McSlimeBlocks.LABYRINTH_PINK_FINGER_CORAL);
+    public static final DeferredItem<BlockItem> LABYRINTH_YELLOW_FINGER_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_yellow_finger_coral", McSlimeBlocks.LABYRINTH_YELLOW_FINGER_CORAL);
 
     private McSlimeItems() {}
 }

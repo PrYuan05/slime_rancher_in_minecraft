@@ -161,6 +161,13 @@
 - 石頭和金屬的都打不壞（`vacpack_unmineable`）。藤不能爬，也不會自己長。
 - 拍照場地是 `SkyLampStage`（`MCSLIME_CAPTURE_STAGE=sky_lamps`）；測試在 `SkyLampGameTests`、`SkyDecorGameTests`。
 
+### Waterworks 的海底植物
+- 六種方塊：`labyrinth_broad_seaweed`（寬葉海草）、`labyrinth_bubble_seaweed`（泡泡海草）、`labyrinth_tall_bubble_seaweed`（高泡泡海草）、`labyrinth_blue_finger_coral`、`labyrinth_pink_finger_coral`、`labyrinth_yellow_finger_coral`（藍、粉紅、黃手指珊瑚）。
+- 方塊類別是 `LabyrinthCoralBlock`：水裡和水外都能種，不擋路。海草會隨機偏離格子中央，珊瑚固定在正中央、亮度 5。
+- 模型、貼圖、blockstate、物品模型都由 `docs/art_spec_v7/labyrinth/build_waterworks_plants.py` 寫，**不要手改**；改了產生器就重跑，再加 `--check` 確認。
+- 大小是 SR2 的 50%。每種 2 種長相（粉紅 3 種）× 4 個方向，由位置決定，不用自己選。模型比一格大（最寬 2 格），旁邊留一格空間比較好看。
+- 拍照場地是 `SeaPlantStage`（`MCSLIME_CAPTURE_STAGE=sea_plants`），測試是 `SeaPlantGameTests`。
+
 ### 區域 `LabyrinthZone`
 | 區 | x | z | y | floor |
 |---|---|---|---|---|
