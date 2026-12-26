@@ -68,7 +68,7 @@ def mill(mid, foot, s, facing):
                 p = (int(mid[0] - .5) + dx * t + dz * w, hub[1] + h, int(mid[1] - .5) + dz * t + dx * w)
                 if np.hypot(h, w) <= 5.5 * s:
                     G.setdefault(p, COPPER if round(27.5 * s) - t in (1, 4) else SMOOTH)
-    kit.ring(max(3, int(5.5 * s) * 2 + 1), hub, facing)
+    kit.ring(max(3, int(5.5 * s) * 2 + 1), hub, facing, on=FULL | {None})                      # its corners reach past the housing
     G[hub] = f'{L}windmill_hub[facing={facing},scale={min(10, round(10 * s))}]'
     log['windmills'] += 1
 

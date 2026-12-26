@@ -57,9 +57,8 @@ def great_wall():
         log['round pillars'] += 1
     mids = {'south': DOOR_Z[1] + 1, 'north': DOOR_Z[0] - 1}
     for way, z in mids.items():                                  # the copper arch over the door and the curves that wind over the wall, as far as the pillars let one see them
-        kit.ring(9, (-339, 151, z), way, lambda p: p[1] >= 151 and p[0] not in span(*DOOR) or p[1] > 153)
-        kit.ring(15, (-344, 155, z), way, lambda p: p[1] > 155 and -343 < p[0] < -335)
-        kit.ring(13, (-355, 156, z), way, lambda p: p[1] >= 156 and -356 < p[0] < -348)
+        kit.bows('z', z, way, ((9, (-338.5, 151.5), 0, 180), (17, (-342.5, 152.5), 20, 82), (9, (-345.5, 160.5), 5, 180), (15, (-354.5, 154.5), 20, 111)),
+                 [(9, 'left', (-350, -350), (LAWN, 159))])
     for x in span(*DOOR):
         for z in span(DOOR_Z[0] - 3, DOOR_Z[1] + 3):
             for y in span(LAWN, LAWN + 4):
