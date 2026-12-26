@@ -1,1 +1,1 @@
-{"ambientocclusion":false,"textures":{"particle":"mcslime:block/labyrinth_pale_brick","g_labyrinth_indigo_brick":"mcslime:block/labyrinth_indigo_brick"},"elements":[{"from":[0,0,14],"to":[3,16,16],"faces":{"up":{"uv":[0,14,3,16],"texture":"#g_labyrinth_indigo_brick","cullface":"up"}}}]}
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/waterworks_pale_stone","g_labyrinth_indigo_brick":"mcslime:block/waterworks_indigo_stone"},"elements":[{"from":[0,0,14],"to":[3,16,16],"faces":{"up":{"uv":[0,14,3,16],"texture":"#g_labyrinth_indigo_brick","cullface":"up"}}}]}

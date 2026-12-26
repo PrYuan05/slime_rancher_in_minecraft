@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/waterworks_pale_stone","pale_70":"mcslime:block/waterworks_pale_stone_shade70"},"elements":[{"from":[0.0,1.0,5.0],"to":[16.0,4.0,21.0],"rotation":{"origin":[8.0,3.185,12.773],"axis":"x","angle":-59.062},"shade_direction_override":"up","faces":{"down":{"uv":[4.75,6.0,6.75,8.0],"texture":"#pale_70"}}}]}
