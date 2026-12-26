@@ -146,7 +146,7 @@ ROWS = {'out': ['low', 'dark'], 'steep': ['low', 'warm'], 'flat': ['mid', 'light
         'flat_': ['mid', 'low'], 'steep_': ['low', 'dark'], 'one3_': ['mid', 'low', 'dark'], 'one2_': ['low', 'dark'], 'in': ['dark', 'deep'],
         'c2': ['mid', 'warm'], 'c3': ['dark', 'mid', 'dark'], 'c4': ['dark', 'mid', 'warm', 'dark'], 'c5': ['dark', 'warm', 'mid', 'warm', 'dark'],
         'c6': ['dark', 'warm', 'mid', 'mid', 'warm', 'dark'], 'c7': ['dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark'],
-        'c9': ['warm', 'dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark', 'warm'], 'cap': ['deep', 'deep', 'deep', 'deep', 'groove']}
+        'c9': ['warm', 'dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark', 'warm'], 'cap': ['mid'] * 5}                                     # an end that stands open has the tone of the ring round it: a deep one looked like a black dot
 AT = {k: (sum(len(v) for v in list(ROWS.values())[:i]), len(ROWS[k])) for i, k in enumerate(ROWS)}
 
 
