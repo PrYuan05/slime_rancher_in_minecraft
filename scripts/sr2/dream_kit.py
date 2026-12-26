@@ -880,8 +880,9 @@ def bush(p, wide, colour=TEAL):
     LOG_['bushes'] += 1
 
 
-def drape(kind, x, top, z, long, wide, hold=(*MASONRY, ROCK, MOSS), near=3):
+def drape(kind, x, top, z, long, wide, hold=None, near=3):
     """ivy on the nearest wall, longest in the middle"""
+    hold = hold or (*MASONRY, ROCK, MOSS)
     holds = lambda c, y: [d for d in FLAT if G.get((c[0] + d[0], y, c[1] + d[1])) in hold]
     free = lambda q: q not in G and q not in KEEP
     found = [(a * a + b * b + 3 * h * h, (x + a, z + b), top - 1 - h) for a in range(-near, near + 1) for b in range(-near, near + 1) for h in range(3)
@@ -1015,7 +1016,8 @@ def stands():
         if 'petals' in v:
             assert G.get(add(p, (0, -1, 0))) in (MOSS, LILAC), ('petals grow on moss only', p)
         if 'ivy[' in v:
-            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()), ('ivy on nothing', p, v)
+            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()) or 'up=true' in v and add(p, (0, 1, 0)) in G \
+                or any(f'{s}=true' in v and f'{s}=true' in G.get(add(p, (0, 1, 0)), '') and 'ivy[' in G[add(p, (0, 1, 0))] for s in WAY), ('ivy on nothing', p, v)
         if 'wisteria' in v or any(w in v for w in ('chain', 'pendant', 'hanging_lamp')):
             over = G.get(add(p, (0, 1, 0)), '')
             assert over in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)

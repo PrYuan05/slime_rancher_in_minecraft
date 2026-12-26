@@ -8,7 +8,8 @@
      labyrinth_copper_pendant_ring     labyHanging03        圓環                       10×10×2 px
      labyrinth_copper_pendant_flower   labyHanging04        圓環裡一朵五顆珠子的花     11×11×4 px
      labyrinth_copper_pendant_loop     labyHanging05 ×1.18  長圓環                     8×16×2 px
-2. 特性：老銅，半啞光。邊緣磨亮，凹處偏暗，零星綠鏽（不到兩成）。不發光。
+2. 特性：老銅，半啞光。邊緣磨亮，凹處偏暗，零星綠鏽（約一成）。不發光。
+   顏色和牆上的銅邊、圓框同一組淡青銅（materials.json 的 bronze_kit；使用者 2026-12-25 選的乙）。
 3. 現實參照：包漿的青銅風鈴、銅門環。
 4. 原版基準：block/oxidized_copper 和 exposed_copper 的綠鏽面積比例；block/chain 的細桿粗細。
 尺寸照 SR2 模型 × 70%（1 m = 11.2 px），圓的部分都用 22.5 度的斜條拼。
@@ -21,7 +22,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
+import sky_kit  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import El, Thing, arc, box, flicker, post, rot, save, staves  # noqa: E402
+
+sky_kit.PATINA = ramp('patina_pale')                       # paler than the doors'
 
 TURNS = (0.0, 22.5, 45.0, -22.5)
 FULL, EIGHT = [22.5 * k for k in range(16)], [45.0 * k for k in range(8)]
@@ -87,7 +92,7 @@ def files():
     dark = lambda P, L, N, tags: np.where(tags == 'deep', -1.6, 0.0)
     for piece in ('rod', 'joint', 'cap'):
         name = 'labyrinth_copper_chain' + ('' if piece == 'rod' else f'_{piece}')
-        t = Thing(name, chain(piece), 1, seed=31, patina=green(0.14))
+        t = Thing(name, chain(piece), 1, seed=31, patina=green(0.08))
         check(t)
         t.bake()
         out[f'textures/block/{name}.png'] = t.rgba
@@ -98,7 +103,7 @@ def files():
     out['blockstates/labyrinth_copper_chain.json'] = {'variants': {f'piece={p}': {'model': 'mcslime:block/labyrinth_copper_chain' + ('' if p == 'rod' else f'_{p}')} for p in ('rod', 'joint', 'cap')}}
     for i, (shape, els) in enumerate(pendants().items()):
         name = f'labyrinth_copper_pendant_{shape}'
-        t = Thing(name, els, 1, seed=41 + i, extra=dark, patina=green(0.17))
+        t = Thing(name, els, 1, seed=41 + i, extra=dark, patina=green(0.10))
         check(t)
         t.bake()
         out[f'textures/block/{name}.png'] = t.rgba

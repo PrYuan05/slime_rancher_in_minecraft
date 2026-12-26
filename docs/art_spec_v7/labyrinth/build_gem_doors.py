@@ -6,10 +6,11 @@ build_gem_doors.py [--to <assets folder>] [--only <part of a path>]
 
 Step 0:
   what      the way into the switch room: a stone as big as a mill's, with a cut gem in its middle. When the third statue is fed it turns a quarter
-            round to the right and sinks into the floor; the hole stays, with the groove the stone stood in. Over it three glass balls in brass
+            round to the right and sinks into the floor; the hole stays, with the groove the stone stood in. Over it three glass balls in bronze
             mounts, one for each statue: Twin, Sloomber, Shadow; dull glass until their statue is fed
   made of   the door: lilac grey stone, matt, chipped at its edge; the hole's edge: the wall's own pale stone; the gem: a cut stone that shows
-            another colour on every side; the mounts: cast brass, worn light along its edges, a little verdigris; the balls: glass, lit from inside
+            another colour on every side; the mounts: the pale bronze of the frames round the doors (build_sky_bronze.py), a ring and two round ears cast
+            in one piece, so without a joint; the balls: glass, lit from inside
   like      a rolling tomb stone; a watermelon tourmaline cut as a pyramid; a ship's brass porthole with a lamp behind it
   vanilla   polished_andesite (soft stone), amethyst_block (the facets' values), copper_block (the metal's few warm steps), sea_lantern (glass)
   frames    the user's play5 at this door (the shut door near by; the three gems, Twin and Sloomber lit); play4 seg_009 1:35 - 1:38 the same kind
@@ -17,7 +18,8 @@ Step 0:
             sinking, all three gems lit; the open hole from the front
   shape     SR2's mesh at 70 %, px: stone 37.5 from its middle to its edge, 10 thick, its front 3 behind the wall's; the hole 37.5, the groove 40;
             grooves in the stone 2 wide, 13 and 5 left of the middle, bending left round a point 26.5 left of and 10 over it, 13.5 and 21.5
-            away; gem 25 from tip to tip, sunk 3 at its edge, its point 1 before the stone; its mount 36; balls 15, their mounts 27, two ears
+            away; gem 25 from tip to tip, sunk 3 at its edge, its point 1 before the stone; its mount 36; balls 15. Their mounts
+            (labyrinthAccentWindow01_gold): 27.3 wide, 36.9 from ear to ear, one flat front with a bevel round it all, 1.15 across and 2.3 deep
 
 All in px: x 8 is the door's middle, y 0 the floor, z 16 the wall's front (0 - 16: the wall's front block, -16 - 0 the one behind it).
 """
@@ -30,6 +32,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path('docs/art_spec_v7/labyrinth').resolve()))
 import sky_kit  # noqa: E402
+from build_sky_bronze import ORDER  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import STEP, T16, T8, El, Thing, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 DOOR, GEMS, PLORT = 'labyrinth_tower_gem_door', 'labyrinth_tower_gem', 'plort_door'
@@ -54,8 +58,8 @@ dim = lambda f, ramp: [tuple(f * v for v in c) for c in ramp]
 WALL = hexes('#8f8d96', '#a19fa8', '#b3b1b9', '#c0bdc4', '#c8c6cd', '#d1ced5', '#dad7dd', '#e4e1e6')                      # labyrinth_sky_smooth's own
 PALE = dim(0.84, WALL)                                         # as bright as the game shows that block's front
 LILAC = hexes('#4d4860', '#5d5871', '#6d6881', '#7b758e', '#88829a', '#958fa6', '#a59eb4', '#bab2c5', '#d3c9d8')          # a step darker than the wall, as in all three recordings
-BRASS = dim(0.9, hexes('#401813', '#5e2d20', '#804930', '#a36c41', '#c7945a', '#e6c081', '#f7e6b2'))                      # the gold rings' own
-GREEN = hexes('#33403a', '#40564c', '#4f6c60', '#638474', '#7f9c88', '#a3b79d', '#cbd3b4')
+BRONZE = ramp('bronze')                       # the frames' own, and what has tarnished in their grooves
+OLIVE = ramp('bronze_olive')
 # the cut gem: every side its own colour (the user's play5 at this door), dark, itself, light
 SIDES = {(-1, 1): hexes('#a08fd6', '#c6b4ee', '#e4dafb'), (1, 1): hexes('#d8a07c', '#f0cba4', '#fcebd0'),
          (-1, -1): hexes('#c8436e', '#ee6d8f', '#ffa9ba'), (1, -1): hexes('#7d49bd', '#a96fdc', '#d3a8f4')}
@@ -189,16 +193,41 @@ def ball(at, z):
     return o + [slab(-2.5, 2.5, -2.5, 2.5, top - .6, top + 2 * STEP, 'south east west up down', 'crystal', 'ball', at=at)]
 
 
-def mount(kind):
+# the mounts: OUT, EAR: from the ring's middle to its sides, from an ear's to its; FAR: how far out the ears' middles lie; BEVEL: across, deep; IN: under the ball
+OUT, EAR, FAR, BEVEL, IN = 13.65, 4.6, 13.6, (1.15, 2.3), 6.5
+RISE = .02                                                     # what neighbours' fronts lie apart; more shows as a dark line from low down
+WAYS = (-75, -45, -15, 15, 45, 75)                             # an ear's sides: half a post with twelve
+
+
+def cast(c, a, r, half, z, tag, low, deep, more=(0, 0)):
+    """One side of a post round c that stands on the wall: the side itself, r px from the middle, its bevel, and deep px of the front, low px behind z.
+    a: degrees clockwise from the top; half: to where it meets its neighbours, so many degrees to either side; more: px that it runs on there."""
+    across, down = BEVEL
+    m, lean, long = rot(z=-a), math.degrees(math.atan2(down, across)), math.hypot(across, down)
+
+    def el(edge, out, high, size, thick, turn, face, name):
+        """edge: how far out it is widest, where it has to reach its neighbours; out, high: the middle of the face that shows."""
+        l, r_ = (edge * math.tan(rad(half)) + HAIR + v for v in more)
+        w = turn @ np.array([0, -thick / 2, 0] if face == 'up' else [0, 0, -thick / 2])
+        e = El(np.array([*c, high]) + m @ np.array([(r_ - l) / 2, out, 0]) + w, (l + r_, thick, size) if face == 'up' else (l + r_, size, thick), turn, 'copper', face, tag=name)
+        e.true, e.a = True, a
+        return e
+
+    return [el(r, r, (16 + z - down) / 2, z - down - 16, .5, m, 'up', tag), el(r, r - across / 2, z - down / 2, long + HAIR, .5, m @ rot(x=-lean), 'south', tag + '_bevel'),
+            el(r - across, r - across - deep / 2, z - low, deep, .5, m, 'south', tag + '_front')]
+
+
+def mount(kind, rise=RISE):
+    """The ring's sixteen sides are cut where they meet; the lower fronts reach in under the higher ones. The ears' fronts lie a hair under the ring's."""
     at, z, ears = PLACES[kind]
-    o = [bar(7, 13.5, 16, z - STEP * (i % 2), 22.5 * i, 'south up' if i % 2 else 'south up east west', 'copper', 'ring', wide=27 * T16 + HAIR, at=at) for i in range(-7, 9)]
-    for a in ears:                                             # an eight-sided knob, half of it out of the ring
-        t = rad(a)
-        c = (at[0] + 13 * math.sin(t), at[1] + 13 * math.cos(t))
-        for i in range(4):
-            e = slab(-4.5, 4.5, -4.5 * T8, 4.5 * T8, 16, z - 1 - STEP * i, 'south east west' + ' up' * (i < 3), 'copper', 'ear', 45 * i - a, c)
-            e.mid = c
-            o.append(e)
+    o = [e for i in range(-7, 9) for e in cast(at, 22.5 * i, OUT, 11.25, z, 'ring', rise * (i % 2), OUT - BEVEL[0] - IN)]
+    for a in ears:
+        c = (at[0] + FAR * math.sin(rad(a)), at[1] + FAR * math.cos(rad(a)))
+        for k, way in enumerate(WAYS):                         # the outer two run on into the ring
+            o += cast(c, a + way, EAR, 15, z, 'ear', rise * (1.75 + .75 * (k % 2)), 1.8, (3 * (way == -75), 3 * (way == 75)))
+        o.append(slab(-2, 2, -2.5, 2, z - .5, z - 3.25 * rise, 'south', 'copper', 'ear_middle', -a, c))
+    for e in o:
+        e.at, e.ears, e.face = at, ears, z
     return o + ball(at, z)
 
 
@@ -304,24 +333,44 @@ class Piece(Thing):
         w = is_('gem_table')
         put(hexes('#f3dfe8', '#fff6ee', '#fffdf8'), w, np.where(front, 1.0 + 0.5 * np.sign(y - x), 0.3))
         put(hexes('#2f2850', '#43386b', '#6a5a98', '#a893cf', '#d3c0ec'), is_('gem_edge'), np.where(front, np.where(cy > 0, 0.6, 3.2), 0.4))
-        # the brass mounts
-        e_ = P[..., 0] + 0.35 * z, P[..., 1] + 0.2 * z
-        v = np.sin(e_[0] * 0.31 + 1.1) + np.sin(e_[1] * 0.37 + 0.4) + np.sin((e_[0] + e_[1]) * 0.21 + 2.6) + 0.9 * soft((3, 2), 0.42)
-        green = v > 2.7
+        # the mounts. The game darkens the frames beside them by the way each face looks; here every texel gets that light, so that the sides go dark by
+        # and by. A light edge and a dark groove run along the outline of ring and ears together, as on the frames
+        w = is_('ring', 'ring_bevel', 'ring_front', 'ear', 'ear_bevel', 'ear_front', 'ear_middle')
+        if w.any():
+            face, ears = next((e.face, e.ears) for e in self.els if e.tag == 'ring')
+            across, down = BEVEL
+            open_ = np.max([np.where(x * math.sin(rad(v)) + y * math.cos(rad(v)) > 0, 3.9 - np.abs(x * math.cos(rad(v)) - y * math.sin(rad(v))), -9) for v in ears], 0)
+            # px from the line in which an ear's edge goes on into the ring: between two of them the ring's own edge is missing
+            turn = np.floor((np.degrees(np.arctan2(x, y)) % 360) * 4).astype(int) % 1440
 
-        def brass(where, level):
-            put(BRASS, where, level)
-            put(GREEN, where & green, np.minimum(np.asarray(level), 3.6))
+            def lap(seed, n, share):
+                """True on that share of the way round, in stretches about 360 / n degrees long."""
+                g, t = np.random.default_rng(self.seed * 100 + seed).random(n), np.arange(1440) / 1440 * n
+                i, f = t.astype(int), t % 1
+                v = g[i] + (g[(i + 1) % n] - g[i]) * f * f * (3 - 2 * f)
+                return (v.argsort().argsort() < share * 1440)[turn]
 
-        # a step's flank looks like the front beside it: only its relief is to be seen
-        w, step = is_('ring'), np.abs(L[..., 0]) > H[..., 0] - .01
-        brass(w & (front | step), 3.0 + 0.7 * sky + 0.4 * soft((3, 2), 0.18) + np.select([out > 12.5, out > 11.5, out < 8.6, out < 9.6], [1.4, -0.7, -1.6, 1.2], 0))
-        deep = get(lambda e: e.c[2] + e.h[2], 0.0) - z
-        brass(w & ~front & ~step, 2.3 + 1.2 * ny + 0.4 * soft((4, 3), 0.18) + np.select([deep < 1, np.abs(deep - 2.5) < 0.6], [1.6, -1.1], 0))
-        w, step = is_('ear'), np.abs(L[..., 1]) > H[..., 1] - .01
-        far = np.hypot(P[..., 0] - get(lambda e: getattr(e, 'mid', (0, 0))[0], 0.0), P[..., 1] - get(lambda e: getattr(e, 'mid', (0, 0))[1], 0.0))
-        brass(w & (front | step), 3.1 + 0.4 * soft((3, 2), 0.18) + np.select([far > 3.6, far < 1.6], [1.2, 0.9], -0.3))
-        brass(w & ~front & ~step, 2.1 + 1.2 * ny + np.where(deep < 1, 1.3, 0))
+            tone = {k: i for i, k in enumerate(ORDER)}
+            pick = lambda d, names: np.array([tone[k] for k in names])[np.clip(np.floor(d + 1e-6), 0, len(names) - 1).astype(int)]
+            inside = H[..., 1] - L[..., 1]                     # px from this plate's outer edge
+            ring_, ear_, slope = is_('ring_front'), is_('ear_front'), is_('ring_bevel', 'ear_bevel')
+            row = np.zeros(m.shape)
+            row = np.where(ring_, pick(np.where(inside < 2, np.clip(open_, inside, 2), inside), ('light', 'dark', 'warm', 'mid', 'deep', 'deep')), row)
+            row = np.where(ear_, pick(inside, ('light', 'dark', 'warm')), row)
+            row = np.where(is_('ear_middle'), tone['warm'], row)
+            row = np.where(slope, pick((L[..., 1] / math.hypot(across, down) + .5) * 3, ('mid', 'warm', 'low')), row)          # from the front down
+            back, high = face - down - z, z - 16               # px behind the bevel, px out of the wall
+            side = pick(back, ('low', 'dark', 'low'))
+            side = np.where((face > 30) & (np.floor(high) == 4), tone['dark'], np.where(high < 1, tone['deep'], np.where(high < 2, tone['dark'], side)))
+            row = np.where(is_('ring', 'ear'), side, row)
+            groove = row == tone['dark']
+            row = row - .5 * (np.isin(row, (tone['low'], tone['warm'], tone['mid'])) & lap(1, 5, .4)) - .5 * ((row == tone['light']) & ~lap(2, 9, .28)) + .5 * (slope & (row == tone['mid']) & lap(2, 9, .28))
+            light = np.round((.6 * N[..., 0] ** 2 + ny ** 2 * (3 + ny) / 4 + .8 * N[..., 2] ** 2) * 25) / 25
+            under = is_('ring_bevel') & (open_ > 0) & (L[..., 1] < 1 - H[..., 1])     # its top shows as a hair before the ear's front: in that front's colour
+            row, light = np.where(under, tone['warm'], row), np.where(under, .8, light)
+            for v in np.unique(light[w & m]):
+                put(dim(v, BRONZE), w & (light == v), row)
+                put(dim(v, OLIVE), w & (light == v) & groove & lap(3, 14, .15), 0)
         # the balls
         w = is_('ball')
         if w.any():
@@ -415,6 +464,7 @@ def behind(els):
 
 def checked(t, counts, whole=lambda els: els):
     bad, n = flicker(whole(t.els)), len(t.els)
+    bad = [b for b in bad if b[4] < .011 or not {t.els[b[0] % n].tag, t.els[b[2] % n].tag} <= {'ring_front', 'ear_front', 'ear_middle'}]       # the mounts' fronts lie so close on purpose: one tone where they overlap
     counts[t.name] = (*t.counts(), t.tw, t.th, round(t.area(), 2), len(bad))
     if bad:
         print(t.name, 'FLICKER', [(t.els[a % n].tag, f, t.els[b % n].tag, g, ap, ar) for a, f, b, g, ap, ar in bad[:12]])
@@ -448,6 +498,7 @@ def build():
             files[f'textures/block/{t.name}.png'] = t.rgba
             for m in model(t, t.name, [cell], 12 if lit else 3).values():
                 files[f'models/block/{t.name}.json'] = m
+        t.els = mount(kind, 2.5 * RISE)                        # the item is this small: its fronts still lie as far apart as the block's
         files |= in_hand(t, f'{GEMS}_{kind}', -99)
         files[f'blockstates/{GEMS}_{kind}.json'] = {'variants': {f'facing={f},lit={str(lit).lower()}': {'model': f'mcslime:block/{GEMS}_{kind}' + '_lit' * lit} | ({'y': 90 * y} if y else {})
                                                                  for y, f in facings for lit in (False, True)}}

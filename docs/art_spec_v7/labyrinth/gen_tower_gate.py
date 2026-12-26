@@ -2,7 +2,7 @@
 
 水工廠主塔四扇水閘的上片（玻璃和大弧）蓋在建築裡（scripts/sr2/ww_tower_70.py 的 window），不會動。下片是大弧底下的四分之一圓：
 外弧、中弧、內弧，外弧和中弧之間一條 S 形、一個圓環和三個小拱，最裡面的四分之一圓是玻璃（照使用者錄影 12-20 的 302.5 秒描的）。
-鋼色和同一座塔的固定花窗（ww_lower_c_70.swirl）同四階。兩種大小跟著建築的兩種開口：
+鋼是偏灰的那一種（SR2 水閘的材質 envTechLabMetalTrim01，2026-12-25 使用者同意換），色碼和水工廠的 waterworks_grey_steel_flat_* 同一組（docs/art_spec_v7/waterworks/paint_ww_metals.py）。兩種大小跟著建築的兩種開口：
   tall 上層：圓心在地板，建築的弧半徑 9.5
   low  下層：圓心在地板下 3 格，半徑 10.2
 下片外緣停在建築那條弧的內側（弧寬 9 px，再留 1 px），所以兩邊不會重疊閃爍。
@@ -14,14 +14,18 @@
 import json
 import math
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from materials import tones  # noqa: E402
 
 A = 'src/main/resources/assets/mcslime/'
 NAME = 'labyrinth_tower_gate'
 SIZES = {'tall': 9.5, 'low': 10.2}                 # 建築那條弧的半徑（格）
 FRONT, DEEP = -2, 6                                # 正面離牆面幾 px、多厚
-TONES = ('light', 'mid', 'dark', 'deep')           # 貼圖的四格，左上、右上、左下、右下
+TONES = dict(zip(('light', 'mid', 'dark', 'deep'), tones('grey_steel')[::-1]))   # 貼圖的四格，左上、右上、左下、右下
 CELL = {t: [8 * (i % 2) + 3, 8 * (i // 2) + 3, 8 * (i % 2) + 4, 8 * (i // 2) + 4] for i, t in enumerate(TONES)}
 
 
@@ -99,8 +103,8 @@ def pane(r):
 def main():
     dump = lambda name, els: open(A + f'part_models/{name}.json', 'w', encoding='utf-8', newline='\n').write(json.dumps({'elements': els}, separators=(',', ':')) + '\n')
     sheet = Image.new('RGBA', (16, 16))
-    for i, t in enumerate(TONES):
-        sheet.paste(Image.open(A + f'textures/block/labyrinth_steel_flat_{t}.png').convert('RGBA').crop((0, 0, 8, 8)), (8 * (i % 2), 8 * (i // 2)))
+    for i, colour in enumerate(TONES.values()):
+        sheet.paste(colour, (8 * (i % 2), 8 * (i // 2), 8 * (i % 2) + 8, 8 * (i // 2) + 8))
     sheet.save(A + f'textures/block/{NAME}.png')
     shots = []
     for kind in SIZES:
@@ -114,7 +118,7 @@ def main():
             d.rectangle([x * 4 + 20, 700 - 4 * math.sqrt(max(0, r * r - (x + 2) ** 2)), x * 4 + 36, 700], fill=(120, 160, 190))
         for x, y, long, wide, phi, _, _ in bars:
             c, s = math.cos(math.radians(phi)), math.sin(math.radians(phi))
-            d.polygon([(20 + 4 * (x + a * wide / 2 * c - b * long / 2 * s), 700 - 4 * (y + a * wide / 2 * s + b * long / 2 * c)) for a, b in ((1, 1), (1, -1), (-1, -1), (-1, 1))], fill=(74, 91, 102))
+            d.polygon([(20 + 4 * (x + a * wide / 2 * c - b * long / 2 * s), 700 - 4 * (y + a * wide / 2 * s + b * long / 2 * c)) for a, b in ((1, 1), (1, -1), (-1, -1), (-1, 1))], fill=TONES['mid'])
         if kind == 'low':
             d.rectangle([0, 700 - 3 * 64, 720, 720], fill=(90, 50, 80))
         shots.append(im)

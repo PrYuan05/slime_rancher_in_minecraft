@@ -68,6 +68,9 @@ public class McSlimeClient {
         // the wall round a round gem door, copied from the stone beside it: blockstate "type": "mcslime:gem_door_wall"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 McSlimeMod.id("gem_door_wall"), com.pryuan.mcslime.client.model.GemDoorWallModel.Unbaked.MAP_CODEC));
+        // thousands of small parts in one blockstate file: "neoforge:definition_type": "mcslime:parts"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerDefinition(
+                McSlimeMod.id("parts"), com.pryuan.mcslime.client.model.PartsBlockDefinition.MAP_CODEC));
         // a door that does not fill its hole, with the stone beside it in the corners: blockstate "type": "mcslime:door_in_wall"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 McSlimeMod.id("door_in_wall"), com.pryuan.mcslime.client.model.DoorInWallModel.Unbaked.MAP_CODEC));
@@ -149,6 +152,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(MessagePopup::onBossBar);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CoreFightRenderer::onOutline);   // no frame on the last battle's props
         com.pryuan.mcslime.McSlimeClientBridge.install(
                 DervishCycloneSound::playFor,
                 VacpackHandAnimator::triggerShoot);
@@ -192,12 +196,17 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
         modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
+        // the round bronze frames run on into what they meet, and straight on into their legs
+        modEventBus.addListener(com.pryuan.mcslime.client.render.BrassRingModels::onRegisterStandalone);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.BrassRingModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // the stone over the copper gate's and the vault doors' round top, like the wall beside them
+        modEventBus.addListener(com.pryuan.mcslime.client.model.DoorArchModel::onModifyBakingResult);
         modEventBus.addListener(com.pryuan.mcslime.client.render.GlowRenderTypes::onRegisterPipelines);
         // the unstable walls' film, one sheet over a whole wall (same stages)
         modEventBus.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onRegisterPipelines);
@@ -443,6 +452,10 @@ public class McSlimeClient {
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_BIG_BELL.get(),
                 com.pryuan.mcslime.client.render.LabyrinthBigBellRenderer::new
         );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.CORE_FIGHT_PROP.get(),
+                com.pryuan.mcslime.client.render.CoreFightRenderer::new
+        );
         // the unstable portal's ball of golden light
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.UNSTABLE_PORTAL.get(),
@@ -492,6 +505,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
                 com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
+        );
+        // the Waterworks' steel gates (2026-12-25)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.WATERWORKS_GATE.get(),
+                com.pryuan.mcslime.client.render.WaterworksGateRenderer::new
         );
         // the round door's leaf on its way into the wall under it (textures/models, 2026-12-24)
         event.registerBlockEntityRenderer(

@@ -272,7 +272,7 @@ def openings():
     empty(box((35, 41), (FEET, 112), (134, 136)))                                        # north
     arch('arch56', 'z', 38, 113, 134, 136)
     empty(box((35, 41), (111, 114), (194, 195)))                                         # south
-    arch('arch56', 'z', 38, 115, 194, 195, 'l')
+    arch('arch56', 'z', 38, 115, 194, 195)
     empty(box((34, 34), (119, 121), (168, 170)))                                         # the tower's room
     arch('arch24', 'x', 169, 122, 34, 34)
     for x, end in ((32, 'l'), (46, 'h')):                                                # niches in the drum
@@ -532,27 +532,32 @@ def leaf(c, kind):
         G[c] = LEAF[kind]
 
 
+#        the middles of SR2's StabilizingFieldSpawners, balls of 2.8 blocks
+FIELDS = [(59.9, 113.3, 155.6), (61.0, 120.9, 176.8), (16.6, 116.2, 156.6), (38.6, 122.3, 169.3), (41.9, 115.8, 160.0), (26.1, 110.8, 170.1)]
+
+
 class Away:
-    """where no tree may be: where one walks, and outside the wall"""
+    """where no tree may be: where one walks, in a stabilizing field, and outside the wall"""
     def __contains__(self, c):
-        return c in KEEP or far(c[0], c[2], MID) >= RADIUS + 1
+        return c in KEEP or any(math.dist((c[0] + .5, c[1] + .5, c[2] + .5), f) < 1.9 for f in FIELDS) or far(c[0], c[2], MID) >= RADIUS + 1
 
 
-def grow(kind, x, y, z, high, wide, mid, crowns):
+def grow(kind, x, y, z, high, wide, mid, base, crowns):
     """one of the mod's trees (mod_trees.py), where SR2's height finds no room up to three blocks lower, or at the nearest place a few steps aside.
-    mid: the middle of SR2's crown, a ball's trunk leans that way"""
+    mid: the middle of SR2's crown, a ball's trunk leans that way; base: how far over the feet its crown begins"""
     soil, wide = lambda v: v in (MOSS, SMOOTH, SAND, PAVING) or 'planter' in (v or ''), max(wide, 2.4)     # a narrower cypress is a bare stick
 
-    def put(a=0, b=0, less=0, least=.6, facing=None):
-        return high - less >= 5 and mod_trees.plant(G, kind, (x + a, y, z + b), high - less, facing, wide, keep=Away(), trees=crowns, stands=soil, least=least)
+    def put(a=0, b=0, less=0, least=.6, facing=None, shape=None):
+        return high - less >= 5 and mod_trees.plant(G, kind, (x + a, y, z + b), high - less, facing, wide, shape=shape, base=base, keep=Away(), trees=crowns, stands=soil, least=least)
 
-    def lean(way):
-        crown = mod_trees.tree(kind, (x, y, z), high, way, wide)[1]
+    def lean(way, shape):
+        crown = mod_trees.tree(kind, (x, y, z), high, way, wide, shape=shape, base=base)[1]
         return math.dist(np.mean([(a + .5, b + .5) for a, _, b in crown], 0), mid)
 
-    for way in sorted(mod_trees.FACES, key=lean) if mid else ():
-        if stood := put(facing=way):
-            return stood
+    for shape in (None, 'redwood_tree/spire_1') if mid else ():                          # the thin trunk where the roots of the other find no ground
+        for way in sorted(mod_trees.FACES, key=lambda way: lean(way, shape)):
+            if stood := put(facing=way, shape=shape):
+                return stood
     for less in range(4):
         if stood := put(less=less):
             return stood
@@ -569,8 +574,8 @@ def grow(kind, x, y, z, high, wide, mid, crowns):
 def trees():
     """the mod's own trees where SR2 has its: labyTree01 a ball on a brown trunk, FieldsTree a cypress, both blue below and green above"""
     before = {p for p, v in G.items() if 'crown=' in v}
-    balls = [('ball', x, y, z, hi + 1 - y, 2 * r, mid) for (x, z), y, mid, r, lo, hi, _ in TREES]
-    rest = [('cypress', x, y, z, high, wide, None) for x, z, y, high, wide in CYPRESS] + [('ball', x, y, z, 5, 3, None) for x, z, y in SMALL]
+    balls = [('ball', x, y, z, hi + 1 - y, 2 * r, mid, lo - y) for (x, z), y, mid, r, lo, hi, _ in TREES]
+    rest = [('cypress', x, y, z, high, wide, None, None) for x, z, y, high, wide in CYPRESS] + [('ball', x, y, z, 5, 3, None, None) for x, z, y in SMALL]
     order = balls + sorted(rest, key=lambda t: -t[4])                                     # the great ones first
     for _ in range(8):
         crowns = set(before)
