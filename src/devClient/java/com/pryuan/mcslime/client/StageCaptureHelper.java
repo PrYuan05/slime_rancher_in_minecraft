@@ -78,6 +78,7 @@ public final class StageCaptureHelper {
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
+                    || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -225,6 +226,7 @@ public final class StageCaptureHelper {
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
+                    || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -709,6 +711,8 @@ public final class StageCaptureHelper {
             tickStageStoryAnchors(mc, server, t);
         } else if ("radiant_diagonal".equals(CAPTURE_STAGE)) {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
+        } else if ("core_hall".equals(CAPTURE_STAGE)) {
+            CoreHallStage.tick(mc, server, t);   // the core's hall, Gigi's window near by (MCSLIME_CAPTURE_STAGE=core_hall)
         } else if ("slime_face".equals(CAPTURE_STAGE)) {
             SlimeFaceStage.tick(mc, server, t);   // the plate over the gate's door (MCSLIME_CAPTURE_STAGE=slime_face)
         } else if ("gem_doors".equals(CAPTURE_STAGE)) {

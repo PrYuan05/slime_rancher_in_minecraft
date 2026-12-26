@@ -111,6 +111,7 @@ public class CoplanarFacesTest {
             "item/strand_bell_shrooms", "item/strand_shelf_shroom", "item/strand_tree", "item/strand_roots",
             "block/slime_face/", "block/strand_beam_door/", "part/strand_beam_",
             // textures/models 2026-12-24: the shadow plort collector with SR2's turning dial, full size and at 70%
+            "block/gigi_window/",
             "block/shadow_plort_collector/", "block/shadow_plort_collector_small/",
             // textures/models 2026-12-24: the walk-through stabilizing gate, what turns in it and its item
             "block/labyrinth_stabilizing_gate/", "block/labyrinth_stabilizing_gate_small/", "part/labyrinth_stabilizing_gate_", "item/labyrinth_stabilizing_gate",
