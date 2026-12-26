@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mcslime:block/waterworks_grey_stone",
+    "top": "mcslime:block/waterworks_grey_stone",
+    "side": "mcslime:block/waterworks_grey_stone"
+  }
+}

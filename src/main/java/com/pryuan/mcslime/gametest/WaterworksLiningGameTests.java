@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.gametest;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthStreamBlock;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -68,6 +69,23 @@ final class WaterworksLiningGameTests {
         }
         double end = player.getX() - shift.x;
         return Math.abs(end - to) < 0.5 ? null : who + ": ended at " + end + ", not " + to;
+    }
+
+    /** The falling sand and water: only the lowest cell is a foot, also after one more is put below; nothing collides. */
+    static void streams(GameTestHelper helper) {
+        for (LabyrinthStreamBlock stream : new LabyrinthStreamBlock[]{McSlimeBlocks.LABYRINTH_SAND_STREAM.get(), McSlimeBlocks.LABYRINTH_WATER_STREAM.get()}) {
+            BlockPos top = new BlockPos(1, 3, 1);
+            helper.setBlock(top, stream.defaultBlockState().setValue(LabyrinthStreamBlock.PART, LabyrinthStreamBlock.Part.LIP));
+            for (int i = 1; i < 3; i++) helper.setBlock(top.below(i), stream.defaultBlockState().setValue(LabyrinthStreamBlock.PART, LabyrinthStreamBlock.Part.FOOT));
+            LabyrinthStreamBlock.Part[] want = {LabyrinthStreamBlock.Part.LIP, LabyrinthStreamBlock.Part.FALL, LabyrinthStreamBlock.Part.FOOT};
+            for (int i = 0; i < 3; i++) {
+                var state = helper.getBlockState(top.below(i));
+                if (!state.is(stream) || state.getValue(LabyrinthStreamBlock.PART) != want[i]) { helper.fail(stream + ", cell " + i + " from the top is " + state); return; }
+                if (!state.getCollisionShape(helper.getLevel(), helper.absolutePos(top.below(i))).isEmpty()) { helper.fail(stream + " collides"); return; }
+            }
+            for (int i = 0; i < 3; i++) helper.setBlock(top.below(i), Blocks.AIR);
+        }
+        helper.succeed();
     }
 
     /** The floor in the middle there, half a block a step: 84 above, 69 below. */

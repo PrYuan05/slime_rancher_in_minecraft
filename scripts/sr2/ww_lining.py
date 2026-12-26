@@ -8,7 +8,7 @@ cell are solid. The cells outside are plain blocks, those inside are empty.
 The numbers never change: ww_lining_parts.txt has a line for every part there is, in order; what a building needs and is not there yet is
 added at the end (open_parts, write). Buildings already saved keep their numbers.
 
-A flat piece is a brick, or a run of them, cut from the walls' own sheets (labyrinth_pale_brick_ctm and so on) pixel for pixel, 16 px
+A flat piece is a brick, or a run of them, cut from the stones' own sheets (ww_stones.sheet) pixel for pixel, 16 px
 high; the joints are where the pieces meet. The game lights a turned face by its nearest axis, so the light is painted in instead, in
 steps of 10 %. Pieces have whole pixels for sizes, a little more than they need, and never two faces in one plane: the stones of a frame
 stand 1 and 2 px proud by turns.
@@ -17,9 +17,11 @@ import hashlib
 import json
 import math
 import os
+import time
 
 import numpy as np
 from PIL import Image
+import ww_stones as stones
 
 NAME = 'labyrinth_waterworks_lining'
 STONES = {'pale': 'labyrinth_pale_brick', 'indigo': 'labyrinth_indigo_brick', 'dusk': 'labyrinth_dusk_brick', 'stone': 'labyrinth_stone_brick', 'lilac': 'labyrinth_lilac_brick', 'floor': 'labyrinth_wine_brick'}
@@ -214,6 +216,7 @@ RUNS = {'up': ((0, 1), (2, 1)), 'down': ((0, 1), (2, -1)), 'north': ((0, -1), (1
 
 def window(f, e, k, a, b, n):
     """the part of a face that lies from a to b px of the box's n along its axis k"""
+    assert not (e.get('rotation') == 90 and (f, k) == ('up', 2)), 'not worked out yet: a free round along z'
     if e.get('rotation') == 90 and (f, k) == ('down', 2):       # a brick that lies along z: its picture runs against z
         u0, v0, u1, v1 = e['uv']
         return {**e, 'uv': [round(x, 4) for x in (u0 + (u1 - u0) * (n - b) / n, v0, u0 + (u1 - u0) * (n - a) / n, v1)]}
@@ -492,7 +495,7 @@ class Lining:
                     f = {'uv': [7, 7, 8, 8], 'texture': '#pane'}
                     self.box(mid - out * 1, Q, (wide, p1 - p0, 1), {'north': f, 'south': f}, look)
                     continue
-                face = 'south' if o.run == 'y' else 'down'
+                face = 'south' if o.run == 'y' else 'down' if o.solid == 'out' else 'up'      # something that stands free is seen from outside
                 if o.run == 'y' and o.solid == 'out':
                     face = 'north'
                 if o.run == 'y':
@@ -787,14 +790,14 @@ def part(els, bits, kind='stone'):
 
 
 def write(root=''):
-    """adds the new parts: models, block state, shaded sheets, the list, the class with their shapes"""
+    """adds the new parts: models, block state, the list, the class with their shapes"""
     a = root + A
     for d in ('models/block/' + NAME, 'textures/block', 'blockstates'):
         os.makedirs(a + d, exist_ok=True)
     os.makedirs(os.path.dirname(root + JAVA), exist_ok=True)
     os.makedirs(os.path.dirname(root + LIST), exist_ok=True)
     dump = lambda path, v: open(a + path, 'w', encoding='utf-8', newline='').write(json.dumps(v, separators=(',', ':')) + '\n')
-    sheets, lines = set(), []
+    lines = []
     for n, (key, els, bits, kind) in sorted(NEW.items()):
         tex = {'particle': f'mcslime:block/{STONES["pale"]}'}
         for e in els:
@@ -806,6 +809,9 @@ def write(root=''):
                 elif t.startswith('#steel_'):
                     k = t[1:]
                     tex[k] = 'mcslime:block/labyrinth_steel_flat_' + k[6:]
+                elif t.startswith(('#grey_', '#bronze_')):
+                    k = t[1:]
+                    tex[k] = 'mcslime:block/waterworks_' + k.replace('grey_', 'grey_steel_flat_').replace('bronze_', 'bronze_flat_')
                 elif t == '#pane':
                     k = 'pane'
                     tex[k] = 'minecraft:block/light_blue_stained_glass'
@@ -815,20 +821,22 @@ def write(root=''):
                     v = '_' + v if v else ''
                     k = f'{s}_{lev}'
                     tex[k] = f'mcslime:block/{STONES[stone]}_ctm{v}' + ('' if lev == '100' else f'_shade{lev}')
-                    sheets.add((stone, v, int(lev)))
                 f['texture'] = '#' + k
-        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {'render_type': 'minecraft:cutout'} if any(k.startswith(('g_labyrinth_coral', 'g_labyrinth_hanging_kelp')) for k in tex) else {}), 'textures': tex, 'elements': els})
+        tex = {k: stones.sheet(v) for k, v in tex.items()}
+        dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {'render_type': 'minecraft:cutout'} if any(k.startswith(('g_labyrinth_coral', 'g_labyrinth_hanging_kelp', 'g_labyrinth_sand_stream', 'g_waterworks_water')) for k in tex) else {}), 'textures': tex, 'elements': els})
         lines.append(f'{key} {bits:016x} {STATE[kind]}')
-    with open(root + LIST, 'a', encoding='utf-8', newline='') as f:
-        f.write(''.join(v + '\n' for v in lines))
+    for left in range(20, -1, -1):              # on Windows another program (a virus scanner) may hold the list for a moment
+        try:
+            with open(root + LIST, 'a', encoding='utf-8', newline='') as f:
+                f.write(''.join(v + '\n' for v in lines))
+            break
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(.5)
     dump(f'blockstates/{NAME}.json', {'variants': {f'part={n}': {'model': f'mcslime:block/{NAME}/p{n}'} for n in range(len(PARTS))}})
-    for stone, v, lev in sheets:
-        path = f'{a}textures/block/{STONES[stone]}_ctm{v}_shade{lev}.png'
-        if lev != 100 and not os.path.exists(path):
-            p = np.array(Image.open(f'{A}textures/block/{STONES[stone]}_ctm{v}.png').convert('RGB'), float)
-            Image.fromarray(np.clip(p * lev / 100, 0, 255).round().astype(np.uint8)).save(path)
     java(root)
-    return {'parts': len(PARTS), 'new': len(NEW), 'most elements': max([len(v[1]) for v in NEW.values()] or [0]), 'shaded sheets': len(sheets), 'a piece is off by, px': round(float(max(OFF)), 4)}
+    return {'parts': len(PARTS), 'new': len(NEW), 'most elements': max([len(v[1]) for v in NEW.values()] or [0]), 'a piece is off by, px': round(float(max(OFF)), 4)}
 
 
 def java(root=''):

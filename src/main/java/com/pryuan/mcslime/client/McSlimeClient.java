@@ -195,6 +195,9 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
         modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
+        // the round bronze frames run on into what they meet, and straight on into their legs
+        modEventBus.addListener(com.pryuan.mcslime.client.render.BrassRingModels::onRegisterStandalone);
+        modEventBus.addListener(com.pryuan.mcslime.client.render.BrassRingModels::onModifyBakingResult);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAddSectionGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onPrepareRenderBuffers);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onAfterOpaqueBlocks);
@@ -495,6 +498,11 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_COPPER_GATE.get(),
                 com.pryuan.mcslime.client.render.LabyrinthCopperGateRenderer::new
+        );
+        // the Waterworks' steel gates (2026-12-25)
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.WATERWORKS_GATE.get(),
+                com.pryuan.mcslime.client.render.WaterworksGateRenderer::new
         );
         // the round door's leaf on its way into the wall under it (textures/models, 2026-12-24)
         event.registerBlockEntityRenderer(

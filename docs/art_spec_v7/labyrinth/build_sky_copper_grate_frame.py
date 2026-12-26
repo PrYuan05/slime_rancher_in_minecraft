@@ -34,15 +34,15 @@ def rgba(h: str, a: int = 255):
     return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), a)
 
 
-# Same rose-copper + bronze ramp as paint_sky_copper_grate.py
+# The same pale bronze as paint_sky_copper_grate.py (RAMP in build_sky_bronze.py)
 PAL = {
-    "H": rgba("#ebd5c7"),  # specular highlight
-    "L": rgba("#d9b7ab"),  # lit bevel
-    "B": rgba("#c39a92"),  # base copper
-    "M": rgba("#b68885"),  # mid-low step
-    "S": rgba("#a17074"),  # shaded bevel
-    "D": rgba("#8c5f67"),  # deep copper shadow
-    "K": rgba("#4e3436"),  # dark bronze groove anchor
+    "H": rgba("#e9be95"),  # shine
+    "L": rgba("#dfab7d"),  # light
+    "B": rgba("#cf966b"),  # mid
+    "M": rgba("#bb7b56"),  # low
+    "S": rgba("#ad6e50"),  # dark
+    "D": rgba("#9a6049"),  # deep
+    "K": rgba("#8a5440"),  # groove
 }
 
 
