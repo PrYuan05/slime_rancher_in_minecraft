@@ -1262,6 +1262,11 @@ public final class McSlimeBlocks {
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The Terrarium's old gold-bronze: rims rubbed bright round a dark middle; the same tones as LABYRINTH_COPPER_TRIM. */
+    public static final DeferredBlock<Block> LABYRINTH_TERRARIUM_BRONZE_BAND = BLOCKS.registerSimpleBlock("labyrinth_terrarium_bronze_band",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_TERRARIUM_BRONZE_BAND_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_terrarium_bronze_band_round_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 16, p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB = BLOCKS.registerBlock("labyrinth_sky_copper_band_round_corner_slab",
             p -> new com.pryuan.mcslime.block.LabyrinthRoundCornerBlock(1, 8, p.mapColor(MapColor.TERRACOTTA_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthRoundCornerBlock> LABYRINTH_SKY_WIDE_ROUND_CORNER = BLOCKS.registerBlock("labyrinth_sky_wide_round_corner",
@@ -1423,6 +1428,11 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(com.pryuan.mcslime.block.LabyrinthRoundDoorBlock::light)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    /** SR2's bronze trims of the Terrarium (labyTrim_*) and its askew windows' glass, one piece a cell; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperTrimBlock> LABYRINTH_COPPER_TRIM = BLOCKS.registerBlock("labyrinth_copper_trim",
+            p -> new com.pryuan.mcslime.block.LabyrinthCopperTrimBlock(p.mapColor(MapColor.TERRACOTTA_PINK).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.COPPER).noOcclusion().noLootTable()));
+
     /** The leaf of a water gate in the Waterworks' tower, which sinks into the floor; no item, the ways put it there (RisingRoute.Gate). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthTowerGateBlock> LABYRINTH_TOWER_GATE = BLOCKS.registerBlock("labyrinth_tower_gate",
             p -> new com.pryuan.mcslime.block.LabyrinthTowerGateBlock(p.mapColor(MapColor.NONE).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
@@ -1476,6 +1486,51 @@ public final class McSlimeBlocks {
     /** The unseen, solid body round an overworld plort statue as big as SR2's; no item, the structures alone place it (user 2026-12-25). */
     public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatuePartBlock> PLORT_STATUE_PART =
             BLOCKS.registerBlock("plort_statue_part", com.pryuan.mcslime.block.PlortStatuePartBlock::new);
+
+    /** The Waterworks' thin streams of falling sand and water (SR2 Sand Stream, Waterfall_Thin_Long): looks only, nothing flows or collides. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStreamBlock> LABYRINTH_SAND_STREAM = BLOCKS.registerBlock("labyrinth_sand_stream",
+            p -> new com.pryuan.mcslime.block.LabyrinthStreamBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.SAND).noCollision().noOcclusion().noLootTable(), false));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStreamBlock> LABYRINTH_WATER_STREAM = BLOCKS.registerBlock("labyrinth_water_stream",
+            p -> new com.pryuan.mcslime.block.LabyrinthStreamBlock(p.mapColor(MapColor.WATER).strength(-1.0F, 3600000.0F).sound(SoundType.SLIME_BLOCK).noCollision().noOcclusion().noLootTable(), true));
+
+    private static DeferredBlock<com.pryuan.mcslime.block.WaterworksGateBlock> waterworksGate(String name, com.pryuan.mcslime.block.WaterworksGateBlock.Size size) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.WaterworksGateBlock(size, p.mapColor(MapColor.WARPED_NYLIUM).strength(-1.0F, 3600000.0F)
+                .sound(SoundType.METAL).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    }
+
+    /** The Waterworks' round-topped steel gates (SR2 DoorBlocker_B and labyDoorSimple_steel): they sink whole when a button near them is pressed (user 2026-12-25, sheet 63). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.WaterworksGateBlock> WATERWORKS_GATE = waterworksGate("waterworks_gate", com.pryuan.mcslime.block.WaterworksGateBlock.Size.GREAT);
+    public static final DeferredBlock<com.pryuan.mcslime.block.WaterworksGateBlock> WATERWORKS_GATE_SMALL = waterworksGate("waterworks_gate_small", com.pryuan.mcslime.block.WaterworksGateBlock.Size.SMALL);
+
+    /** The Waterworks' own stone and steel, large smooth blocks (SR2 envLabyrinthWallBrick01, envLabSteelTrim01; user 2026-12-25, sheet 63). Written by scripts/sr2/ww_stones.py. */
+    public static final java.util.List<DeferredBlock<? extends Block>> WATERWORKS_STONES = waterworksStones();
+    /** The sky area's grate in SR2's grey steel (envTechLabMetalTrim01): the gratings over the gutters of lower tunnel C. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCopperGrateBlock> WATERWORKS_GREY_STEEL_GRATE =
+            BLOCKS.registerBlock("waterworks_grey_steel_grate", com.pryuan.mcslime.block.LabyrinthCopperGrateBlock::new);
+
+    private static java.util.List<DeferredBlock<? extends Block>> waterworksStones() {
+        java.util.List<DeferredBlock<? extends Block>> all = new java.util.ArrayList<>();
+        java.util.Map<String, MapColor> kinds = new java.util.LinkedHashMap<>();
+        kinds.put("pale", MapColor.QUARTZ);
+        kinds.put("lilac", MapColor.COLOR_PURPLE);
+        kinds.put("grey", MapColor.STONE);
+        kinds.put("indigo", MapColor.TERRACOTTA_BLUE);
+        kinds.put("dusk", MapColor.TERRACOTTA_LIGHT_BLUE);
+        kinds.put("wine", MapColor.TERRACOTTA_MAGENTA);
+        kinds.put("blush", MapColor.TERRACOTTA_WHITE);
+        kinds.forEach((kind, color) -> {
+            String name = "waterworks_" + kind + "_stone";
+            java.util.function.UnaryOperator<net.minecraft.world.level.block.state.BlockBehaviour.Properties> stone =
+                    p -> p.mapColor(color).strength(-1.0F, 3600000.0F).sound(SoundType.STONE);
+            DeferredBlock<Block> full = BLOCKS.registerSimpleBlock(name, stone);
+            all.add(full);
+            all.add(BLOCKS.registerBlock(name + "_stairs", p -> new net.minecraft.world.level.block.StairBlock(full.get().defaultBlockState(), stone.apply(p))));
+            all.add(BLOCKS.registerBlock(name + "_slab", p -> new net.minecraft.world.level.block.SlabBlock(stone.apply(p))));
+            all.add(BLOCKS.registerBlock(name + "_wall", p -> new net.minecraft.world.level.block.WallBlock(stone.apply(p).forceSolidOn())));
+        });
+        all.add(BLOCKS.registerSimpleBlock("waterworks_steel", p -> p.mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)));
+        return java.util.List.copyOf(all);
+    }
 
     /** The Labyrinth's portal switch: SR2's ball on its foot. Pressed, it sinks into the ground and its lids shut (docs/art_spec_v7/labyrinth/build_rising_switch.py). */
     public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> LABYRINTH_PORTAL_SWITCH =
