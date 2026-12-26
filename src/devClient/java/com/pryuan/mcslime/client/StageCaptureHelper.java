@@ -93,6 +93,7 @@ public final class StageCaptureHelper {
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "ranch_machines".equals(CAPTURE_STAGE) /* the ranch's machines on one lawn */
+                    || "ranch_speed".equals(CAPTURE_STAGE) /* how long a picture takes with many of them */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
@@ -241,6 +242,7 @@ public final class StageCaptureHelper {
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "ranch_machines".equals(CAPTURE_STAGE) /* the ranch's machines on one lawn */
+                    || "ranch_speed".equals(CAPTURE_STAGE) /* how long a picture takes with many of them */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
@@ -749,6 +751,8 @@ public final class StageCaptureHelper {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
             KeyIconsStage.tick(mc, server, t);   // key pictures on the message card (MCSLIME_CAPTURE_STAGE=key_icons)
+        } else if ("ranch_speed".equals(CAPTURE_STAGE)) {
+            RanchSpeedStage.tick(mc, server, t);   // frame times with many machines in view (MCSLIME_CAPTURE_STAGE=ranch_speed)
         } else if ("ranch_machines".equals(CAPTURE_STAGE)) {
             RanchMachinesStage.tick(mc, server, t);   // every machine of the ranch on one lawn (MCSLIME_CAPTURE_STAGE=ranch_machines)
         } else if ("small_gadgets".equals(CAPTURE_STAGE)) {
