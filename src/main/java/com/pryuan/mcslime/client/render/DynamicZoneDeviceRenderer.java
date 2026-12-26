@@ -218,8 +218,8 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     }
 
     /**
-     * For an item on a screen that shines by itself: its front gets the light of a side that looks up. Else the entity shader darkens it by the
-     * way the machine looks, by half towards the east and the west.
+     * For an item on a screen: its front gets the light of a side that looks up. Else the entity shader darkens it by the way the machine looks, by
+     * half towards the east and the west.
      */
     static void faceUp(PoseStack poseStack) {
         poseStack.last().normal().rotateX(-Mth.HALF_PI);
@@ -277,6 +277,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
                 poseStack.translate(x, ICON_Y, 0.004);
                 float sc = size * scaleBoost;
                 poseStack.scale(sc, sc, 0.04F);
+                faceUp(poseStack);
                 sv.icon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
                 drawLabel(poseStack, collector, "x" + sv.count, x, countY, n == 1 ? 1.0F / 64.0F : 1.0F / 96.0F, 0xFF2B2E40, light);

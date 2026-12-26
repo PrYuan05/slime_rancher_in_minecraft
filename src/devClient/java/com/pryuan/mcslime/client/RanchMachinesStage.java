@@ -103,6 +103,7 @@ final class RanchMachinesStage {
             near("24_silo_1", "silo1", 1.9, 2.3, 3.0, 0, 1.15, 0),
             near("24b_silo_1_front", "silo1", 0, 1.62, 2.4, 0, 0.95, 0),     // as a player sees it who chooses a slot
             near("25_silo_4", "silo4", 2.2, 2.3, 2.9, 0, 1.15, 0),
+            near("25b_silo_4_second_side", "silo4", 2.3, 1.62, 0, 0, 0.95, 0),     // three digits
             near("26_silo_1_behind", "silo1", -1.9, 2.4, -3.0, 0, 1.15, 0),
             near("27_refinery", "refinery", 3.3, 2.8, 4.4, 0, 0.6, -1),
             near("28_refinery_front", "refinery", 0, 1.2, 4.6, 0, 0.7, -1),

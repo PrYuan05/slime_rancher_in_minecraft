@@ -112,13 +112,13 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 Slot sl = state.slot[idx];
                 if (!sl.hasItem) continue;
                 poseStack.pushPose();
-                poseStack.translate(-1.2F / 16.0F, by + 1.0F / 16.0F, 0.006);
+                poseStack.translate(-1.4F / 16.0F, by + 1.0F / 16.0F, 0.006);
                 poseStack.scale(0.15F, 0.15F, 0.01F);
                 DynamicZoneDeviceRenderer.faceUp(poseStack);
                 sl.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
                 poseStack.popPose();
                 poseStack.pushPose();   // count, bottom-right of the button like an inventory slot
-                poseStack.translate(2.4F / 16.0F, by + 1.2F / 16.0F, 0.009);
+                poseStack.translate(2.5F / 16.0F, by + 1.2F / 16.0F, 0.009);
                 float s = 1.0F / 112.0F;
                 poseStack.scale(s, -s, s);
                 FormattedCharSequence seq = Component.literal(String.valueOf(sl.count)).getVisualOrderText();
