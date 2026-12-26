@@ -426,6 +426,8 @@ public final class StageCaptureHelper {
                 McSlimeMod.LOGGER.info("[NULLIFIER] Gigi and the unstable wall");   // NullifierStage goes to the real ones
             } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[BEAM] radiant beam");   // RadiantBeamStage builds its own floor
+            } else if ("aimed_beam".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BEAM] aimed beam");   // AimedBeamStage builds its own stands
             } else if ("creative_placement".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CPLACE] creative placement audit");   // CreativePlacementStage builds its own arenas
             } else {
@@ -930,6 +932,8 @@ public final class StageCaptureHelper {
             NullifierStage.tick(mc, server, t);   // its blueprint, the wall before and after: nullifier_*.png
         } else if ("radiant_beam".equals(CAPTURE_STAGE)) {
             RadiantBeamStage.tick(mc, server, t);   // beams taking hold, ending on a wall and in the open: radiant_beam_*.png
+        } else if ("aimed_beam".equals(CAPTURE_STAGE)) {
+            AimedBeamStage.tick(mc, server, t);   // told where to shine, 71 and 125 blocks, with 5 chunks loaded round the player: aimed_beam_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {

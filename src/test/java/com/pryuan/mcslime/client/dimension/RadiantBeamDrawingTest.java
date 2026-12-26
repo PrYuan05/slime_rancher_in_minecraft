@@ -141,6 +141,25 @@ class RadiantBeamDrawingTest {
         }
     }
 
+    /** One that is told where to shine may be 128 blocks long and run any way: all of it is there from either end, from its middle and from far off. */
+    @Test
+    void aLongBeamIsDrawnToItsEnd() {
+        PoseStack.Pose pose = new PoseStack().last();
+        for (Vec3 way : new Vec3[]{new Vec3(18, 0, -69), new Vec3(125, -1, 0), new Vec3(-20, 50, 30), new Vec3(0, 0, 128)}) for (End end : End.values()) {
+            BeamSegment beam = new BeamSegment(SOURCE, SOURCE, end, Vec3.atCenterOf(SOURCE), Vec3.atCenterOf(SOURCE).add(way));
+            Vec3 aside = way.cross(new Vec3(0, 1, 0)).normalize();
+            for (Vec3 eye : new Vec3[]{beam.start().add(aside.scale(2)), beam.tip().add(aside.scale(2)), beam.start().add(way.scale(0.5D)).add(aside.scale(3)), beam.start().add(aside.scale(250))}) {
+                Drawn drawn = new Drawn();
+                RadiantBeamRenderer.band(drawn, pose, beam, eye, 1, 0, new double[]{0, 1});
+                assertEquals((RadiantBeamRenderer.cuts(end, way.length()).length - 1) * 4, drawn.vertices.size(), end + " " + way);
+                drawn.assertSame(drawn);
+                for (Vec3 at : new Vec3[]{beam.start(), beam.tip()})
+                    assertTrue(drawn.vertices.stream().anyMatch(v -> new Vec3(v[0], v[1], v[2]).add(eye).distanceTo(at) < 0.5D), end + " " + way + " does not get to " + at);
+                if (end != End.AIR) for (float[] v : drawn.vertices) assertEquals(1.0F, v[5], "it does not fade on the way");
+            }
+        }
+    }
+
     @Test
     void aNewLegFadesInAndTheOldOneOut() {
         RadiantBeamClient.apply(beams(true, leg(20, End.AIR)), 1000);

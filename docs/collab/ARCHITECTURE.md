@@ -275,6 +275,7 @@
 - **星空**：`LabyrinthStars`，shader 是 `labyrinth_stars`。細星加約 3.4% 的彩色亮星。
 - **光束**（`mechanic/beam/`、`RadiantBeamClient`、`RadiantBeamRenderer`）：
   - `RadiantBeamNetwork` 在伺服器端算，先走正前方（48 格，最多反射 8 次）。正前方沒有機關時，`BeamSnap` 才吸附旁邊的：左右各 20 度、16 格內、最近的優先、不穿牆、不回頭；投射器只從背面那一側接。
+  - 單一光源可以指定照哪一格：`LightSourceBlockEntity.setAim`（存在光源的 `Aim`，記相對位置）。那時第一段走 `traceAimed`：任何方向、最遠 128 格，瞄準的格旁 2 格內的機關也接得上；其他光束和之後的反射都不變。玩家在光束 128 格內時，`keepLoaded` 會讓光源和沿路的區塊保持載入；沿路有沒載入的，光束維持原樣。還沒有光源在用，要給謎題塔（`sky_puzzle_tower` 的 `long_beam`）和博物館主光束。
   - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
   - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
   - 「改良半透明」關著時（預設），光束看前面擋著什麼，分三段畫：前面沒有半透明東西的，在雲海之後畫，後面的雲和玻璃才不會蓋到它；前面只有半透明方塊或雲海的，在方塊之前畫；前面有裝置、火焰牆、圍欄或暗影史萊姆黑霧的，在裝置之前畫，不然會整段看不見。先後的號碼在 `LabyrinthSkyAndFogRenderer`（`SKY_BAND` 到 `BEAM_SPOTS`）和 `RadiantBeamRenderer.LAST`，一種貼圖一個號碼，不能共用：同一個號碼裡誰先畫，每次開遊戲都不一樣。整條先後由 `RadiantBeamDrawingTest` 守著。方塊、液體和自己畫東西的方塊（用它的 `getRenderBoundingBox`）會自動算進去；不是方塊的要自己加：不會動的（像火焰牆、圍欄）加在 `RadiantBeamRenderer.devices`，會動的（像暗影史萊姆的黑霧）加在 `look`。
@@ -351,6 +352,7 @@
   - `radiant_slimes`：光輝版和普通版並排，白天三個角度、晚上一個。
   - `radiant_fx`：光輝特效的短片（跳、落地、射出、撞牆、出生的光圈），遊戲停住、一刻存一張。
   - `radiant_beam`：光束的接上、打牆、射到空中，白天和晚上。
+  - `aimed_beam`：指定目標的長光束（71 和 125 格），視野只開 5 個區塊，從兩端和側面看。
   - `beam_devices`：發射器、投射器、接收器近看：亮和不亮、八個方向、朝上射、手持和物品欄。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**
