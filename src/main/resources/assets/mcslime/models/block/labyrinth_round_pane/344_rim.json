@@ -1,0 +1,155 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s70": "mcslime:block/labyrinth_bridge_arch_shade70",
+  "s90": "mcslime:block/labyrinth_bridge_arch_shade90"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    1.485,
+    9.704
+   ],
+   "to": [
+    16.0,
+    5.485,
+    19.939
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     3.485,
+     14.821
+    ],
+    "axis": "x",
+    "angle": 130.683
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      7.25,
+      2.0,
+      9.8089,
+      6.0
+     ],
+     "texture": "#s70"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      2.0,
+      9.8089,
+      6.0
+     ],
+     "texture": "#s90"
+    }
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    -0.95,
+    1.485,
+    9.704
+   ],
+   "to": [
+    0.0,
+    5.485,
+    19.939
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     3.485,
+     14.821
+    ],
+    "axis": "x",
+    "angle": 130.683
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      7.25,
+      10.0,
+      9.8089,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      10.0,
+      9.8089,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "west": {
+     "uv": [
+      7.25,
+      10.0,
+      9.8089,
+      11.0
+     ],
+     "texture": "#s60"
+    }
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    16.0,
+    1.485,
+    9.704
+   ],
+   "to": [
+    16.95,
+    5.485,
+    19.939
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     3.485,
+     14.821
+    ],
+    "axis": "x",
+    "angle": 130.683
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      7.25,
+      10.0,
+      9.8089,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "down": {
+     "uv": [
+      7.25,
+      10.0,
+      9.8089,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      10.0,
+      9.8089,
+      11.0
+     ],
+     "texture": "#s60"
+    }
+   },
+   "shade_direction_override": "up"
+  }
+ ]
+}
