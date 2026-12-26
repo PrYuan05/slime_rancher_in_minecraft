@@ -29,7 +29,7 @@ import org.joml.Matrix4f;
 
 /**
  * Silo port panels (SR2 style, see SiloBlock): each of a port's 3 slot buttons shows the item it holds and how many,
- * like an inventory slot; the selected slot gets a bright green frame (textures/misc/silo_select.png, a half-pixel line).
+ * like an inventory slot; the selected slot gets a bright green frame (textures/misc/silo_select.png, a half-pixel line in the gaps between the buttons).
  */
 public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRenderer.RenderState> {
     private static final Identifier SELECT = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/silo_select.png");
@@ -96,12 +96,12 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 default -> 0.0F;
             };
             poseStack.mulPose(new Matrix4f().rotateY((float) Math.toRadians(yRot)));
-            poseStack.translate(0.0, 0.0, 0.5);   // the panel's front is the block face
+            poseStack.translate(0.0, 0.0, 0.5 + 0.5 / 16.0);   // the panel's front stands half a px out of the block
             for (int b = 0; b < SiloBlockEntity.SLOTS_PER_PORT; b++) {
                 int idx = p * SiloBlockEntity.SLOTS_PER_PORT + b;
-                float by = SiloBlock.BUTTON_Y[b] / 16.0F - 0.5F;   // bottom of the 3 px button
+                float by = (SiloBlock.BUTTON_Y[b] - 0.2F * (p % 2)) / 16.0F - 0.5F;   // bottom of the 2 px button; every other panel stands 0.2 px lower
                 if (idx == state.selected) {
-                    float x0 = -4.0F / 16.0F, x1 = 4.0F / 16.0F, y0 = by - 1.0F / 16.0F, y1 = by + 4.0F / 16.0F, z = 0.003F;
+                    float x0 = -3.0F / 16.0F, x1 = 3.0F / 16.0F, y0 = by - 0.5F / 16.0F, y1 = by + 2.5F / 16.0F, z = 0.003F;
                     collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SELECT), (pose, vc) -> {
                         glowVertex(pose, vc, x0, y0, z, 0.0F, 1.0F);
                         glowVertex(pose, vc, x1, y0, z, 1.0F, 1.0F);
@@ -112,12 +112,13 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 Slot sl = state.slot[idx];
                 if (!sl.hasItem) continue;
                 poseStack.pushPose();
-                poseStack.translate(-0.6F / 16.0F, by + 1.5F / 16.0F, 0.006);
-                poseStack.scale(0.17F, 0.17F, 0.01F);
+                poseStack.translate(-1.4F / 16.0F, by + 1.0F / 16.0F, 0.006);
+                poseStack.scale(0.15F, 0.15F, 0.01F);
+                DynamicZoneDeviceRenderer.faceUp(poseStack);
                 sl.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
                 poseStack.popPose();
                 poseStack.pushPose();   // count, bottom-right of the button like an inventory slot
-                poseStack.translate(2.9F / 16.0F, by + 1.45F / 16.0F, 0.009);
+                poseStack.translate(2.5F / 16.0F, by + 1.2F / 16.0F, 0.009);
                 float s = 1.0F / 112.0F;
                 poseStack.scale(s, -s, s);
                 FormattedCharSequence seq = Component.literal(String.valueOf(sl.count)).getVisualOrderText();
@@ -129,8 +130,9 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         }
     }
 
+    /** Full-bright, upward normal: the frame round the chosen slot is lit the same on every side. */
     private static void glowVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v) {
         vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+                .setLight(0xF000F0).setNormal(pose, 0, 1, 0);
     }
 }

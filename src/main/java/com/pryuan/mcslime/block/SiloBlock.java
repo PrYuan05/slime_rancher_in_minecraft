@@ -42,8 +42,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * SR2 Silo, built like the SR2 one (user 2026-12-10: "SR2 tower + side panels"): a 2-block navy domed tank on a white base
- * with legs. LOWER hosts the block entity and draws the whole silo (models silo_p1..p4.json, baked by
- * build_ranch_towers.py); UPPER is only a collision/click box. Each port is a white panel on a side of the tank
+ * with legs. LOWER hosts the block entity and draws the whole silo (models silo_p1..p4.json, made by
+ * docs/art_spec_v7/facilities/build_ranch_machines.py); UPPER is only a collision/click box. Each port is a white panel on a side of the tank
  * (port 0 faces FACING, then clockwise) whose dark screen holds 3 slot buttons: clicking a button picks that slot
  * (holding an item puts it in there, an empty hand takes a stack out). Clicking the tank itself: items go in anywhere,
  * an empty hand takes the selected slot out, sneak + empty hand picks the next slot. Sneak + right-click holding an
@@ -54,12 +54,15 @@ public class SiloBlock extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
-    /** Model px of the dome's first row per port count (dome 5 rows + white cap; top = T + 6). Same as SILO_TOP in the baker. */
-    public static final int[] TANK_TOP = {0, 16, 19, 22, 25};
-    /** Port panel on the north side in model px (x0, y0, z0, x1, y1, z1); other ports are this turned clockwise. */
-    public static final double[] PANEL = {3, 2, 0, 13, 18, 3};
-    /** Slot button rows (bottom y in model px, 3 px tall) from slot 1 (top) to slot 3; the button spans x 5..11. */
-    public static final int[] BUTTON_Y = {14, 10, 6};
+    /** Port panel on the north side in model px (x0, y0, z0, x1, y1, z1); other ports are this turned clockwise. The model's front stands half a px out. */
+    public static final double[] PANEL = {4, 0, 0, 12, 20, 3.2};
+    /** Slot button rows (bottom y in model px, 2 px tall, 1 px between them) from slot 1 (top) to slot 3; the button spans x 5..11. */
+    public static final int[] BUTTON_Y = {15, 12, 9};
+
+    /** Model px where the tank's straight wall ends and its dome begins: every port more makes the tank 2.25 px taller. */
+    private static double wallTop(int ports) {
+        return 15.4 + 2.25 * (ports - 1);
+    }
 
     private static final VoxelShape[][][] SHAPES = new VoxelShape[2][4][SiloBlockEntity.MAX_PORTS + 1];
 
@@ -142,9 +145,10 @@ public class SiloBlock extends Block implements EntityBlock {
         int h = state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1, f = quarter(state.getValue(FACING)), n = state.getValue(PORTS);
         VoxelShape shape = SHAPES[h][f][n];
         if (shape != null) return shape;
-        double top = TANK_TOP[n] + 6 - 16.0 * h;
-        shape = h == 0 ? Shapes.or(Block.box(1, 0, 1, 15, 2, 15), Block.box(2, 2, 2, 14, 16, 14))
-                : Block.box(3, 0, 3, 13, Math.min(16, Math.max(1, top)), 13);
+        double top = wallTop(n) - 16.0;   // the dome: three rings leaning in more and more, a cap on them
+        shape = h == 0 ? RanchShapes.round(7.5, 0, 16)
+                : Shapes.or(RanchShapes.round(7.3, 0, top + 1), RanchShapes.round(6.7, top + 1, top + 3.2), RanchShapes.round(4.8, top + 3.2, top + 5.6),
+                        Block.box(5.5, top + 5.6, 5.5, 10.5, top + 7.8, 10.5));
         for (int k = 0; k < n; k++) {
             double[] b = turn(PANEL, f + k);
             double y0 = Math.max(0, b[1] - 16 * h), y1 = Math.min(16, b[4] - 16 * h);
@@ -171,7 +175,7 @@ public class SiloBlock extends Block implements EntityBlock {
             double across = (face.getAxis() == Direction.Axis.X ? lz : lx) * 16.0;
             if (across < 4 || across > 12) return -1;
             for (int s = 0; s < BUTTON_Y.length; s++) {
-                if (ly >= BUTTON_Y[s] - 0.5 && ly < BUTTON_Y[s] + 3.5) return k * SiloBlockEntity.SLOTS_PER_PORT + s;
+                if (ly >= BUTTON_Y[s] - 0.5 && ly < BUTTON_Y[s] + 2.5) return k * SiloBlockEntity.SLOTS_PER_PORT + s;
             }
             return -1;
         }
@@ -263,21 +267,22 @@ public class SiloBlock extends Block implements EntityBlock {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    /** Green LED of every port's intake (north panel: x 9..11, y 2..4, out at z -1) and the antenna light sparkle now and then. */
+    /** The green eyes of every port's little body (north panel: px (9.76, 7.24, -2.16) and (6.24, 7.24, -2.16)) and the antenna light sparkle now and then. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (state.getValue(HALF) != DoubleBlockHalf.LOWER) return;
         int f = quarter(state.getValue(FACING)), ports = state.getValue(PORTS);
         for (int k = 0; k < ports; k++) {
             if (random.nextFloat() < 0.65F) continue;
-            double[] e = turn(new double[]{9, 2, -1.6, 11, 4, -1.4}, f + k);
+            double eye = random.nextBoolean() ? 9.76 : 6.24;
+            double[] e = turn(new double[]{eye, 0, -2.8, eye, 0, -2.8}, f + k);
             level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
-                    pos.getX() + (e[0] + e[3]) / 32.0, pos.getY() + 3.0 / 16.0, pos.getZ() + (e[2] + e[5]) / 32.0, 0, 0.004, 0);
+                    pos.getX() + e[0] / 16.0, pos.getY() + 7.3 / 16.0, pos.getZ() + e[2] / 16.0, 0, 0.004, 0);
         }
         if (random.nextFloat() < 0.35F) {
-            double[] a = turn(new double[]{11, 0, 11, 13, 0, 13}, f);
+            double[] a = turn(new double[]{11.25, 0, 11.25, 11.25, 0, 11.25}, f);
             level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
-                    pos.getX() + (a[0] + a[3]) / 32.0, pos.getY() + (TANK_TOP[ports] + 7.3) / 16.0, pos.getZ() + (a[2] + a[5]) / 32.0, 0, 0.004, 0);
+                    pos.getX() + a[0] / 16.0, pos.getY() + (wallTop(ports) + 9.2) / 16.0, pos.getZ() + a[2] / 16.0, 0, 0.004, 0);
         }
     }
 

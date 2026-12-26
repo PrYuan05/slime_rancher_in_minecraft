@@ -96,22 +96,12 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
     );
     private static final VoxelShape TOWER_SHAFT_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 16.0, 14.5);
     private static final VoxelShape TOWER_TOP_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 14.0, 14.5);
-    // twin-capsule Plort Collector (top of the capsules at y 22 in the middle block's model = 6 px into the top block)
-    private static final VoxelShape COLLECTOR_SHAFT_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape COLLECTOR_TOP_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 6.0, 16.0);
-    private static final VoxelShape FEEDER_TOP_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);   // capsule top at y 23
     /** SR2 Scareslime (model scarecrow.json): white foot, black spring, round black Tarr-like head (radius 6, centre y 18). */
     private static final VoxelShape SCARECROW_SHAPE = Shapes.or(
             Block.box(4, 0, 4, 12, 2, 12),
             Block.box(6, 2, 6, 10, 12, 10),
             Block.box(3, 12, 3, 13, 24, 13),
             Block.box(2, 14, 2, 14, 22, 14)
-    );
-    /** SR2-family Crop Harvester (model harvester.json): rounded white body on a blue band, dome and sprout light on top. */
-    private static final VoxelShape HARVESTER_SHAPE = Shapes.or(
-            Block.box(2, 0, 2, 14, 14, 14),
-            Block.box(3, 14, 3, 13, 17, 13),
-            Block.box(6, 17, 6, 10, 19, 10)
     );
     /**
      * Garden sprinkler on a garden corner (model sprinkler*.json, facing south): the corner joint and spray head at
@@ -252,24 +242,25 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
     }
 
     /**
-     * Plort Collector slime-eye LEDs (front face centres in model px of the MIDDLE block, x/z, and their outward normal
-     * nx/nz in the model frame; y 1..3): the L on a corner (capsule A faces +z, capsule B faces +x) and the side-by-side
+     * Plort Collector slime-eye LEDs (their middles in model px, x/z, and their outward normal nx/nz in the model frame; all of
+     * them {@link #EYES_Y} over the ground): the L on a corner (body A faces +z, body B faces +x) and the side-by-side
      * fallback. Their texture ranch_led_eye.png blinks; {@link #animateTick} adds a green sparkle now and then.
      */
-    private static final double[][] COLLECTOR_EYES = {{4, 11, 0, 1}, {12, 11, 0, 1}, {27, -4, 1, 0}, {27, -12, 1, 0}};
-    private static final double[][] TWIN_EYES = {{-5, 10, 0, 1}, {3, 10, 0, 1}, {13, 10, 0, 1}, {21, 10, 0, 1}};
+    private static final double[][] COLLECTOR_EYES = {{3.95, 11.76, 0, 1}, {12.05, 11.76, 0, 1}, {27.76, -3.95, 1, 0}, {27.76, -12.05, 1, 0}};
+    private static final double[][] TWIN_EYES = {{-5.05, 11.76, 0, 1}, {3.05, 11.76, 0, 1}, {12.95, 11.76, 0, 1}, {21.05, 11.76, 0, 1}};
+    private static final double EYES_Y = 18.91 / 16.0;
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
-            // the harvester's twin slime-eye LEDs (model px (4, 14, 15) and (12, 14, 15); model +z faces the garden,
+            // the harvester's twin slime-eye LEDs (model px (4.97, 19.77, 11.58) and (11.03, 19.77, 11.58); model +z faces the garden,
             // model +x is FACING's clockwise side)
             Direction f = state.getValue(FACING), cw = f.getClockWise(), in = f.getOpposite();
-            for (double ex : new double[]{4, 12}) {
+            for (double ex : new double[]{4.97, 11.03}) {
                 if (random.nextFloat() < 0.6F) continue;
-                double lx = (ex - 8) / 16.0, lz = (15.4 - 8) / 16.0;
+                double lx = (ex - 8) / 16.0, lz = (12.3 - 8) / 16.0;
                 level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
-                        pos.getX() + 0.5 + cw.getStepX() * lx + in.getStepX() * lz, pos.getY() + 14.0 / 16.0,
+                        pos.getX() + 0.5 + cw.getStepX() * lx + in.getStepX() * lz, pos.getY() + 20.0 / 16.0,
                         pos.getZ() + 0.5 + cw.getStepZ() * lx + in.getStepZ() * lz, in.getStepX() * 0.004, 0.004, in.getStepZ() * 0.004);
             }
             return;
@@ -282,7 +273,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
             double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
             double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
             double nx = e[2] * r.getStepX() + e[3] * f.getStepX(), nz = e[2] * r.getStepZ() + e[3] * f.getStepZ();
-            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 1.0 + 2.0 / 16.0, z,
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + EYES_Y, z,
                     nx * 0.006, 0.01 + random.nextFloat() * 0.01, nz * 0.006);
         }
     }
@@ -296,6 +287,12 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         return RenderShape.MODEL;
     }
 
+    /** Lets daylight through, also where the outline fills the whole cell (at 45 degrees, one block high): a machine is equally bright whichever way it stands. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.SPRINKLER) {
@@ -305,17 +302,16 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
             return SCARECROW_SHAPE;
         }
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
-            return HARVESTER_SHAPE;
+            return RanchShapes.HARVESTER.get(state.getValue(FACING));
         }
         if (mountsOutsidePost()) {
+            Direction f = state.getValue(FACING);
+            boolean music = deviceKind == DynamicZoneBlockEntity.DeviceKind.MUSIC_BOX, diag = state.getValue(DIAG);
             return switch (state.getValue(PART)) {
-                case LOWER, SINGLE -> Shapes.block();
-                case MIDDLE -> COLLECTOR_SHAFT_SHAPE;
-                case UPPER -> switch (deviceKind) {
-                    case AUTO_FEEDER -> FEEDER_TOP_SHAPE;
-                    case MUSIC_BOX -> Shapes.block();   // the SR2 music box is a full 3 blocks tall
-                    default -> COLLECTOR_TOP_SHAPE;
-                };
+                case SINGLE -> Shapes.block();
+                case LOWER -> music && !diag ? RanchShapes.MUSIC_LOW.get(f) : Shapes.block();
+                case MIDDLE -> diag ? Shapes.block() : (music ? RanchShapes.MUSIC_MIDDLE : RanchShapes.SLAB_MIDDLE).get(f);
+                case UPPER -> diag ? (music ? RanchShapes.MUSIC_TOP_DIAGONAL : RanchShapes.SLAB_TOP_DIAGONAL) : (music ? RanchShapes.MUSIC_TOP : RanchShapes.SLAB_TOP).get(f);
             };
         }
         if (isThreeBlockTower()) {

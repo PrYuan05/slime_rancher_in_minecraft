@@ -49,6 +49,9 @@ public class CoplanarFacesTest {
             "block/beam_projector/", "block/beam_emitter", "block/beam_receiver/", "item/radiant_projector", "item/light_source", "item/light_orb",
             // textures/models 2026-12-24: the small Harmonizers, the great bell made small
             "block/harmonizer_stand", "item/harmonizer_", "part/harmonizer_bell", "part/harmonizer_inner", "part/harmonizer_plate", "part/harmonizer_sign_",
+            // textures/models 2026-12-25: the ranch's machines in SR2's round shapes
+            "block/auto_feeder", "block/plort_collector", "block/slime_music_box", "block/plort_intake", "block/garden_dome", "block/harvester",
+            "block/plort_price_sign", "block/refinery", "block/market_link", "block/silo_p",
             // textures/models 2026-12-25: the small gadgets in SR2's round shapes
             "block/novice_gordo_snare", "block/advanced_gordo_snare", "block/master_gordo_snare", "block/hydro_turret", "block/slime_bait",
             "block/teleporter", "block/home_portal", "item/novice_gordo_snare", "item/advanced_gordo_snare", "item/master_gordo_snare", "item/hydro_turret",

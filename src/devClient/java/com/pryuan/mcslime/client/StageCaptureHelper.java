@@ -94,6 +94,8 @@ public final class StageCaptureHelper {
                     || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "ranch_machines".equals(CAPTURE_STAGE) /* the ranch's machines on one lawn */
+                    || "ranch_speed".equals(CAPTURE_STAGE) /* how long a picture takes with many of them */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "door_arch".equals(CAPTURE_STAGE) /* the stone over the round-topped doors, and the things of pale bronze */
@@ -248,6 +250,8 @@ public final class StageCaptureHelper {
                     || "corner_slab".equals(CAPTURE_STAGE) /* the round corner slab on a round low wall */
                     || "message_popup".equals(CAPTURE_STAGE) /* the message card at the top of the screen */
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
+                    || "ranch_machines".equals(CAPTURE_STAGE) /* the ranch's machines on one lawn */
+                    || "ranch_speed".equals(CAPTURE_STAGE) /* how long a picture takes with many of them */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
                     || "door_arch".equals(CAPTURE_STAGE) /* the stone over the round-topped doors, and the things of pale bronze */
@@ -768,6 +772,10 @@ public final class StageCaptureHelper {
             SkyLampStage.tick(mc, server, t);   // the sky buildings' lamps and round corner stones (MCSLIME_CAPTURE_STAGE=sky_lamps)
         } else if ("key_icons".equals(CAPTURE_STAGE)) {
             KeyIconsStage.tick(mc, server, t);   // key pictures on the message card (MCSLIME_CAPTURE_STAGE=key_icons)
+        } else if ("ranch_speed".equals(CAPTURE_STAGE)) {
+            RanchSpeedStage.tick(mc, server, t);   // frame times with many machines in view (MCSLIME_CAPTURE_STAGE=ranch_speed)
+        } else if ("ranch_machines".equals(CAPTURE_STAGE)) {
+            RanchMachinesStage.tick(mc, server, t);   // every machine of the ranch on one lawn (MCSLIME_CAPTURE_STAGE=ranch_machines)
         } else if ("small_gadgets".equals(CAPTURE_STAGE)) {
             SmallGadgetsStage.tick(mc, server, t);   // the snares, the turret, the baits and the teleporters (MCSLIME_CAPTURE_STAGE=small_gadgets)
         } else if ("field_devices".equals(CAPTURE_STAGE)) {
@@ -1981,9 +1989,9 @@ public final class StageCaptureHelper {
         // the panel-button click maths: south silo, port 0 (south) top button and port 1 (west) middle button, and the upper half
         BlockPos sp = new BlockPos(9, g, SILO_OZ);
         net.minecraft.world.level.block.state.BlockState st = level.getBlockState(sp);
-        var hit0 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 15.5 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
-        var hit1 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.0, g + 11.5 / 16.0, SILO_OZ + 0.5), net.minecraft.core.Direction.WEST, sp, false);
-        var hit2 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 7.5 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
+        var hit0 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 16.0 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
+        var hit1 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.0, g + 13.0 / 16.0, SILO_OZ + 0.5), net.minecraft.core.Direction.WEST, sp, false);
+        var hit2 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 10.0 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
         var hitT = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 1.2, SILO_OZ + 0.95), net.minecraft.core.Direction.SOUTH, sp.above(), false);
         McSlimeMod.LOGGER.info("[mcslime capture] silo click slots: port0 top={} (want 0) port1 middle={} (want 4) port0 bottom={} (want 2) upper tank={} (want -1) upperHalf={}",
                 com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit0), com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit1),
