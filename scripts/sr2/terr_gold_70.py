@@ -166,14 +166,14 @@ def middle():
 
 
 STATUES = (((382, 146, 0), 'laughing', 8, 1.5), ((384, 146, 0), 'sleeping', 8, 1.5),                                              # on the upper step
-           ((380, 145, -1), 'smiling', 9, 1.4), ((383, 145, -2), 'startled', 8, 1.3), ((386, 145, -1), 'laughing', 7, 1.4),           # on the lower one
-           ((378, FEET, -2), 'sleeping', 9, 1.5), ((388, FEET, -2), 'smiling', 7, 1.5), ((380, FEET, -4), 'laughing', 8, 1.3),        # on the floor
-           ((386, FEET, -4), 'sleeping', 8, 1.3), ((376, FEET, -3), 'startled', 10, 1.2), ((390, FEET, -3), 'smiling', 6, 1.2))
+           ((380, 145, -1), 'smiling', 9, 1.4), ((383, 145, -2), 'laughing', 8, 1.3), ((386, 145, -1), 'sleeping', 7, 1.4),           # on the lower one
+           ((378, FEET, -2), 'laughing', 9, 1.5), ((388, FEET, -2), 'laughing', 7, 1.5), ((380, FEET, -4), 'sleeping', 8, 1.3),        # on the floor
+           ((386, FEET, -4), 'smiling', 8, 1.3), ((376, FEET, -3), 'smiling', 10, 1.2), ((390, FEET, -3), 'smiling', 6, 1.2))
 STEPS = np.array([383.5, 0, 1.6]), ((4.4, FEET), (2.4, FEET + 1))                            # their middle; radius and foot of each
 
 
 def south():
-    """the great round frame in the south; before it two round steps of stone with SR2's grey slime statues, whole ones only, each on its own flat place"""
+    """the great round frame in the south; before it two round steps of stone with SR2's grey slime statues, whole ones only (the startled one is cracked too), each on its own flat place"""
     m = np.array([383.6, 146.8, 1.55])
     rings(m, .1, 5.2, .16, 'copper', wide=1.3, gap=-.03, out=-Z, x=X, y=UP)
     for x in range(378, 390):                                                                # no daylight through its seams
@@ -186,8 +186,14 @@ def south():
             for z in range(-3, 1):
                 if np.hypot(abs(x + .5 - mid[0]) + .5, abs(z + .5 - mid[2]) + .5) < r - .1:
                     G[x, y, z] = SMOOTH
-        for back, y0, y1, mat in ((.68, 0, .78, 'stone'), (.64, .78, 1.05, 'copper')):       # the round rim; its cap lies on the blocks, not level with them
+        for back, y0, y1, mat in ((.68, 0, .82, 'stone'), (.64, .81, 1.1, 'copper')):       # the round rim; its cap lies on the blocks, not level with them
             trim.arc(mid + UP * (y + (y0 + y1) / 2), X * (r - back), Z * (r - back), UP, 180, 360, 1.3, y1 - y0, mat, step=1.1 if r > 3 else .8)
+        n = max(3, round(np.pi * (r - .64) / (1.1 if r > 3 else .8)))                        # as many boards as the cap's arc has: a peg behind each joint, no light through it
+        for a in np.pi + np.pi * np.arange(1, n) / n:
+            ray = X * np.cos(a) + Z * np.sin(a)
+            trim.box(mid + UP * (y + .955) + ray * (r - .055), ray, np.cross(UP, ray), UP, (.08, .06, .085), 'copper', (1, 1, 1, 1, 0, 0))
+    trim.arc(mid + UP * (FEET + 1.015), X * 2.6, Z * 2.6, UP, 180, 360, 1.3, .03, 'copper', step=.9)          # thin plates inside the rims, a hair lower
+    trim.box(mid + UP * (FEET + 2.015) - Z * .62, X, Z, UP, (1.35, .62, .015), 'copper', (1, 1, 1, 1, 0, 1))
     for p, face, turn, wide in STATUES:
         G[p] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{wide},Tilt:0}}'
         log['slime statues'] += 1
