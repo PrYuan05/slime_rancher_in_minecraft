@@ -192,7 +192,7 @@ def south():
         for a in np.pi + np.pi * np.arange(1, n) / n:
             ray = X * np.cos(a) + Z * np.sin(a)
             trim.box(mid + UP * (y + .955) + ray * (r - .055), ray, np.cross(UP, ray), UP, (.08, .06, .085), 'copper', (1, 1, 1, 1, 0, 0))
-    trim.arc(mid + UP * (FEET + 1.023), X * 2.6, Z * 2.6, UP, 180, 360, 1.3, .03, 'copper', step=.9)          # thin plates inside the rims, a hair lower, and clear of the upper rim's underside
+    trim.arc(mid + UP * (FEET + 1.032), X * 2.6, Z * 2.6, UP, 180, 360, 1.3, .03, 'copper', step=.9)          # thin plates inside the rims, a hair lower, and clear of the upper rim's underside
     trim.box(mid + UP * (FEET + 2.015) - Z * .62, X, Z, UP, (1.35, .62, .015), 'copper', (1, 1, 1, 1, 0, 1))
     for p, face, turn, wide in STATUES:
         G[p] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{wide},Tilt:0}}'
