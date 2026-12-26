@@ -166,7 +166,7 @@ def middle():
 
 
 STATUES = (((382, 146, 0), 'laughing', 8, 1.5), ((384, 146, 0), 'sleeping', 8, 1.5),                                              # on the upper step
-           ((380, 145, -1), 'smiling', 9, 1.4), ((383, 145, -2), 'startled', 8, 1.4), ((386, 145, -1), 'laughing', 7, 1.4),           # on the lower one
+           ((380, 145, -1), 'smiling', 9, 1.4), ((383, 145, -2), 'startled', 8, 1.3), ((386, 145, -1), 'laughing', 7, 1.4),           # on the lower one
            ((378, FEET, -2), 'sleeping', 9, 1.5), ((388, FEET, -2), 'smiling', 7, 1.5), ((380, FEET, -4), 'laughing', 8, 1.3),        # on the floor
            ((386, FEET, -4), 'sleeping', 8, 1.3), ((376, FEET, -3), 'startled', 10, 1.2), ((390, FEET, -3), 'smiling', 6, 1.2))
 STEPS = np.array([383.5, 0, 1.6]), ((4.4, FEET), (2.4, FEET + 1))                            # their middle; radius and foot of each
@@ -184,10 +184,10 @@ def south():
     for r, y in steps:
         for x in range(378, 389):
             for z in range(-3, 1):
-                if np.hypot(abs(x + .5 - mid[0]) + .5, abs(z + .5 - mid[2]) + .5) < r - .12:
+                if np.hypot(abs(x + .5 - mid[0]) + .5, abs(z + .5 - mid[2]) + .5) < r - .1:
                     G[x, y, z] = SMOOTH
-        trim.arc(mid + UP * (y + .39), X * (r - .85), Z * (r - .85), UP, 180, 360, 1.6, .78, 'stone', step=1.1)
-        trim.arc(mid + UP * (y + .89), X * (r - .78), Z * (r - .78), UP, 180, 360, 1.6, .22, 'copper', step=1.1)
+        for back, y0, y1, mat in ((.68, 0, .78, 'stone'), (.64, .78, 1.05, 'copper')):       # the round rim; its cap lies on the blocks, not level with them
+            trim.arc(mid + UP * (y + (y0 + y1) / 2), X * (r - back), Z * (r - back), UP, 180, 360, 1.3, y1 - y0, mat, step=1.1 if r > 3 else .8)
     for p, face, turn, wide in STATUES:
         G[p] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{wide},Tilt:0}}'
         log['slime statues'] += 1
