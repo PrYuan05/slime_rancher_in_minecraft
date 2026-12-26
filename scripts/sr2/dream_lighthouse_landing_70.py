@@ -281,7 +281,7 @@ def plants():
     for p in parts('rockFieldsGrp0[1-4].*', lambda p: p['wide'] > 1.8):
         kit.boulder('boulder_group' if p['wide'] > 2.8 else 'pebbles', at(p))
     kit.vines(lambda p: p['size'][1] > 1.2)
-    for p in [p for p, v in G.items() if 'leaves' in v and not any(add(p, d) in G for d in kit.SIX)]:
+    for p in [p for p, v in G.items() if 'leaves' in v and p not in kit.NEAR and p not in kit.CROWNED and not any(add(p, d) in G for d in kit.SIX)]:
         del G[p]
         log['lone leaves taken away'] += 1
 

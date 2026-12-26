@@ -765,19 +765,21 @@ def crown_of(mid, r, lo, hi, colours, waves=0):
     LOG_['trees'] += 1
 
 
-def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE)):
+def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE), waves=0, wood_at=lambda p: True, way=None):
     """one of the mod's trunks under a crown as wide and high as SR2's: teal on top and blue below, as in the recording"""
     first, wood, low, tip = SHAPES[shape]
     x, y, z = foot
     lean = lambda f: np.hypot(TURN[f][0] * tip[0] + TURN[f][1] * tip[2] + x - crown[0], TURN[f][2] * tip[0] + TURN[f][3] * tip[2] + z - crown[1])
-    way = min(TURN, key=lean)
+    way = way or min(TURN, key=lean)
     for i, (a, h, b) in enumerate(wood):
         p = (x + TURN[way][0] * a + TURN[way][1] * b, y + h, z + TURN[way][2] * a + TURN[way][3] * b)
+        if h < -90 or not wood_at(p):                               # a part this shape has no use for; a bough that is not wanted
+            continue
         if (h > 1 or not G.get(add(p, (0, -1, 0)), 'x').startswith('minecraft:')) and p not in G:
             G[p] = f"mcslime:{shape.split('/')[0]}[facing={way},part={first + i}]"
         else:
             LOG_['tree wood in the way of something'] += 1
-    crown_of(crown, r, lo, hi, colours)
+    crown_of(crown, r, lo, hi, colours, waves)
 
 
 def trunk(foot, room, wide):
@@ -829,11 +831,13 @@ def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4, keep=()):
     keep: more cells its leaves have to leave free. (sharp, most: of the flame of leaves this once built itself)"""
     at, wide = spot(p, r=1) or p, max(wide, 2.4)                        # narrower than that it is a bare stick
     soil = lambda v: v in (MOSS, LILAC, PAVING, SMOOTH, ROCK)
-    aside = [(a, b) for a in (0, -3, 3) for b in (0, -3, 3)]
-    for less, (a, b) in [(n, (0, 0)) for n in range(4)] + [(n, d) for n in (0, 2) for d in aside]:
-        stood = (less == 0 or high - less >= 5) and mod_trees.plant(G, 'cypress', (at[0] + a, at[1], at[2] + b), max(5, high - less), wide=wide, leaves=colour, keep=KEEP.union(keep), trees=CROWNED, stands=soil)
+    aside = lambda r: sorted(((a, b) for a in (0, -r, r) for b in (0, -r, r)), key=lambda d: np.hypot(*d))
+    for less, (a, b), least in [(n, (0, 0), .6) for n in range(4)] + [(n, d, .6) for n in (0, 2) for d in aside(3)] + [(n, d, least) for least in (.6, .4) for n in (0, 2) for d in aside(5)]:
+        stood = (less == 0 or high - less >= 5) and mod_trees.plant(G, 'cypress', (at[0] + a, at[1], at[2] + b), max(5, high - less), wide=wide, leaves=colour, keep=KEEP.union(keep), trees=CROWNED, stands=soil, least=least)
         if stood:
             LOG_['cypresses'] += 1
+            if np.hypot(stood['foot'][0] - p[0], stood['foot'][2] - p[2]) > 2.9:
+                print('cypress', p, high, 'stands at', stood['foot'])
             return stood
     LOG_['no place for a cypress'] += 1
     print('no place for a cypress', p, high)
@@ -1019,20 +1023,23 @@ def stands():
                 or any(f'{s}=true' in v and f'{s}=true' in G.get(add(p, (0, 1, 0)), '') and 'ivy[' in G[add(p, (0, 1, 0))] for s in WAY), ('ivy on nothing', p, v)
         if 'wisteria' in v or any(w in v for w in ('chain', 'pendant', 'hanging_lamp')):
             over = G.get(add(p, (0, 1, 0)), '')
-            assert over in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
+            assert over.split('[')[0] in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
         if 'capsule_lamp' in v:
             d = WAY[re.search(r'facing=(\w+)', v)[1]]
             assert G.get((p[0] - d[0], p[1], p[2] - d[1])) in FULL, ('no wall for a lamp', p, v)
 
 
 def pieces(limit=40):
-    """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]"""
-    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree[', 'crown=', 'hanging_lamp'))])
+    """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]; a tree's crown hangs on its trunk, and what touches it on the crown"""
+    P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree[', 'hanging_lamp'))])
     lo = P.min(0)
     V = np.zeros(np.ptp(P, 0) + 1, bool)
     V[tuple((P - lo).T)] = True
     part, n = ndimage.label(V)
     size = np.bincount(part[V])
+    for p in P.tolist():
+        if tuple(p) in CROWNED or 'crown=' in G[tuple(p)]:
+            size[part[tuple(p - lo)]] = limit
     return [(int(size[k]), tuple((np.argwhere(part == k)[0] + lo).tolist())) for k in range(1, n + 1) if size[k] < limit]
 
 
