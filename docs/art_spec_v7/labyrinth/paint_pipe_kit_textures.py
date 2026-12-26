@@ -7,8 +7,7 @@ Material brief
               a little green in the dull parts. Four tones, one a texture; the right-hand column is a plate's outer edge.
   edge        the narrow faces: one strip for each height, bright along the top, dark along the bottom; then the pipe wall cut across, and
               the same for the joints of a bend, where a hair of it shows beside the skin: no bright edge, about 0.72 of the skin's light.
-  sky copper  the sky's rose copper band as the half slab's top (plates of 4 x 4 blocks, the full band's own seams) and the
-              planter's rim: brushed along the plate, five near tones, where the full band's top is two thirds one colour.
+  bronze      the planter's rim, the sky's pale bronze (since 2026-12-26; rose copper before): brushed along the plate, five near tones.
   window      the glowing water behind a pipe's window, SR2's courtyard pipe (labyPipe01_glassPort): blue violet, pale veins that
               drift, a bright line all round its edge. Five near tones and two bright ones; the round ends are cut out.
   clay        hand-thrown terracotta: rings left by the fingers, a pale worn lip, a darker foot. 48 texels round, 32 up.
@@ -22,16 +21,19 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from materials import ints, tones  # noqa: E402
+
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime', 'textures', 'block')
 hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 ramp = lambda s: [hexc(h) for h in s.split()]
-BODY = ramp('2a2738 3c3d52 4e4c65 615c78 756d8b 897f9e')
-BRASS = {'mid': ramp('94603f b07c4c c3915a d1a267 e2b97a f0d295'), 'dark': ramp('66392b 7d4b34 925e3d a57049 b98658 cfa06d'),
-         'light': ramp('b5834f cb9c60 dbb06f e8c281 f2d497 f8e3b0'), 'deep': ramp('3d221d 4f2d24 603a2d 714a38 866046 9d7755')}
+metal = lambda name: ints(tones(name))                    # materials.json
+BODY = metal('pipe_steel')
+BRASS = {'mid': metal('brass_pipe'), 'dark': metal('brass_pipe_dark'), 'light': metal('brass_pipe_light'), 'deep': metal('brass_pipe_deep')}
 PATINA = ramp('4b756d 6b978a')
 CLAY = ramp('683628 7e4632 93563d a5664a b87a5a cc9570')
 WATER = ramp('5a55d6 6662e2 726fec 827ff2 a3a4f8 c6caff e2f1ff')
-ROSE = ramp('ab787c bf8e8a cfa59b d5afa3 debdaf e5c9ba ebd7c7')
+BRONZE = metal('bronze')[:7]
 # strips of the edge texture: face height -> first row
 STRIPS = {3: 0, 4: 6, 5: 13, 7: 21, 8: 31}
 CUT_ROW, JOINT_ROW = 42, 52
@@ -136,44 +138,16 @@ def clay():
     return im
 
 
-def rose_top():
-    rng, N, P = random.Random(808), 128, 64
-    im = Image.new('RGB', (N, N))
-    for py in range(0, N, P):
-        for px in range(0, N, P):
-            dull = (px, py) == (0, P)                       # one plate in four is duller, as on the full band
-            g = streaks(P, P, rng, 0.10, (5, 14))
-            for _ in range(7):                              # broad worn patches, so no block's face is plain
-                cx, cy, r = rng.randrange(P), rng.randrange(P), rng.randint(6, 10)
-                d = rng.choice((-1, 1))
-                for y in range(cy - r // 2, cy + r // 2):
-                    half = r - abs(y - cy) + rng.randint(-1, 2)
-                    for x in range(cx - half, cx + half):
-                        if g[y % P][x % P] == 2:
-                            g[y % P][x % P] = 2 + d
-            for y in range(P):
-                for x in range(P):
-                    v = ROSE[(1 if dull else 2) + g[y][x] - 1]
-                    if x == P - 1 or y == P - 1:
-                        v = ROSE[0]
-                    elif x == P - 2 or y == P - 2:
-                        v = ROSE[1]
-                    elif x == 0 or y == 0:
-                        v = ROSE[6] if (x + y) % 9 < 7 else ROSE[5]
-                    im.putpixel((px + x, py + y), v)
-    return im
-
-
-def rose_rim():
+def rim():
     rng, N = random.Random(17), 16
     g = streaks(N, N, rng, 0.16, (3, 7))
     im = Image.new('RGB', (N, N))
     for y in range(N):
         for x in range(N):
-            im.putpixel((x, y), ROSE[1 + g[y][x]])
+            im.putpixel((x, y), BRONZE[1 + g[y][x]])
     for x in range(N):                                      # rows 6..8 are the rim's front, 0 and 13 the outer edges of its top
         for y, v in ((0, 6 if x % 7 < 5 else 5), (6, 6 if x % 8 < 5 else 5), (8, 1 if x % 9 < 7 else 2), (15, 5 if x % 5 < 3 else 4)):
-            im.putpixel((x, y), ROSE[v])
+            im.putpixel((x, y), BRONZE[v])
     return im
 
 
@@ -215,7 +189,7 @@ def window():
 
 def files():
     out = {'labyrinth_pipe_kit_body': body(), 'labyrinth_pipe_kit_edge': edge(), 'labyrinth_pot_clay': clay(),
-           'labyrinth_pipe_kit_window': window(), 'labyrinth_sky_copper_band_slab_top_ctm': rose_top(), 'labyrinth_sky_copper_band_slab_top': rose_top().crop((16, 16, 32, 32)), 'labyrinth_planter_rim': rose_rim()}
+           'labyrinth_pipe_kit_window': window(), 'labyrinth_planter_rim': rim()}
     out.update({f'labyrinth_pipe_kit_brass_{t}': plate(t, 90 + i) for i, t in enumerate(BRASS)})
     return out
 

@@ -1,16 +1,21 @@
 package com.pryuan.mcslime.client;
 
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.mixin.client.HudMessageAccessor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import org.jspecify.annotations.Nullable;
 
+import java.lang.reflect.Field;
+import java.util.BitSet;
 import java.util.List;
 
 /**
@@ -32,6 +37,9 @@ public final class MessagePopup {
     private static float slide, x, y;
     private static int bossBottom;
     private static MessagePopupLayout.Box rest;
+    private static final MessagePopupLayout.Notices notices = new MessagePopupLayout.Notices();
+    /** Which places in the top right corner the game's notices take: only read, and only the game knows. If it cannot be read there are none, so no mixin, which would have to work. */
+    private static final @Nullable Field PLACES = places();
 
     private MessagePopup() {}
 
@@ -62,6 +70,7 @@ public final class MessagePopup {
         Component now = hud.mcslime$message();
         if (ticksLeft <= 0 || now == null || mc.gui.hud.isHidden() || debugVanilla) {
             slide = 0.0F;
+            notices.clear();
             return;
         }
         int w = gui.guiWidth(), h = gui.guiHeight();
@@ -71,7 +80,9 @@ public final class MessagePopup {
         boolean fresh = slide <= 0.0F;
         slide = MessagePopupLayout.slide(slide, ticksLeft - delta.getGameTimeDeltaPartialTick(false), passed);
         int under = Math.max(bossBottom, Math.max(WeatherAlertClient.bottom(), TargetInfoHud.bottom()));
-        MessagePopupLayout.Box box = MessagePopupLayout.place(w, h, textWidth, lines.size(), keys != null, under);
+        int taken = noticesNow(mc);
+        taken = notices.seen(taken, MessagePopupLayout.room(h, lines.size(), keys != null, taken), passed);
+        MessagePopupLayout.Box box = MessagePopupLayout.place(w, h, textWidth, lines.size(), keys != null, under, taken);
         rest = box;
         // glide when a card above comes or goes; a new message starts in its own place
         float follow = fresh ? 1.0F : Math.min(1.0F, passed * 0.4F);
@@ -79,9 +90,32 @@ public final class MessagePopup {
         y += (box.y0() - y) * follow;
 
         int cw = box.x1() - box.x0(), ch = box.y1() - box.y0();
-        float away = 1.0F - slide;
-        int x0 = Math.round(x), y0 = Math.round(y - (y + ch + 4) * away * away * away);
+        int edge = MessagePopupLayout.edge(box, under, taken);
+        int x0 = Math.round(x), y0 = Math.round(MessagePopupLayout.slideY(y, ch, edge, slide));
+        boolean cut = slide < 1.0F && edge > 0;
+        if (cut) gui.enableScissor(0, edge, w, h);
         draw(gui, mc, x0, y0, x0 + cw, y0 + ch);
+        if (cut) gui.disableScissor();
+    }
+
+    private static @Nullable Field places() {
+        try {
+            Field f = ToastManager.class.getDeclaredField("occupiedSlots");
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            McSlimeMod.LOGGER.warn("The message card cannot see the game's notices", e);
+            return null;
+        }
+    }
+
+    /** How many places from the top the notices reach down now. */
+    private static int noticesNow(Minecraft mc) {
+        try {
+            return PLACES != null && PLACES.get(mc.gui.toastManager()) instanceof BitSet taken ? taken.length() : 0;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0;
+        }
     }
 
     private static void draw(GuiGraphicsExtractor gui, Minecraft mc, int x0, int y0, int x1, int y1) {

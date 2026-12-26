@@ -70,7 +70,9 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "bell_lamp".equals(CAPTURE_STAGE) /* the bell lamps and the core's pipe lights */
                     || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "plaza_tower".equals(CAPTURE_STAGE) /* the plaza tower of the Strand court and its hoops */
                     || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
@@ -94,6 +96,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "door_arch".equals(CAPTURE_STAGE) /* the stone over the round-topped doors, and the things of pale bronze */
                     || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
@@ -105,6 +108,7 @@ public final class StageCaptureHelper {
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
+                    || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -220,7 +224,9 @@ public final class StageCaptureHelper {
                     || PipeWaterStage.STAGE.equals(CAPTURE_STAGE) /* the pipes in water, dry and waterlogged */
                     || OverworldPortalsStage.STAGE.equals(CAPTURE_STAGE) /* the overworld portals' great rings */
                     || "unstable_wall".equals(CAPTURE_STAGE) /* the unstable walls' film */
+                    || "bell_lamp".equals(CAPTURE_STAGE) /* the bell lamps and the core's pipe lights */
                     || "waterworks_pit".equals(CAPTURE_STAGE) /* the walkway that rises in the Waterworks' pit */
+                    || "plaza_tower".equals(CAPTURE_STAGE) /* the plaza tower of the Strand court and its hoops */
                     || "sinking_platform".equals(CAPTURE_STAGE) /* the Dreamland's platform that sinks */
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
@@ -244,6 +250,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "door_arch".equals(CAPTURE_STAGE) /* the stone over the round-topped doors, and the things of pale bronze */
                     || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
@@ -254,7 +261,9 @@ public final class StageCaptureHelper {
                     || "tower_d_door".equals(CAPTURE_STAGE) /* Tower D's doorway: the gems' bronze mounts, the arcs, the gem door */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
+                    || "core_fight".equals(CAPTURE_STAGE) /* the last battle, played through */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
+                    || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -407,6 +416,8 @@ public final class StageCaptureHelper {
                 McSlimeMod.LOGGER.info("[PRISMA] the way to a Prisma Plort");   // PrismaPlortStage goes to the real Waterworks
             } else if ("big_bell".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[BELL] five great bells");   // BigBellStage hangs them in the Prisma Core
+            } else if ("bell_lamp".equals(CAPTURE_STAGE)) {
+                McSlimeMod.LOGGER.info("[BELLLAMP] five lamps and five pipe lights");   // BellLampStage lays them in the Prisma Core
             } else if ("core_console".equals(CAPTURE_STAGE)) {
                 McSlimeMod.LOGGER.info("[CORE] the bells, their conduits and the console");   // CoreConsoleStage goes to the real ones
             } else if ("nullifier".equals(CAPTURE_STAGE)) {
@@ -725,12 +736,16 @@ public final class StageCaptureHelper {
             PipePartsStage.tick(mc, server, t);   // the round pipes' T joints, window, torn end and wide and thin bends (MCSLIME_CAPTURE_STAGE=pipe_parts)
         } else if ("stabilizing_gate".equals(CAPTURE_STAGE)) {
             StabilizingGateStage.tick(mc, server, t);   // the walk-through stabilizing gate, standing and turning (MCSLIME_CAPTURE_STAGE=stabilizing_gate)
+        } else if ("bell_lamp".equals(CAPTURE_STAGE)) {
+            BellLampStage.tick(mc, server, t);   // the bell lamps and the core's pipe lights (MCSLIME_CAPTURE_STAGE=bell_lamp)
         } else if ("sinking_dream".equals(CAPTURE_STAGE)) {
             SinkingDreamStage.tick(mc, server, t);   // the pillar with the light and the bent bridge (MCSLIME_CAPTURE_STAGE=sinking_dream)
         } else if ("tower_gates".equals(CAPTURE_STAGE)) {
             TowerGatesStage.tick(mc, server, t);   // the water gates of the Waterworks' tower (MCSLIME_CAPTURE_STAGE=tower_gates)
         } else if ("sinking_platform".equals(CAPTURE_STAGE)) {
             SinkingPlatformStage.tick(mc, server, t);   // the Dreamland's platform that sinks (MCSLIME_CAPTURE_STAGE=sinking_platform)
+        } else if ("plaza_tower".equals(CAPTURE_STAGE)) {
+            PlazaTowerStage.tick(mc, server, t);   // the plaza tower of the Strand court and its hoops (MCSLIME_CAPTURE_STAGE=plaza_tower)
         } else if ("waterworks_pit".equals(CAPTURE_STAGE)) {
             WaterworksPitStage.tick(mc, server, t);   // the walkway that rises in the Waterworks' pit (MCSLIME_CAPTURE_STAGE=waterworks_pit)
         } else if ("stabilizing_gate_small".equals(CAPTURE_STAGE)) {
@@ -765,6 +780,12 @@ public final class StageCaptureHelper {
             MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
+        } else if ("core_looks".equals(CAPTURE_STAGE)) {
+            CoreLooksStage.tick(mc, server, t);   // the last battle's things, each by itself (MCSLIME_CAPTURE_STAGE=core_looks)
+        } else if ("core_fight".equals(CAPTURE_STAGE)) {
+            CoreFightStage.tick(mc, server, t);   // the last battle, lost, won and fought again (MCSLIME_CAPTURE_STAGE=core_fight)
+        } else if ("door_arch".equals(CAPTURE_STAGE)) {
+            DoorArchStage.tick(mc, server, t);   // the stone over the round-topped doors, and the things of pale bronze (MCSLIME_CAPTURE_STAGE=door_arch)
         } else if ("tarr_look".equals(CAPTURE_STAGE)) {
             TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
         } else if ("crystal_rock".equals(CAPTURE_STAGE)) {

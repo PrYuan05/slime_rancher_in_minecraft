@@ -18,6 +18,7 @@ import numpy as np
 import copper_trim as trim
 import dream_kit as kit
 import terr_kit as terr
+import terr_trees as trees
 from dream_kit import G, HERE, L, LOG_ as log, MOSS, PAVING, SMOOTH, TEAL, add, bearing, disc, far, parts, rounded
 from terr_kit import COPPER
 
@@ -451,7 +452,7 @@ def hoods():
         G[c[0], 116, c[1]] = MOSS
         G[c[0], 117, c[1]] = kit.LOG % 'y'
         for h in range(118, 121):
-            G[c[0], h, c[1]] = TEAL
+            G[c[0], h, c[1]] = f'{TEAL}[crown=flame,tone={(2, 5, 8)[h - 118]}]'
         capsule(m, 117, 1.62, 7.2)
         trim.arc(np.array([m[0], 117.1, m[1]]), np.array([1.62, 0, 0]), np.array([0, 0, 1.62]), UP, 0, 360, .3, .26, step=1.2)
         for d in range(1, 6):                                                                 # its bracket, back to the wall
@@ -533,7 +534,7 @@ def plants():
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: 'display1' not in p['path']):
         if 'wallPlanter' in p['path'] or 116 < p['lo'][1] < 118:
             continue
-        kit.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), max(4, round(p['size'][1])), min(p['size'][0], p['size'][2]))
+        trees.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), max(4, round(p['size'][1])), min(p['size'][0], p['size'][2]))
     for p in parts(r'fieldsBush0\d(_0)?(_LOD0)?', lambda p: 'display1' not in p['path'] and 'Hanging' not in p['path']):
         kit.bush((int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), max(p['size'][0], p['size'][2]))
     cells = [p for p, v in list(G.items()) if v == MOSS]
@@ -636,6 +637,7 @@ def check(door):
 
 def main():
     door = build()
+    trees.swap(NAME, lists(door)['mechs'])
     print(dict(log))
     check(door)
     kit.write(NAME, lists(door))

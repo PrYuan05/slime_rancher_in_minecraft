@@ -27,6 +27,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import STEP, El, Thing, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 NAME = 'labyrinth_stabilizing_gate'
@@ -37,18 +38,18 @@ FRONT, RAISED = 9.6, 10.4                                      # how far before 
 AXLE = (-3.0, 18.0)                                            # the front roller's axle: y, z
 DRUM = 19.5
 
-COPPER = sky_kit.COPPER
-GREEN = hexes('#4c3f3b', '#5f5146', '#746552', '#887a62', '#9b8d70', '#ae9f81', '#c4b697', '#d9cdae', '#eae1c7')      # verdigris that lets the bronze show
+COPPER = ramp('rose')                                                                        # under the green; the gate keeps its golden family (the user, 2026-12-25)
+GREEN = ramp('patina_thin')      # verdigris that lets the bronze show
 STONE = hexes('#4b4960', '#5b5972', '#6a6983', '#787892', '#86869f', '#9595ad', '#a8a7bc', '#bfbbcd', '#d8d2de')      # greyer and bluer than the walls it stands before
 PALE = hexes('#57546a', '#68657b', '#79768b', '#8a879a', '#9a97a8', '#aaa7b5', '#bcb8c3', '#d0cbd2', '#e4dfe2')       # the bows beside the rollers, worn
 # bronze that stands in the ring's golden light
-GILT = hexes('#4f3228', '#6c442f', '#8b5836', '#a96d3c', '#c48443', '#d9994c', '#eaae5a', '#f6c270', '#fcdba0')
+GILT = ramp('brass_gilt')
 # the ring's inside
-GOLD = hexes('#8c5a2b', '#a87033', '#c68c3a', '#dfa742', '#f0c04c', '#f9d35e', '#ffe37e', '#fff0a8', '#fff8d2')
+GOLD = ramp('brass_gold')
 mix = lambda a, b, k=0.5: [tuple(u * (1 - k) + v * k for u, v in zip(p, q)) for p, q in zip(a, b)]
 
 KIT = {'gilt': 'copper', 'copper': 'copper', 'stone': 'stone', 'dusk': 'stone', 'pale': 'stone', 'gold': 'metal'}         # what the kit calls them
-BRONZE, FOOT = mix(COPPER, GILT, 0.55), mix(COPPER, GILT, 0.2)                                    # the ring; the foot, further from the light
+BRONZE, FOOT = ramp('brass_gate'), ramp('brass_gate_foot')                                    # the ring; the foot, further from the light
 
 rad, unit = math.radians, lambda v: np.array(v, float) / np.linalg.norm(v)
 

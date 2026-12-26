@@ -20,6 +20,7 @@ import terr_gate_70 as gate
 import terr_hall_70 as hall
 import terr_kit as terr
 import terr_wall_70 as wall
+import terr_trees as trees
 from dream_kit import G, HERE, L, LOG_ as log, MOSS, SMOOTH, TEAL, disc, far
 from stone_measure import ARCS, BLOCKS
 from terr_gate_70 import CLEAR, grow, polygon
@@ -732,9 +733,9 @@ def plants():
             kit.pot(POT[p['mesh'][-2:].strip('B') if p['mesh'][-1] != 'B' else p['mesh'][-3:-1]], (x, int(round(p['lo'][1])), z), 'blue')
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: 'Mini' not in p['path'] and p['size'][1] > 3):
         x, z = int(np.floor(p['mid'][0])), int(np.floor(p['mid'][2]))
-        kit.cypress((x, int(round(p['lo'][1] + .4)), z), min(13, max(4, round(p['size'][1] - .5))), min(3.4, p['size'][0]))
+        trees.cypress((x, int(round(p['lo'][1] + .4)), z), min(13, max(4, round(p['size'][1] - .5))), min(3.4, p['size'][0]), p['size'])
     for x, z in ((404, -132), (408, -128), (401, -131)):
-        kit.cypress((x, 170, z), 8, 2.6)
+        trees.cypress((x, 170, z), 8, 2.6)
     for p in parts(r'fieldsBush0\d(_0)?(_LOD0)?', lambda p: 'Mini' not in p['path']):
         kit.bush((int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .4)), int(np.floor(p['mid'][2]))), max(p['size'][0], p['size'][2]))
     for x, y, z in sorted(p for p, v in G.items() if v == MOSS):
@@ -848,6 +849,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())

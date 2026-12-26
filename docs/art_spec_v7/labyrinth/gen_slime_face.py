@@ -2,7 +2,7 @@
 
 一塊 7×7 格去掉四角的青銅圓牌：外圈就是圓框 labyrinth_brass_ring_d7 的零件（直接讀它的模型，同一張貼圖），裡面接一圈寬的框、一道細凹溝，中間是凸起的臉，比例照 SR2（臉的半徑是整塊的 0.7，SR2 是 0.65）。
 臉和寬框的圓用 1 px 的格子判斷；寬框的外緣伸進外圈底下，看不到階梯。眼睛和嘴是刻進去的溝，不是貼圖畫的。
-顏色和銅牆、圓框是同一條色階（build_sky_bronze.RAMP）：SR2 的框和牆同一個材質（envLabyBrickTrim_bronze），臉（objLabyMuralSlime）只比它暗一點點。
+顏色和銅牆、圓框是同一條色階（materials.json 的 bronze）：SR2 的框是 envLabyBrickTrim_bronze，和夢境大門後面那塊 labyMuralFloor 同一個材質，臉（objLabyMuralSlime）只比它暗一點點。
 
 輸出：textures/block/labyrinth_slime_face.png、models/block/slime_face/*.json、blockstates/labyrinth_slime_face.json。
 從 repo 根目錄執行：python -X utf8 docs/art_spec_v7/labyrinth/gen_slime_face.py [--write|--check]（都不加只出預覽到 build/previews；圓框的模型改了要重跑）
@@ -18,6 +18,7 @@ from PIL import Image
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1] / 'labyrinth_brass')]
 from build_sky_bronze import RAMP, WIDTH
+from materials import tones
 from paint_brass_frame import FACING_ROT, rects_from_mask, uvd_box
 
 A = Path('src/main/resources/assets/mcslime')
@@ -36,7 +37,7 @@ def rgba(tone):
 
 
 # 青銅：刻進去的溝比色階再深一階，臉和寬框的底色是 warm，比牆的 mid 暗一階
-C0, C1, C2, C3a, C3, C3b, C4, C5 = (rgba(c) for c in ('#744837', *(RAMP[n] for n in ('groove', 'dark', 'low', 'warm', 'mid', 'light', 'shine'))))
+C0, C1, C2, C3a, C3, C3b, C4, C5 = (rgba(c) for c in (tones('bronze_kit')[1], *(RAMP[n] for n in ('groove', 'dark', 'low', 'warm', 'mid', 'light', 'shine'))))
 
 
 def dist(x, y):

@@ -1014,7 +1014,8 @@ def stands():
         if 'petals' in v:
             assert G.get(add(p, (0, -1, 0))) in (MOSS, LILAC), ('petals grow on moss only', p)
         if 'ivy[' in v:
-            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()) or 'up=true' in v and add(p, (0, 1, 0)) in G, ('ivy on nothing', p, v)
+            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()) or 'up=true' in v and add(p, (0, 1, 0)) in G \
+                or any(f'{s}=true' in v and f'{s}=true' in G.get(add(p, (0, 1, 0)), '') and 'ivy[' in G[add(p, (0, 1, 0))] for s in WAY), ('ivy on nothing', p, v)
         if 'wisteria' in v or any(w in v for w in ('chain', 'pendant', 'hanging_lamp')):
             over = G.get(add(p, (0, 1, 0)), '')
             assert over in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)

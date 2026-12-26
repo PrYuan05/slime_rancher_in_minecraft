@@ -14,7 +14,7 @@
  "scale": 0.7,
  "scale_note": "照塔 A 的 70%：1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。",
  "build_note": "scripts/sr2/tower_d_70.py 直接照 SR2 的圓筒、環和拱的尺寸砌，沒有用體素轉換。圓窗、圓肋和拱的 labyrinth_round_lining 編號接在 courtyard_70.py 後面。",
- "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs；只有標 in_nbt 的已經在 nbt 裡。",
  "mechs": [
   {
    "kind": "gem_door（寶石圓門，Sloomber、Shadow、Twin 三座雕像都餵過才開）",
@@ -34,9 +34,13 @@
     113.0,
     19.5
    ],
-   "block": "還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替，遊戲裡不能用它：那是按鈕門，不看雕像。",
+   "block": "mcslime:labyrinth_tower_gem_door[facing=south,gate=shut,part=0..49]",
    "facing": "south",
-   "cells": "門洞 5×5×2：x 61–65、y 111–115、z 18–19，nbt 裡是空的；裡側 z 17 有圓拱（寬 5）。",
+   "cells": "門洞 5×5×2，nbt 裡是空的，放上地圖時要另外放 50 格：x = 61 + part%5、y = 115 − (part/5)%5、z = 19（part 0～24）或 18（25～49）；裡側 z 17 有圓拱（寬 5）。",
+   "block_entity": {
+    "part": 22,
+    "GateId": "labyrinth:sky_gem_door"
+   },
    "measured": "圓盤直徑 4.67 格、厚 0.64；中間四面菱形寶石，尖到尖 1.53 格，外面的菱形框 2.2 格。左半邊兩道淺溝由下往上，到上面往左彎。",
    "rule": {
     "gate_id": "labyrinth:sky_gem_door（還沒寫進 LabyrinthLayout）",
@@ -80,12 +84,14 @@
     116.0,
     21.1
    ],
-   "block": "還沒有（要材質與模型做）。預覽圖用 light_orb 代替。",
+   "block": "mcslime:labyrinth_tower_gem_twin[facing=south,lit=false]",
+   "in_nbt": true,
    "facing": "south",
    "part": "twin",
    "look_off": "灰綠色玻璃球",
    "look_on": "上面白帶淡藍、下面桃紅（錄影）",
-   "measured": "寶石直徑 0.88 格，銅框 1.9×1.8 格；一格放一顆，銅框的模型超出格子。"
+   "measured": "寶石直徑 0.88 格，銅框 1.9×1.8 格；一格放一顆，銅框的模型超出格子。",
+   "note": "已經在 nbt 裡，不用另外放：門框上方兩條弧要接到它，拱頂也靠它接到銅線。亮不亮由寶石門管。"
   },
   {
    "kind": "gem_lamp_sloomber（門上的指示寶石，sloomber 雕像餵過才亮）",
@@ -105,12 +111,14 @@
     117.5,
     21.3
    ],
-   "block": "還沒有（要材質與模型做）。預覽圖用 light_orb 代替。",
+   "block": "mcslime:labyrinth_tower_gem_sloomber[facing=south,lit=false]",
+   "in_nbt": true,
    "facing": "south",
    "part": "sloomber",
    "look_off": "灰綠色玻璃球",
    "look_on": "粉紅，上緣淡藍紫（錄影）",
-   "measured": "寶石直徑 0.88 格，銅框 1.7×2.3 格；一格放一顆，銅框的模型超出格子。"
+   "measured": "寶石直徑 0.88 格，銅框 1.7×2.3 格；一格放一顆，銅框的模型超出格子。",
+   "note": "已經在 nbt 裡，不用另外放：門框上方兩條弧要接到它，拱頂也靠它接到銅線。亮不亮由寶石門管。"
   },
   {
    "kind": "gem_lamp_shadow（門上的指示寶石，shadow 雕像餵過才亮）",
@@ -130,12 +138,14 @@
     116.0,
     21.1
    ],
-   "block": "還沒有（要材質與模型做）。預覽圖用 light_orb 代替。",
+   "block": "mcslime:labyrinth_tower_gem_shadow[facing=south,lit=false]",
+   "in_nbt": true,
    "facing": "south",
    "part": "shadow",
    "look_off": "灰綠色玻璃球",
    "look_on": "沒有拍到；SR2 用的材質是 plortShadowBase，先照我們的 Shadow plort",
-   "measured": "寶石直徑 0.88 格，銅框 1.8×1.8 格；一格放一顆，銅框的模型超出格子。"
+   "measured": "寶石直徑 0.88 格，銅框 1.8×1.8 格；一格放一顆，銅框的模型超出格子。",
+   "note": "已經在 nbt 裡，不用另外放：門框上方兩條弧要接到它，拱頂也靠它接到銅線。亮不亮由寶石門管。"
   },
   {
    "kind": "labyrinth_geyser（迷宮大噴泉 5×5，把人往上推）",
