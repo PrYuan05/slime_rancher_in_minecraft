@@ -21,22 +21,11 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * Renders the planted crop/fruit as a glowing fluorescent-green silhouette in the lit hoop at the back of the dome's
+ * Renders the planted crop/fruit in its own colours (user 2026-12-26), fully lit, in the lit hoop at the back of the dome's
  * mouth (model garden_dome.json by build_ranch_machines.py: the hoop's middle at x 8, y 17.17, its plate at z 11.13), and the
- * "planted/total" count in the same green on the dark label of the visor over the mouth, which leans back by 47 degrees.
+ * "planted/total" count in the hoop's green on the dark label of the visor over the mouth, which leans back by 47 degrees.
  * The dome stands on a 5 px plinth so the corner rail's raised outer edge does not hide its blue band. With nothing
  * planted the hoop stays empty and the label dark.
  */
@@ -55,34 +44,6 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
         public int plantedCount = 0;
         public int totalSoil = 49;
         public final ItemStackRenderState icon = new ItemStackRenderState();
-        public @Nullable TextureAtlasSprite iconSprite;
-    }
-
-    /** One green silhouette texture per item sprite, made the first time that crop is shown. */
-    private static final Map<Identifier, Identifier> SILHOUETTES = new HashMap<>();
-    private static final RandomSource PICK = RandomSource.create(0L);
-
-    /** The sprite's opaque pixels in three fluorescent greens by brightness (the LED look of the SR2 dome's display). */
-    private static Identifier silhouette(TextureAtlasSprite sprite) {
-        Identifier key = sprite.contents().name();
-        Identifier have = SILHOUETTES.get(key);
-        if (have != null) return have;
-        int w = sprite.contents().width(), h = sprite.contents().height();
-        NativeImage img = new NativeImage(w, h, true);
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                int argb = sprite.getPixelARGB(0, x, y);
-                int a = argb >>> 24;
-                if (a < 128) { img.setPixel(x, y, 0); continue; }
-                float lum = (0.299F * ((argb >> 16) & 255) + 0.587F * ((argb >> 8) & 255) + 0.114F * (argb & 255)) / 255.0F;
-                int c = lum > 0.62F ? 0xFFDCFF8A : lum > 0.30F ? 0xFF9BEA3C : 0xFF4FB424;
-                img.setPixel(x, y, c);
-            }
-        }
-        Identifier id = com.pryuan.mcslime.McSlimeMod.id("dynamic/dome_silhouette/" + key.getNamespace() + "/" + key.getPath());
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, img));
-        SILHOUETTES.put(key, id);
-        return id;
     }
 
     @Override
@@ -113,10 +74,6 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
         state.hasIcon = !stack.isEmpty();
         if (state.hasIcon) {
             itemModelResolver.updateForTopItem(state.icon, stack, ItemDisplayContext.GUI, be.getLevel(), null, (int) be.getBlockPos().asLong());
-            var mat = state.icon.pickParticleMaterial(PICK);
-            state.iconSprite = mat != null ? mat.sprite() : null;
-        } else {
-            state.iconSprite = null;
         }
     }
 
@@ -136,16 +93,12 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
         poseStack.rotateDegrees(Axis.YP, yRot);
 
         if (state.hasIcon) {
-            if (state.iconSprite != null) {   // glowing green silhouette in the hoop's dark centre
-                Identifier tex = silhouette(state.iconSprite);
-                float hs = 0.125F, cy = 17.17F / 16.0F, z = 3.13F / 16.0F + 0.004F;
-                collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tex), (pose, vc) -> {
-                    glowVertex(pose, vc, -hs, cy - hs, z, 0.0F, 1.0F);
-                    glowVertex(pose, vc, hs, cy - hs, z, 1.0F, 1.0F);
-                    glowVertex(pose, vc, hs, cy + hs, z, 1.0F, 0.0F);
-                    glowVertex(pose, vc, -hs, cy + hs, z, 0.0F, 0.0F);
-                });
-            }
+            poseStack.pushPose();   // in the hoop's dark centre
+            poseStack.translate(0.0, 17.17 / 16.0, 3.13 / 16.0 + 0.006);
+            poseStack.scale(0.25F, 0.25F, 0.02F);
+            DynamicZoneDeviceRenderer.faceUp(poseStack);
+            state.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
 
             String label = state.plantedCount + "/" + state.totalSoil;
             FormattedCharSequence seq = Component.literal(label).getVisualOrderText();
@@ -161,11 +114,5 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
         }
 
         poseStack.popPose();
-    }
-
-    /** Full-bright, upward normal: the LED silhouette is lit the same from every side and at night. */
-    private static void glowVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v) {
-        vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(0xF000F0).setNormal(pose, 0, 1, 0);
     }
 }

@@ -1479,6 +1479,11 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
         register(event, env, emptyStructure, "waterworks_tube_walk", FN_WATERWORKS_TUBE_WALK.key());
         register(event, env, emptyStructure, "gordo_snare_shows_its_bait", FN_GORDO_SNARE_SHOWS_ITS_BAIT.key());
+        register(event, env, emptyStructure, "ranch_silo_screens", FN_RANCH_SILO_SCREENS.key());
+        register(event, env, emptyStructure, "ranch_sneaking_clicks", FN_RANCH_SNEAKING_CLICKS.key());
+        register(event, env, emptyStructure, "ranch_dome_replants", FN_RANCH_DOME_REPLANTS.key());
+        register(event, env, emptyStructure, "ranch_harvester_takes_one_kind", FN_RANCH_HARVESTER_TAKES_ONE_KIND.key());
+        register(event, env, emptyStructure, "ranch_full_inventory_loses_nothing", FN_RANCH_FULL_INVENTORY.key());
     }
 
     /**
@@ -4640,6 +4645,17 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_SNARE_SHOWS_ITS_BAIT =
             TEST_FUNCTIONS.register("gordo_snare_shows_its_bait", () -> SnareBaitGameTests::shown);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_SILO_SCREENS =
+            TEST_FUNCTIONS.register("ranch_silo_screens", () -> RanchMachinesGameTests::siloScreens);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_SNEAKING_CLICKS =
+            TEST_FUNCTIONS.register("ranch_sneaking_clicks", () -> RanchMachinesGameTests::sneakingClicks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_DOME_REPLANTS =
+            TEST_FUNCTIONS.register("ranch_dome_replants", () -> RanchMachinesGameTests::domeReplants);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_HARVESTER_TAKES_ONE_KIND =
+            TEST_FUNCTIONS.register("ranch_harvester_takes_one_kind", () -> RanchMachinesGameTests::harvesterTakesOneKind);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_FULL_INVENTORY =
+            TEST_FUNCTIONS.register("ranch_full_inventory_loses_nothing", () -> RanchMachinesGameTests::fullInventoryLosesNothing);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_RISES =
             TEST_FUNCTIONS.register("portal_switch_rises", () -> PortalSwitchGameTests::rises);

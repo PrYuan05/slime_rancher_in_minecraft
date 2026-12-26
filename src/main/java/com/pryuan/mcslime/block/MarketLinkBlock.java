@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * SR2 Market Link gadget: remotely sells plorts at current Plort Market prices and deposits
  * Emeralds directly into the player's Emerald Pouch.
  */
-public class MarketLinkBlock extends Block {
+public class MarketLinkBlock extends Block implements SneakClickBlock {
     public MarketLinkBlock(Properties properties) {
         super(properties.strength(2.0F).lightLevel(s -> 6).noOcclusion());
     }
@@ -33,6 +33,11 @@ public class MarketLinkBlock extends Block {
     @Override
     protected boolean propagatesSkylightDown(BlockState state) {
         return true;
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return speciesOf(stack) != null;
     }
 
     @Override
@@ -45,16 +50,20 @@ public class MarketLinkBlock extends Block {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    public static boolean sellPlortStack(ServerLevel sl, BlockPos pos, Player player, ItemStack stack, boolean sellAll) {
+    /** The slime whose plort this is, or null for anything that is not for sale. */
+    private static SlimeSpecies speciesOf(ItemStack stack) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!"mcslime".equals(key.getNamespace()) || !key.getPath().endsWith("_plort")) {
-            return false;
-        }
-        String speciesId = key.getPath().substring(0, key.getPath().length() - "_plort".length());
-        SlimeSpecies species = SlimeSpecies.byId(speciesId);
-        if (species == null || !species.hasPlort()) return false;
+        if (!"mcslime".equals(key.getNamespace()) || !key.getPath().endsWith("_plort")) return null;
+        SlimeSpecies species = SlimeSpecies.byId(key.getPath().substring(0, key.getPath().length() - "_plort".length()));
+        return species != null && species.hasPlort() ? species : null;
+    }
+
+    public static boolean sellPlortStack(ServerLevel sl, BlockPos pos, Player player, ItemStack stack, boolean sellAll) {
+        SlimeSpecies species = speciesOf(stack);
+        if (species == null) return false;
 
         int count = sellAll ? stack.getCount() : 1;
+        Component name = stack.getHoverName();   // a stack that is used up has none
         PlortMarketSavedData market = PlortMarketSavedData.get(sl);
         market.tickDayCheck(sl);
         int earned = market.sellPlorts(species, count);
@@ -69,7 +78,7 @@ public class MarketLinkBlock extends Block {
                 10, 0.25, 0.25, 0.25, 0.04);
         sl.playSound(null, pos, McSlimeSounds.UI_SELL_CHIME.get(), SoundSource.BLOCKS, 0.85F, 1.05F);
         player.sendOverlayMessage(Component.translatable("message.mcslime.market_link.sold",
-                count, stack.getHoverName(), earned));
+                count, name, earned));
         return true;
     }
 }

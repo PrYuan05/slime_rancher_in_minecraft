@@ -1,12 +1,13 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.economy.EmeraldPouchModel;
+import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,23 +42,27 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * SR2 Silo, built like the SR2 one (user 2026-12-10: "SR2 tower + side panels"): a 2-block navy domed tank on a white base
  * with legs. LOWER hosts the block entity and draws the whole silo (models silo_p1..p4.json, made by
  * docs/art_spec_v7/facilities/build_ranch_machines.py); UPPER is only a collision/click box. Each port is a white panel on a side of the tank
- * (port 0 faces FACING, then clockwise) whose dark screen holds 3 slot buttons: clicking a button picks that slot
- * (holding an item puts it in there, an empty hand takes a stack out). Clicking the tank itself: items go in anywhere,
- * an empty hand takes the selected slot out, sneak + empty hand picks the next slot. Sneak + right-click holding an
- * Emerald buys the next port from the ranch pouch (up to 4 ports, 3 slots each); every port also makes the tank taller.
+ * (port 0 faces FACING, then clockwise) whose dark screen shows its 3 slots. The one in the middle, in the green frame, is the one in use
+ * (user 2026-12-26): the button under the screen brings the next one there, a click on the cell above or below that one, and neither takes
+ * anything out. An empty hand on the tank or the Vacpack takes only from the slot in the frame of the port one stands before; on a side without
+ * a port from that of the port where one has chosen last. An item in the hand goes into the cell it is clicked on or, anywhere else, into any slot.
+ * Sneak + empty hand: the next slot. Sneak + right-click holding an Emerald buys the next port from the ranch pouch (up to 4 ports, 3 slots
+ * each); every port also makes the tank taller.
  */
-public class SiloBlock extends Block implements EntityBlock {
+public class SiloBlock extends Block implements EntityBlock, SneakClickBlock {
     public static final IntegerProperty PORTS = IntegerProperty.create("ports", 1, SiloBlockEntity.MAX_PORTS);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
     /** Port panel on the north side in model px (x0, y0, z0, x1, y1, z1); other ports are this turned clockwise. The model's front stands half a px out. */
     public static final double[] PANEL = {4, 0, 0, 12, 20, 3.2};
-    /** Slot button rows (bottom y in model px, 2 px tall, 1 px between them) from slot 1 (top) to slot 3; the button spans x 5..11. */
+    /** The screen's rows (bottom y in model px, 2 px tall, 1 px between them) from the top; a cell spans x 5..11. */
     public static final int[] BUTTON_Y = {15, 12, 9};
 
     /** Model px where the tank's straight wall ends and its dome begins: every port more makes the tank 2.25 px taller. */
@@ -157,46 +163,66 @@ public class SiloBlock extends Block implements EntityBlock {
         return SHAPES[h][f][n] = shape;
     }
 
-    /** Which slot button a click hit: port * 3 + button, or -1 for the tank or a panel's frame. */
-    public static int clickedSlot(BlockState state, BlockPos pos, BlockHitResult hit) {
-        Direction face = hit.getDirection();
-        if (face.getAxis() == Direction.Axis.Y) return -1;
-        BlockPos low = lowerPos(state, pos);
-        Direction f = state.getValue(FACING);
-        int ports = state.getValue(PORTS);
-        for (int k = 0; k < ports; k++) {
-            Direction d = f;
-            for (int i = 0; i < k; i++) d = d.getClockWise();
-            if (d != face) continue;
-            double lx = hit.getLocation().x - low.getX(), ly = (hit.getLocation().y - low.getY()) * 16.0, lz = hit.getLocation().z - low.getZ();
-            // distance out along the face and the across-face coordinate (model px, 8 = centre)
-            double out = lx * face.getStepX() + lz * face.getStepZ() - (face.getStepX() + face.getStepZ() > 0 ? 1 : 0);
-            if (out < -0.03) return -1;   // not on the panel's front
-            double across = (face.getAxis() == Direction.Axis.X ? lz : lx) * 16.0;
-            if (across < 4 || across > 12) return -1;
-            for (int s = 0; s < BUTTON_Y.length; s++) {
-                if (ly >= BUTTON_Y[s] - 0.5 && ly < BUTTON_Y[s] + 2.5) return k * SiloBlockEntity.SLOTS_PER_PORT + s;
-            }
-            return -1;
+    /** What somebody points at: a port's screen with the slot before the chosen one, the chosen one and the next, the button under it, or anything else. */
+    public enum Part { BEFORE, CHOSEN, NEXT, BUTTON, TANK }
+
+    /** A part of the silo and the port it belongs to, or that is on this side: -1 where there is none. */
+    public record Spot(int port, Part part) {
+        /** Clicking here chooses another slot. */
+        public boolean chooses() {
+            return part == Part.BEFORE || part == Part.NEXT || part == Part.BUTTON;
         }
-        return -1;
     }
 
-    private static void report(Player player, SiloBlockEntity be) {
-        int sel = be.selected();
-        Component what = be.countAt(sel) > 0
-                ? Component.translatable("message.mcslime.silo.slot", sel + 1, be.slotCount(), new ItemStack(be.itemAt(sel)).getHoverName(), be.countAt(sel), SiloBlockEntity.SLOT_CAPACITY)
-                : Component.translatable("message.mcslime.silo.slot_empty", sel + 1, be.slotCount());
-        player.sendOverlayMessage(what);
+    private static final Part[] ROWS = {Part.BEFORE, Part.CHOSEN, Part.NEXT};
+
+    /** Which part of the silo a click or a look hits. On top of the dome the port is the one the eye is nearest to. */
+    public static Spot spot(BlockState state, BlockPos pos, BlockHitResult hit, Vec3 eye) {
+        Vec3 axis = Vec3.atBottomCenterOf(lowerPos(state, pos)), at = hit.getLocation().subtract(axis);
+        boolean top = hit.getDirection().getAxis() == Direction.Axis.Y;
+        Direction side = top ? Direction.getApproximateNearest(eye.x - axis.x, 0, eye.z - axis.z) : hit.getDirection();
+        int port = Math.floorMod(quarter(side) - quarter(state.getValue(FACING)), 4);
+        if (port >= state.getValue(PORTS)) return new Spot(-1, Part.TANK);
+        double out = at.x * side.getStepX() + at.z * side.getStepZ(), across = at.x * side.getStepZ() - at.z * side.getStepX(), y = at.y * 16;
+        if (top || out < 0.47 || Math.abs(across) > 0.25) return new Spot(port, Part.TANK);   // not on the panel's front
+        for (int row = 0; row < ROWS.length; row++) if (y >= BUTTON_Y[row] - 0.5 && y < BUTTON_Y[row] + 2.5) return new Spot(port, ROWS[row]);
+        return new Spot(port, y < BUTTON_Y[2] ? Part.BUTTON : Part.TANK);
+    }
+
+    /** Moves another slot of the port into its green frame. */
+    private static void choose(Level level, Player player, SiloBlockEntity be, Spot spot) {
+        int port = spot.port() < 0 ? be.lastPort() : spot.port();
+        be.select(be.slotInRow(port, spot.part() == Part.BEFORE ? 0 : 2));
+        level.playSound(null, be.getBlockPos(), McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
+        report(player, be, port);
+    }
+
+    /** Tells what the port's green frame holds. */
+    private static void report(Player player, SiloBlockEntity be, int port) {
+        int slot = be.chosenSlot(port);
+        player.sendOverlayMessage(be.countAt(slot) > 0
+                ? Component.translatable("message.mcslime.silo.slot", port + 1, new ItemStack(be.itemAt(slot)).getHoverName(), be.countAt(slot), SiloBlockEntity.SLOT_CAPACITY)
+                : Component.translatable("message.mcslime.silo.slot_empty", port + 1));
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return stack.is(Items.EMERALD);
     }
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (stack.isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        Spot spot = spot(state, pos, hit, player.getEyePosition());
+        if (stack.getItem() instanceof VacpackItem) {   // it presses what chooses; pointed at anything else it sucks
+            if (!spot.chooses()) return InteractionResult.PASS;
+            if (!level.isClientSide() && entityAt(level, pos) instanceof SiloBlockEntity be) choose(level, player, be, spot);
+            return InteractionResult.SUCCESS;
+        }
         if (!(level instanceof ServerLevel sl) || !(entityAt(level, pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
-        BlockPos low = lowerPos(state, pos);
-        if (player.isShiftKeyDown() && stack.is(Items.EMERALD)) {
+        BlockPos low = be.getBlockPos();
+        if (player.isShiftKeyDown() && answersSneaking(stack)) {
             int ports = state.getValue(PORTS);
             if (ports >= SiloBlockEntity.MAX_PORTS) {
                 player.sendOverlayMessage(Component.translatable("message.mcslime.silo.max_ports"));
@@ -213,17 +239,16 @@ public class SiloBlock extends Block implements EntityBlock {
                 player.syncData(McSlimeAttachments.EMERALD_POUCH);
             }
             setPorts(level, low, ports + 1);
-            sl.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.UI_UPGRADE_CHIME.get(), SoundSource.BLOCKS, 0.8F, 1.1F);
+            sl.playSound(null, low, McSlimeSounds.UI_UPGRADE_CHIME.get(), SoundSource.BLOCKS, 0.8F, 1.1F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.port_added", ports + 1, SiloBlockEntity.MAX_PORTS));
             return InteractionResult.SUCCESS;
         }
-        int slot = clickedSlot(state, pos, hit);
-        int n = slot >= 0 ? be.insertInto(slot, stack) : 0;
+        int row = List.of(ROWS).indexOf(spot.part());   // a cell of a screen takes the item if it can, else any slot does; what is chosen stays chosen
+        int n = row >= 0 ? be.insertInto(be.slotInRow(spot.port(), row), stack) : 0;
         if (n == 0) n = be.insert(stack);
         if (n > 0) {
-            if (slot >= 0) be.select(slot);
             if (!player.getAbilities().instabuild) stack.shrink(n);
-            sl.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            sl.playSound(null, low, McSlimeSounds.SILO_DEPOSIT.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.stored", n, be.totalStored()));
         } else {
             player.sendOverlayMessage(Component.translatable("message.mcslime.silo.full"));
@@ -241,23 +266,19 @@ public class SiloBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide() || !(entityAt(level, pos) instanceof SiloBlockEntity be)) return InteractionResult.SUCCESS;
-        BlockPos low = lowerPos(state, pos);
-        int slot = clickedSlot(state, pos, hit);
-        if (slot >= 0) {
-            be.select(slot);
-            level.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
-        } else if (player.isShiftKeyDown()) {
-            be.cycleSelected();
-            level.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.UI_CLICK.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
-            report(player, be);
+        Spot spot = spot(state, pos, hit, player.getEyePosition());
+        if (spot.chooses() || player.isShiftKeyDown()) {   // choosing only chooses: nothing comes out
+            choose(level, player, be, spot);
             return InteractionResult.SUCCESS;
         }
-        ItemStack out = be.extract(be.selected(), 64);
+        int port = spot.port() < 0 ? be.lastPort() : spot.port();
+        ItemStack out = spot.part() == Part.CHOSEN ? ItemStack.EMPTY : be.extract(be.chosenSlot(port), 64);
         if (!out.isEmpty()) {
-            if (!player.getInventory().add(out)) net.minecraft.world.Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), out);
-            level.playSound(null, low, com.pryuan.mcslime.registry.McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
+            player.getInventory().add(out);
+            if (!out.isEmpty()) net.minecraft.world.Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), out);   // what the inventory has no room for
+            level.playSound(null, be.getBlockPos(), McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.6F, 1.0F);
         }
-        report(player, be);
+        report(player, be, port);
         return InteractionResult.SUCCESS;
     }
 

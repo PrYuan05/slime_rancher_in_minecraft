@@ -28,8 +28,9 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 /**
- * Silo port panels (SR2 style, see SiloBlock): each of a port's 3 slot buttons shows the item it holds and how many,
- * like an inventory slot; the selected slot gets a bright green frame (textures/misc/silo_select.png, a half-pixel line in the gaps between the buttons).
+ * Silo port panels (SR2 style, see SiloBlock): each row of a port's screen shows the item of one of its 3 slots and how many,
+ * like an inventory slot. The bright green frame (textures/misc/silo_select.png, a half-pixel line in the gaps between the rows) stays round the
+ * middle row, where the port's chosen slot is; choosing another one moves the rows.
  */
 public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRenderer.RenderState> {
     private static final Identifier SELECT = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/silo_select.png");
@@ -50,7 +51,7 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
     public static class RenderState extends BlockEntityRenderState {
         public Direction facing = Direction.NORTH;
         public int ports = 1;
-        public int selected;
+        /** What the rows show, three for each port, from the top. */
         public final Slot[] slot = new Slot[SiloBlockEntity.MAX_PORTS * SiloBlockEntity.SLOTS_PER_PORT];
         { for (int i = 0; i < slot.length; i++) slot[i] = new Slot(); }
     }
@@ -65,13 +66,13 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         var bs = be.getBlockState();
         state.facing = bs.hasProperty(SiloBlock.FACING) ? bs.getValue(SiloBlock.FACING) : Direction.NORTH;
         state.ports = be.ports();
-        state.selected = be.selected();
         for (int i = 0; i < state.slot.length; i++) {
             Slot sl = state.slot[i];
-            sl.hasItem = i < be.slotCount() && be.countAt(i) > 0;
+            int from = be.slotInRow(i / SiloBlockEntity.SLOTS_PER_PORT, i % SiloBlockEntity.SLOTS_PER_PORT);
+            sl.hasItem = i < be.slotCount() && be.countAt(from) > 0;
             if (!sl.hasItem) continue;
-            sl.count = be.countAt(i);
-            itemModelResolver.updateForTopItem(sl.icon, new ItemStack(be.itemAt(i)), ItemDisplayContext.GUI, be.getLevel(), null, (int) be.getBlockPos().asLong() + i);
+            sl.count = be.countAt(from);
+            itemModelResolver.updateForTopItem(sl.icon, new ItemStack(be.itemAt(from)), ItemDisplayContext.GUI, be.getLevel(), null, (int) be.getBlockPos().asLong() + from);
         }
     }
 
@@ -100,7 +101,8 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
             for (int b = 0; b < SiloBlockEntity.SLOTS_PER_PORT; b++) {
                 int idx = p * SiloBlockEntity.SLOTS_PER_PORT + b;
                 float by = (SiloBlock.BUTTON_Y[b] - 0.2F * (p % 2)) / 16.0F - 0.5F;   // bottom of the 2 px button; every other panel stands 0.2 px lower
-                if (idx == state.selected) {
+                boolean chosen = b == 1;
+                if (chosen) {
                     float x0 = -3.0F / 16.0F, x1 = 3.0F / 16.0F, y0 = by - 0.5F / 16.0F, y1 = by + 2.5F / 16.0F, z = 0.003F;
                     collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SELECT), (pose, vc) -> {
                         glowVertex(pose, vc, x0, y0, z, 0.0F, 1.0F);
@@ -123,7 +125,7 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 poseStack.scale(s, -s, s);
                 FormattedCharSequence seq = Component.literal(String.valueOf(sl.count)).getVisualOrderText();
                 collector.submitText(poseStack, -font.width(seq), 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET,
-                        0xF000F0, idx == state.selected ? 0xFFE4FFB0 : 0xFFE8F4FF, 0, 0);
+                        0xF000F0, chosen ? 0xFFE4FFB0 : 0xFFE8F4FF, 0, 0);
                 poseStack.popPose();
             }
             poseStack.popPose();

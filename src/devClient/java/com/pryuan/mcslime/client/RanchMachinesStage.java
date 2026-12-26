@@ -250,7 +250,7 @@ final class RanchMachinesStage {
             SiloBlock.placeWhole(level, at, Direction.SOUTH, n);
             if (level.getBlockEntity(at) instanceof SiloBlockEntity be) {
                 for (int slot = 0; slot < be.slotCount(); slot += 2) be.insertInto(slot, new ItemStack(goods.get((slot / 2 + n) % goods.size()), 7 + 13 * slot));
-                be.select(Math.min(be.slotCount() - 1, n));
+                for (int port = 0; port < n; port++) be.select(port * SiloBlockEntity.SLOTS_PER_PORT + port % 2);   // every green frame holds something
             }
             FOUND.put("silo" + n, new Machine(at, Direction.SOUTH));
         }
@@ -288,8 +288,8 @@ final class RanchMachinesStage {
         if (harvester == null) { McSlimeMod.LOGGER.warn("[SHOTS] no place for the harvester"); return; }
         GardenDevices.upgrade(level, harvester, DeviceKind.HARVESTER);
         FOUND.put("harvester", new Machine(harvester, level.getBlockState(harvester).getValue(DynamicZoneBlock.FACING)));
-        List<ItemLike> crops = List.of(McSlimeItems.POGOFRUIT.get(), McSlimeItems.CUBERRY.get(), McSlimeItems.MINT_MANGO.get(), McSlimeItems.SLIME_CARROT.get());
-        for (int i = 0; i < 8; i++) level.addFreshEntity(new ItemEntity(level, 0.5 + i % 4 - 2, G + 0.4, GARDEN + 0.5 + i / 4, new ItemStack(crops.get(i % 4), 3 + i)));
+        // it holds one kind at a time, so only carrots lie about
+        for (int i = 0; i < 8; i++) level.addFreshEntity(new ItemEntity(level, 0.5 + i % 4 - 2, G + 0.4, GARDEN + 0.5 + i / 4, new ItemStack(McSlimeItems.SLIME_CARROT.get(), 3 + i)));
     }
 
     private static void put(ServerLevel level, String name, BlockPos at, BlockState state, Direction front) {

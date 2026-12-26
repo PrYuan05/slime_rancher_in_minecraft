@@ -407,6 +407,7 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         BlockPos basePos = resolveBasePos(state, pos);
         if (!level.isClientSide() && level.getBlockEntity(basePos) instanceof DynamicZoneBlockEntity be) {
             if ((deviceKind == DynamicZoneBlockEntity.DeviceKind.PLORT_COLLECTOR || deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER)) {
+                boolean isHarvester = deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER;
                 // Match the clicked face to the active panel order (Lv.1: front; Lv.2: front/back; Lv.3: front/CW/back/CCW)
                 var entries = be.getDisplayEntries();
                 Direction front = state.getValue(FACING);
@@ -415,8 +416,8 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                 Direction[] faces = tierLv >= 3
                         ? new Direction[]{front, front.getClockWise(), front.getOpposite(), front.getCounterClockWise()}
                         : (tierLv == 2 ? new Direction[]{front, front.getOpposite()} : new Direction[]{front});
-                int faceIdx = -1;
-                for (int f = 0; f < faces.length; f++) {
+                int faceIdx = isHarvester ? 0 : -1;   // whichever side one clicks, it gives what its one screen shows
+                for (int f = 0; f < faces.length && !isHarvester; f++) {
                     if (faces[f] == clicked) { faceIdx = f; break; }
                 }
                 int extracted = 0;
@@ -426,8 +427,9 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                         ItemStack st = be.getItem(i);
                         if (!st.isEmpty() && st.is(targetItem)) {
                             extracted += st.getCount();
-                            player.addItem(st.copy());
-                            be.setItem(i, ItemStack.EMPTY);
+                            player.addItem(st);   // what the inventory has no room for stays inside
+                            extracted -= st.getCount();
+                            be.setItem(i, st);
                         }
                     }
                 } else {
@@ -435,8 +437,9 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                         ItemStack st = be.getItem(i);
                         if (!st.isEmpty()) {
                             extracted += st.getCount();
-                            player.addItem(st.copy());
-                            be.setItem(i, ItemStack.EMPTY);
+                            player.addItem(st);   // what the inventory has no room for stays inside
+                            extracted -= st.getCount();
+                            be.setItem(i, st);
                         }
                     }
                 }
@@ -444,7 +447,6 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
                     be.syncToClients();
                     level.playSound(null, basePos.above(), com.pryuan.mcslime.registry.McSlimeSounds.SILO_WITHDRAW.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
                 }
-                boolean isHarvester = deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER;
                 player.sendOverlayMessage(Component.literal(
                         extracted > 0
                                 ? "Collected " + extracted + (isHarvester ? " crops!" : " plorts!")

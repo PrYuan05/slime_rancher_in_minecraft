@@ -1953,16 +1953,17 @@ public final class StageCaptureHelper {
                 be.select(Math.min(be.slotCount() - 1, n));
             }
         }
-        // the panel-button click maths: south silo, port 0 (south) top button and port 1 (west) middle button, and the upper half
+        // the click maths of the panels: south silo, port 0 (south) upper cell and port 1 (west) middle cell, and the upper half
         BlockPos sp = new BlockPos(9, g, SILO_OZ);
         net.minecraft.world.level.block.state.BlockState st = level.getBlockState(sp);
         var hit0 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 16.0 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
         var hit1 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.0, g + 13.0 / 16.0, SILO_OZ + 0.5), net.minecraft.core.Direction.WEST, sp, false);
         var hit2 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 10.0 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
         var hitT = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 1.2, SILO_OZ + 0.95), net.minecraft.core.Direction.SOUTH, sp.above(), false);
-        McSlimeMod.LOGGER.info("[mcslime capture] silo click slots: port0 top={} (want 0) port1 middle={} (want 4) port0 bottom={} (want 2) upper tank={} (want -1) upperHalf={}",
-                com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit0), com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit1),
-                com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit2), com.pryuan.mcslime.block.SiloBlock.clickedSlot(level.getBlockState(sp.above()), sp.above(), hitT),
+        var eye = new net.minecraft.world.phys.Vec3(9.5, g + 1.62, SILO_OZ + 3.0);
+        McSlimeMod.LOGGER.info("[mcslime capture] silo clicks: {} (want port 0 BEFORE) {} (want port 1 CHOSEN) {} (want port 0 NEXT) {} (want port 0 TANK) upperHalf={}",
+                com.pryuan.mcslime.block.SiloBlock.spot(st, sp, hit0, eye), com.pryuan.mcslime.block.SiloBlock.spot(st, sp, hit1, eye),
+                com.pryuan.mcslime.block.SiloBlock.spot(st, sp, hit2, eye), com.pryuan.mcslime.block.SiloBlock.spot(level.getBlockState(sp.above()), sp.above(), hitT, eye),
                 level.getBlockState(sp.above()));
     }
 

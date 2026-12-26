@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * SR2 Refinery Link gadget: remotely deposits plorts directly into the global {@link RefinerySavedData}.
  */
-public class RefineryLinkBlock extends Block {
+public class RefineryLinkBlock extends Block implements SneakClickBlock {
     public RefineryLinkBlock(Properties properties) {
         super(properties.strength(2.0F).lightLevel(s -> 6).noOcclusion());
     }
@@ -30,6 +30,11 @@ public class RefineryLinkBlock extends Block {
     @Override
     protected boolean propagatesSkylightDown(BlockState state) {
         return true;
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return isRefineryResource(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     @Override
@@ -62,6 +67,7 @@ public class RefineryLinkBlock extends Block {
             return false;
         }
         int count = depositAll ? stack.getCount() : 1;
+        Component name = stack.getHoverName();   // a stack that is used up has none
         int total = RefinerySavedData.get(sl).deposit(key.toString(), count);
 
         if (!player.getAbilities().instabuild) {
@@ -71,7 +77,7 @@ public class RefineryLinkBlock extends Block {
                 10, 0.25, 0.25, 0.25, 0.05);
         sl.playSound(null, pos, McSlimeSounds.REFINERY_CRAFT.get(), SoundSource.BLOCKS, 0.65F, 1.3F);
         player.sendOverlayMessage(Component.translatable("message.mcslime.refinery_link.deposited",
-                count, stack.getHoverName(), total));
+                count, name, total));
         return true;
     }
 }

@@ -39,7 +39,7 @@ import java.util.List;
  * Right-click with any Plort (sneak for whole stack) to sell at today's live market price
  * plus a Village Buyer Bonus (+5% per nearby matching villager profession, up to +25%).
  */
-public class PlortIntakeBlock extends Block {
+public class PlortIntakeBlock extends Block implements SneakClickBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public PlortIntakeBlock(Properties properties) {
         super(properties.strength(2.5F).noOcclusion());
@@ -93,15 +93,22 @@ public class PlortIntakeBlock extends Block {
         return Math.min(25, matching * 5);
     }
 
+    /** The slime whose plort this is, or null for anything else. */
+    private static SlimeSpecies speciesOf(ItemStack stack) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!"mcslime".equals(key.getNamespace()) || !key.getPath().endsWith("_plort")) return null;
+        return SlimeSpecies.byId(key.getPath().substring(0, key.getPath().length() - "_plort".length()));
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return speciesOf(stack) != null;
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
-        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!"mcslime".equals(key.getNamespace()) || !key.getPath().endsWith("_plort")) {
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
-        }
-        String speciesId = key.getPath().substring(0, key.getPath().length() - "_plort".length());
-        SlimeSpecies species = SlimeSpecies.byId(speciesId);
+        SlimeSpecies species = speciesOf(stack);
         if (species == null) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
@@ -127,8 +134,9 @@ public class PlortIntakeBlock extends Block {
             int totalEmeralds = Math.max(1, Math.round(baseTotal * (1.0F + bonusPct / 100.0F)));
 
             ItemStack payout = new ItemStack(Items.EMERALD, totalEmeralds);
-            if (!player.getInventory().add(payout)) {
-                popResource(serverLevel, pos.above(), payout);
+            player.getInventory().add(payout);
+            if (!payout.isEmpty()) {   // what the inventory has no room for
+                net.minecraft.world.Containers.dropItemStack(serverLevel, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, payout);
             }
 
             serverLevel.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(),

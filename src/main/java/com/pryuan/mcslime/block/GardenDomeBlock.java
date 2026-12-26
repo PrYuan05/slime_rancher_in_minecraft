@@ -42,7 +42,7 @@ import java.util.List;
  * Sits on a corner paver of a 9x9 Garden Plot.
  * Right-click with any SR2 veggie or fruit tree sapling to auto-plant across the adjacent 7x7 Nutrient Soil bed!
  */
-public class GardenDomeBlock extends Block implements EntityBlock {
+public class GardenDomeBlock extends Block implements EntityBlock, SneakClickBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     public GardenDomeBlock(Properties properties) {
@@ -195,6 +195,11 @@ public class GardenDomeBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return resolvePlantBlock(stack.getItem()) != null;
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         Block plantBlock = resolvePlantBlock(stack.getItem());
@@ -259,6 +264,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                     planted++;
                 }
             }
+            ItemStack shown = new ItemStack(stack.getItem());   // a stack that is used up is nothing any more
             if (!player.getAbilities().instabuild && planted > 0) {
                 stack.shrink(planted);
             }
@@ -268,7 +274,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                 for (BlockPos soil : soilTiles) {
                     if (!level.isEmptyBlock(soil.above())) plantedSoil++;
                 }
-                domeBe.updateDisplay(new ItemStack(stack.getItem()), plantedSoil, totalSoil);
+                domeBe.updateDisplay(shown, plantedSoil, totalSoil);
             }
             level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.GARDEN_DOME_PLANT.get(),
                     SoundSource.BLOCKS, 0.85F, 0.96F + level.getRandom().nextFloat() * 0.10F);
@@ -279,7 +285,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                         pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 16, 0.5, 0.3, 0.5, 0.04);
             }
             String action = replacing ? "已清空並更換為" : "已自動播種";
-            player.sendOverlayMessage(Component.literal("§a農地圓頂" + action + " " + planted + " 格【" + stack.getHoverName().getString() + "】！"));
+            player.sendOverlayMessage(Component.literal("§a農地圓頂" + action + " " + planted + " 格【" + shown.getHoverName().getString() + "】！"));
         }
         return InteractionResult.SUCCESS;
     }

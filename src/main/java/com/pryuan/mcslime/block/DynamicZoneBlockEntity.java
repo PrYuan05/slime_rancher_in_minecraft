@@ -549,8 +549,23 @@ public class DynamicZoneBlockEntity extends BlockEntity implements Container {
         }
     }
 
+    /**
+     * A harvester holds one kind of crop at a time (user 2026-12-26): others stay where they are until it is empty again. One that still holds
+     * several kinds from before takes nothing in until a single kind is left.
+     */
+    private boolean harvesterTakes(ItemStack incoming) {
+        for (int i = 0; i < getContainerSize(); i++) if (!items.get(i).isEmpty() && !items.get(i).is(incoming.getItem())) return false;
+        return true;
+    }
+
+    /** Hoppers, too, bring a harvester only what it holds already. */
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return getDeviceKind() != DeviceKind.HARVESTER || harvesterTakes(stack);
+    }
+
     private boolean insertIntoBuffer(ItemStack incoming) {
-        if (incoming.isEmpty()) return false;
+        if (incoming.isEmpty() || !harvesterTakes(incoming)) return false;
         int limit = Math.min(items.size(), tier.getStorageSlots());
         for (int i = 0; i < limit; i++) {
             ItemStack slot = items.get(i);

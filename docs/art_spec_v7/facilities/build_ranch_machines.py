@@ -230,7 +230,14 @@ def pod(r=9.0, lamp='sun', cap='blue', eyes=True, side='grey', belt=8, foot=0.0,
 
 # ------------------------------------------------------------------------------------------------ the slab with the screen, and what stands behind it
 
-def slab(z=1.5, y0=3, y1=40, w=8, deep=5, glass=(22, 35), card=23, bars=None):
+def card(mat, g, ax, h, top):
+    """A screen's light card, 8 texels wide, with the dark square for the icon over the place for the count: ax 0 1 2 .. from its middle outwards, h up from its lower edge."""
+    on = g & (ax <= 3) & (h >= 0) & (h <= top) & ~((ax == 3) & ((h == 0) | (h == top)))
+    mat[on] = 'card'
+    mat[on & (ax <= 2) & (h >= top - 6) & (h < top) & ~((ax == 2) & ((h == top - 6) | (h == top - 1)))] = 'icon'
+
+
+def slab(z=1.5, y0=3, y1=40, w=8, deep=5, glass=(22, 35), low=23, bars=None):
     """SR2's techDisplay1x1, 1.50 m wide and 3.58 m high: two studs under its round upper corners, the screen sunk 1 px in, its lower corners round."""
     a, out = w - 2, []
     for s, f in ((-1, 'west'), (1, 'east')):
@@ -253,11 +260,9 @@ def slab(z=1.5, y0=3, y1=40, w=8, deep=5, glass=(22, 35), card=23, bars=None):
         up = y - (y1 - 6)                                      # 0 .. 3: the groove round a stud
         mat[(tags == 'slab') & (M[:, 2] > 0.9) & (ax >= 3) & (ax <= 6) & (up >= 0) & (up <= 3) & ~(((ax == 3) | (ax == 6)) & ((up == 0) | (up == 3)))] = 'groove'
         g = tags == 'glass'
-        if card:
-            h, top = y - card, 10 if bars is None else 9
-            on = g & (ax <= 3) & (h >= 0) & (h <= top) & ~((ax == 3) & ((h == 0) | (h == top)))
-            mat[on] = 'card'
-            mat[on & (ax <= 2) & (h >= top - 6) & (h < top) & ~((ax == 2) & ((h == top - 6) | (h == top - 1)))] = 'icon'
+        if low:
+            h = y - low
+            card(mat, g, ax, h, 10 if bars is None else 9)
             if bars is not None:
                 p = g & (h == -1) & (ax <= 2)
                 mat[p] = np.where(x[p] < -3 + 2 * bars, 'yellow', 'slot')
@@ -334,7 +339,7 @@ def feeder(tier=1):
         y = np.floor(Q[:, 1])
         mat[(tags == 'pipe') & (((y >= 19) & (y < 27)) | (y >= 31) | (y < 15))] = 'navy'
         return mat
-    g = [pod(lamp='leaf', hide=8, wall=True), slab(bars=tier, card=24), tank(), clamp(-15), Group(pipe, bands), Group(button(20.3, 4.6))]
+    g = [pod(lamp='leaf', hide=8, wall=True), slab(bars=tier, low=24), tank(), clamp(-15), Group(pipe, bands), Group(button(20.3, 4.6))]
     return Machine(name_of('auto_feeder_tower', tier), [q.put(8, 0, 7) for q in g])
 
 
@@ -412,14 +417,13 @@ def garden():
 
 
 def harvester():
-    def cells(Q, M, tags, mat):
-        x, y = np.floor(Q[:, 0] + 1e-3) + 0.5, np.floor(Q[:, 1] + 1e-3) + 0.5 - 9
-        f, ax, ay = (M[:, 2] > 0.9) & (tags != 'corner'), np.abs(x), np.abs(y)
-        mat[f & (ax < 5) & (ay < 5) & (ax + ay < 8.5)] = 'recess'
-        near = np.abs(Q[:, 0]) + np.abs(Q[:, 1] - 9) < 7.1      # not on the board's slanted corners
-        mat[f & (ax > 1) & (ax < 4) & (ay > 1) & (ay < 4) & near] = 'card'
+    def shown(Q, M, tags, mat):
+        x, h = np.floor(Q[:, 0] + 1e-3), np.floor(Q[:, 1] + 1e-3) - 4
+        f, ax = (M[:, 2] > 0.9) & (tags != 'corner'), np.where(x < 0, -x - 1, x)
+        mat[f & (ax < 5) & (h >= 0) & (h < 10) & (ax + np.abs(h - 4.5) < 8)] = 'recess'
+        card(mat, f, ax, h, 9)
         return mat
-    back = Group(bare(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south north', ends='up down', tag='back')), cells).put(yaw=180)
+    back = Group(bare(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south north', ends='up down', tag='back')), shown).put(yaw=180)
     leaves = [box(-0.5, 0.5, 16, 19, -0.5, 0.5, 'leaf', 'north south east west')]
     leaves += [El((s * 2.2, 19.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
     plinth = Group(lathe([(5, 0), (5, 4), (6.7, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)      # the garden's rail stands 5 px into its block

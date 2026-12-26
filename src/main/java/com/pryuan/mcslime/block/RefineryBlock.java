@@ -45,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
  * When formed, transforms into Partner's 3D SR2 spherical Refinery (156-element 16-sided sphere + 3 chimneys + hatch)!
  * Breaking any block cleanly restores all 22 unformed blocks while preserving Terminal storage.
  */
-public class RefineryBlock extends Block implements EntityBlock {
+public class RefineryBlock extends Block implements EntityBlock, SneakClickBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
 
@@ -285,11 +285,21 @@ public class RefineryBlock extends Block implements EntityBlock {
         }
     }
 
+    /** Plorts, and an old world's matrix: worth 3 Prisma Plorts. */
+    static boolean takes(ItemStack stack) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return "mcslime".equals(key.getNamespace()) && (key.getPath().endsWith("_plort") || com.pryuan.mcslime.economy.RefinerySavedData.MATRIX.equals(key.toString()));
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return takes(stack);
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if ("mcslime".equals(key.getNamespace()) && (key.getPath().endsWith("_plort")
-                || com.pryuan.mcslime.economy.RefinerySavedData.MATRIX.equals(key.toString()))) {   // an old world's matrix: worth 3 Prisma Plorts
+        if (takes(stack)) {
             if (!level.isClientSide()) {
                 boolean formed = state.getValue(FORMED);
                 if (!formed) {
@@ -307,6 +317,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                 }
                 if (formed && level.getBlockEntity(pos) instanceof RefineryBlockEntity refinery) {
                     int amt = player.isShiftKeyDown() ? stack.getCount() : 1;
+                    String name = stack.getHoverName().getString();   // a stack that is used up has none
                     refinery.depositMaterial(key.toString(), amt);
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(amt);
@@ -322,7 +333,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                         }
                     }
                     player.sendOverlayMessage(Component.literal(
-                            "§a投入 " + amt + "× " + stack.getHoverName().getString()
+                            "§a投入 " + amt + "× " + name
                                     + "（精煉爐庫存：" + refinery.getStoredCount(key.toString()) + "）"));
                 }
             }

@@ -255,9 +255,10 @@ public class VacpackItem extends Item {
             if (blockHit.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = blockHit.getBlockPos();
                 BlockState state = level.getBlockState(pos);
-                // 2a. SR2 silo: vacuuming at it pulls the selected slot's items straight into the Vacpack
+                // 2a. SR2 silo: vacuuming at it pulls the items in the green frame of the port one stands before straight into the Vacpack
                 if (com.pryuan.mcslime.block.SiloBlock.entityAt(level, pos) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
-                    if (fullPulse && pullFromSilo(level, player, silo)) player.syncData(McSlimeAttachments.VACPACK_DATA);
+                    if (fullPulse && pullFromSilo(level, player, silo, com.pryuan.mcslime.block.SiloBlock.spot(state, pos, blockHit, eye).port()))
+                        player.syncData(McSlimeAttachments.VACPACK_DATA);
                     return;
                 }
                 // 2b. Plort Collector / Harvester: pull their stored contents out the same way
@@ -423,10 +424,15 @@ public class VacpackItem extends Item {
     /** Items per suction pulse taken out of a silo (a pulse every 4 ticks: 10 items a second). */
     public static final int SILO_PULL_PER_PULSE = 2;
 
-    /** Moves up to SILO_PULL_PER_PULSE items from the silo into the Vacpack; false when nothing moved. */
+    /** Moves up to SILO_PULL_PER_PULSE items from the silo's port that was used last into the Vacpack; false when nothing moved. */
     public static boolean pullFromSilo(ServerLevel level, Player player, com.pryuan.mcslime.block.SiloBlockEntity silo) {
-        int slot = silo.vacSlot();
-        if (slot < 0) return false;
+        return pullFromSilo(level, player, silo, -1);
+    }
+
+    /** {@code port}: the port one stands before, or -1 on a side without one. Only the slot in its green frame gives, and an empty one gives nothing. */
+    public static boolean pullFromSilo(ServerLevel level, Player player, com.pryuan.mcslime.block.SiloBlockEntity silo, int port) {
+        int slot = silo.chosenSlot(port < 0 ? silo.lastPort() : port);
+        if (silo.countAt(slot) <= 0) return false;
         Item it = silo.itemAt(slot);
         String key = "item:" + BuiltInRegistries.ITEM.getKey(it);
         int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, silo.countAt(slot)));

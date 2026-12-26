@@ -32,7 +32,7 @@ import java.util.List;
 
 /**
  * What changes on the ranch's zone machines, drawn onto the models of docs/art_spec_v7/facilities/build_ranch_machines.py:
- * the feeder's and the collector's screens (icon and count, a grey X when empty), the harvester's four cells and the music box's beating speakers.
+ * the feeder's, the collector's and the harvester's screens (icon and count, a grey X when empty) and the music box's beating speakers.
  */
 public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZoneBlockEntity, DynamicZoneDeviceRenderer.RenderState> {
     /** 16×16: SR2's grey X in the middle of the upper left 8×8, for an empty slot; the dark icon square under it is the model's. */
@@ -41,6 +41,8 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     private static final Identifier SPEAKER_CONES = com.pryuan.mcslime.McSlimeMod.id("textures/block/music_box_speaker.png");
     /** Where the slab behind the round body has its screen, in blocks from the machine's middle: the glass, and over the ground the icon and the count. */
     private static final float SCREEN_Z = 7.5F / 16.0F - 0.5F + 0.004F, ICON_Y = 30.0F / 16.0F, FEEDER_COUNT_Y = 25.5F / 16.0F, COLLECTOR_COUNT_Y = 25.0F / 16.0F;
+    /** The same for the harvester, whose screen is on the board on its back, 7.9 px out. */
+    private static final float HARVESTER_Z = 7.9F / 16.0F + 0.004F, HARVESTER_ICON_Y = 15.0F / 16.0F, HARVESTER_COUNT_Y = 10.5F / 16.0F;
     private final Font font;
     private final ItemModelResolver itemModelResolver;
 
@@ -138,7 +140,6 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         int seed = (int) be.getBlockPos().asLong();
         int maxShow = switch (state.kind) {
             case PLORT_COLLECTOR -> state.maxPlortTypes;
-            case HARVESTER -> 4;   // the 2x2 grid on its screen
             default -> 1;
         };
         for (int i = 0; i < Math.min(entries.size(), maxShow); i++) {
@@ -190,14 +191,13 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         if (state.kind == DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER) {
             // one screen in the slab behind the round body; the row of bars under it is painted (lit bars = tier)
             float scaleBoost = 1.0F + pulse * 0.22F;
-            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, SCREEN_Z, 0.0F, FEEDER_COUNT_Y,
+            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, SCREEN_Z, 0.0F, ICON_Y, FEEDER_COUNT_Y,
                     state.slots.isEmpty() ? List.of() : List.of(state.slots.getFirst()), light, scaleBoost);
         } else if (state.kind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
-            // Crop Harvester (model harvester.json): its slime mouth faces the garden; the screen faces out (FACING,
-            // model -z, front 7.9 px out from the centre) with 2x2 cream cells like an inventory: each shows one kind of
-            // crop it has collected and how many (user 2026-12-10: "a place that shows the crops it got and how many").
+            // Crop Harvester (model harvester.json): its slime mouth faces the garden; the screen faces out (FACING, model -z)
+            // and shows the one kind of crop it holds and how many, like the feeder's (user 2026-12-26).
             float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.15F;
-            drawHarvesterGrid(poseStack, collector, dirToYRot(state.facing), state.slots, scaleBoost);
+            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing), 0.0F, HARVESTER_Z, 0.0F, HARVESTER_ICON_Y, HARVESTER_COUNT_Y, state.slots, light, scaleBoost);
         } else {
             // SR2's Plort Collector round a corral's corner (an L): body A faces the device's facing, its glass at model
             // (8, z 7.5); body B faces the right-hand side, its glass at model (x 23.5, z -8).
@@ -207,11 +207,11 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             for (int screen = 0; screen < 2; screen++) {
                 List<SlotVisual> shown = screen < state.slots.size() ? List.of(state.slots.get(screen)) : List.of();
                 if (state.twin) {   // where no corner fits: the two bodies side by side, round model x -1 and 17
-                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, SCREEN_Z, 0.0F, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, SCREEN_Z, 0.0F, ICON_Y, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
                 } else if (screen == 0) {
-                    drawCollectorScreen(poseStack, collector, rot, 0.0F, SCREEN_Z, 0.0F, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, 0.0F, SCREEN_Z, 0.0F, ICON_Y, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
                 } else {
-                    drawCollectorScreen(poseStack, collector, rot, SCREEN_Z + 1.0F, -1.0F, 90.0F, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, SCREEN_Z + 1.0F, -1.0F, 90.0F, ICON_Y, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
                 }
             }
         }
@@ -225,47 +225,20 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         poseStack.last().normal().rotateX(-Mth.HALF_PI);
     }
 
-    /** The harvester's 2x2 crop grid: cell centres x -2.5 / +2.5 px from the middle, y 16.5 (top) / 11.5 px. */
-    private void drawHarvesterGrid(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, List<SlotVisual> slots, float scaleBoost) {
-        poseStack.pushPose();
-        poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.rotateDegrees(Axis.YP, yRotDeg);
-        poseStack.translate(0.0, 0.0, 7.9 / 16.0 + 0.004);
-        for (int i = 0; i < Math.min(4, slots.size()); i++) {
-            float x = (i % 2 == 0 ? -2.5F : 2.5F) / 16.0F, y = (i < 2 ? 16.5F : 11.5F) / 16.0F;
-            SlotVisual sv = slots.get(i);
-            poseStack.pushPose();
-            poseStack.translate(x - 0.35F / 16.0F, y + 0.5F / 16.0F, 0.004);
-            float sc = 0.125F * scaleBoost;
-            poseStack.scale(sc, sc, 0.02F);
-            faceUp(poseStack);
-            sv.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
-            poseStack.popPose();
-            poseStack.pushPose();   // count, bottom-right of the cell like an inventory slot
-            poseStack.translate(x + 1.4F / 16.0F, y - 0.5F / 16.0F, 0.008);
-            float s = 1.0F / 128.0F;
-            poseStack.scale(s, -s, s);
-            FormattedCharSequence seq = Component.literal(String.valueOf(sv.count)).getVisualOrderText();
-            collector.submitText(poseStack, -font.width(seq), 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFF2B2E40, 0, 0);
-            poseStack.popPose();
-        }
-        poseStack.popPose();
-    }
-
     /**
      * A body's screen card. In the device's frame (rotated to its facing, origin at its block centre) the screen's
      * front is at (offX, offZ), turned {@code turnDeg} more (90 = facing the device's right-hand side).
-     * The icon square's middle lies {@link #ICON_Y} over the base block's floor, the count's middle {@code countY}.
+     * The icon square's middle lies {@code iconY} over the base block's floor, the count's middle {@code countY}.
      */
     private void drawCollectorScreen(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, float offX, float offZ,
-                                     float turnDeg, float countY, List<SlotVisual> shown, int light, float scaleBoost) {
+                                     float turnDeg, float iconY, float countY, List<SlotVisual> shown, int light, float scaleBoost) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, yRotDeg);
         poseStack.translate(offX, 0.0, offZ);
         poseStack.rotateDegrees(Axis.YP, turnDeg);
         if (shown.isEmpty()) {
-            drawCross(poseStack, collector, ICON_Y, light);
+            drawCross(poseStack, collector, iconY, light);
             drawLabel(poseStack, collector, "x0", 0.0F, countY, 1.0F / 64.0F, 0xFF2B2E40, light);
         } else {
             int n = shown.size();
@@ -274,7 +247,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
                 float x = n == 1 ? 0.0F : (i == 0 ? -0.09F : 0.09F);
                 SlotVisual sv = shown.get(i);
                 poseStack.pushPose();
-                poseStack.translate(x, ICON_Y, 0.004);
+                poseStack.translate(x, iconY, 0.004);
                 float sc = size * scaleBoost;
                 poseStack.scale(sc, sc, 0.04F);
                 faceUp(poseStack);

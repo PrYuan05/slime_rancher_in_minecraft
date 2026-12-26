@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pryuan.mcslime.block.SiloBlock.Part;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -32,12 +33,12 @@ class RanchShapesTest {
     }
 
     /** What someone hits who stands two blocks before a side of the silo and looks straight at this place of it: px from its middle to the right, px up. */
-    private static int click(Direction facing, int ports, Direction side, double right, double up) {
+    private static SiloBlock.Spot click(Direction facing, int ports, Direction side, double right, double up) {
         return look(facing, ports, place(side, right, up, 40), place(side, right, up, 0));
     }
 
-    /** Which button a look from one place to another hits. */
-    private static int look(Direction facing, int ports, Vec3 from, Vec3 to) {
+    /** Which part of the silo a look from one place to another hits. */
+    private static SiloBlock.Spot look(Direction facing, int ports, Vec3 from, Vec3 to) {
         BlockHitResult first = null;
         BlockState hit = null;
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
@@ -50,35 +51,42 @@ class RanchShapesTest {
             }
         }
         assertNotNull(first, "nothing there to click between " + from + " and " + to);
-        return SiloBlock.clickedSlot(hit, first.getBlockPos(), first);
+        return SiloBlock.spot(hit, first.getBlockPos(), first, from);
     }
 
+    private static final Part[] ROWS = {Part.BEFORE, Part.CHOSEN, Part.NEXT};
+
     @Test
-    void everyButtonOfTheSiloChoosesItsOwnSlot() {
+    void everyPlaceOfTheSiloIsKnown() {
         for (Direction facing : Direction.Plane.HORIZONTAL) for (int ports = 1; ports <= SiloBlockEntity.MAX_PORTS; ports++) {
             Direction side = facing;
-            for (int port = 0; port < ports; port++, side = side.getClockWise()) {
-                for (int row = 0; row < SiloBlock.BUTTON_Y.length; row++) for (double right : new double[]{-2.8, 0, 2.8}) for (double up : new double[]{0.1, 1, 1.9}) {
-                    assertEquals(port * SiloBlockEntity.SLOTS_PER_PORT + row, click(facing, ports, side, right, SiloBlock.BUTTON_Y[row] + up),
-                            "silo to the " + facing + " with " + ports + " ports, port " + port + ", button " + row);
+            for (int port = 0; port < 4; port++, side = side.getClockWise()) {
+                String what = "silo to the " + facing + " with " + ports + " ports, side " + port;
+                if (port >= ports) {
+                    for (double up : new double[]{5, 10, 13, 19}) assertEquals(new SiloBlock.Spot(-1, Part.TANK), click(facing, ports, side, 0, up), what);
+                    continue;
                 }
-                assertEquals(-1, click(facing, ports, side, 0, 19), "the panel's upper edge is no button");
-                assertEquals(-1, click(facing, ports, side, 0, 5), "nor is the little body under it");
-                assertEquals(-1, click(facing, ports, side, 5.5, 13), "nor the tank beside it");
+                for (int row = 0; row < ROWS.length; row++) for (double right : new double[]{-2.8, 0, 2.8}) for (double up : new double[]{0.1, 1, 1.9}) {
+                    assertEquals(new SiloBlock.Spot(port, ROWS[row]), click(facing, ports, side, right, SiloBlock.BUTTON_Y[row] + up), what + ", row " + row);
+                }
+                assertEquals(new SiloBlock.Spot(port, Part.TANK), click(facing, ports, side, 0, 19), what + ": the panel's upper edge is a part of the tank");
+                assertEquals(new SiloBlock.Spot(port, Part.BUTTON), click(facing, ports, side, 0, 5), what + ": the button is on the little body under the screen");
+                assertEquals(new SiloBlock.Spot(port, Part.TANK), click(facing, ports, side, 5.5, 13), what + ": the tank beside it");
+                assertEquals(new SiloBlock.Spot(port, Part.TANK), look(facing, ports, place(side, 2, 60, 9), place(side, 2, 8, 1)), what + ": the dome from above, seen from this side");
             }
         }
     }
 
-    /** The little body before a panel hides a part of its lowest row from someone who stands there and looks down at it. The button is chosen all the same. */
+    /** The little body before a panel hides a part of its lowest row from someone who stands there and looks down at it. The row is found all the same. */
     @Test
-    void aPlayerWhoStandsBeforeTheSiloReachesEveryButton() {
+    void aPlayerWhoStandsBeforeTheSiloReachesEveryRow() {
         for (Direction facing : Direction.Plane.HORIZONTAL) for (int ports = 1; ports <= SiloBlockEntity.MAX_PORTS; ports++) {
             Direction side = facing;
             for (int port = 0; port < ports; port++, side = side.getClockWise()) {
-                for (int row = 0; row < SiloBlock.BUTTON_Y.length; row++) for (double away : new double[]{20, 40, 64}) for (double aside : new double[]{-16, 0, 16}) for (double up : new double[]{0.3, 1.1, 1.8}) {
-                    Vec3 eye = place(side, aside, 1.62 * 16, 8 + away), button = place(side, 0, SiloBlock.BUTTON_Y[row] + up, 8);
-                    assertEquals(port * SiloBlockEntity.SLOTS_PER_PORT + row, look(facing, ports, eye, button.add(button.subtract(eye).scale(0.05))),
-                            "silo to the " + facing + " with " + ports + " ports, port " + port + ", button " + row + ", from " + away + " px away and " + aside + " px aside, " + up + " px up on it");
+                for (int row = 0; row < ROWS.length; row++) for (double away : new double[]{20, 40, 64}) for (double aside : new double[]{-16, 0, 16}) for (double up : new double[]{0.3, 1.1, 1.8}) {
+                    Vec3 eye = place(side, aside, 1.62 * 16, 8 + away), cell = place(side, 0, SiloBlock.BUTTON_Y[row] + up, 8);
+                    assertEquals(new SiloBlock.Spot(port, ROWS[row]), look(facing, ports, eye, cell.add(cell.subtract(eye).scale(0.05))),
+                            "silo to the " + facing + " with " + ports + " ports, port " + port + ", row " + row + ", from " + away + " px away and " + aside + " px aside, " + up + " px up on it");
                 }
             }
         }
