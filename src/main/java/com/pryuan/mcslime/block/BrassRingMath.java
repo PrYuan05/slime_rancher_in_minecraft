@@ -70,6 +70,14 @@ public final class BrassRingMath {
         return out;
     }
 
+    /** Which way a straight leg hugs its cells' side ({@link LabyrinthBrassBandBlock#TURN}) if it goes on from cell (cx, cy) in that direction; -1 where the ring does not run along the side. */
+    public static int legTurn(int d, int cx, int cy, int right, int up) {
+        if (d % 2 == 0) return -1;
+        if (right == 0 && cy == d / 2) return cx == 0 ? 1 : cx == d - 1 ? 3 : -1;
+        if (up == 0 && cx == d / 2) return cy == 0 ? 0 : cy == d - 1 ? 2 : -1;
+        return -1;
+    }
+
     private static boolean cellHasBrass(int d, int cx, int cy) {
         for (int v = 0; v < 16; v++) {
             for (int u = 0; u < 16; u++) {

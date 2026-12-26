@@ -99,6 +99,9 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "sky_bronze".equals(CAPTURE_STAGE) /* the sky buildings' pale bronze: band, round frames, chain, pendants */
+                    || "beam_door".equals(CAPTURE_STAGE) /* the round beam door in that bronze */
+                    || "tower_d_door".equals(CAPTURE_STAGE) /* Tower D's doorway: the gems' bronze mounts, the arcs, the gem door */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
@@ -246,6 +249,9 @@ public final class StageCaptureHelper {
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
                     || "round_door".equals(CAPTURE_STAGE) /* the round door that sinks */
                     || "bronze_door".equals(CAPTURE_STAGE) /* the bronze door at the foot of the switch room's well */
+                    || "sky_bronze".equals(CAPTURE_STAGE) /* the sky buildings' pale bronze: band, round frames, chain, pendants */
+                    || "beam_door".equals(CAPTURE_STAGE) /* the round beam door in that bronze */
+                    || "tower_d_door".equals(CAPTURE_STAGE) /* Tower D's doorway: the gems' bronze mounts, the arcs, the gem door */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "core_fight".equals(CAPTURE_STAGE) /* the last battle, played through */
@@ -768,6 +774,12 @@ public final class StageCaptureHelper {
             CrystalRockStage.tick(mc, server, t);   // crystals of the six steps and the steps side by side (MCSLIME_CAPTURE_STAGE=crystal_rock)
         } else if ("bronze_door".equals(CAPTURE_STAGE)) {
             BronzeDoorStage.tick(mc, server, t);   // the bronze door at the foot of the switch room's well (MCSLIME_CAPTURE_STAGE=bronze_door)
+        } else if ("sky_bronze".equals(CAPTURE_STAGE)) {
+            SkyBronzeStage.tick(mc, server, t);   // the sky buildings' pale bronze (MCSLIME_CAPTURE_STAGE=sky_bronze)
+        } else if ("beam_door".equals(CAPTURE_STAGE)) {
+            SkyBronzeStage.tickBeamDoor(mc, server, t);   // the round beam door in that bronze (MCSLIME_CAPTURE_STAGE=beam_door)
+        } else if ("tower_d_door".equals(CAPTURE_STAGE)) {
+            SkyBronzeStage.tickTowerDoor(mc, server, t);   // Tower D's doorway: the gems' bronze mounts, the arcs, the gem door (MCSLIME_CAPTURE_STAGE=tower_d_door)
         } else if ("portal_switch".equals(CAPTURE_STAGE)) {
             PortalSwitchStage.tick(mc, server, t);   // the portal switches that rise and sink (MCSLIME_CAPTURE_STAGE=portal_switch)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
@@ -10402,6 +10414,8 @@ public final class StageCaptureHelper {
                     if (p.equals(at) && st.getBlock() instanceof com.pryuan.mcslime.block.PortalSwitchBlock) lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.PortalSwitchBlock.ACTIVE, false), 2);
                     if (st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthFloorButtonBlock)
                         lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.PRESS, com.pryuan.mcslime.block.LabyrinthFloorButtonBlock.Press.UP), 2);
+                    if (st.getBlock() instanceof com.pryuan.mcslime.block.WaterworksGateBlock)
+                        lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.WaterworksGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
                     if (!(st.getBlock() instanceof com.pryuan.mcslime.block.LabyrinthCopperGateBlock)) continue;
                     lv.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
                     lv.setBlock(p, st.setValue(com.pryuan.mcslime.block.LabyrinthCopperGateBlock.GATE, com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate.SHUT), 2 | 16);
@@ -10613,6 +10627,8 @@ public final class StageCaptureHelper {
         });
         if (local == 280) setCamera(server, c[0], c[1], c[2], (float) c[3], (float) c[4]);
         if (l1) tickBldPress(mc, server, name, local);
+        if (l1 && name.contains("_bld_") && local >= 300 && local < 360 && local % 20 == 19)   // how fast it runs with the camera at rest
+            McSlimeMod.LOGGER.info("[FPS] {} {} frames a second, heap {} MB", name, mc.getFps(), (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20);
         // lamp blooms open for a player nearby; the spectator camera does not count, so open them for the shot
         if (local == 330 && name.contains("lamp_bloom")) server.execute(() -> {
             ServerLevel lv = server.getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);

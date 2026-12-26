@@ -104,8 +104,13 @@ def backup_then(path: Path):
 WRITE = '--write' in sys.argv     # 預設只出預覽到 build/previews；加 --write 才寫入資源
 
 
+def moved(path: Path) -> bool:
+    """圓框和直段的貼圖、模型、圖示從 2026-12-25 起由 labyrinth/build_sky_bronze.py 產生（真的圓、淡青銅），這裡不再寫。"""
+    return path.name.startswith(('labyrinth_brass_ring_d', 'labyrinth_brass_band_w')) and (path.suffix == '.png' or path.parent.name in ('brass_ring', 'brass_band'))
+
+
 def save_png(im: Image.Image, path: Path):
-    if not WRITE:
+    if not WRITE or moved(path):
         return
     backup_then(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -114,7 +119,7 @@ def save_png(im: Image.Image, path: Path):
 
 
 def save_json(obj, path: Path):
-    if not WRITE:
+    if not WRITE or moved(path):
         return
     backup_then(path)
     path.parent.mkdir(parents=True, exist_ok=True)

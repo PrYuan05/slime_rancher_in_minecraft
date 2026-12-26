@@ -1,0 +1,69 @@
+{
+ "building": "terr_bell",
+ "origin_mod_y100": [
+  480,
+  150,
+  -243
+ ],
+ "size": [
+  56,
+  21,
+  38
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_FoyerGazebo/cellTerrarium_DiscordantSwitchSecret（窗外的小城市遠景沒做）",
+ "build_note": "scripts/sr2/terr_bell_70.py。使用者的錄影沒有拍到裡面，形狀和顏色照 SR2 模型檔。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "南": "接第 7 棟涼亭的不穩定牆：x 510..517、z -206/-205、腳高 155。這間是死路，從原路回去。"
+ },
+ "mechs": [
+  {
+   "kind": "big_bell（溫室的大鐘，葉子符號）",
+   "sr2_node": "discordantBell",
+   "block": "mcslime:labyrinth_big_bell[color=emerald,active=false,facing=south]",
+   "cells": "3×6×3：x 513..515、y 155..160、z -230..-228；用 LabyrinthBigBellBlock.cells(...) 寫滿。",
+   "struct": [
+    34,
+    5,
+    14
+   ],
+   "mod": [
+    514,
+    155,
+    -229
+   ]
+  },
+  {
+   "kind": "plort_statue（暗影 Plort 收集器）",
+   "sr2_node": "objLabyShadowPlortCollector_bronze",
+   "note": "站在水池後面的大睡蓮葉上，面向鐘（南）。",
+   "struct": [
+    34,
+    4,
+    6
+   ],
+   "mod": [
+    514,
+    154,
+    -237
+   ]
+  },
+  {
+   "kind": "node_slime ×4（史萊姆出生點）",
+   "sr2_node": "nodeSlime",
+   "note": "收集器放滿 Plort 後出現的史萊姆；要不要做，上地圖時再決定。",
+   "struct": [
+    34,
+    5,
+    27
+   ],
+   "mod": [
+    514,
+    155,
+    -216
+   ]
+  }
+ ]
+}

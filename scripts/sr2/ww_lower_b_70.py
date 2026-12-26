@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building, check_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 import ww_strand_70 as st
 import ww_courtyard_70 as yard
@@ -577,8 +578,8 @@ def walkway(root):
     P = P + np.array(json.load(open(f[:-4] + '_mechs.json', encoding='utf-8'))['origin_mod_y100'])
     up = {tuple(p): names[i] for p, i in zip(P.tolist(), k.tolist())}
     close = lambda p: -96 <= p[0] < -60 and p[1] < 70 and (np.hypot(p[0] + 80, p[2] - 151) < 9 or 147 <= p[2] < 156 and p[0] < -80 or abs(T(p[0] + .5, p[2] + .5)) < 3.6 * R5 and -8 < S(p[0] + .5, p[2] + .5) < 30)
-    stone = re.compile('_lining|_brick')
-    more = {p: s for p, s in up.items() if close(p) and stone.search(s) and G.get(p) != s}
+    stone = re.compile('_lining|_brick|_stone')
+    more = {p: s for p, s in up.items() if close(p) and stone.search(s) and stones.block(G.get(p, '')) != s}
     gone = [p for p, s in G.items() if close(p) and stone.search(s) and p not in up and p[1] >= BOT]          # under the column the bottom just stays
     assert more and not gone, gone[:5]
     return more
@@ -692,7 +693,7 @@ def write_mechs(path, lo, size, walk):
            'stand_ins': ['坑底的間歇泉：SR2 掉下去就重來，這裡給一條上來的路', '天花板按鈕：地面圓按鈕的模型倒過來放，還不會動', '史萊姆頭噴水台：中央放石史萊姆像', '長壁燈：膠囊壁燈', '藍色發光珊瑚球：珊瑚扇加隱形光源', '海草和珊瑚：現有的種類'],
            'not_built': ['按按鈕升起步道的程式（格子和零件列在 mechs 的 risen；和長路的石橋一起做）', '轉彎段的出水格柵 (-67.5, 67.7, 146.8)：牆是斜的，現有格柵只能正放', '東室北面牆上的大珊瑚', '圓柱外圍的綠布', '門 11 外面的下層隧道 C', '稜晶不穩定場']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -728,7 +729,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'dry' not in opt:
         print('linings:', lin.write(opt.get('root', '')))

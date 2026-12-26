@@ -16,7 +16,7 @@ import glob,json,math,os,re,sys,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage as nd
-import sr2_building, check_building
+import sr2_building, check_building, mod_trees
 HERE=os.path.dirname(os.path.abspath(__file__)); BLD=check_building.BLD
 Zf=np.load(os.path.join(HERE,'core_road_shape.npz')); SH=tuple(Zf['shape']); LO=Zf['lo']; PARTS=json.loads(Zf['parts'].tobytes()); COL=Zf['colour']
 M='mcslime:'; L=M+'labyrinth_'
@@ -435,7 +435,7 @@ def pillars():
             else: y0=max(y0,30)
             post(X,Zc,y0,y1); n+=1
     log['pillars']=n
-POSTS=[]
+POSTS=[]; SOIL=set(); FACE=('north','east','south','west')
 LEAF={'green':M+'rf_cypress_leaves','lime':M+'pogofruit_leaves[age=0]','blue':M+'starlight_blue_leaves','purple':M+'starlight_violet_leaves','orange':M+'ember_cypress_leaves','red':M+'crimson_spruce_leaves','rose':M+'rf_bonsai_leaves','spruce':M+'redwood_leaves'}
 def colour(m,n):
     if 'Purple' in m or 'Tree02b' in m: return 'purple'
@@ -453,33 +453,31 @@ def blob(cx,cy,cz,rx,ry,rz,f,low=-1.0):
 WAY=set()
 def free_way(x,y,z): return (x,z) not in WAY or y>way_y.get((x,z),0)+4
 way_y={}
-# ---------- trees: the overworld's round trunks (OutdoorTreeBlock), whose shapes come from the same SR2 trees at 70%
-def tree_shapes():
-    """TreeShapesData.java -> kind: [(wood x y z .. , leaves x y z, number of the first piece)]; a piece's number counts on through all shapes of its kind"""
-    with open(os.path.join(HERE,'../../src/main/java/com/pryuan/mcslime/world/terrain/TreeShapesData.java'),encoding='utf-8') as f: S=re.findall(r'"([^"\\]*)"',f.read())
-    C=lambda r:[tuple(int(v) for v in c.split()) for c in r.split(';')] if r else []; O={}; n={}
-    for i,a in enumerate(S):
-        if re.fullmatch(r'\w+_tree/\w+',a):
-            k=a.split('/')[0]; w=C(S[i+1]); O.setdefault(k,[]).append((w,C(S[i+2]),n.get(k,0))); n[k]=n.get(k,0)+len(w)
-    return O
-TURN=((1,0,0,1),(0,-1,1,0),(-1,0,0,-1),(0,1,-1,0)); FACE=('north','east','south','west')
-def soft(p): v=G.get(p); return v is None or 'leaves' in v
-CROWNS=set()      # leaves and wood of the trees that stand already
-def tree(kind,shape,turn,x,z,want,crown=None):
-    """where a tree can stand near (x, z): every piece of its foot on the ground, nothing in the way of its wood, its crown clear of the other
-    trees (else the place where they touch least). crown(wood) -> its leaves, if not the shape's own. -> how much it touches, its cells; or None"""
-    r=TURN[turn]; wood,leaves,first=SHAPES[kind][shape]; T=lambda c:(r[0]*c[0]+r[1]*c[2],c[1],r[2]*c[0]+r[3]*c[2]); W=[(T(c),first+i) for i,c in enumerate(wood) if c[1]>-90]; foot=[c for c,_ in W if c[1]==0]
-    best=None; near=sorted(((a,b) for a in range(-5,6) for b in range(-5,6)),key=lambda q:q[0]**2+q[1]**2); soil={*GRASS.values(),CLIFF}
-    for earth,(dx,dz) in [(True,q) for q in near]+[(False,q) for q in near]:      # in the grass if there is some, else on stone
-        X,Z=x+dx,z+dz; y=ground(X,Z,want-7,want+5)
-        if y is None or earth and not all(G.get((X+a,y-1,Z+c)) in soil for a,_,c in foot): continue
-        if not all(solid_ground(X+a,y-1,Z+c) for a,_,c in foot) or not all(((X+a,y+b,Z+c) not in G or (X+a,y+b,Z+c) not in CROWNS and soft((X+a,y+b,Z+c))) and free_way(X+a,y+b,Z+c) for (a,b,c),_ in W): continue
-        w=[((X+a,y+b,Z+c),n) for (a,b,c),n in W]; l=[(tuple(u+v for u,v in zip((X,y,Z),T(c))),None) for c in leaves] if crown is None else crown(w)
-        if sum(not free_way(*p) for p,_ in l)>len(l)*.06: continue      # the road would cut its crown
-        hit=sum(p in CROWNS for p,_ in l)/len(l)
-        if best is None or hit<best[0]-.02: best=(hit,(X,y,Z),w,l)
-        if hit<=.02: break
-    return best
+# ---------- trees: the mod's own (mod_trees.py), at the places and in the sizes of SR2's
+TREE={'ball':'ball','flat':'stilt','ice':'pine','column':'cypress'}
+CROWNS=set()      # the crowns that stand already
+GEYSER=(121,79,-102); SWITCH=(63,118,-115); GATE=(60,113,-448)
+class Kept:
+    """no leaf and no wood here: over the way, in the bell tower, in the geyser's jet, at the rainbow ball, before the portal, on top of a wall or a post"""
+    def __contains__(self,p):
+        x,y,z=p; near=lambda m,r:max(abs(x-m[0]),abs(z-m[2]))<=r
+        return not free_way(x,y,z) or math.hypot(x+.5-63.5,z+.5+57)<14 or near(GEYSER,2) and y>=GEYSER[1] or near(SWITCH,3) and abs(y-SWITCH[1])<=5 or abs(x-GATE[0])<=5 and GATE[2]<z<GATE[2]+8 or G.get((x,y-1,z)) in(STONE,BRICK,PAVE,BAND) and sum(solid_ground(x+i,y-1,z+k) for i in(-1,0,1) for k in(-1,0,1))<6
+def earth(v): return v in SOIL
+def paved(v): return v in(STONE,BRICK,PAVE,BAND) or v in SOIL
+def pine(high,wide):
+    """SR2's ice trees are slim or broad; the mod's spruces are both. As near as they come"""
+    def wider(n): c=mod_trees.SHAPES[n].leaves; return max(max(p[i] for p in c)-min(p[i] for p in c)+1 for i in(0,2))
+    return min((n for n in mod_trees.SHAPES if n.startswith('crimson_spruce_tree/')),key=lambda n:abs(wider(n)-wide)+.7*abs(mod_trees.SHAPES[n].high-high))
+def stand(what,foot,high,wide,leaves,shape,facing):
+    """the tree as near its place as it can stand: on ground as high as SR2's if there is some near, and rather in the grass than on stone.
+    It stays on SR2's side of the road"""
+    x,y,z=foot; steps=sorted(((a,b) for a in range(-6,7,2) for b in range(-6,7,2) if a*a+b*b<=40),key=lambda q:q[0]**2+q[1]**2)
+    over=lambda a,b:(x,z) not in WAY and any((round(x+a*i/12),round(z+b*i/12)) in WAY for i in range(13)); steps=[q for q in steps if not over(*q)]
+    for least,far_,on,way in((l,d,on,way) for l in(.8,.6) for d in(2,5) for on in(earth,paved) for way in((facing,None) if facing else (None,))):
+        for a,b in steps:
+            g=ground(x+a,z+b,y-far_-1,y+far_)
+            t=g is not None and mod_trees.plant(G,what,(x+a,g,z+b),high,facing=way,wide=wide,leaves=leaves,shape=shape,keep=Kept(),trees=CROWNS,stands=on,least=least)
+            if t: return t
 def loose_leaves():
     """no leaves in the air: every bunch hangs on a tree's wood or lies on something"""
     left={p for p,v in G.items() if 'leaves' in v and p not in SC}; n=0
@@ -495,31 +493,19 @@ def loose_leaves():
             n+=len(g)
             for p in g: del G[p]
     log['loose leaves']=n
-def solid_ground(x,y,z): v=G.get((x,y,z)); return v is not None and not any(k in v for k in('leaves','_tree','_slab','ring','water','_wall','button','icicle'))
+def solid_ground(x,y,z): return solid_top(G.get((x,y,z)))
+def solid_top(v): return v is not None and not any(k in v for k in('leaves','_tree','_slab','ring','water','_wall','button','icicle'))
 def plants():
-    global SHAPES; SHAPES=tree_shapes(); cnt={}; stood=[]
+    SOIL.update((*GRASS.values(),CLIFF)); cnt={}; stood=[]; shapes={}
+    for n in mod_trees.SHAPES: shapes.setdefault(n.split('/')[0],[]).append(n)
     for k,m,foot,lo,hi,kind,shape,turn in sorted(json.loads(Zf['trees'].tobytes()),key=lambda t:('ball','flat','ice','column').index(t[0])):
         if math.hypot(foot[0]-63.5,foot[2]+57)<13: continue
-        leaf=LEAF['spruce'] if k=='ice' else LEAF[colour(m,'')]; crown=None
-        if k=='ball':      # SR2's own round crown, sitting on the ends of the branches: green above, blue below
-            h=[(b-a)/2 for a,b in zip(lo,hi)]
-            def crown(w):
-                top=max(p[1] for p,_ in w); up=[p for p,_ in w if p[1]>=top-1]; n=len(up); c=(sum(p[0]+.5 for p in up)/n,top+h[1]*.66,sum(p[2]+.5 for p in up)/n); q=(h[0]*.97,h[1]*1.02,h[2]*.97); o=[]; own={p for p,_ in w}
-                for p in ((x,y,z) for x in range(int(c[0]-q[0])-1,int(c[0]+q[0])+2) for y in range(int(c[1]-q[1])-1,int(c[1]+q[1])+2) for z in range(int(c[2]-q[2])-1,int(c[2]+q[2])+2)):
-                    u=[(p[i]+.5-c[i])/q[i] for i in range(3)]
-                    if sum(v*v for v in u)<=1 and u[1]>=-.8 and p not in own: o.append((p,leaf if leaf!=LEAF['green'] or u[1]>-.1 else LEAF['blue']))
-                return o
-        t=None
-        for i in range(4):                             # the way SR2's leans, else turned
-            q=tree(kind,shape,(turn+i)%4,math.floor(foot[0]),math.floor(foot[2]),round(foot[1]),crown)
-            if q and (t is None or q[0]<t[0]-.03): t=(*q,(turn+i)%4)
-            if t and t[0]<=.02: break
-        if t is None or t[0]>.2: cnt[k+' no place']=cnt.get(k+' no place',0)+1; cnt.setdefault('where',[]).append([k,*(round(v) for v in foot),t and round(t[0],2)]); continue
-        hit,(X,y,Z),wood,leaves,turn=t; cnt[k]=cnt.get(k,0)+1; cnt['touching']=cnt.get('touching',0)+(hit>.02); cnt['moved']=cnt.get('moved',0)+(math.hypot(X+.5-foot[0],Z+.5-foot[2])>3)
-        for p,n in wood: G[p]=f'{M}{kind}[facing={FACE[turn]},part={n}]'; CROWNS.add(p)
-        for p,v in leaves:
-            if p not in G and free_way(*p): G[p]=v or leaf; CROWNS.add(p)
-        stood.append((k,X,y,Z))
+        high=round(hi[1]-foot[1]); wide=(hi[0]-lo[0]+hi[2]-lo[2])/2; leaf=LEAF[colour(m,'')].split('[')[0]; what=TREE[k]
+        own=None if k=='ice' or leaf==LEAF['green'] else leaf      # the shared script knows the colours of SR2's own green ones
+        t=stand(what,(math.floor(foot[0]),round(foot[1]),math.floor(foot[2])),max(5,high),wide,own,pine(high,wide) if k=='ice' else shapes[kind][shape] if k=='flat' else None,FACE[turn] if k in('flat','ice') else None)
+        if t is None: cnt[k+' no place']=cnt.get(k+' no place',0)+1; cnt.setdefault('where',[]).append([k,*(round(v) for v in foot)]); continue
+        X,y,Z=t['foot']; cnt[k]=cnt.get(k,0)+1; cnt['moved']=cnt.get('moved',0)+(math.hypot(X+.5-foot[0],Z+.5-foot[2])>3)
+        stood.append((k,m,[round(v,1) for v in foot],high,round(wide,1),[X,y,Z],len(t['leaves'])))
     B=[]
     for p in PARTS:
         if 'Bush' not in p[0]: continue
@@ -668,7 +654,7 @@ if __name__=='__main__':
                 if G.get((x,y+h,z),'')!=BAND and (x,y+h,z) not in b: G.pop((x,y+h,z),None)
         G.update(b)
     path_inlay(); ramp(-309,-361,0,80,94); mural(79,-183,6); mural(68,-247,5); sweep(); fountains(); pillars(); crystals_small(); hall_beds(); plants(); hoops(); theirs(); loose_leaves(); finish(); prisms()
-    trees=log.pop('trees'); print(log,len(G),round(time.time()-t,1))
+    trees=log.pop('trees'); print(*trees,sep='\n'); print(log,len(G),round(time.time()-t,1))
     if 'pickle' in opt: pickle.dump(G,open(opt['pickle'],'wb'))
     B={n:{p:G[p] for p in b if p in G} for n,b in BR.items()}; held=set().union(*B.values()); scen={p:v for p,v in G.items() if SC.get(p)==v and p not in held}
     road={p:v for p,v in G.items() if p not in held and p not in scen}

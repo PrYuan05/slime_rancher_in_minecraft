@@ -1,0 +1,99 @@
+{
+ "building": "terr_gazebo",
+ "origin_mod_y100": [
+  476,
+  139,
+  -209
+ ],
+ "size": [
+  88,
+  53,
+  87
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_FoyerGazebo/cellTerrarium_GazeboRuins（窗外的小城市遠景沒做）",
+ "build_note": "scripts/sr2/terr_gazebo_70.py：牆的石頭和玻璃、地面高度、屋頂框照 terr_gazebo_cast.json（從 SR2 模型一格一格量）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "接第 6 棟前廳走廊的東門：x 476/477、z -169..-165、腳高 155。",
+  "北": "不穩定牆後面是第 8 棟大鐘房：x 510..517、z -205/-206、腳高 155。",
+  "南": "南拱廊中間的小門先封起來：x 534..539、z -124、腳高 157，後面是 Angler 門（第 9 棟）。"
+ },
+ "mechs": [
+  {
+   "kind": "unstable_wall（不穩定牆，後面是大鐘房）",
+   "sr2_node": "Constructs/Discordant Wall (2)",
+   "block": "mcslime:unstable_wall",
+   "cells": "8 寬：x 510..517、y 155..165（上面是半圓）、z -204",
+   "struct": [
+    34,
+    16,
+    5
+   ],
+   "mod": [
+    510,
+    155,
+    -204
+   ]
+  },
+  {
+   "kind": "beam_receiver（主光束接收器）",
+   "sr2_node": "Constructs/energyBeamReceiver_TerrariumMainDoor_GazeBo",
+   "struct": [
+    62,
+    28,
+    42
+   ],
+   "mod": [
+    538,
+    167,
+    -167
+   ]
+  },
+  {
+   "kind": "plort_statue（青銅的暗影 Plort 收集器）",
+   "sr2_node": "Constructs/objLabyShadowPlortCollector_bronze",
+   "note": "站在圓台水面的大睡蓮葉上。",
+   "struct": [
+    39,
+    29,
+    42
+   ],
+   "mod": [
+    515,
+    168,
+    -167
+   ]
+  },
+  {
+   "kind": "gordo_hyper（Hyper Gordo）",
+   "sr2_node": "Slimes/gordoKinetic",
+   "struct": [
+    80,
+    33,
+    42
+   ],
+   "mod": [
+    556,
+    172,
+    -167
+   ]
+  },
+  {
+   "kind": "beam_vent（西牆的大金色光束圓盤）",
+   "sr2_node": "energyBeamWall",
+   "note": "直徑約 7。",
+   "struct": [
+    3,
+    32,
+    42
+   ],
+   "mod": [
+    479,
+    171,
+    -167
+   ]
+  }
+ ]
+}
