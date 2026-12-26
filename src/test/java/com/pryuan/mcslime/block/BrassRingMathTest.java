@@ -3,15 +3,23 @@ package com.pryuan.mcslime.block;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
 /** The Java ring cells must match the generated blockstates (paint_brass_frame.py), cell for cell. */
 class BrassRingMathTest {
     private static final Path STATES = root().resolve("src/main/resources/assets/mcslime/blockstates");
+    private static final Path MODELS = root().resolve("src/main/resources/assets/mcslime/models/block/brass_ring");
 
     private static Path root() {
         Path cur = Path.of("").toAbsolutePath();
@@ -38,6 +46,67 @@ class BrassRingMathTest {
                 assertEquals(cells.get(i)[1], Integer.parseInt(json.substring(sep + 1, end)), "d" + d + " cell " + i + " y");
             }
             assertTrue(!json.contains("\"cell=" + cells.size() + ","), "d" + d + " blockstate has extra cells");
+        }
+    }
+
+    /** How many faces of that model carry each tint number; -1: none. */
+    private static Map<Integer, Integer> marks(Path model) throws Exception {
+        Map<Integer, Integer> out = new TreeMap<>();
+        for (JsonElement e : JsonParser.parseString(Files.readString(model)).getAsJsonObject().getAsJsonArray("elements"))
+            for (JsonElement f : e.getAsJsonObject().getAsJsonObject("faces").asMap().values()) {
+                JsonObject face = f.getAsJsonObject();
+                out.merge(face.has("tintindex") ? face.get("tintindex").getAsInt() : -1, 1, Integer::sum);
+            }
+        return out;
+    }
+
+    /** What client/render/BrassRingModels reads from the models: each end of a cell's piece has a short and a longer way on, with one end face each, to a cell that leads back. */
+    @Test
+    void everyEndOfARingsPieceKnowsHowTheRingGoesOn() throws Exception {
+        for (int d : BrassRingMath.SIZES) {
+            Map<String, Set<Integer>> ends = new TreeMap<>();
+            for (int[] c : BrassRingMath.cells(d)) {
+                String name = "labyrinth_brass_ring_d" + d + "_c" + c[0] + "_" + c[1];
+                Map<Integer, Integer> marks = marks(MODELS.resolve(name + ".json"));
+                Set<Integer> to = new TreeSet<>();
+                for (int n = 0; n < 9; n++) if (marks.containsKey(n)) to.add(n);
+                assertEquals(marks.isEmpty() ? 0 : 2, to.size(), name + " has a beginning and an end, or nothing at all");
+                for (int n : marks.keySet()) assertTrue(n < 36 && (n < 0 || to.contains(n % 9)), name + " number " + n);
+                for (int n : to) {
+                    assertTrue(marks.containsKey(n + 9), name + " has no longer piece " + n);
+                    assertEquals(1, marks.getOrDefault(n + 18, 0), name + " end face of the short piece " + n);
+                    assertEquals(1, marks.getOrDefault(n + 27, 0), name + " end face of the longer piece " + n);
+                }
+                ends.put(c[0] + "," + c[1], to);
+            }
+            ends.forEach((at, to) -> {
+                String[] c = at.split(",");
+                for (int n : to) {
+                    String next = Integer.parseInt(c[0]) + n % 3 - 1 + "," + (Integer.parseInt(c[1]) + n / 3 - 1);
+                    assertTrue(ends.getOrDefault(next, Set.of()).contains(8 - n), "d" + d + " cell " + at + " leads to " + next + ", which does not lead back");
+                }
+            });
+        }
+    }
+
+    /** A straight leg goes on from the outermost cell in the middle of each side; that cell has a model with the half before the leg straight. */
+    @Test
+    void ringsHaveAStraightHalfWhereALegCanGoOn() throws Exception {
+        int[][] sides = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        String[] names = {"down", "up", "left", "right"};
+        for (int d : BrassRingMath.SIZES) {
+            int legs = 0;
+            for (int[] c : BrassRingMath.cells(d)) {
+                for (int i = 0; i < 4; i++) {
+                    Path half = MODELS.resolve("labyrinth_brass_ring_d" + d + "_c" + c[0] + "_" + c[1] + "_" + names[i] + ".json");
+                    boolean leg = BrassRingMath.legTurn(d, c[0], c[1], sides[i][0], sides[i][1]) >= 0;
+                    assertEquals(leg, Files.exists(half), half.getFileName().toString());
+                    if (!leg) continue;
+                    legs++;
+                    assertEquals(Set.of(-1), marks(half).keySet(), half.getFileName() + " is drawn as it is");
+                }
+            }
+            assertEquals(d % 2 == 0 ? 0 : 8, legs, "d" + d);
         }
     }
 

@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The size and tilt of a {@link RuinSlimeStatueBlock}: Scale is its width in blocks, Tilt how far it looks down. */
 public class RuinSlimeStatueBlockEntity extends BlockEntity {
-    public static final float MIN_SCALE = 0.25F, MAX_SCALE = 8.0F;
+    public static final float MIN_SCALE = 0.25F, MAX_SCALE = 12.0F;
     private float scale = 0.95F;
     private float tilt = 0.0F;
 

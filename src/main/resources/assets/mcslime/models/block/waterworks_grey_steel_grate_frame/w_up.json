@@ -1,0 +1,7 @@
+{
+  "parent": "mcslime:block/labyrinth_sky_copper_grate_frame/w_up",
+  "textures": {
+    "particle": "mcslime:block/waterworks_grey_steel_grate_frame",
+    "frame": "mcslime:block/waterworks_grey_steel_grate_frame"
+  }
+}

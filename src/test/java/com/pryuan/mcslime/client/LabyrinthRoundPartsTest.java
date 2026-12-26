@@ -58,4 +58,28 @@ class LabyrinthRoundPartsTest {
             assertEquals(LabyrinthRoundLiningBlock.PARTS, list.filter(f -> !f.endsWith("lamp.json")).count());
         }
     }
+
+    /** Ours in the project folder, the game's own ("minecraft:block/pink_stained_glass") in Minecraft's jar, where there is one. */
+    private static boolean hasTexture(String name) {
+        if (name.startsWith("minecraft:")) {
+            var jar = CoplanarFacesTest.jar();
+            return jar == null || jar.getEntry("assets/minecraft/textures/" + name.substring(10) + ".png") != null;
+        }
+        return Files.exists(assets().resolve("textures/" + name.replace("mcslime:", "") + ".png"));
+    }
+
+    /** The trims' models stand in their blockstate file, one for each part; the game refuses an element without a face. */
+    @Test
+    void everyTrimHasAModelAndEveryElementAFace() throws IOException {
+        var root = com.google.gson.JsonParser.parseString(Files.readString(assets().resolve("blockstates/labyrinth_copper_trim.json"))).getAsJsonObject();
+        var parts = root.getAsJsonArray("parts");
+        assertEquals(com.pryuan.mcslime.block.LabyrinthCopperTrimBlock.PARTS, parts.size());
+        List<Integer> empty = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++)
+            for (var e : com.google.gson.JsonParser.parseString(parts.get(i).getAsString()).getAsJsonArray())
+                if (e.getAsJsonObject().getAsJsonObject("faces").isEmpty()) empty.add(i);
+        assertTrue(empty.isEmpty(), "parts with an element without a face: " + empty);
+        for (var t : root.getAsJsonObject("textures").entrySet())
+            assertTrue(hasTexture(t.getValue().getAsString()), "no texture " + t);
+    }
 }
