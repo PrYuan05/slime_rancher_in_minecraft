@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -21,9 +20,10 @@ import org.junit.jupiter.api.Test;
 /** The ranch's machines can be clicked where their models show something to click, and their shapes turn with them. */
 class RanchShapesTest {
     private static final BlockPos LOW = new BlockPos(40, 70, -30);
+    private static final List<SiloBlock.Cell> HALVES = List.of(SiloBlock.Cell.LOWER, SiloBlock.Cell.UPPER);
 
-    private static BlockState silo(Direction facing, int ports, DoubleBlockHalf half) {
-        return McSlimeBlocks.SILO.get().defaultBlockState().setValue(SiloBlock.FACING, facing).setValue(SiloBlock.PORTS, ports).setValue(SiloBlock.HALF, half);
+    private static BlockState silo(Direction facing, int ports, SiloBlock.Cell half) {
+        return McSlimeBlocks.SILO.get().defaultBlockState().setValue(SiloBlock.FACING, facing).setValue(SiloBlock.PORTS, ports).setValue(SiloBlock.CELL, half);
     }
 
     /** A place before a side of the silo: px from its middle to the right, px up, px out from its axis. */
@@ -41,8 +41,8 @@ class RanchShapesTest {
     private static SiloBlock.Spot look(Direction facing, int ports, Vec3 from, Vec3 to) {
         BlockHitResult first = null;
         BlockState hit = null;
-        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
-            BlockPos pos = half == DoubleBlockHalf.LOWER ? LOW : LOW.above();
+        for (SiloBlock.Cell half : HALVES) {
+            BlockPos pos = half == SiloBlock.Cell.LOWER ? LOW : LOW.above();
             BlockState state = silo(facing, ports, half);
             BlockHitResult r = state.getShape(EmptyBlockGetter.INSTANCE, pos).clip(from, to, pos);
             if (r != null && (first == null || r.getLocation().distanceToSqr(from) < first.getLocation().distanceToSqr(from))) {
@@ -96,7 +96,7 @@ class RanchShapesTest {
     void theSiloGrowsWithItsPorts() {
         double before = 0;
         for (int ports = 1; ports <= SiloBlockEntity.MAX_PORTS; ports++) {
-            double top = silo(Direction.NORTH, ports, DoubleBlockHalf.UPPER).getShape(EmptyBlockGetter.INSTANCE, LOW.above()).max(Direction.Axis.Y);
+            double top = silo(Direction.NORTH, ports, SiloBlock.Cell.UPPER).getShape(EmptyBlockGetter.INSTANCE, LOW.above()).max(Direction.Axis.Y);
             assertTrue(top > before && top < 1, ports + " ports: " + top);
             before = top;
         }

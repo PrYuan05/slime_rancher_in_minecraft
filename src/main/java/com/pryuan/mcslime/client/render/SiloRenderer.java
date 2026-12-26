@@ -65,7 +65,7 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumbling);
         var bs = be.getBlockState();
         state.facing = bs.hasProperty(SiloBlock.FACING) ? bs.getValue(SiloBlock.FACING) : Direction.NORTH;
-        state.ports = be.ports();
+        state.ports = SiloBlock.big(bs) ? 0 : be.ports();   // the full-size silo's screens are drawn once its models are in
         for (int i = 0; i < state.slot.length; i++) {
             Slot sl = state.slot[i];
             int from = be.slotInRow(i / SiloBlockEntity.SLOTS_PER_PORT, i % SiloBlockEntity.SLOTS_PER_PORT);

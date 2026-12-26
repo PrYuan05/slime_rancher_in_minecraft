@@ -41,7 +41,7 @@ final class RanchMachinesGameTests {
     private RanchMachinesGameTests() {}
 
     /** Somebody whose hand is the last slot of the hotbar: what comes out of a machine does not end up in it. */
-    private static FakePlayer player(ServerLevel level, String name) {
+    static FakePlayer player(ServerLevel level, String name) {
         FakePlayer p = new FakePlayer(level, new com.mojang.authlib.GameProfile(UUID.randomUUID(), name));
         p.setGameMode(GameType.SURVIVAL);
         p.getInventory().setSelectedSlot(8);
@@ -62,7 +62,7 @@ final class RanchMachinesGameTests {
         p.gameMode.useItemOn(p, p.level(), held, InteractionHand.MAIN_HAND, new BlockHitResult(at, side, BlockPos.containing(at.subtract(outward.scale(0.01))), false));
     }
 
-    private static int count(Container in, Item item) {
+    static int count(Container in, Item item) {
         int n = 0;
         for (int i = 0; i < in.getContainerSize(); i++) if (in.getItem(i).is(item)) n += in.getItem(i).getCount();
         return n;
@@ -72,7 +72,7 @@ final class RanchMachinesGameTests {
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(about).inflate(5), e -> e.isAlive() && e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
     }
 
-    private static void end(GameTestHelper helper, List<String> wrong) {
+    static void end(GameTestHelper helper, List<String> wrong) {
         if (wrong.isEmpty()) helper.succeed(); else helper.fail(String.join("; ", wrong));
     }
 

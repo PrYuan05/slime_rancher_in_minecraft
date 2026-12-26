@@ -258,7 +258,7 @@ public class VacpackItem extends Item {
                 BlockState state = level.getBlockState(pos);
                 // 2a. SR2 silo: vacuuming at it pulls the items in the green frame of the port one stands before straight into the Vacpack
                 if (com.pryuan.mcslime.block.SiloBlock.entityAt(level, pos) instanceof com.pryuan.mcslime.block.SiloBlockEntity silo) {
-                    if (fullPulse && pullFromSilo(level, player, silo, com.pryuan.mcslime.block.SiloBlock.spot(state, pos, blockHit, eye).port()))
+                    if (fullPulse && pullFromSilo(level, player, silo, com.pryuan.mcslime.block.SiloBlock.spotAt(level, blockHit, eye).port()))
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
                     return;
                 }
@@ -441,9 +441,9 @@ public class VacpackItem extends Item {
         int n = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, key, Math.min(SILO_PULL_PER_PULSE, silo.countAt(slot)));
         if (n <= 0) return false;
         silo.take(slot, n);
-        net.minecraft.core.BlockPos p = silo.getBlockPos();
-        Vec3 d = player.getEyePosition().subtract(Vec3.atCenterOf(p));
-        level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, d.x, d.y, d.z, 1.0D);
+        Vec3 from = silo.outside(player.position(), 0.8);
+        Vec3 d = player.getEyePosition().subtract(from.add(0, -0.3, 0));
+        level.sendParticles(McSlimeParticles.VAC_SWIRL.get(), from.x, from.y, from.z, 0, d.x, d.y, d.z, 1.0D);
         com.pryuan.mcslime.vacpack.VacPitchChain.play(level, player, com.pryuan.mcslime.vacpack.VacPitchChain.Kind.INTAKE, com.pryuan.mcslime.registry.McSlimeSounds.VAC_ITEM_ACQUIRE.get(), 0.55F);
         return true;
     }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:silo"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mcslime:blocks/silo_part"
+}

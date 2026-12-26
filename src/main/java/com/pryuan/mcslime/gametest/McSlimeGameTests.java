@@ -1500,6 +1500,14 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "ranch_dome_replants", FN_RANCH_DOME_REPLANTS.key());
         register(event, env, emptyStructure, "ranch_harvester_takes_one_kind", FN_RANCH_HARVESTER_TAKES_ONE_KIND.key());
         register(event, env, emptyStructure, "ranch_full_inventory_loses_nothing", FN_RANCH_FULL_INVENTORY.key());
+        register(event, env, emptyStructure, "silo_grows_once_there_is_room", FN_SILO_GROWS.key());
+        register(event, env, emptyStructure, "silo_old_hoppers_go_on", FN_SILO_OLD_HOPPERS.key());
+        register(event, env, emptyStructure, "silo_goes_as_one", FN_SILO_GOES_AS_ONE.key());
+        register(event, env, emptyStructure, "silo_needs_room_to_be_put_down", FN_SILO_PUT_DOWN.key());
+        register(event, env, emptyStructure, "silo_port_needs_room", FN_SILO_PORT_NEEDS_ROOM.key());
+        register(event, env, emptyStructure, "silo_every_cell_answers", FN_SILO_EVERY_CELL.key());
+        register(event, env, emptyStructure, "silo_across_chunks", FN_SILO_ACROSS_CHUNKS.key());
+        register(event, env, emptyStructure, "silo_mends_itself", FN_SILO_MENDS.key());
     }
 
     /**
@@ -4734,6 +4742,22 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("ranch_harvester_takes_one_kind", () -> RanchMachinesGameTests::harvesterTakesOneKind);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RANCH_FULL_INVENTORY =
             TEST_FUNCTIONS.register("ranch_full_inventory_loses_nothing", () -> RanchMachinesGameTests::fullInventoryLosesNothing);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_GROWS =
+            TEST_FUNCTIONS.register("silo_grows_once_there_is_room", () -> SiloCellsGameTests::growsOnceThereIsRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_OLD_HOPPERS =
+            TEST_FUNCTIONS.register("silo_old_hoppers_go_on", () -> SiloCellsGameTests::oldHoppersGoOn);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_GOES_AS_ONE =
+            TEST_FUNCTIONS.register("silo_goes_as_one", () -> SiloCellsGameTests::goesAsOne);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_PUT_DOWN =
+            TEST_FUNCTIONS.register("silo_needs_room_to_be_put_down", () -> SiloCellsGameTests::needsRoomToBePutDown);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_PORT_NEEDS_ROOM =
+            TEST_FUNCTIONS.register("silo_port_needs_room", () -> SiloCellsGameTests::portNeedsRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_EVERY_CELL =
+            TEST_FUNCTIONS.register("silo_every_cell_answers", () -> SiloCellsGameTests::everyCellAnswers);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_ACROSS_CHUNKS =
+            TEST_FUNCTIONS.register("silo_across_chunks", () -> SiloCellsGameTests::acrossChunks);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_MENDS =
+            TEST_FUNCTIONS.register("silo_mends_itself", () -> SiloCellsGameTests::mendsItself);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_RISES =
             TEST_FUNCTIONS.register("portal_switch_rises", () -> PortalSwitchGameTests::rises);

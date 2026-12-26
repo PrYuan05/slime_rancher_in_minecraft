@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -195,14 +196,17 @@ public class SiloBlockEntity extends BlockEntity {
 
     /** Items lying on / against the silo (Vacpack shots) are pulled in. */
     void serverTick(ServerLevel level) {
-        if ((level.getGameTime() + worldPosition.asLong()) % 4 != 0) return;
+        long beat = level.getGameTime() + worldPosition.asLong();
+        if (beat % 4 != 0) return;
+        if (beat % 40 == 0) SiloBlock.tend(level, worldPosition);
         absorbItems(level);
     }
 
-    /** Pulls in every item entity touching the silo; returns how many items were stored. */
+    /** Pulls in every item entity touching the lowest row of the silo; returns how many items were stored. */
     public int absorbItems(ServerLevel level) {
         int total = 0;
-        AABB box = new AABB(worldPosition).inflate(0.45D);
+        BlockState state = getBlockState();
+        for (AABB box : SiloBlock.big(state) ? SiloCells.mouths(worldPosition, state.getValue(SiloBlock.FACING), ports()) : java.util.List.of(new AABB(worldPosition).inflate(0.45D)))
         for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, box, ItemEntity::isAlive)) {
             ItemStack st = e.getItem();
             int n = insert(st);
@@ -213,6 +217,22 @@ public class SiloBlockEntity extends BlockEntity {
             level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.4F, 1.0F);
         }
         return total;
+    }
+
+    /**
+     * Where something shows that somebody takes out: right over the core of a small silo, but the middle of a full-size one is inside the tank, so there it is
+     * just before whoever takes it. {@code up}: blocks from the floor.
+     */
+    public Vec3 outside(Vec3 taker, double up) {
+        Vec3 axis = Vec3.atBottomCenterOf(worldPosition).add(0, up, 0), way = taker.subtract(axis).multiply(1, 0, 1);
+        return SiloBlock.big(getBlockState()) ? axis.add(way.normalize().scale(Math.max(1.5, way.length() - 0.6))) : axis;
+    }
+
+    /** What was stored drops, however the silo goes. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof ServerLevel here) dropAll(here);
     }
 
     /** Drops everything (silo broken). */

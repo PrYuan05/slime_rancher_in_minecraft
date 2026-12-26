@@ -5,7 +5,6 @@ import com.pryuan.mcslime.block.SiloBlock;
 import com.pryuan.mcslime.item.VacpackItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -41,10 +40,9 @@ public final class SiloHeldClick {
     /** Whether a click now would choose a slot: with an empty hand or the Vacpack; anything else is stored. */
     private static boolean chooses(Minecraft mc) {
         if (mc.player == null || mc.level == null || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return false;
-        BlockState state = mc.level.getBlockState(hit.getBlockPos());
-        if (!(state.getBlock() instanceof SiloBlock)) return false;
+        if (SiloBlock.coreOf(mc.level, hit.getBlockPos()) == null) return false;
         ItemStack held = mc.player.getMainHandItem();
         if (held.isEmpty() && mc.player.isShiftKeyDown()) return true;
-        return (held.isEmpty() || held.getItem() instanceof VacpackItem) && SiloBlock.spot(state, hit.getBlockPos(), hit, mc.player.getEyePosition()).chooses();
+        return (held.isEmpty() || held.getItem() instanceof VacpackItem) && SiloBlock.spotAt(mc.level, hit, mc.player.getEyePosition()).chooses();
     }
 }

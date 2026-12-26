@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 @EventBusSubscriber(modid = McSlimeMod.MODID)
 public final class FirstFacilityTracker {
     private static final Set<Supplier<? extends Block>> FACILITIES = Set.of(
-            McSlimeBlocks.GARDEN_DOME, McSlimeBlocks.SILO, McSlimeBlocks.INCINERATOR, McSlimeBlocks.AUTO_FEEDER,
+            McSlimeBlocks.GARDEN_DOME, McSlimeBlocks.SILO, McSlimeBlocks.SILO_PART, McSlimeBlocks.INCINERATOR, McSlimeBlocks.AUTO_FEEDER,
             McSlimeBlocks.PLORT_COLLECTOR, McSlimeBlocks.REFINERY, McSlimeBlocks.PLORT_MARKET_BOARD, McSlimeBlocks.TELEPORTER);
 
     private FirstFacilityTracker() {}

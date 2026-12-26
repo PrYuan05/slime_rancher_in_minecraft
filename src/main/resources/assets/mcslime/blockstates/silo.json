@@ -107,6 +107,14 @@
     },
     "facing=west,half=upper,ports=4": {
       "model": "mcslime:block/silo_upper"
-    }
+    },
+    "half=row_0": {"model": "mcslime:block/silo_upper"},
+    "half=row_1": {"model": "mcslime:block/silo_upper"},
+    "half=row_2": {"model": "mcslime:block/silo_upper"},
+    "half=row_3": {"model": "mcslime:block/silo_upper"},
+    "half=row_4": {"model": "mcslime:block/silo_upper"},
+    "half=row_5": {"model": "mcslime:block/silo_upper"},
+    "half=row_6": {"model": "mcslime:block/silo_upper"},
+    "half=row_7": {"model": "mcslime:block/silo_upper"}
   }
 }

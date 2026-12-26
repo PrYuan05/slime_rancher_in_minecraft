@@ -423,6 +423,10 @@
     - 碰撞和點擊的外框在 `RanchShapes.java`，模型改了要跟著改；筒倉螢幕三格的高度是 `SiloBlock.BUTTON_Y`，`RanchShapesTest` 會檢查每格和下面的按鈕都點得到。
     - 會變的東西由程式畫在模型上：螢幕（`DynamicZoneDeviceRenderer`）、菜園圓頂的作物和數字（`GardenDomeRenderer`）、筒倉的格子（`SiloRenderer`）。它們用的三張小圖（`device_screen_icons`、`music_box_speaker`、`misc/silo_select`）也由同一支產生器寫出。
     - 2026-12-26 起筒倉的綠框固定在每個埠口的中間那格，那格就是現在取用的物品；按按鈕或點上、下兩格，換的是格子裡顯示什麼（`SiloBlockEntity.slotInRow`），點一下不會把東西拿出來。採收器一次只收一種，螢幕只有一格。
+    - 筒倉照 SR2 放大（使用者 2026-12-26：「照 SR2，5×5」）的多格結構在 `SiloCells.java`：中央一直柱是 `SiloBlock`，方塊實體在最下面那格；其餘每格是 `SiloPartBlock`，只記自己離中央多遠。佔的格子、碰撞、點擊位置都從 `SiloCells` 最上面那幾個像素尺寸算出來，模型改了就改那裡。
+      - 舊存檔的筒倉還是上下兩格（`half=lower／upper`），照樣能用；四周的格子都空了才自己長大（`SiloBlock.tend`，2 秒看一次），裡面的東西不搬。旁邊或上面接著漏斗的會一直維持小的。
+      - 不管拆哪一格、用什麼方法，整座一起消失，最多掉一個筒倉，裡面的東西都掉出來。測試是 `SiloCellsTest` 和 `SiloCellsGameTests`。
+      - 大筒倉的模型還沒做進遊戲（等使用者看過對照圖 136），現在長大後看不到，所以這一段不能單獨合併。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
   - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。陷阱盤子上的餌由 `GordoSnareRenderer` 畫：放什麼就畫什麼，用作物掉在地上時的立體模型（`item/<作物>_3d`）。只有灰燼沒有立體模型，用它的物品圖交叉立著。
   - 2026-12-25 起寶藏艙、地圖資料節點、嚮導晶標改由 [`build_field_devices.py`](../art_spec_v7/facilities/build_field_devices.py) 產生。寶藏艙照 SR2 圖示和實機那顆的上半部，地圖節點照 SR2 的 `model_journalDevice`，嚮導晶標是自己設計的投影台（SR2 沒有）。`build_map_node.py` 不要再執行，`build_ranch_towers.py` 也不要再拿來做寶藏艙。`guide_beacon_top`、`guide_beacon_side`、`pod_window` 三張舊圖現在沒有模型在用，先留著。
