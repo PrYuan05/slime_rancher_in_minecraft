@@ -217,6 +217,14 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         }
     }
 
+    /**
+     * For an item on a screen that shines by itself: its front gets the light of a side that looks up. Else the entity shader darkens it by the
+     * way the machine looks, by half towards the east and the west.
+     */
+    static void faceUp(PoseStack poseStack) {
+        poseStack.last().normal().rotateX(-Mth.HALF_PI);
+    }
+
     /** The harvester's 2x2 crop grid: cell centres x -2.5 / +2.5 px from the middle, y 16.5 (top) / 11.5 px. */
     private void drawHarvesterGrid(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, List<SlotVisual> slots, float scaleBoost) {
         poseStack.pushPose();
@@ -227,13 +235,14 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
             float x = (i % 2 == 0 ? -2.5F : 2.5F) / 16.0F, y = (i < 2 ? 16.5F : 11.5F) / 16.0F;
             SlotVisual sv = slots.get(i);
             poseStack.pushPose();
-            poseStack.translate(x - 0.3F / 16.0F, y + 0.2F / 16.0F, 0.004);
-            float sc = 0.15F * scaleBoost;
+            poseStack.translate(x - 0.35F / 16.0F, y + 0.5F / 16.0F, 0.004);
+            float sc = 0.125F * scaleBoost;
             poseStack.scale(sc, sc, 0.02F);
+            faceUp(poseStack);
             sv.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
             poseStack.popPose();
             poseStack.pushPose();   // count, bottom-right of the cell like an inventory slot
-            poseStack.translate(x + 1.4F / 16.0F, y - 0.35F / 16.0F, 0.008);
+            poseStack.translate(x + 1.4F / 16.0F, y - 0.5F / 16.0F, 0.008);
             float s = 1.0F / 128.0F;
             poseStack.scale(s, -s, s);
             FormattedCharSequence seq = Component.literal(String.valueOf(sv.count)).getVisualOrderText();

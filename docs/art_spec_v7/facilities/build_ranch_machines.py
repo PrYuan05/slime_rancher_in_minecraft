@@ -236,14 +236,14 @@ def slab(z=1.5, y0=3, y1=40, w=8, deep=5, glass=(22, 35), card=23, bars=None):
     for s, f in ((-1, 'west'), (1, 'east')):
         i = 'east' if s < 0 else 'west'
         out += [box(*sorted((s * w, s * a)), y0, glass[0], z - deep, z, 'white', f'south north {f}', tag='slab'),
-                box(*sorted((s * w, s * a)), glass[0], y1 - 2, z - deep, z, 'white', f'south north {f} {i}', tag='slab')]
+                box(*sorted((s * w, s * a)), glass[0], y1 - 2, z - deep, z, 'white', f'south north {f} {i} up', tag='slab')]
         c = np.array([s * a, glass[0], z - 0.6 - STEP / 2])    # the screen's round lower corner
         n = np.array([-s, 1, 0]) / math.sqrt(2)
         out.append(El(c + n * (2.5 / math.sqrt(2) - 1.1), (slant(2.5), 2.2, 1.2 - STEP), rot(z=45 * s), 'white', 'south up', tag='slab'))
         out[-1].true = True
         out.append(box(*sorted((s * 4, s * 6)), y1 - 5, y1 - 3, z, z + 0.6, 'white', 'south up down east west', tag='stud'))
     out += [e for e in plate(w, y0, y1, z - deep, z, high=2, faces='south north', tag='slab') if abs(e.m[0, 0]) < 0.99]
-    out += [box(-a, a, glass[1], y1, z - deep, z, 'white', 'south north up down', tag='slab'), box(-a + 1, a - 1, glass[1] - 1, glass[1], z - 1, z, 'white', 'south down east west', tag='slab'),
+    out += [box(-a, a, glass[1], y1, z - deep, z, 'white', 'south north up down east west', tag='slab'), box(-a + 1, a - 1, glass[1] - 1, glass[1], z - 1, z, 'white', 'south down east west', tag='slab'),
             box(-a, a, glass[0], glass[1], z - 2, z - 1, 'recess', 'south', tag='glass'), box(-a, a, y0, glass[0], z - 2, z, 'white', 'south up', tag='slab'),
             box(-a, a, y0, glass[1], z - deep, z - deep + 1, 'white', 'north', tag='slab')]
 
@@ -265,10 +265,11 @@ def slab(z=1.5, y0=3, y1=40, w=8, deep=5, glass=(22, 35), card=23, bars=None):
     return Group(out, stuff)
 
 
-def hump(z=-3.5, w=5.5, y1=37):
-    """What thickens the slab's back downwards."""
-    out = [box(-w, w, 0, 18, z - 1.7, z, 'grey', 'east west', tag='hump'), box(-w, w, 18, y1, z - 1.7, z, 'grey', 'east west up', tag='hump'), box(-w, w, 0, 29, z - 4.3, z - 1.7, 'grey', 'east west', tag='hump'), box(-w, w, 0, 18, z - 6.5, z - 4.3, 'grey', 'east west north', tag='hump')]
-    for q, ((ya, za), (yb, zb)) in enumerate((((18, z - 6.5), (29, z - 4.3)), ((29, z - 4.3), (y1, z - 1.7)))):
+def hump(z=-3.5, w=5.5, y1=37, low=0.0):
+    """What thickens the slab's back downwards. low: how much deeper its steps lie, for one that crosses another."""
+    a, b = 18 - low, 29 - low
+    out = [box(-w, w, 0, a, z - 1.7, z, 'grey', 'east west', tag='hump'), box(-w, w, a, y1, z - 1.7, z, 'grey', 'east west up', tag='hump'), box(-w, w, 0, b, z - 4.3, z - 1.7, 'grey', 'east west up', tag='hump'), box(-w, w, 0, a, z - 6.5, z - 4.3, 'grey', 'east west north up', tag='hump')]
+    for q, ((ya, za), (yb, zb)) in enumerate((((a, z - 6.5), (b, z - 4.3)), ((b, z - 4.3), (y1, z - 1.7)))):
         t, long = math.degrees(math.atan2(zb - za, yb - ya)), math.hypot(zb - za, yb - ya)
         m = rot(x=t)
         out.append(El(np.array([0, (ya + yb) / 2, (za + zb) / 2]) + m @ np.array([0, 0, 1.3]), (2 * w - 2 * STEP * (1 + q), long, 2.6), m, 'grey', 'north east west', tag='hump'))
@@ -325,7 +326,7 @@ def feeder(tier=1):
         for a, d in ((22.5, 0.0), (67.5, STEP)):
             t = math.radians(a)
             c = np.array([x - 2.4 * (1 - math.cos(t)), y0 + s * 2.4 * math.sin(t), z])
-            pipe.append(El(c, (2.4 - 2 * d, 2.9, 2.4 - 2 * d), rot(z=a * s), 'grey', 'south north east west', tag='pipe'))
+            pipe.append(El(c, (2.4 - 2 * d, 2.9, 2.4 - 2 * d), rot(z=a * s), 'grey', 'south north east west' + (' up' if s > 0 and d else ''), tag='pipe'))   # its last end shows behind the slab
     for e in pipe:
         e.true = True
 
@@ -338,12 +339,12 @@ def feeder(tier=1):
 
 
 def collector(tier=1, twin=False):
-    one = lambda: [pod(hide=7, wall=True), slab(), hump()]
+    one = lambda low=0.0: [pod(hide=7, wall=True), slab(), hump(low=low)]
     if twin:
         g = [q.put(-1, 0, 7) for q in one()] + [q.put(17, 0, 7) for q in one()]
         g += [lamp_post(tier).put(8, 0, 13), clamp(-8, -1).put(8), Group([box(0, 16, 22.2, 28.8, -2.6, 1.4, 'grey', 'up down north south east west', tag='clamp')]).put()]
     else:
-        g = [q.put(8, 0, 7) for q in one()] + [q.put(0, 0, 7).put(8, yaw=90, at=(0, -8)) for q in one()]
+        g = [q.put(8, 0, 7) for q in one()] + [q.put(0, 0, 7).put(8, yaw=90, at=(0, -8)) for q in one(STEP)]
         g += [lamp_post(tier).put(19, 0, 3), clamp(-8).put(8)]
         m = rot(y=45)                                          # closes the corner between the two slabs
         g.append(Group([El(np.array([17.6, y, 1.7]), (5, h, 5), m, 'grey', f, tag='spine') for y, h, f in ((10, 20, 'south north east west'), (28.5, 17, 'south north east west up'))]).put())
@@ -391,7 +392,7 @@ def music(tier=1):
         mat[(y < 3) | ((y >= 9) & (y < 11)) | ((y >= 13) & (y < 15))] = 'navy'
         mat[((y >= 4) & (y < 6)) | ((y >= 17) & (y < 19))] = 'cream'
         return mat
-    g += [Group(lathe([(3.4, 0), (2.5, 3), (2.5, 27)], 8, 'grey', tag='post'), rings).put(z=-2.5), Group([box(-3, 3, 28, 31, -6, 3, 'grey', 'up down east west', tag='clamp'), box(-4, 4, 28, 31, -14, -6, 'white', tag='clamp')])]
+    g += [Group(lathe([(3.4, 0), (2.5, 3), (2.5, 28.1)], 8, 'grey', tag='post'), rings).put(z=-2.5), Group([box(-3, 3, 28, 31, -6, 3, 'grey', 'up down east west', tag='clamp'), box(-4, 4, 28, 31, -14, -6, 'white', tag='clamp')])]
     return Machine(name_of('slime_music_box_tower', tier), [q.put(8, 0, 2) for q in g])
 
 

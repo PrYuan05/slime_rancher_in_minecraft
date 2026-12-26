@@ -114,6 +114,7 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 poseStack.pushPose();
                 poseStack.translate(-1.2F / 16.0F, by + 1.0F / 16.0F, 0.006);
                 poseStack.scale(0.15F, 0.15F, 0.01F);
+                DynamicZoneDeviceRenderer.faceUp(poseStack);
                 sl.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
                 poseStack.popPose();
                 poseStack.pushPose();   // count, bottom-right of the button like an inventory slot
