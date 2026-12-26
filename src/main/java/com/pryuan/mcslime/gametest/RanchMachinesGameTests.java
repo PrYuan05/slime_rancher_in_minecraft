@@ -238,10 +238,15 @@ final class RanchMachinesGameTests {
         end(helper, wrong);
     }
 
+    /**
+     * Something that has lain there for a second, which is what a harvester waits for. The time is counted here: a test keeps only the chunk it
+     * begins in loaded, and in the next one, where part of a test may stand, blocks work but nothing that lies about gets any older.
+     */
     private static void loose(ServerLevel level, BlockPos at, Item item, int n) {
         ItemEntity drop = new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.2, at.getZ() + 0.5, new ItemStack(item, n));
         drop.setDeltaMovement(Vec3.ZERO);
         level.addFreshEntity(drop);
+        for (int i = 0; i < 20; i++) drop.tick();
     }
 
     private static void ripe(ServerLevel level, BlockPos at, Block crop) {
@@ -290,6 +295,8 @@ final class RanchMachinesGameTests {
         });
         helper.runAfterDelay(90, () -> {
             if (count(fresh, beet) != 1) wrong.add("once empty the harvester should have picked the beet, it holds " + fresh.getDisplayEntries());
+            int beets = count(fresh, beet) + count(mixed, beet) + count((Container) level.getBlockEntity(old.above()), beet) + lying(level, old, beet);
+            if (beets != 10) wrong.add("3 beets inside, 2 on the ground, 4 in the hopper and 1 on the plant make 10, not " + beets);
             if (count(mixed, beet) != 9 || count(mixed, carrot) != 0 || lying(level, old, carrot) != 2) wrong.add("with one kind left the old store should take beets again, 2 from the ground and 4 from the hopper: " + mixed.getDisplayEntries());
             end(helper, wrong);
         });
