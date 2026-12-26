@@ -123,6 +123,8 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 | 1 | 圓門下沉，2.3 秒 | `labyrinth_bronze_door.open` | `door_laby_heavy_open_01`，中間剪短，「咚」落在門停住時 | 檔名 | `LabyrinthRoundDoorBlockEntity.sink` |
 | 2 | 會升降的傳送門開關升起 | `portal_switch.rise` | `door_laby_pillar_quickrise_01` | 沒有專用的，最接近 | `PortalSwitchBlockEntity.begin` |
 | 3 | 會升降的傳送門開關按過之後降下 | `portal_switch.sink` | `puzzle_switch_activate_close_02` | 檔名，不確定 | 同上 |
+| 4 | 兩座石橋升起，一次一聲，從橋的正中間，48 格內聽得到；「咚」在 2.2 秒（橋走 2.0 和 2.3 秒） | `labyrinth_bridge.rise` | `door_laby_pillar_dreamlands_release` 拆開重組 | 沒有專用的，最接近 | `RisingRoutes.rise` |
+| 4 | 水工廠步道升起，一次一聲，從步道的正中間，32 格內聽得到；「咚」在 3.1 秒 | `labyrinth_walkway.rise` | 同上，剪成 3.1 秒 | 沒有專用的，最接近 | 同上 |
 | 17 | 站在不穩定牆旁邊，循環；被 Nullifier 打開時不響 | `unstable_wall.hum` | `discordantwall_idle_01` | SR2 把這種牆叫 Discordant Wall | 標籤 `ambience/unstable_wall` |
 | 18 | 不穩定牆打開、關起來，從牆的正中間發出 | `unstable_wall.open`、`.close` | `discordantwall_harmonize_01`、`discordantwall_discord_01` | 檔名，哪個是開哪個是關是推的 | `UnstableWallBlock.refresh` |
 | 19 | 站在穩定門旁邊，循環 | `stabilizing_gate.hum` | `stabilizinggate_idle_01` | 檔名 | 標籤 `ambience/stabilizing_gate`（大、小兩種門和道具版） |
@@ -148,8 +150,6 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 
 | 編號 | PR | 事件（`McSlimeSounds.`） | 在哪裡的哪一刻 | 音量（距離） | 現在放什麼 |
 |---|---|---|---|---|---|
-| 4 | 311 | `LABYRINTH_BRIDGE_RISE` | `RisingRoutes.rise`，放第 0 排的那一刻（`now.row` 還是 0），每座橋一次，位置在橋中間。「咚」在 2.2 秒；兩座橋是 40 排 2.0 秒和 46 排 2.3 秒 | 3.0（48 格） | 沒有聲音 |
-| 4 | 328 | `LABYRINTH_WALKWAY_RISE` | 同上，`r.towards() == Direction.UP` 的那種，位置在坑的中間。「咚」在 3.1 秒，步道 31 排 × 2 刻 | 2.0（32 格） | 沒有聲音 |
 | 6 | 313 | `TARR_GROWTH_SPAWN` | `CoreFight.growOne`，換掉 `TARR_INFECT` | 1.5（24 格） | `TARR_INFECT` |
 | 7 | 313 | `TARR_GROWTH_HIT` | `CoreFight.growthHit`，`--left[i] > 0` 那段。同一團至少隔 6 刻 | 1.0（16 格） | 沒有聲音 |
 | 8 | 313 | `TARR_GROWTH_WASH` | `growthHit` 沖掉時：**不用改**，事件裡的檔已經換成更大的一聲。另外在 `barrierHit` 紅屏障被噴到時加一次，至少隔 6 刻 | 沖掉 1.5、屏障 1.0 | 沖掉已經有；屏障沒有 |
@@ -167,6 +167,15 @@ SR2 是按下開關 1.2 秒後平台才開始響。
 - 石橋離彩虹球開關大約 120 格，站在開關旁邊聽不到。要讓按的人也聽到，可以只對開關附近的玩家另外播一次，位置放在玩家往橋那個方向的 10 格處。這是選項，要不要做還沒問使用者。
 - 開戰那一聲 `PRISMA_BARRIER_START` 沒有列在這次的項目，照舊。
 - 有些機關組自己的測試會聽舊的聲音（像圓門的 `RoundDoorGameTests`），換事件時一起改。
+
+### 還沒決定：會動的平台和水之塔的水閘
+現在都借用銅柵拱門的 `labyrinth_grate_door.move`。它的「咚」在 3.3 秒，放慢成 0.8 倍後約 4.1 秒、加快成 1.1 倍後約 3.0 秒，都比東西停下來晚。下面的「新剪」都還沒做，也還沒給使用者聽。
+
+| 東西 | 走多久 | 已經聽過的聲音裡有沒有適合的 | 新剪的話（SR2 音檔） |
+|---|---|---|---|
+| 水之塔從牆裡伸出來的平台（`Slide`） | 2.2 秒 | **有**：`labyrinth_bridge.rise`，「咚」正好在 2.2 秒 | 不用 |
+| 夢境下沉的平台（`Sink`）：步道和大門 1.8 秒、塔中央的彎橋 1.4 秒、燈塔大門 1.2 秒 | 1.2～1.8 秒 | 沒有長度合的，`labyrinth_bridge.rise` 會晚 0.4～1.0 秒 | `door_laby_pillar_dreamlands_release`，和石橋同一個來源，各剪成剛好的長度。檔名就是夢境的石柱放下來，比用在石橋上更對 |
+| 水之塔的水閘（`LabyrinthTowerGateBlock`） | 下層 2.0 秒、上層 1.6 秒 | 勉強：`labyrinth_bronze_door.open`，「咚」在 2.2 秒，上層會晚 0.6 秒，而且是石門的聲音 | `door_laby_watergate_open_01` 原速，「咚」原本在 2.7 秒，中間剪短成 2.0 和 1.6 秒。檔名就是迷宮水閘 |
 
 ### 最接近的替代聲音
 SR2 裡沒找到專用的，或只能從檔名推：
