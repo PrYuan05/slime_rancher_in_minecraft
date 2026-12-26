@@ -311,7 +311,7 @@ def plants():
     for p in parts('rockFieldsGrp0[1-4].*', lambda p: p['wide'] > 1.8):
         kit.boulder('boulder_group' if p['wide'] > 2.8 else 'pebbles', at(p))
     kit.vines(lambda p: p['size'][1] > 2.6 and not (-429 < p['mid'][0] < -423 and -171 < p['mid'][2] < -162 and p['lo'][1] < 169))       # the door stays open
-    for p in [p for p, v in G.items() if 'leaves' in v and p not in kit.NEAR and not any(add(p, d) in G for d in kit.SIX)]:
+    for p in [p for p, v in G.items() if 'leaves' in v and p not in kit.NEAR and p not in kit.CROWNED and not any(add(p, d) in G for d in kit.SIX)]:
         del G[p]
         log['lone leaves taken away'] += 1
 

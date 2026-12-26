@@ -235,7 +235,7 @@ def plants():
     for p in box((SQUARE[0][0] + 1, SQUARE[0][1] + 2), (HIGH, HIGH + 4), (SQUARE[1][0] - 3, SQUARE[1][0] + 3)):      # nothing hangs in the way to the lawn
         if any(w in G.get(p, '') for w in ('dream_canopy', 'violet_leaves', 'wisteria')):
             del G[p]
-    for p in [p for p, v in G.items() if 'leaves' in v and not any(add(p, d) in G for d in kit.SIX)]:
+    for p in [p for p, v in G.items() if 'leaves' in v and p not in kit.NEAR and p not in kit.CROWNED and not any(add(p, d) in G for d in kit.SIX)]:
         del G[p]
         log['lone leaves taken away'] += 1
 
