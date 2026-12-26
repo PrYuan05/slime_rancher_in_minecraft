@@ -28,11 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
+from materials import tones  # noqa: E402
 from sky_kit import ASSETS, euler, rot, save  # noqa: E402
 
-RAMP = {'groove': '#8a5440', 'deep': '#9a6049', 'dark': '#ad6e50', 'low': '#bb7b56', 'warm': '#c4875f', 'mid': '#cf966b', 'light': '#dfab7d', 'shine': '#e9be95',
-        'olive': '#aa8c66'}
 ORDER = ['groove', 'deep', 'dark', 'low', 'warm', 'mid', 'light', 'shine']
+RAMP = dict(zip(ORDER, tones('bronze'))) | {'olive': tones('bronze_olive')[0]}          # materials.json
 
 
 def picture(tones):

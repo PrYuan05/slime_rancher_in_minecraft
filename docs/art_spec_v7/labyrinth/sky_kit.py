@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 import ssbrush_baker as sb  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from materials import ramp  # noqa: E402
+
 ASSETS = ROOT / 'src' / 'main' / 'resources' / 'assets' / 'mcslime'
 AX = np.array([8.0, 0.0, 8.0])                    # the line everything turns round
 STEP = 0.2                                        # px between the level faces of neighbours
@@ -28,21 +31,24 @@ def hexes(*h):
     return [tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) for c in h]
 
 
-# dark to light. Stone: labyrinth_sky_smooth's greys, warmer where the crystal lights it (play5 seg_000 1:24, seg_001 0:11).
-STONE = hexes('#6a6577', '#7e7987', '#928d98', '#a5a0a8', '#b5b1b8', '#c4c1c8', '#d0ccd0', '#dcd5d4', '#e9dbd0', '#f5dcc6', '#fdd6b4')
+# dark to light; the colours themselves are in materials.json, one ramp a material for every script.
+# Stone: labyrinth_sky_smooth's greys, warmer where the crystal lights it (play5 seg_000 1:24, seg_001 0:11).
+STONE = ramp('lit_stone')
 # the lamps' feet and holders: a dark purple grey with light edges (r_lamp04 play4 seg_005, r_lamp03 by day play4 seg_005 0:54)
-FOOT = hexes('#4b4662', '#5a5472', '#6a6381', '#7b7490', '#8f88a1', '#a59eb3', '#bdb6c6', '#d6cdd6', '#ecdcd6', '#fbe2cc')
+FOOT = ramp('foot_stone')
 # labyrinth_sky_smooth's own five greys with a darker and a lighter end
-WALL = hexes('#8f8d96', '#a19fa8', '#b3b1b9', '#c0bdc4', '#c8c6cd', '#d1ced5', '#dad7dd', '#e4e1e6')
+WALL = ramp('pale_stone')
 # the lamps' dark metal: labyrinth_capsule_lamp's own purples
-METAL = hexes('#2b2341', '#352c4f', '#40345a', '#4b3c65', '#594972', '#6a5984', '#7f6d98', '#9a89b0', '#b7a8c8', '#d9b9bd')
+METAL = ramp('lamp_metal')
 # bottom to top of a lit crystal (same frames)
 CRYSTAL = hexes('#fff1d3', '#ffe4bb', '#ffd5a7', '#ffc597', '#feb287', '#f89e79', '#ee896d', '#df7364')
 # the light behind a grille, middle to rim (play4 seg_004 2:46)
 GLOW = hexes('#fff6d8', '#ffe9b4', '#ffd690', '#fbbd70', '#eda055')
-# SR2's bronze in the towers: the geyser's rose copper with the gate photo's browns under it
-COPPER = hexes('#4f3638', '#664643', '#7d574e', '#966a5b', '#ad7d69', '#c49178', '#d8a98b', '#ebc5a4', '#f8dfc0')
-PATINA = hexes('#4a3a38', '#565047', '#646456', '#737865', '#848c75', '#97a187', '#adb69b', '#c6ccb2', '#dfe0c8')
+# SR2's bronze: everything new takes this one (the user's choice of 2026-12-25)
+COPPER = ramp('bronze_kit')
+# the rose copper of before: only for the things materials.json lists as exceptions (big bell, small resonator, floor button, portal switch), as Thing(copper=ROSE)
+ROSE = ramp('rose')
+PATINA = ramp('patina_door')
 
 # material: (ramp, tones above or below the ramp's fourth, how much the crystal lights it, a step's light upper edge, how much
 # darker its sides are than its front)
@@ -394,10 +400,11 @@ def pack(cubes, els):
 class Thing:
     """els, unturned; cells: how many blocks high, the lowest being cell number first; lights: (point, strength), the glow
     for the painter; extra(P, L, N, tags): tones to add, for grooves
-    and bands (P in the thing, L from the element's own middle along its own axes); patina(P, tags): where copper has gone green."""
+    and bands (P in the thing, L from the element's own middle along its own axes); patina(P, tags): where copper has gone green; copper: its own ramp,
+    where that is not the kit's bronze."""
 
-    def __init__(self, name, els, cells=1, lights=(), first=0, seed=1, reach=9.0, extra=None, patina=None):
-        self.name, self.cells, self.lights, self.first, self.seed, self.reach, self.extra, self.patina = name, cells, lights, first, seed, reach, extra, patina
+    def __init__(self, name, els, cells=1, lights=(), first=0, seed=1, reach=9.0, extra=None, patina=None, copper=None):
+        self.name, self.cells, self.lights, self.first, self.seed, self.reach, self.extra, self.patina, self.copper = name, cells, lights, first, seed, reach, extra, patina, copper
         self.els = [q for e in els for q in e.pieces()]
 
     def bake(self):
@@ -465,6 +472,7 @@ class Thing:
         for name, (ramp, off, lit, edge, turned) in MATS.items():
             w = m & (mat == name)
             if w.any():
+                ramp = self.copper if name == 'copper' and self.copper else ramp
                 lv = base + off - turned * np.abs(N[..., 0]) + lit * glow + np.where(side & (row == 0) & (fh >= 3) & ~cut[..., 0], edge, 0)
                 if name == 'foot':                              # the wedge of light down the middle of each step
                     lv = lv + 1.3 * np.clip(1.6 - np.abs(P[..., 0] - 8) / 2.2, 0, 1) * np.clip(1 - (row - 1) / np.maximum(1, 0.7 * fh), 0, 1) * (N[..., 2] > 0.85)
