@@ -78,7 +78,7 @@ final class LeafDoorGameTests {
         }
 
         /** The low corner of a building's file, as its table has it. */
-        private static BlockPos origin(String building) {
+        static BlockPos origin(String building) {
             try (var in = LeafDoorGameTests.class.getResourceAsStream("/data/mcslime/structure/sr2_bld/" + building + "_mechs.json")) {
                 return PairedGateGameTests.place(com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject(), "origin_mod_y100");
             } catch (java.io.IOException e) {

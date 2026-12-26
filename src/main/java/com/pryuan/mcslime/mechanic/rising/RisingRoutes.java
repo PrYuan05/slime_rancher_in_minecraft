@@ -12,6 +12,7 @@ import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Gate;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Leaf;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Lift;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Rise;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
@@ -101,6 +102,7 @@ public final class RisingRoutes {
             for (Sink s : route.sinks()) if (s.flag().equals(flag)) Sinking.of(level, s).start(level);
             for (Slide s : route.slides()) if (s.flag().equals(flag)) Sinking.of(level, s).start(level);
             for (Leaf l : route.leaves()) if (l.flag().equals(flag)) Sinking.of(level, l).start(level);
+            for (Lift l : route.lifts()) if (l.flag().equals(flag)) Sinking.of(level, l).start(level);
             for (Gate g : route.gates()) if (g.flag().equals(flag) && level.isLoaded(g.at())) LabyrinthTowerGateBlock.open(level, g.at());
             for (Door d : route.doors()) if (d.flag().equals(flag)) open(level, d);
             for (All a : route.all()) if (a.of().contains(flag)) together(level, a);
@@ -137,6 +139,7 @@ public final class RisingRoutes {
         route.sinks().forEach(Sinking::forget);
         route.slides().forEach(Sinking::forget);
         route.leaves().forEach(Sinking::forget);
+        route.lifts().forEach(Sinking::forget);
     }
 
     private static List<RisingRoute> in(ServerLevel level) {
@@ -224,6 +227,7 @@ public final class RisingRoutes {
             for (Sink s : route.sinks()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
             for (Slide s : route.slides()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
             for (Leaf l : route.leaves()) Sinking.of(level, l).tick(level, LinkNodeManager.isUnlocked(level, l.flag()), look);
+            for (Lift l : route.lifts()) Sinking.of(level, l).tick(level, LinkNodeManager.isUnlocked(level, l.flag()), look);
             if (!look) continue;
             for (Ball b : route.balls()) if (LinkNodeManager.isUnlocked(level, b.flag())) show(level, b);
             for (All a : route.all()) together(level, a);
