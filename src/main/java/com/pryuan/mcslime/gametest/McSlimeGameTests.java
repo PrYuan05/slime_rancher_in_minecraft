@@ -1493,6 +1493,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "waterworks_gate_by_hand", FN_WATERWORKS_GATE_BY_HAND.key());
         register(event, env, emptyStructure, "waterworks_gate_opens", FN_WATERWORKS_GATE_OPENS.key());
         register(event, env, emptyStructure, "gordo_snare_shows_its_bait", FN_GORDO_SNARE_SHOWS_ITS_BAIT.key());
+        // The Waterworks' seaweeds and finger corals (textures/models, 2026-12-23)
+        register(event, env, emptyStructure, "sea_plants", FN_SEA_PLANTS.key());
     }
 
     /**
@@ -4723,4 +4725,7 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("portal_switch_sinks", () -> PortalSwitchGameTests::sinks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_SOUND =
             TEST_FUNCTIONS.register("portal_switch_sound", () -> PortalSwitchGameTests::heard);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SEA_PLANTS =
+            TEST_FUNCTIONS.register("sea_plants", () -> SeaPlantGameTests::plants);
 }

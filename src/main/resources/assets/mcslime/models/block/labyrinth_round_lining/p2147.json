@@ -1,0 +1,103 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "sea": "mcslime:block/labyrinth_tank_sand"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      2.0,
+      12.0,
+      3.0,
+      13.0
+     ],
+     "texture": "#sea"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.211,
+    23.808,
+    6.609
+   ],
+   "to": [
+    10.715,
+    27.328,
+    17.131
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     4.752,
+     25.568,
+     11.87
+    ],
+    "x": 4.236,
+    "y": 0.0,
+    "z": 25.371
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      9.8773,
+      0.4212,
+      10.6227,
+      1.0788
+     ],
+     "texture": "#sea"
+    },
+    "north": {
+     "uv": [
+      9.8773,
+      0.4212,
+      10.6227,
+      0.6412
+     ],
+     "texture": "#sea"
+    },
+    "south": {
+     "uv": [
+      9.8773,
+      0.4212,
+      10.6227,
+      0.6412
+     ],
+     "texture": "#sea"
+    },
+    "east": {
+     "uv": [
+      9.8773,
+      0.4212,
+      10.535,
+      0.6412
+     ],
+     "texture": "#sea"
+    },
+    "west": {
+     "uv": [
+      9.8773,
+      0.4212,
+      10.535,
+      0.6412
+     ],
+     "texture": "#sea"
+    }
+   }
+  }
+ ]
+}

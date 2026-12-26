@@ -1574,5 +1574,24 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> LABYRINTH_PORTAL_SWITCH =
             BLOCKS.registerBlock("labyrinth_portal_switch", p -> new com.pryuan.mcslime.block.PortalSwitchBlock(p.noLootTable(), true));
 
+    // --- Waterworks sea plants 2026-12-23: SR2's broad and bubble seaweeds and finger corals at 50% (docs/art_spec_v7/labyrinth/build_waterworks_plants.py)
+    /** Seaweeds stand a little off the middle of their block, as grass does. */
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> seaweed(String name, MapColor colour, double width, double height) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthCoralBlock(p.mapColor(colour).noCollision().instabreak().sound(SoundType.WET_GRASS)
+                .offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED), Block.column(width, 0, height)));
+    }
+
+    private static DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> fingerCoral(String name, MapColor colour, double width) {
+        return BLOCKS.registerBlock(name, p -> new com.pryuan.mcslime.block.LabyrinthCoralBlock(p.mapColor(colour).noCollision().instabreak().sound(SoundType.WET_GRASS).lightLevel(s -> 5)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED), Block.column(width, 0, 16)));
+    }
+
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_BROAD_SEAWEED = seaweed("labyrinth_broad_seaweed", MapColor.COLOR_GREEN, 14, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_BUBBLE_SEAWEED = seaweed("labyrinth_bubble_seaweed", MapColor.COLOR_CYAN, 14, 16);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_TALL_BUBBLE_SEAWEED = seaweed("labyrinth_tall_bubble_seaweed", MapColor.COLOR_CYAN, 12, 16);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_BLUE_FINGER_CORAL = fingerCoral("labyrinth_blue_finger_coral", MapColor.COLOR_LIGHT_BLUE, 14);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_PINK_FINGER_CORAL = fingerCoral("labyrinth_pink_finger_coral", MapColor.COLOR_PINK, 10);
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_YELLOW_FINGER_CORAL = fingerCoral("labyrinth_yellow_finger_coral", MapColor.COLOR_YELLOW, 14);
+
     private McSlimeBlocks() {}
 }

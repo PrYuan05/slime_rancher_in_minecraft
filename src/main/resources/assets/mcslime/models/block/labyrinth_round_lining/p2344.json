@@ -1,0 +1,149 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "sand": "mcslime:block/labyrinth_drift_sand"
+ },
+ "elements": [
+  {
+   "from": [
+    -1.344,
+    -7.793,
+    6.648
+   ],
+   "to": [
+    9.793,
+    -4.273,
+    17.16
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     4.224,
+     -6.033,
+     11.904
+    ],
+    "x": 3.119,
+    "y": 0.0,
+    "z": 7.335
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      9.8039,
+      8.843,
+      11.1961,
+      10.157
+     ],
+     "texture": "#sand"
+    },
+    "north": {
+     "uv": [
+      9.8039,
+      8.843,
+      11.1961,
+      9.283
+     ],
+     "texture": "#sand"
+    },
+    "south": {
+     "uv": [
+      9.8039,
+      8.843,
+      11.1961,
+      9.283
+     ],
+     "texture": "#sand"
+    },
+    "east": {
+     "uv": [
+      9.8039,
+      8.843,
+      11.1179,
+      9.283
+     ],
+     "texture": "#sand"
+    },
+    "west": {
+     "uv": [
+      9.8039,
+      8.843,
+      11.1179,
+      9.283
+     ],
+     "texture": "#sand"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.054,
+    -8.632,
+    14.398
+   ],
+   "to": [
+    9.519,
+    -5.112,
+    25.012
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     4.233,
+     -6.872,
+     19.705
+    ],
+    "x": 9.647,
+    "y": 0.0,
+    "z": 7.709
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      13.8392,
+      5.8366,
+      15.1608,
+      7.1634
+     ],
+     "texture": "#sand"
+    },
+    "north": {
+     "uv": [
+      13.8392,
+      5.8366,
+      15.1608,
+      6.2766
+     ],
+     "texture": "#sand"
+    },
+    "south": {
+     "uv": [
+      13.8392,
+      5.8366,
+      15.1608,
+      6.2766
+     ],
+     "texture": "#sand"
+    },
+    "east": {
+     "uv": [
+      13.8392,
+      5.8366,
+      15.166,
+      6.2766
+     ],
+     "texture": "#sand"
+    },
+    "west": {
+     "uv": [
+      13.8392,
+      5.8366,
+      15.166,
+      6.2766
+     ],
+     "texture": "#sand"
+    }
+   }
+  }
+ ]
+}

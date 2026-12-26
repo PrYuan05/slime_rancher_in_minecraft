@@ -2,7 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -16,15 +16,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      10,
-      0,
-      16,
-      16
+      11.125,
+      8.5,
+      11.5,
+      9.5
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -40,15 +42,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      8,
-      0,
-      10,
-      15
+      11.0,
+      8.5,
+      11.125,
+      9.4375
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -64,15 +68,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      6,
-      0,
-      8,
-      13
+      10.875,
+      8.5,
+      11.0,
+      9.3125
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -88,15 +94,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      4,
-      0,
-      6,
-      11
+      10.75,
+      8.5,
+      10.875,
+      9.1875
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -112,15 +120,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      2,
-      0,
-      4,
-      9
+      10.625,
+      8.5,
+      10.75,
+      9.0625
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -136,15 +146,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      0,
-      0,
-      2,
-      7
+      10.5,
+      8.5,
+      10.625,
+      8.9375
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }

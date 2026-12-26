@@ -553,6 +553,12 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_CORAL_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_CORAL_FAN_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_ANEMONE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BROAD_SEAWEED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BUBBLE_SEAWEED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_TALL_BUBBLE_SEAWEED_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_BLUE_FINGER_CORAL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_PINK_FINGER_CORAL_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_YELLOW_FINGER_CORAL_ITEM.get());
                         out.accept(McSlimeItems.POTTED_LAVA_PLANT_ITEM.get());
                         out.accept(McSlimeItems.TERRARIUM_GLASS_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_DOME_GLASS_ITEM.get());
