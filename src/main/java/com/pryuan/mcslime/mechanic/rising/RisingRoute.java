@@ -16,16 +16,27 @@ import java.util.List;
  * @param switches floor buttons and portal switches
  * @param targets  switches that are no block of their own, but part of a wall or a ceiling
  * @param balls    portal switches that are not there until their own {@code flag} is unlocked
- * @param doors    round doors, by any of their cells; those near a button open by themselves, these however far off they are
+ * @param doors    round doors and copper gates, by any of their cells: they open with their own flag, however far off, and with nothing else.
+ *                 A switch of a way opens what the way has for it; one that is no way's opens every gate near it that is none's either
  * @param rises    walkways that are not there until their flag is unlocked
  * @param soft     where a fall does not hurt: SR2 has no fall damage, and some of its ways are a jump down
  * @param sinks    platforms that stand too high until their flag is unlocked
  * @param gates    water gates of the Waterworks' tower that stand shut until their flag is unlocked
  * @param slides   platforms that come out of a wall when their flag is unlocked
+ * @param all      flags that are unlocked once others are, all of them
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all) {
+    public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides) {
+        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, List.of());
+    }
+
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft) {
         this(switches, targets, balls, doors, rises, soft, List.of(), List.of(), List.of());
+    }
+
+    /** A way of switches and the doors they open. */
+    private static RisingRoute doors(List<Switch> switches, List<Door> doors) {
+        return new RisingRoute(switches, List.of(), List.of(), doors, List.of(), List.of());
     }
 
     /** A way of one platform that sinks. A light orb needs no switch here: its own GateId is the platform's flag. */
@@ -43,6 +54,9 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public record Ball(BlockPos at, String flag, String pressed) {}
 
     public record Door(BlockPos at, String flag) {}
+
+    /** Unlocks {@code flag} once every one of {@code of} is unlocked: a door of two light orbs. */
+    public record All(List<String> of, String flag) {}
 
     /** The structure whose low corner goes to {@code low}. Just unlocked, it comes up row by row {@code towards} its far end, or from its foot {@code UP}. */
     public record Rise(Identifier structure, BlockPos low, String flag, Direction towards) {}
@@ -105,9 +119,23 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public static final RisingRoute DREAM_PATHWAY = sinking(List.of(),
             new Sink(McSlimeMod.id("sr2_bld/dream_pathway_platform"), new BlockPos(-101, 113, -39), 9, new BlockPos(-97, 127, -35), "gate:dream_pathway_platform"));
 
-    /** The lighthouse gate: the button in the hut beside it lets the platform with the geyser down from 156 to 150 (SR2's Platform_A). dream_lighthouse_gate.nbt's own coordinates. */
-    public static final RisingRoute DREAM_LIGHTHOUSE_GATE = sinking(List.of(new Switch(new BlockPos(-200, 150, -134), "switch:dream_lighthouse_platform")),
-            new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform"));
+    /**
+     * The lighthouse gate: the button in the hut beside it lets the platform with the geyser down from 156 to 150 (SR2's Platform_A), and the
+     * light in both orbs, one on either side of the way up, opens the gate between them. That it takes both is a guess: SR2's files name the two
+     * receivers and the gate, but not what opens it. The orbs' GateIds are the two flags. dream_lighthouse_gate.nbt's own coordinates.
+     */
+    public static final RisingRoute DREAM_LIGHTHOUSE_GATE = new RisingRoute(
+            List.of(new Switch(new BlockPos(-200, 150, -134), "switch:dream_lighthouse_platform")), List.of(), List.of(),
+            List.of(new Door(new BlockPos(-238, 152, -105), "gate:dream_lighthouse_gate")), List.of(), List.of(),
+            List.of(new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform")),
+            List.of(), List.of(), List.of(new All(List.of("gate:dream_lighthouse_orb_west", "gate:dream_lighthouse_orb_east"), "gate:dream_lighthouse_gate")));
+
+    /**
+     * From the lighthouse landing to the rotunda south of it: the button in the landing's pavilion opens the rotunda's arched bronze door, 47 blocks
+     * off. A guess too: they are the only button and the only door in SR2's scene of the landing. In the coordinates both buildings share.
+     */
+    public static final RisingRoute DREAM_ROTUNDA = doors(List.of(new Switch(new BlockPos(-349, 154, -121), "switch:dream_rotunda")),
+            List.of(new Door(new BlockPos(-339, 151, -75), "switch:dream_rotunda")));
 
     /**
      * The Dreamland's gate: the pillar with the light source sinks from 147 to 138 (feet), where its light can be led to the gate. The orb of the
@@ -137,6 +165,19 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                     new Gate(new BlockPos(-51, 105, 278), Direction.WEST, true, "switch:ww_tower_lower"), new Gate(new BlockPos(-38, 105, 288), Direction.EAST, true, "switch:ww_tower_upper")),
             List.of(new Slide(McSlimeMod.id("sr2_bld/ww_tower_platform"), new BlockPos(-6, 107, 277), Direction.WEST, 11, "switch:ww_tower_dish")));
 
+    /**
+     * The Terrarium's jungle: five barred gates round its rooms, each with a button of its own that opens no other (SR2's labySwitchSimple_A to _E
+     * and labyDoorSimple_bronze_A to _E). E stands in the round room, the others in the jungle's playroom (A) and in the laboratory (B, C, D). In the
+     * coordinates the three buildings share.
+     */
+    public static final RisingRoute TERRARIUM_JUNGLE = doors(
+            List.of(new Switch(new BlockPos(438, 153, -82), "switch:terr_jungle_a"), new Switch(new BlockPos(447, 161, -29), "switch:terr_jungle_b"),
+                    new Switch(new BlockPos(463, 152, -34), "switch:terr_jungle_c"), new Switch(new BlockPos(451, 153, -53), "switch:terr_jungle_d"),
+                    new Switch(new BlockPos(431, 144, -59), "switch:terr_jungle_e")),
+            List.of(new Door(new BlockPos(436, 144, -65), "switch:terr_jungle_a"), new Door(new BlockPos(418, 144, -33), "switch:terr_jungle_b"),
+                    new Door(new BlockPos(440, 144, -46), "switch:terr_jungle_c"), new Door(new BlockPos(449, 144, -52), "switch:terr_jungle_d"),
+                    new Door(new BlockPos(426, 144, -54), "switch:terr_jungle_e")));
+
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
                 switches.stream().map(s -> new Switch(s.at.offset(by), s.flag)).toList(),
@@ -147,6 +188,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 soft.stream().map(b -> b.move(by)).toList(),
                 sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag)).toList(),
                 gates.stream().map(g -> new Gate(g.at.offset(by), g.facing, g.tall, g.flag)).toList(),
-                slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList());
+                slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList(),
+                all);
     }
 }

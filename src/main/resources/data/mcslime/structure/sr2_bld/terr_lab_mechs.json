@@ -54,6 +54,8 @@
    "kind": "floor_button（格柵門 D 的按鈕）",
    "block": "mcslime:labyrinth_floor_button",
    "note": "門 D 上方的圓石簷上。",
+   "flag": "switch:terr_jungle_d",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     60,
     16,
@@ -69,6 +71,8 @@
    "kind": "floor_button（格柵門 C 的按鈕）",
    "block": "mcslime:labyrinth_floor_button",
    "note": "岩壁上的平台。",
+   "flag": "switch:terr_jungle_c",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     72,
     15,
@@ -84,6 +88,8 @@
    "kind": "floor_button（格柵門 B 的按鈕）",
    "block": "mcslime:labyrinth_floor_button",
    "note": "石頭上面。",
+   "flag": "switch:terr_jungle_b",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     56,
     24,
