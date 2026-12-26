@@ -814,6 +814,7 @@ def baked(t):
     """Painted, and every face shows exactly as much of the picture as it is large, also those that are not whole px."""
     for e in t.els:
         e.true = True
+    t.even = True
     return t.bake()
 
 

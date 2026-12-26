@@ -265,7 +265,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         poseStack.translate(offX, 0.0, offZ);
         poseStack.rotateDegrees(Axis.YP, turnDeg);
         if (shown.isEmpty()) {
-            drawCross(poseStack, collector, ICON_Y, shade(yRotDeg + turnDeg), light);
+            drawCross(poseStack, collector, ICON_Y, light);
             drawLabel(poseStack, collector, "x0", 0.0F, countY, 1.0F / 64.0F, 0xFF2B2E40, light);
         } else {
             int n = shown.size();
@@ -300,47 +300,41 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, yRot);
-        drawCone(poseStack, collector, 31.0F / 16.0F, 11.0F / 16.0F - 0.5F, kick, 0.14F, 5, 0, shade(yRot), state.lightCoords);
-        drawCone(poseStack, collector, 24.4F / 16.0F, 10.6F / 16.0F - 0.5F, off, 0.28F, 3, 8, shade(yRot), state.lightCoords);
+        drawCone(poseStack, collector, 31.0F / 16.0F, 11.0F / 16.0F - 0.5F, kick, 0.14F, 5, 0, state.lightCoords);
+        drawCone(poseStack, collector, 24.4F / 16.0F, 10.6F / 16.0F - 0.5F, off, 0.28F, 3, 8, state.lightCoords);
         poseStack.popPose();
     }
 
     /** One cone of SPEAKER_CONES, {@code px} wide from texel ({@code u}, 0), its middle at height y, front plane z. */
     private static void drawCone(PoseStack poseStack, SubmitNodeCollector collector, float y, float z, float beat, float grow,
-                                 int px, int u, float shade, int light) {
+                                 int px, int u, int light) {
         float h = px / 32.0F * (1.0F + grow * beat);
         float zz = z + 0.004F + beat * (1.0F / 16.0F);   // just in front of the model's own at rest
-        litSquare(poseStack, collector, SPEAKER_CONES, y, h, zz, u / 16.0F, (u + px) / 16.0F, px / 16.0F, shade, light);
+        litSquare(poseStack, collector, SPEAKER_CONES, y, h, zz, u / 16.0F, (u + px) / 16.0F, px / 16.0F, light);
     }
 
     /**
-     * How bright the game draws a block's side that looks {@code yRotDeg} round from the south. The entity shader would shade a sideways square
-     * otherwise than the block faces around it: these squares get an upward normal (fully lit) and this shade in their colour instead.
+     * An upright square of half width h round (0, y) at depth z, showing u0..u1 and the picture's first rows down to v1. It gets an upward normal, fully
+     * lit: the machines' models are not darkened by direction either, their light is in their pictures.
      */
-    private static float shade(float yRotDeg) {
-        float s = Mth.sin(yRotDeg * Mth.DEG_TO_RAD);
-        return 0.8F - 0.2F * s * s;
-    }
-
-    /** An upright square of half width h round (0, y) at depth z, showing u0..u1 and the picture's first rows down to v1. */
     private static void litSquare(PoseStack poseStack, SubmitNodeCollector collector, Identifier picture, float y, float h, float z,
-                                  float u0, float u1, float v1, float shade, int light) {
+                                  float u0, float u1, float v1, int light) {
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(picture), (pose, vc) -> {
-            litVertex(pose, vc, -h, y - h, z, u0, v1, shade, light);
-            litVertex(pose, vc, h, y - h, z, u1, v1, shade, light);
-            litVertex(pose, vc, h, y + h, z, u1, 0.0F, shade, light);
-            litVertex(pose, vc, -h, y + h, z, u0, 0.0F, shade, light);
+            litVertex(pose, vc, -h, y - h, z, u0, v1, light);
+            litVertex(pose, vc, h, y - h, z, u1, v1, light);
+            litVertex(pose, vc, h, y + h, z, u1, 0.0F, light);
+            litVertex(pose, vc, -h, y + h, z, u0, 0.0F, light);
         });
     }
 
-    private static void litVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, float shade, int light) {
-        vc.addVertex(pose, x, y, z).setColor(shade, shade, shade, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+    private static void litVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, int light) {
+        vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal(pose, 0, 1, 0);
     }
 
     /** SR2's grey X on the model's dark icon square. */
-    private static void drawCross(PoseStack poseStack, SubmitNodeCollector collector, float iconY, float shade, int light) {
-        litSquare(poseStack, collector, SCREEN_ICONS, iconY, 0.25F, 0.002F, 0.0F, 0.5F, 0.5F, shade, light);
+    private static void drawCross(PoseStack poseStack, SubmitNodeCollector collector, float iconY, int light) {
+        litSquare(poseStack, collector, SCREEN_ICONS, iconY, 0.25F, 0.002F, 0.0F, 0.5F, 0.5F, light);
     }
 
     /** A line of text whose digits have their middle at (x, y): they are 7 of the font's 9 px high. */

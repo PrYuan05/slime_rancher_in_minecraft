@@ -130,8 +130,9 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         }
     }
 
+    /** Full-bright, upward normal: the frame round the chosen slot is lit the same on every side. */
     private static void glowVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v) {
         vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+                .setLight(0xF000F0).setNormal(pose, 0, 1, 0);
     }
 }

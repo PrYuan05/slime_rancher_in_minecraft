@@ -30,6 +30,7 @@ RAMPS = {   # name: (dark to light, tones up)
     'green': (hexes('#1f8f2e', '#36b83c', '#5bdc4c', '#8df274', '#c4ffa8'), -2.0),
 }
 LIT = ('lime', 'green')                                         # these glow; add to it
+SIDES = {'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}
 
 
 class Group:
@@ -51,6 +52,7 @@ class Group:
 
 class Machine(Thing):
     """Groups, painted as enamel. The eyes blink in a texture of their own."""
+    even = False                                                # True: no light or dark hairs along the steps, see hairlines
 
     def __init__(self, name, groups, seed=3):
         self.groups = groups
@@ -71,6 +73,8 @@ class Machine(Thing):
             e = self.els[r.cube.idx]
             if getattr(e, 'top', None) is not None:            # a top's plates: all lit like the one face they make
                 N[r.py:r.py + r.ph, r.px:r.px + r.pw] = e.top
+        if self.even:
+            self.hairlines()
         for k, g in enumerate(self.groups):
             w = m & (grp == k)
             if g.stuff and w.any():
@@ -87,6 +91,30 @@ class Machine(Thing):
         if left:
             raise SystemExit(f'{self.name}: no colours for {left}')
         self.cut = np.zeros(m.shape, bool)
+
+    def hairlines(self):
+        """
+        A board that stands a step before another shows a hair of its edges. Lit as the sides they are, those twinkle as thin lines from some blocks away.
+        So a side of which less than half a px shows takes the light, and the colour, of the board's front.
+        """
+        P, N = self.cv.pos, self.cv.nrm
+        C, H, M = (np.array([getattr(e, k) for e in self.els]) for k in 'chm')
+        faces = {}
+        for r in self.rects:
+            at, n = np.s_[r.py:r.py + r.ph, r.px:r.px + r.pw], self.els[r.cube.idx].m @ np.array(SIDES[r.face], float)
+            L = np.einsum('...ki,kij->...kj', P[at][..., None, :] + 0.01 * n - C, M)
+            within_it = (np.abs(L) < H).all(-1)
+            within_it[..., r.cube.idx] = False
+            w, h = K.sb.face_size(r.cube, r.face)
+            faces.setdefault(r.cube.idx, {})[r.face] = at, n, within_it.any(-1), (w, h)
+        for k, mine in faces.items():
+            e = self.els[k]
+            if getattr(e, 'top', None) is not None:
+                continue
+            to = mine[max(mine, key=lambda f: mine[f][3][0] * mine[f][3][1] * (1 - mine[f][2].mean()))][1]        # the side that shows most
+            for at, n, hid, size in mine.values():
+                if abs(n @ to) < 0.5 and (hid.all() or min(size) < 0.5):               # neither the front itself nor its back
+                    N[at] = to
 
     def model(self, cell=(0, 0, 0), yaw=0.0, texture=None):
         tex = texture or self.name
