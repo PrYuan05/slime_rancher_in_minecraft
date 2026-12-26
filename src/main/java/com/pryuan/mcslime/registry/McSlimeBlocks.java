@@ -877,9 +877,9 @@ public final class McSlimeBlocks {
                     .sound(SoundType.GRASS).offsetType(net.minecraft.world.level.block.state.BlockBehaviour.OffsetType.XZ)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
     /** The Dream Land's purple puff-ball tree crowns (9:47): leaf-like, see-through between the puffs, never decays. */
-    public static final DeferredBlock<Block> DREAM_CANOPY = BLOCKS.registerSimpleBlock("dream_canopy",
-            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).noOcclusion()
-                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false));
+    public static final DeferredBlock<Block> DREAM_CANOPY = BLOCKS.registerBlock("dream_canopy",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_PURPLE).strength(-1.0F, 3600000.0F).sound(SoundType.AZALEA_LEAVES).noOcclusion()
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
     public static final DeferredBlock<com.pryuan.mcslime.block.GlowVineBlock> DREAM_WISTERIA = BLOCKS.registerBlock("dream_wisteria",
             p -> new com.pryuan.mcslime.block.GlowVineBlock(p.mapColor(MapColor.COLOR_PURPLE).noCollision().instabreak()
                     .sound(SoundType.CAVE_VINES).noOcclusion().replaceable()));
@@ -1058,8 +1058,8 @@ public final class McSlimeBlocks {
     /** Cobalt grass ground (SR2 #479BE6 family) and the blue leaves of its trees. */
     public static final DeferredBlock<Block> LABYRINTH_COBALT_GRASS = BLOCKS.registerSimpleBlock("labyrinth_cobalt_grass",
             p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS));
-    public static final DeferredBlock<Block> LABYRINTH_COBALT_LEAVES = BLOCKS.registerSimpleBlock("labyrinth_cobalt_leaves",
-            p -> p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS).noOcclusion());
+    public static final DeferredBlock<Block> LABYRINTH_COBALT_LEAVES = BLOCKS.registerBlock("labyrinth_cobalt_leaves",
+            p -> new com.pryuan.mcslime.block.TreeLeavesBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.GRASS).noOcclusion()));
     /** Lava Depths ruby grass (SR2 #D54B4D family): dark-red spiky tufts in the cracks, two shapes. */
     public static final DeferredBlock<com.pryuan.mcslime.block.EmberTealTuftBlock> LABYRINTH_RUBY_GRASS = BLOCKS.registerBlock("labyrinth_ruby_grass",
             p -> new com.pryuan.mcslime.block.EmberTealTuftBlock(p.mapColor(MapColor.COLOR_RED).replaceable().noCollision().instabreak()
