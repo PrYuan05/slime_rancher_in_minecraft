@@ -1,0 +1,55 @@
+{
+ "building": "terr_ice_hall",
+ "origin_mod_y100": [
+  517,
+  155,
+  -123
+ ],
+ "size": [
+  28,
+  20,
+  47
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_GlacierHallway",
+ "build_note": "scripts/sr2/terr_ice_hall_70.py。岩壁照 SR2 模型檔從裡面看得到的面做；顏色照使用者的錄影（play4/seg_010，115–128 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "南": "第 16 棟的銅環圓拱，x 519..524、腳高 169、z −77/−78。",
+  "北": "Angler 圓門，中心 (537,160,−122)、半徑 3，腳高 157。後面 z −123 是第 7 棟涼亭先封住的牆，放地圖時把 x 534..539、y 157..162、z −123 拿掉。"
+ },
+ "mechs": [
+  {
+   "kind": "angler_door（Angler 圓門的門板）",
+   "sr2_node": "objLabyrinthPlortDoor01Small",
+   "structure": "terr_angler_door",
+   "note": "門板另存成一個建築檔：關著時放上，餵滿後拿掉。origin 看 terr_angler_door_mechs.json。",
+   "struct": [
+    20,
+    2,
+    1
+   ],
+   "mod": [
+    537,
+    157,
+    -122
+   ]
+  },
+  {
+   "kind": "plort_statue（Angler 雕像，在門上面）",
+   "sr2_node": "PlortSwitch_angler/Statue",
+   "note": "SR2 中心 (536.6, 166.4, -120.7)，面向南。",
+   "struct": [
+    19,
+    10,
+    2
+   ],
+   "mod": [
+    536,
+    165,
+    -121
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "building": "terr_play",
+ "origin_mod_y100": [
+  371,
+  138,
+  -120
+ ],
+ "size": [
+  106,
+  73,
+  91
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_TheJunglePlayroom",
+ "build_note": "scripts/sr2/terr_play_70.py。石框、石弧、銅線逐件照 SR2 模型檔，岩壁和冰照模型檔轉成方塊，顏色照使用者的錄影（play4/seg_010，14–26 秒、52–60 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "南": "第 12 棟叢林大樓的開著的圓拱 (414.6, −49.8) 和格柵門 A (436.1, −64.7)；草地腳高 143，門口往下兩個半階。",
+  "北": "玻璃牆外面是山坡，走不到。",
+  "東南": "結冰的岩壁後面是第 14 棟實驗室和第 15 棟冰牆，沒有路。"
+ },
+ "mechs": [
+  {
+   "kind": "floor_button（格柵門 A 的按鈕）",
+   "sr2_node": "cellTerrarium_JungleSwitchesDoors",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "在中間那塊高石頭上面。",
+   "struct": [
+    67,
+    15,
+    38
+   ],
+   "mod": [
+    438,
+    153,
+    -82
+   ]
+  }
+ ]
+}

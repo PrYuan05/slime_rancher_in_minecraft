@@ -1,0 +1,19 @@
+{
+ "building": "terr_gold_pillar",
+ "origin_mod_y100": [
+  381,
+  143,
+  -14
+ ],
+ "size": [
+  6,
+  6,
+  6
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_GoldRoom",
+ "build_note": "scripts/sr2/terr_gold_70.py",
+ "note": "黃金房中央圓柱的頭。關著時放在 origin；按下按鈕後整個往下移 40 格，停在底下圓廳的圓框裡。",
+ "mechs": []
+}
