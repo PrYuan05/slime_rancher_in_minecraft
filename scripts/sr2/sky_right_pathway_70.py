@@ -190,10 +190,8 @@ def planters():
             if far(*c, mid) > 1.6 and c in floor and c not in edge:
                 G[c[0], FEET - 1, c[1]] = SMOOTH
         x, z = int(mid[0]), int(mid[1])
-        kit.cypress((x, FEET, z), 7, 3.1)
-        for c in disc(mid, 3):                                   # one can walk below the leaves, the tree would stop up the bridge
-            G.pop((c[0], FEET + 1, c[1]), None)
-        G[x, FEET + 1, z] = G[x, FEET, z]
+        # one can walk below the leaves, the tree would stop up the bridge
+        kit.cypress((x, FEET, z), 7, 4.4, keep=[(a, FEET + h, b) for a, b in disc(mid, 4) for h in (0, 1) if (a, b) != (x, z)])
 
 
 def plants():
