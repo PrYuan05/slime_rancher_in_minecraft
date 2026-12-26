@@ -18,11 +18,14 @@ from scipy import ndimage
 
 import check_building
 import dream_kit as kit
-from dream_kit import G, KEEP, NEAR, LOG_ as log, L, SMOOTH, COURSING, PAVING, COPPER, MOSS, TEAL, BLUE, FULL, FLAT, add, box, span, disc, far, bearing, lay, parts, rounded
+import pipe_lines
+from dream_kit import G, KEEP, NEAR, LOG_ as log, L, SMOOTH, COURSING, PAVING, COPPER, ROCK, MOSS, TEAL, BLUE, FULL, FLAT, add, box, span, disc, far, bearing, lay, parts, rounded
 
 NAME = 'sky_puzzle_tower'
 ROUND, ROUND_COPPER = L + 'sky_round_corner', COPPER + '_round_corner'
 SLAB = SMOOTH + '_slab[type=bottom]'
+SEAM, DARK = 'mcslime:ss_ruin_stone', 'mcslime:ss_cave_rock'      # between the great stones, and at the bottom of the cracks
+FULL.update((SEAM, DARK))
 FOOT, HALL, TOP, CORNICE, DOME = 67, 115, 127, 154, 156           # the lowest row; feet in the hall and on the upper floor; the copper edge under the dome
 B, RB = (116.5, -7.5), 22.3                                       # labyBuildingCylinder_Base_200
 U, RU, RI = (112.5, -10.5), 18.5, 15.2                            # the tower's wall, outside and inside
@@ -102,7 +105,7 @@ def dome():
 
 
 def great_wall():
-    """the wall of great stones round the north and the east, in four storeys, each further out than the one below it"""
+    """the wall of great round stones round the north and the east, in four storeys, each further out than the one below it"""
     quarter = lambda c, r, x0, z1: [p for p in disc(c, r) if p[0] >= x0 and p[1] <= z1 and far(*p, U) > RI + 1]
     first, second = quarter((124, -9.5), 23, 127, -9), quarter((122, -7.5), 26, 127, -7)
     third, fourth = quarter((116.5, -7.5), 34, 117, -7), quarter((113.5, -4.5), 38.5, 114, -4)
@@ -112,16 +115,74 @@ def great_wall():
     put(box2(129, 134, -12, -7), span(133, 146), COURSING)
     for cells, y0, y1 in ((first, HALL, 122), (second, 123, 132), (third, 133, 146), (fourth, 147, 169)):
         stands = {(x, z) for x, z in cells if (x, y0 - 1, z) in G}
-        put(cells, span(y0, y1), SMOOTH)
-        brace(cells, stands, y0, 9 if y0 == HALL else 7)
-        lay([c for c in cells if any((c[0] + a, c[1] + b) not in set(cells) for a, b in FLAT) and G.get((c[0], y1, c[1])) == SMOOTH], (y1,), SMOOTH)
+        put(cells, span(y0, y1), ROCK)
+        brace(cells, stands, y0, 9 if y0 == HALL else 7, ROCK)
+    great_stones()
+
+
+CRACKS = ((286, 137, 169), (322, 117, 160), (349, 124, 166))      # bearing from the tower's middle, from what height to what height
+
+
+def great_stones():
+    """the wall is of round stones, large and small, with seams between them and a few cracks; they are only cut into it, so its outline and what stands
+    beside it stay as they were"""
+    P = np.array([p for p, v in G.items() if v == ROCK])
+    lo = P.min(0) - 4
+    solid = np.zeros(np.ptp(P, 0) + 9, bool)
+    for p in G:
+        i = tuple(np.array(p) - lo)
+        if all(0 <= a < n for a, n in zip(i, solid.shape)):
+            solid[i] = True
+    x, z = np.ogrid[:solid.shape[0], :solid.shape[2]]
+    solid |= (np.hypot(x + lo[0] + .5 - U[0], z + lo[2] + .5 - U[1]) <= RI + 2.5)[:, None, :]      # the hall is no outside
+    deep = np.stack([ndimage.distance_transform_edt(solid[:, h]) for h in range(solid.shape[1])], 1)[tuple((P - lo).T)]
+    near = deep < 7
+    near &= (P[:, 1] >= HALL) & ((P[:, 1] > HALL + 6) | (P[:, 2] < -13))               # beside the terrace it stays whole, so that no one falls into a seam
+    skin, deep = P[near], deep[near]
+    chance = np.random.default_rng(3)
+    bearing_of = lambda q: np.degrees(np.arctan2(q[:, 2] - U[1], q[:, 0] - U[0])) % 360
+    beside_crack = np.min([np.abs(bearing_of(skin) - at) for at, _, _ in CRACKS], 0) < 9
+    seeds, size = [], []
+    for want in (14, 10, 6.5):                                   # the large ones first; small ones only along the cracks, as in SR2
+        some = skin[beside_crack] if want < 10 else skin
+        for q in some[chance.permutation(len(some))[:1500]] + .5:
+            if all(np.linalg.norm((q - s) * (1, 1.15, 1)) > (want + w) / 2 for s, w in zip(seeds, size)):
+                seeds.append(q)
+                size.append(want)
+    seeds, size = np.array(seeds), np.array(size)
+    way = bearing_of(seeds)
+    side = [(way > at, (seeds[:, 1] > y0) & (seeds[:, 1] < y1)) for at, y0, y1 in CRACKS]
+    back = np.where(chance.random(len(seeds)) < .45, 1, 0)       # some stones lie a block further in
+    q = skin + .5
+    away = np.linalg.norm((q[:, None] - seeds) * (1, 1.15, 1), axis=2) ** 2 - (size / 2) ** 2       # a large stone reaches further than a small one
+    one, two = np.argsort(away, 1)[:, :2].T
+    n = np.arange(len(q))
+    edge = (away[n, two] - away[n, one]) / (2 * np.linalg.norm((seeds[one] - seeds[two]) * (1, 1.15, 1), axis=1))
+    crack = np.zeros(len(q), bool)
+    for left, high in side:
+        crack |= (left[one] != left[two]) & high[one] & high[two] & (np.abs(way[one] - way[two]) < 90)
+    cut = np.where(crack & (edge < 1.5), 4, back[one] + (edge < .75))
+    for p, d, c, e, k in zip(map(tuple, skin.tolist()), deep, cut, edge, crack):
+        if d <= c and p not in NEAR:
+            del G[p]
+        elif d <= c + 1.6 and k and e < 1.5:
+            G[p] = DARK
+        elif d <= c + 1.6 and e < .75:
+            G[p] = SEAM
+    for _ in range(6):                                           # no single block sticks out of a stone, and no hole one block wide goes into it
+        for p in kit.bumps((ROCK, SEAM, DARK)):
+            if p not in NEAR:
+                del G[p]
+        gaps = {q for p in map(tuple, skin.tolist()) for q in [p] if q not in G and sum(G.get(add(q, d)) in FULL for d in kit.SIX) >= 5}
+        G.update({p: ROCK for p in gaps})
+    log['great stones'] = len(set(one.tolist()))
 
 
 def box2(x0, x1, z0, z1):
     return [(x, z) for x in span(x0, x1) for z in span(z0, z1)]
 
 
-def brace(cells, stands, y0, deep):
+def brace(cells, stands, y0, deep, state=SMOOTH):
     """what hangs over gets a slope of stone under it, back to what it stands on"""
     lo = np.array(cells).min(0) - 1
     on = np.ones(np.ptp(np.array(cells), 0) + 3, bool)
@@ -131,7 +192,7 @@ def brace(cells, stands, y0, deep):
     most = max(away[x - lo[0], z - lo[1]] for x, z in cells)
     for k in span(1, deep):
         reach = most * (1 - (k / (deep + 1)) ** .8)
-        put([(x, z) for x, z in cells if 0 < away[x - lo[0], z - lo[1]] <= reach], (y0 - k,), SMOOTH)
+        put([(x, z) for x, z in cells if 0 < away[x - lo[0], z - lo[1]] <= reach], (y0 - k,), state)
 
 
 # --- 2 inside ---
@@ -322,31 +383,53 @@ def outer_stairs():
 
 # --- 5 pipes ---
 
+def bend(o, out, to):
+    """the large pipe's own bend: from its first opening at o, whose pipe goes `out`, it goes off `to` 3 blocks further. In a wall the stone stays round it"""
+    laid = pipe_lines.Laid()
+    laid.piece('large_elbow', o, out, to)
+    a, b = np.array(pipe_lines.WAY[out]), np.array(pipe_lines.WAY[to])
+    turn = np.array(o) + 3 * b                                   # the middle of the quarter ring its middle line is
+    for p in box(*((min(o[i], o[i] + 5 * (a + b)[i]) - 2, max(o[i], o[i] + 5 * (a + b)[i]) + 2) for i in range(3))):
+        v = np.array(p) - turn
+        u, w, side = v @ a, -(v @ b), v @ np.cross(a, b)
+        r = np.hypot(np.hypot(u, w) - 3, side)
+        if u < 0 or w < 0:
+            continue
+        if p in laid:
+            if r <= 2.3 or G.get(p) not in FULL:
+                G[p] = laid[p]
+        elif r < 1.6:
+            G.pop(p, None)
+            KEEP.add(p)
+    log['bends of the large pipe'] += 1
+
+
 def pipes():
-    """labyPipe01, 5 across here. Where SR2's bend, a round housing: the mod has no bend for the large pipe yet. Their lower ends go into the drum"""
-    kit.pipe('x', span(94, 99), (132, -5), (94, 99))              # west: up from the clouds, through the wall and down into the hall
-    kit.pipe('x', span(94, 96), (71, -5), (94,))
-    kit.pipe('y', span(75, 128), (91, -5), (80, 90, 100, 110, 120))
-    kit.pipe('y', span(HALL, 128), (103, -5), (HALL, 124, TOP))
-    kit.joint(91, 132, -5)
-    kit.joint(91, 71, -5)
-    kit.joint(103, 132, -5)
-    kit.pipe('y', span(75, 103), (96, 8), (80, 90, 100))          # south-west, into the drum
-    kit.pipe('x', span(99, 101), (107, 8), (99,))
-    kit.pipe('x', span(99, 101), (71, 8), (99,))
-    kit.joint(96, 107, 8)
-    kit.joint(96, 71, 8)
+    """labyPipe01, 5 across here, with the mod's bends for it; a brass ring where a bend begins and where it ends. Their lower ends go into the drum"""
+    kit.pipe('x', span(95, 99), (132, -5), (95, 99))              # west: up from the clouds, through the wall and down into the hall
+    kit.pipe('x', span(95, 96), (71, -5), (95,))
+    kit.pipe('y', span(75, 128), (91, -5), (75, 85, 95, 105, 116, 128))
+    kit.pipe('y', span(HALL, 128), (103, -5), (HALL, 122, 128))
+    bend((91, 129, -5), '+y', '+x')
+    bend((91, 74, -5), '-y', '+x')
+    bend((103, 129, -5), '+y', '-x')
+    kit.pipe('y', span(75, 103), (96, 8), (75, 85, 94, 103))      # south-west, into the drum
+    kit.pipe('x', span(100, 101), (107, 8), (100,))
+    kit.pipe('x', span(100, 101), (71, 8), (100,))
+    bend((96, 104, 8), '+y', '+x')
+    bend((96, 74, 8), '-y', '+x')
     kit.pipe('x', span(128, 136), (116, -1), (128, 136))          # south-east: over the terrace into the wall, up inside to the ceiling
-    kit.pipe('y', span(75, 112), (140, -1), (80, 90, 100, 110))
+    kit.pipe('y', span(75, 112), (140, -1), (75, 85, 94, 103, 112))
     kit.pipe('y', span(120, 138), (124, -1), (120, TOP, 138))
-    kit.pipe('x', span(137, 137), (71, -1), ())
-    kit.joint(140, 116, -1)
-    kit.joint(140, 71, -1)
-    kit.joint(124, 116, -1)
-    kit.pipe('y', span(HALL - 1, 141), (135, -6), (HALL, 124, 133))      # east: out of the terrace, into the wall over it
+    bend((140, 113, -1), '+y', '-x')
+    bend((140, 74, -1), '-y', '-x')
+    bend((127, 116, -1), '-x', '+y')
+    kit.pipe('y', span(HALL - 1, 141), (135, -6), (HALL, 124, 133, 141))      # east: out of the terrace, into the wall over it
     kit.pipe('x', span(128, 131), (145, -6), (131,))
-    kit.joint(135, 145, -6)
+    bend((135, 142, -6), '+y', '-x')
     kit.pipe('y', span(TOP - 1, 138), (125, -18), (TOP, 138))     # north-east, inside
+    lay([p for p in box2(128, 133, -7, -3) if (p[0], HALL, p[1]) not in G], span(HALL, HALL + 2), SMOOTH)      # no way out between the two pipes: a raised bed
+    lay([p for p in box2(128, 133, -7, -3) if G.get((p[0], HALL + 2, p[1])) == SMOOTH and (p[0], HALL + 3, p[1]) not in G], (HALL + 2,), MOSS)
 
 
 # --- 6 light ---
@@ -486,12 +569,13 @@ def build():
     KEEP.update(box((111, 123), (HALL + 3, TOP - 3), (-25, -12)))   # no leaves before the north door
     rubble()
     G.update(NEAR)
-    kit.trim((COURSING, SMOOTH, COPPER))
+    kit.trim((COURSING, SMOOTH, COPPER, ROCK, SEAM, DARK))
+    G.update({(126, y, 1): COURSING for y in span(118, 121)})        # the edge of the wall over the bend; it rests on it
     kit.whole_corners()
     kit.hollow()
     G.update(column(TOP, {}))
     while pits := kit.check_pits.pits({p: v for p, v in G.items() if p not in NEAR}, True):          # holes one block wide between the pipes and the stones
-        G.update({p: SMOOTH for pit in pits for p in pit})
+        G.update({p: ROCK if any(G.get(add(p, d)) in (ROCK, SEAM, DARK) for d in kit.SIX) else SMOOTH for pit in pits for p in pit})
         log['small holes filled'] += len(pits)
     for p in NEAR:                                               # nothing grows on the neighbours
         G.pop(p, None)
