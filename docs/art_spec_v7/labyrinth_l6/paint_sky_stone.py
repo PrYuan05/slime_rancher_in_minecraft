@@ -575,6 +575,8 @@ def preview(imgs, ctm):
 
 
 def write_png(path, im):
+    if path.name.startswith('labyrinth_sky_copper_band'):      # 2026-12-25 起由 labyrinth/build_sky_bronze.py 畫，這裡不再寫
+        return
     if DRY:
         return
     if path.exists():

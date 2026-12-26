@@ -1,5 +1,6 @@
 {
  "parent": "minecraft:block/block",
+ "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_slime_face",
   "face": "mcslime:block/labyrinth_slime_face"

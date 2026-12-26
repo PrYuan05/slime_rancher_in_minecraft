@@ -3,6 +3,7 @@
 User 2026-12-21: 「主要是連續啦然後做一點材質變化」 ("看起來很雜"). Same colours as before; the structure is new:
 large plates with few seams and rivets only at plate corners, plus soft low-frequency wear (clustered, never noise).
 Every pattern repeats at 128 px, so the sheet wraps on both axes.
+The sky copper band in the game is painted by build_sky_bronze.py since 2026-12-25: do not copy this script's labyrinth_sky_copper_band*.png over it.
 
     python -I paint_labyrinth_steel_copper.py <out dir>
 """

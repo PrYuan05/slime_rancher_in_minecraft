@@ -1,8 +1,7 @@
 """Sky Copper Grate (mcslime:labyrinth_sky_copper_grate) — 16x16 cutout ornamental copper lattice.
 
 Replaces the borrowed vanilla minecraft:exposed_copper_grate in Connection C's round windows.
-Uses the mod's own labyrinth_sky_copper_band warm rose-copper palette anchored with labyrinth_bronze
-for crisp metallic bevels and cool-shifted deep seams.
+Uses the pale bronze of the bands and rings around it (RAMP in build_sky_bronze.py, chosen by the user on 2026-12-25).
 
 Design:
 - Seamless 16x16 ornamental quatrefoil-diamond lattice (no harsh vanilla square grid).
@@ -28,18 +27,16 @@ def rgba(h, a=255):
     return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), a)
 
 
-# Palette drawn from labyrinth_sky_copper_band (hi/lip/base/low/groove/dark)
-# + labyrinth_bronze deep rim anchor for clear cutout silhouette against bright sky.
-# Strict 7-color metallic ramp: warm-shifted highlight -> rose-copper body -> cool plum-brown shadow.
+# build_sky_bronze.py's RAMP: shine, light, mid, low, dark, deep, groove
 PAL = {
     ".": (0, 0, 0, 0),            # cutout hole (alpha=0)
-    "H": rgba("#ebd5c7"),         # specular highlight (from copper_band hi)
-    "L": rgba("#d9b7ab"),         # lit bevel (from copper_band lip)
-    "B": rgba("#c39a92"),         # base copper (from copper_band base)
-    "M": rgba("#b68885"),         # mid-low texture step (from copper_band low)
-    "S": rgba("#a17074"),         # shaded rib edge (from copper_band groove)
-    "D": rgba("#8c5f67"),         # deep copper shadow (from copper_band dark)
-    "K": rgba("#4e3436"),         # dark bronze crevice anchor (from bronze seam, cool-shifted)
+    "H": rgba("#e9be95"),         # shine
+    "L": rgba("#dfab7d"),         # light
+    "B": rgba("#cf966b"),         # mid
+    "M": rgba("#bb7b56"),         # low
+    "S": rgba("#ad6e50"),         # dark
+    "D": rgba("#9a6049"),         # deep
+    "K": rgba("#8a5440"),         # groove
 }
 
 def _dist_to_lattice(x: float, y: float) -> float:

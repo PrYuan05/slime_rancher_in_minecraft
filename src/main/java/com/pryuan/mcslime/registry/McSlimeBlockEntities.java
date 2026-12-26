@@ -287,6 +287,13 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
             ));
 
+    /** The Waterworks' steel gates' first cell: when the gate began to sink (WaterworksGateRenderer draws the leaf). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.WaterworksGateBlockEntity>> WATERWORKS_GATE =
+            BLOCK_ENTITIES.register("waterworks_gate", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.WaterworksGateBlockEntity::new,
+                    McSlimeBlocks.WATERWORKS_GATE.get(), McSlimeBlocks.WATERWORKS_GATE_SMALL.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity>> LABYRINTH_BIG_BELL =
             BLOCK_ENTITIES.register("labyrinth_big_bell", () -> new BlockEntityType<>(com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity::new, McSlimeBlocks.LABYRINTH_BIG_BELL.get()));
 
