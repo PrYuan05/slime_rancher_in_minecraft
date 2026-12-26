@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/waterworks_pale_stone","pale_100":"mcslime:block/waterworks_pale_stone_smooth"},"elements":[{"from":[0,0,14],"to":[14,16,16],"faces":{"east":{"uv":[7.75,6.0,8.0,8.0],"texture":"#pale_100"},"north":{"uv":[6.0,6.0,7.75,8.0],"texture":"#pale_100"}}}]}

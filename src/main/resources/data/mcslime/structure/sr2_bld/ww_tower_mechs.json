@@ -16,8 +16,8 @@
  "build_steps": [
   "python -I scripts/sr2/ww_tower_70.py（要先有 ww_lower_c.nbt、strand_hub_connection.nbt）"
  ],
- "joins": "13 號門接 ww_lower_c（z 247）；16 號圓洞接 strand_hub_connection（x 13，地板 111）；14 號門往上層隧道、西面 y 75 的圓洞往中央涼亭，都還沒蓋。",
- "note": "結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。",
+ "joins": "13 號門接 ww_lower_c（z 247）；16 號圓門後面的圓洞接 strand_hub_connection（x 13，地板 111）；14 號門往上層隧道、西面 y 75 的圓洞往中央涼亭，都還沒蓋。",
+ "note": "結構座標 = mod − origin。除了 16 號圓門，機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。",
  "rounds": [
   {
    "name": "corner",
@@ -337,12 +337,21 @@
    "half": false,
    "leg": 6.5,
    "solid": "out",
-   "clip": [],
+   "clip": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     -111.0
+    ]
+   ],
    "seen": [
     [
      5.25,
      5.75,
-     "ffffffffffff"
+     "fe007fffffff"
     ]
    ]
   },
@@ -361,7 +370,46 @@
    "run": "x",
    "r": 4.5,
    "t": [
-    6,
+    8,
+    10
+   ],
+   "half": false,
+   "leg": 4.5,
+   "solid": "out",
+   "clip": [
+    [
+     [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     -112.0
+    ]
+   ],
+   "seen": [
+    [
+     8.25,
+     9.75,
+     "ff81ffffffff"
+    ]
+   ]
+  },
+  {
+   "name": "door 16",
+   "at": [
+    6.0,
+    116.0,
+    283.5
+   ],
+   "along": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "run": "x",
+   "r": 4.5,
+   "t": [
+    10,
     13
    ],
    "half": false,
@@ -379,7 +427,7 @@
    ],
    "seen": [
     [
-     6.25,
+     10.25,
      12.75,
      "ffffffffffff"
     ]
@@ -2810,8 +2858,8 @@
    ],
    "block": "mcslime:labyrinth_floor_button",
    "cells": "4×4，上面 2×2；mod／struct 是西北角最低那格。",
-   "opens": "FirstSwitch 水閘（塔東面下層）",
-   "note": "哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。"
+   "opens": "SecondSwitch_A、SecondSwitch_B 水閘（塔西面下層和上層）",
+   "note": "照使用者的錄影（12-20 03:32 那支）改正：332 秒按下，西面下層那扇的格柵沉進地板；SecondSwitch_B 是照同名推的。"
   },
   {
    "kind": "地面圓按鈕 2（東側吊盤）",
@@ -2827,8 +2875,8 @@
     282
    ],
    "block": "mcslime:labyrinth_floor_button",
-   "opens": "SecondSwitch_A、SecondSwitch_B 水閘（塔西面下層和上層）",
-   "note": "哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。"
+   "opens": "FirstSwitch 水閘（塔東面下層）、出口平台",
+   "note": "照使用者的錄影（12-20 03:32 那支）改正：311 秒按下，東面下層那扇的格柵沉進地板；出口平台在這之後才伸出來。"
   },
   {
    "kind": "地面圓按鈕 3（塔頂，彩環）",
@@ -2844,8 +2892,8 @@
     282
    ],
    "block": "mcslime:labyrinth_floor_button",
-   "opens": "FinalSwitch 水閘（塔東面上層）、16 號門、出口平台",
-   "note": "SR2 這顆有彩環，先用一樣的圓按鈕。"
+   "opens": "FinalSwitch 水閘（塔東面上層）、16 號門",
+   "note": "SR2 這顆有彩環，先用一樣的圓按鈕。照使用者的錄影（12-20 03:32 那支）改正：300 秒按下，東面上層的格柵和 16 號門的圓片都往下沉。"
   },
   {
    "kind": "水閘 FirstSwitch",
@@ -2862,7 +2910,7 @@
    ],
    "block": "缺：會開的下片",
    "state": "現在四扇都做成開著（玻璃下面的四分之一圓是空的）",
-   "note": "哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。"
+   "note": "下片整片往下沉進地板，上片的弧不動，約 2 秒（錄影）。哪個按鈕開哪扇看按鈕那幾項。"
   },
   {
    "kind": "水閘 SecondSwitch_A",
@@ -2879,7 +2927,7 @@
    ],
    "block": "缺：會開的下片",
    "state": "現在四扇都做成開著（玻璃下面的四分之一圓是空的）",
-   "note": "哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。"
+   "note": "下片整片往下沉進地板，上片的弧不動，約 2 秒（錄影）。哪個按鈕開哪扇看按鈕那幾項。"
   },
   {
    "kind": "水閘 SecondSwitch_B",
@@ -2896,7 +2944,7 @@
    ],
    "block": "缺：會開的下片",
    "state": "現在四扇都做成開著（玻璃下面的四分之一圓是空的）",
-   "note": "哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。"
+   "note": "下片整片往下沉進地板，上片的弧不動，約 2 秒（錄影）。哪個按鈕開哪扇看按鈕那幾項。"
   },
   {
    "kind": "水閘 FinalSwitch",
@@ -2913,7 +2961,7 @@
    ],
    "block": "缺：會開的下片",
    "state": "現在四扇都做成開著（玻璃下面的四分之一圓是空的）",
-   "note": "哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。"
+   "note": "下片整片往下沉進地板，上片的弧不動，約 2 秒（錄影）。哪個按鈕開哪扇看按鈕那幾項。"
   },
   {
    "kind": "塔心三段 TowerSwitchA／B／C",
@@ -3018,34 +3066,36 @@
    "sr2_node": "LabHubDoor",
    "struct": [
     85,
-    71,
-    34
+    75,
+    38
    ],
    "mod": [
     6,
-    111,
-    279
+    115,
+    283
    ],
-   "block": "缺，先空著；可用 labyrinth_wheel_door",
-   "cells": "圓洞，中心 (y 116, z 283.5)，半徑 4.5。",
-   "opens": "按鈕 3"
+   "block": "mcslime:labyrinth_round_door[facing=west,gate=shut]",
+   "cells": "已經在 nbt 裡，關著。5×5×2：x 6..7、y 113..117、z 281..285，mod／struct 是正面中間那格（part 12）。",
+   "opens": "按鈕 3",
+   "state": "按塔頂按鈕後圓片往下沉"
   },
   {
    "kind": "出口平台",
    "sr2_node": "EntryPlatform",
    "struct": [
     73,
-    70,
-    34
+    67,
+    32
    ],
    "mod": [
     -6,
-    110,
-    279
+    107,
+    277
    ],
-   "block": "缺：會伸的平台",
-   "travel": "直徑 10，伸出 11 格",
-   "state": "平常收著，要用噴射背包跳進 16 號門"
+   "block": "ww_tower_platform.nbt（伸出後的樣子）",
+   "travel": "往西伸 11 格",
+   "cells": "牆面在 x 5：伸出後佔 x -6..4、y 107..111、z 277..289，這個範圍在這棟裡是空的。",
+   "state": "平常收在牆裡，按按鈕 2 後伸出來"
   },
   {
    "kind": "地圖裝置",
@@ -67753,7 +67803,7 @@
   "發光珊瑚：珊瑚扇加隱形光源"
  ],
  "not_built": [
-  "會動的水閘下片、塔心三段、出口平台",
+  "會動的水閘下片、塔心三段",
   "14 號門上的 Batty 像",
   "南側小室的斷牆"
  ]
