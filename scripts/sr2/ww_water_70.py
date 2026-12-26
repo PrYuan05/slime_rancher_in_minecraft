@@ -22,6 +22,7 @@ import ww_strand_70 as st
 import ww_lower_c_70 as low
 import ww_steel_70 as sn
 import ww_lining as lin
+import ww_stream
 from ww_lining import Round
 from ww_lower_c_70 import CUT, TAKEN, arc, steel_box, legs, upright
 from ww_steel_70 import cup, round_bar, step_of, BLUE, PINK
@@ -45,9 +46,13 @@ LAMPS = [(MID, NZ), (MID, SZ), (WX, AXIS)]
 UNDER = 66.5
 SPRING, GATE = 62, (EX, EX + 1)
 COLUMNS = [(-194, 223.5), (-194, 232.5)]
+SANDFALLS = [('流沙 1（南凹室西邊）', (-202.6, 234.1), 'east', True), ('流沙 2（南凹室東邊）', (-198.3, 235.6), 'west', True), ('流沙 3（西池後面的石台）', (-210.3, 228.8), 'east', True),
+             ('流沙 4（北凹室西邊）', (-202.6, 223.7), 'south', True), ('流沙 5（北凹室東邊）', (-197.7, 221.2), 'south', True)]      # where SR2's land, a block of ours; which way they bow; all thin
 GRATES = [np.radians(-105), np.radians(105)]                  # where in the west hollow
 GRATE_Y = 63.25
 QUARTERS = low.QUARTERS
+CRATES = [((-207, 59, 225), 14), ((-207, 59, 230), -20), ((-206, 59, 227), 38)]       # SR2's blue boxes, afloat in the pool: cell, degrees turned. The first two a block east of SR2's place, beside the falling water
+SHELLS = [(-206.5, 57, 225.2, 0), (-205.3, 57, 230.2, 1), (-198.3, 60, 234.8, 2), (-197.7, 59, 232.2, 3), (-201.6, 59, 224.4, 4), (-197.6, 59, 224.6, 5)]      # decoReefShells01-05: x, floor, z, which heap
 
 
 def dist(x, z, c):
@@ -167,6 +172,7 @@ BRONZE = '!mcslime:block/labyrinth_bronze'
 WOOD, ROPE = '!minecraft:block/stripped_acacia_log', '!minecraft:block/stripped_oak_log'
 RED, VINE = '!minecraft:block/fire_coral_block', '!minecraft:block/dark_prismarine'
 TABLE, STALK = '!minecraft:block/purple_wool', '!minecraft:block/blue_wool'
+CRATE, LID, SHELL = '!minecraft:block/polished_andesite', '!minecraft:block/cyan_concrete', '!minecraft:block/white_terracotta'
 
 
 def sheet(c, way):
@@ -313,6 +319,44 @@ def fingers(L_, x, y, z):
             rod(L_, p + a, p + b, 6 - i, RED, i == 1)
 
 
+def crates(L_):
+    """a box of grey stone with a blue lid and four blue feet; it hangs 3 px in the water"""
+    for c, turn in CRATES:
+        Q = lin.about('y', turn)
+        mid = (np.array(c) + .5) * 16
+        for (x, y, z), size, picture in [((0, 0, 0), (9, 7, 9), CRATE), ((0, 5, 0), (11, 3, 11), LID), ((0, 7, 0), (7, 1, 7), LID)] + [((a * 4, -2.5, b * 4), (4, 4, 4), LID) for a in (-1, 1) for b in (-1, 1)]:
+            m = np.array((mid[0], c[1] * 16 - 3 + 3.5 + y, mid[2])) + Q @ (x, 0, z)
+            wide, high, deep = size
+            f = {s: {'uv': [3, 3, 3 + (wide if s in ('north', 'south') else deep), 3 + high], 'texture': picture} for s in ('north', 'south', 'east', 'west')}
+            f |= {s: {'uv': [2, 2, 2 + wide, 2 + deep], 'texture': picture} for s in (('up', 'down') if y else ('down',))}
+            L_.box(m, Q, size, f, mid, 0)
+
+
+def shells(L_):
+    """SR2's heaps on the sand: a large star, a small one, a scallop"""
+    def piece(x, y, z, turn, size, off, picture, down=0):
+        Q = lin.about('y', turn) @ lin.about('x', down)          # its outer end lower: two that lie across each other never share a plane
+        m = np.array((x, y, z)) * 16. + Q @ np.array(off, float)
+        wide, high, deep = size
+        f = {s: {'uv': [4, 4, 4 + (wide if s in ('north', 'south') else deep), 4 + high], 'texture': picture} for s in ('north', 'south', 'east', 'west')} | {'up': {'uv': [4, 4, 4 + wide, 4 + deep], 'texture': picture}}
+        place(L_, m, Q, size, f, m + (0, 1, 0))
+
+    def star(x, y, z, turn, r, picture):
+        piece(x, y, z, turn, (4, 2, 4) if r > 4 else (2, 2, 2), (0, 1, 0), picture)
+        for i in range(5):
+            piece(x, y, z, turn + 72 * i, (2, 1, r - 1), (0, .5, 1 + (r - 1) / 2), picture, 5)
+
+    def scallop(x, y, z, turn):
+        for i in range(-2, 3):
+            piece(x, y, z, turn + 24 * i, (2, 3 - abs(i), 5 - abs(i) // 2), (0, (3 - abs(i)) / 2, 3), SHELL, 5)
+    for x, y, z, i in SHELLS:
+        turn = 37 * i + 11
+        a, b = np.radians(turn), np.radians(turn + 130)
+        star(x, y, z, turn, 7, RED if i % 2 else BLUE)
+        star(x + .75 * np.cos(a), y, z + .75 * np.sin(a), turn + 20, 4, BLUE if i % 2 else RED)
+        scallop(x + np.cos(b), y, z + np.sin(b), 90 - turn)
+
+
 def nets(L_):
     """SR2's fishing nets on poles, in the south hollow"""
     for a, b, h in (((-202, 235.2), (-199.6, 237.6), 2.6), ((-199.6, 237.6), (-197.8, 235), 2.2)):
@@ -366,6 +410,10 @@ def level(L_):
 
 def linings():
     """twice: what stands out into cells no curve cuts gets those cells too"""
+    for c, _ in CRATES:
+        CUT.setdefault(c, 'crate')
+        ww.INSIDE.discard(c)
+        G.pop(c, None)
     lost = lay(False)
     more = {c for c in lost if c not in CUT and (c not in G or G[c] == WATER or 'minecraft:light[' in G[c]) and c not in MECH and (c in ww.INSIDE or G.get(c) == WATER or any(add(c, d) in ww.INSIDE for d in SIX)) and c not in TAKEN and not ends(*(np.array(c) + .5))}
     ww.INSIDE.difference_update(more)
@@ -408,6 +456,8 @@ def lay(last):
     table(L_, -197.6, 61.5, 221.2, 1.1, 59.5)
     table(L_, -196.6, 60.375, 223, .75, 59)
     fingers(L_, -203, 59, 222.3)
+    crates(L_)
+    shells(L_)
     nets(L_)
     for q in vines(L_):
         c = tuple(int(v) for v in np.floor(q))
@@ -422,6 +472,7 @@ def lay(last):
     stone = sorted(CUT)                                       # the parts' numbers go by it
     bits = lin.solid_bits(stone, open_)
     whole = (1 << 64) - 1
+    bits.update({c: sum(1 << j for j in range(64) if j // 4 % 4 < 2) for c, _ in CRATES})
     for c in stone:
         q = np.array(c) + QUARTERS
         wet = c[1] < FLOOR_Y and (dist(q[:, 0], q[:, 2], (WX, AXIS)) < POOL_R).any()
@@ -443,7 +494,7 @@ def recolour():
 
 # --- water, furniture, plants ---
 
-FALLS = {}
+FALLS, SANDS = {}, []
 
 
 def water():
@@ -466,12 +517,19 @@ def drifts():
             log['half sand'] += 1
 
 
+def on_shells(p):
+    """a leaf there would hide a star or a scallop"""
+    return any(y == p[1] and np.hypot(p[0] + .5 - x, p[2] + .5 - z) < 1.6 for x, y, z, _ in SHELLS)
+
+
 def plants():
     big = lambda i: L + ('broad_grass' if i % 3 else 'bud_grass')
     for i, q in enumerate(((-203, 59, 225), (-198, 59, 224), (-196, 59, 224), (-203, 59, 231), (-201, 59, 232), (-197, 59, 232), (-195, 59, 225), (-202, 59, 224))):
-        put(q, big(i), 2, note='seaweed')
+        if not on_shells(q):
+            put(q, big(i), 2, note='seaweed')
     for q in ((-202, 59, 225), (-196, 59, 231), (-198, 59, 225)):
-        put(q, L + 'violet_pebbles', 2, note='pebbles')
+        if not on_shells(q):
+            put(q, L + 'violet_pebbles', 2, note='pebbles')
 
 
 def lamps():
@@ -487,14 +545,21 @@ def light():
 
 
 def falls():
-    """the water out of the two grates: only in the list, not in the building"""
+    """the water out of the two grates, and the sand out of the ceiling"""
     for a, name in zip(GRATES, ('北', '南')):
         x, z = WX + np.cos(a) * (WEST_R - 1.3), AXIS + np.sin(a) * (WEST_R - 1.3)
         cells = [(int(np.floor(x)), y, int(np.floor(z))) for y in range(62, 58, -1)]
         cells = [p for p in cells if p in ww.INSIDE and p not in G and p not in CUT]
         FALLS[f'西池落水（{name}）'] = cells
         log['no fall'] += not cells
-        MECH.update({p: 'minecraft:water[level=8]' for p in cells})
+        way = 'south' if name == '北' else 'north'
+        for i, p in enumerate(cells):
+            G[p] = f"mcslime:labyrinth_water_stream[facing={way},part={'lip' if not i else 'fall' if i < len(cells) - 1 else 'foot'},thin=false]"
+    free = {p for p in ww.INSIDE if p not in G and p not in CUT and p not in ww.KEEP}
+    sand, runs = ww_stream.lay('sand', SANDFALLS, free)
+    G.update(sand)
+    SANDS.extend(runs)
+    log['cells of falling sand'] += len(sand)
 
 
 def furnish():
@@ -503,9 +568,9 @@ def furnish():
     ww.KEEP.clear()
     ww.KEEP.update((x, y, z) for x in range(-201, GATE[1]) for y in range(59, 64) for z in range(226, 230))      # the way in stays clear
     lamps()
-    falls()
     drifts()
     plants()
+    falls()
     light()
 
 
@@ -521,7 +586,7 @@ def seen(o):
 
 def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)], 'mod': list(mod), **more}
-    crates = [entry('藍箱（戰利品）', 'nodeCrate', p, note='SR2 浮在水面上；先不放。') for p in ((-206, 59, 227), (-208, 59, 226), (-208, 59, 230))]
+    crates = [entry('藍箱（戰利品）', 'nodeCrate', p, note='SR2 浮在水面上。現在畫在圓拱零件裡，踩得上去，但打不開；做好真的箱子方塊後換掉。') for p, _ in CRATES]
     pools = []
     for name, cells in POOLS.items():
         for y in sorted({p[1] for p in cells}):
@@ -535,11 +600,11 @@ def write_mechs(path, lo, size):
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。整間比 SR2 往西 6 格、往南 0.5 格：主中庭的外牆在那裡有 6 格厚。',
            'build_steps': ['python -I scripts/sr2/ww_water_70.py（要先有 ww_courtyard.nbt）'],
            'joins': '東面圓拱（x -193，z 225..230，y 59..64）接 ww_courtyard 的不穩定牆 2（x -188）。上面是走廊，走廊的底在 y 79。',
-           'note': '結構座標 = mod − origin。落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。SR2 這間沒有錄影，照模型做。',
+           'note': '結構座標 = mod − origin。SR2 這間沒有錄影，照模型做。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
-           'mechs': crates, 'falls': runs, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
-           'stand_ins': ['桌形珊瑚、紅指狀珊瑚、漁網、藤：畫在圓拱零件裡，沒有碰撞', '立燈：現有的壁龕燈，站在水池旁邊；SR2 是嵌在牆裡'],
-           'not_built': ['流沙 5 道', '藍箱 3 個', '貝殼海星']}
+           'mechs': crates, 'falls': runs, 'sand_falls': SANDS, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]。已經在 nbt 裡：labyrinth_water_stream、labyrinth_sand_stream，只是外觀，不是真的水和沙。from_sr2 是離 SR2 落點幾格。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
+           'stand_ins': ['桌形珊瑚、紅指狀珊瑚、漁網、藤：畫在圓拱零件裡，沒有碰撞', '立燈：現有的壁龕燈，站在水池旁邊；SR2 是嵌在牆裡', '藍箱 3 個（浮在西池上）：畫在圓拱零件裡，踩得上去，但打不開；真的藍箱要另外做一種方塊', '貝殼和海星：畫在圓拱零件裡，沒有碰撞'],
+           'not_built': []}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')

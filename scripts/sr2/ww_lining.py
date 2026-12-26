@@ -17,6 +17,7 @@ import hashlib
 import json
 import math
 import os
+import time
 
 import numpy as np
 from PIL import Image
@@ -214,6 +215,7 @@ RUNS = {'up': ((0, 1), (2, 1)), 'down': ((0, 1), (2, -1)), 'north': ((0, -1), (1
 
 def window(f, e, k, a, b, n):
     """the part of a face that lies from a to b px of the box's n along its axis k"""
+    assert not (e.get('rotation') == 90 and (f, k) == ('up', 2)), 'not worked out yet: a free round along z'
     if e.get('rotation') == 90 and (f, k) == ('down', 2):       # a brick that lies along z: its picture runs against z
         u0, v0, u1, v1 = e['uv']
         return {**e, 'uv': [round(x, 4) for x in (u0 + (u1 - u0) * (n - b) / n, v0, u0 + (u1 - u0) * (n - a) / n, v1)]}
@@ -492,7 +494,7 @@ class Lining:
                     f = {'uv': [7, 7, 8, 8], 'texture': '#pane'}
                     self.box(mid - out * 1, Q, (wide, p1 - p0, 1), {'north': f, 'south': f}, look)
                     continue
-                face = 'south' if o.run == 'y' else 'down'
+                face = 'south' if o.run == 'y' else 'down' if o.solid == 'out' else 'up'      # something that stands free is seen from outside
                 if o.run == 'y' and o.solid == 'out':
                     face = 'north'
                 if o.run == 'y':
@@ -819,8 +821,15 @@ def write(root=''):
                 f['texture'] = '#' + k
         dump(f'models/block/{NAME}/p{n}.json', {'ambientocclusion': False, **({'render_type': 'minecraft:translucent'} if 'pane' in tex else {'render_type': 'minecraft:cutout'} if any(k.startswith(('g_labyrinth_coral', 'g_labyrinth_hanging_kelp')) for k in tex) else {}), 'textures': tex, 'elements': els})
         lines.append(f'{key} {bits:016x} {STATE[kind]}')
-    with open(root + LIST, 'a', encoding='utf-8', newline='') as f:
-        f.write(''.join(v + '\n' for v in lines))
+    for left in range(20, -1, -1):              # on Windows another program (a virus scanner) may hold the list for a moment
+        try:
+            with open(root + LIST, 'a', encoding='utf-8', newline='') as f:
+                f.write(''.join(v + '\n' for v in lines))
+            break
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(.5)
     dump(f'blockstates/{NAME}.json', {'variants': {f'part={n}': {'model': f'mcslime:block/{NAME}/p{n}'} for n in range(len(PARTS))}})
     for stone, v, lev in sheets:
         path = f'{a}textures/block/{STONES[stone]}_ctm{v}_shade{lev}.png'

@@ -744,11 +744,11 @@ def seen(o):
 
 def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': list(mod) if mod else None, **more}
-    guess = '哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。'
+    guess = '下片整片往下沉進地板，上片的弧不動，約 2 秒（錄影）。哪個按鈕開哪扇看按鈕那幾項。'
     mechs = [
-        entry('地面圓按鈕 1（下層）', 'labySwitchSimple (1)', (-46, 81, 282), block='mcslime:labyrinth_floor_button', cells='4×4，上面 2×2；mod／struct 是西北角最低那格。', opens='FirstSwitch 水閘（塔東面下層）', note=guess),
-        entry('地面圓按鈕 2（東側吊盤）', 'labySwitchSimple', (-20, 86, 282), block='mcslime:labyrinth_floor_button', opens='SecondSwitch_A、SecondSwitch_B 水閘（塔西面下層和上層）', note=guess),
-        entry('地面圓按鈕 3（塔頂，彩環）', 'ruinSwitch_Tower_C', (-46, 105, 282), block='mcslime:labyrinth_floor_button', opens='FinalSwitch 水閘（塔東面上層）、16 號門、出口平台', note='SR2 這顆有彩環，先用一樣的圓按鈕。'),
+        entry('地面圓按鈕 1（下層）', 'labySwitchSimple (1)', (-46, 81, 282), block='mcslime:labyrinth_floor_button', cells='4×4，上面 2×2；mod／struct 是西北角最低那格。', opens='SecondSwitch_A、SecondSwitch_B 水閘（塔西面下層和上層）', note='照使用者的錄影（12-20 03:32 那支）改正：332 秒按下，西面下層那扇的格柵沉進地板；SecondSwitch_B 是照同名推的。'),
+        entry('地面圓按鈕 2（東側吊盤）', 'labySwitchSimple', (-20, 86, 282), block='mcslime:labyrinth_floor_button', opens='FirstSwitch 水閘（塔東面下層）、出口平台', note='照使用者的錄影（12-20 03:32 那支）改正：311 秒按下，東面下層那扇的格柵沉進地板；出口平台在這之後才伸出來。'),
+        entry('地面圓按鈕 3（塔頂，彩環）', 'ruinSwitch_Tower_C', (-46, 105, 282), block='mcslime:labyrinth_floor_button', opens='FinalSwitch 水閘（塔東面上層）、16 號門', note='SR2 這顆有彩環，先用一樣的圓按鈕。照使用者的錄影（12-20 03:32 那支）改正：300 秒按下，東面上層的格柵和 16 號門的圓片都往下沉。'),
         *[entry(f'水閘 {n}', 'objLaby_waterGateDoor01', p, block='缺：會開的下片', state='現在四扇都做成開著（玻璃下面的四分之一圓是空的）', note=guess) for n, p in (('FirstSwitch', (-38, 81, 278)), ('SecondSwitch_A', (-51, 81, 278)), ('SecondSwitch_B', (-51, 105, 278)), ('FinalSwitch', (-38, 105, 278)))],
         entry('塔心三段 TowerSwitchA／B／C', 'TowerSwitchA/B/C', (-51, 88, 275), block='缺：會升的塔心', travel='14×17，升 6／6／8', note='還沒做，塔心固定。'),
         entry('大間歇泉（塔底）', 'labyGeyser_0 (1)', (-50, 51, 263), block='mcslime:labyrinth_geyser[patina=true]', cells='5×5×1，mod／struct 是中心格。', note='SR2 中心在 (-48.3, 51.7, 262.2)；往西移 2 格，讓開階梯。'),

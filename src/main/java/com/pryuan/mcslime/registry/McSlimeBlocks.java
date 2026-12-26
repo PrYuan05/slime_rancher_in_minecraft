@@ -1481,6 +1481,12 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.PlortStatuePartBlock> PLORT_STATUE_PART =
             BLOCKS.registerBlock("plort_statue_part", com.pryuan.mcslime.block.PlortStatuePartBlock::new);
 
+    /** The Waterworks' thin streams of falling sand and water (SR2 Sand Stream, Waterfall_Thin_Long): looks only, nothing flows or collides. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStreamBlock> LABYRINTH_SAND_STREAM = BLOCKS.registerBlock("labyrinth_sand_stream",
+            p -> new com.pryuan.mcslime.block.LabyrinthStreamBlock(p.mapColor(MapColor.SAND).strength(-1.0F, 3600000.0F).sound(SoundType.SAND).noCollision().noOcclusion().noLootTable(), false));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthStreamBlock> LABYRINTH_WATER_STREAM = BLOCKS.registerBlock("labyrinth_water_stream",
+            p -> new com.pryuan.mcslime.block.LabyrinthStreamBlock(p.mapColor(MapColor.WATER).strength(-1.0F, 3600000.0F).sound(SoundType.SLIME_BLOCK).noCollision().noOcclusion().noLootTable(), true));
+
     /** The Labyrinth's portal switch: SR2's ball on its foot. Pressed, it sinks into the ground and its lids shut (docs/art_spec_v7/labyrinth/build_rising_switch.py). */
     public static final DeferredBlock<com.pryuan.mcslime.block.PortalSwitchBlock> LABYRINTH_PORTAL_SWITCH =
             BLOCKS.registerBlock("labyrinth_portal_switch", p -> new com.pryuan.mcslime.block.PortalSwitchBlock(p.noLootTable(), true));
