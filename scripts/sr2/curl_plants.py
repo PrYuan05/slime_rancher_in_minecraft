@@ -167,15 +167,17 @@ def tube(line, put, sides, step=.5, tip=False):
         b = unit(np.cross(t, a))
         rings.append([c[:3] + (a * math.cos(w) + b * math.sin(w)) * c[3] for w in np.arange(sides) * 2 * math.pi / sides])
     mean = 32 * float(np.median(C[:, 3])) * math.sin(math.pi / sides)                      # neighbours' fibres meet where the stem is as thick as it mostly is
+    down = np.zeros(sides)                                                                   # each side counts its own way: the inside of a bend is shorter
     for i in range(n):
         w0, w1 = (32 * C[m][3] * math.sin(math.pi / sides) for m in (i, i + 1))
-        v0 = s[i] * 16 % 64
-        v1 = v0 + (s[i + 1] - s[i]) * 16
         mid = (C[i, :3] + C[i + 1, :3]) / 2
         for k in range(sides):
             m = (k + 1) % sides
             q = [rings[i][m], rings[i][k], rings[i + 1][k], rings[i + 1][m]]
             out = unit(sum(q) / 4 - mid)
+            v0 = down[k] % 64
+            v1 = v0 + np.linalg.norm(q[2] + q[3] - q[0] - q[1]) * 8
+            down[k] += v1 - v0
             u = (-k * mean) % 64 + 16
             put(q[::-1], [(u - w1 / 2, v1), (u + w1 / 2, v1), (u + w0 / 2, v0), (u - w0 / 2, v0)], f'stem{shade(out)}', 128, out)
 
