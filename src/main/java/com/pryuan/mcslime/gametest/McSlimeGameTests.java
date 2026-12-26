@@ -1306,6 +1306,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "big_bell_of_an_old_world", FN_BIG_BELL_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "big_bell_lights_its_conduits", FN_BIG_BELL_LIGHTS_ITS_CONDUITS.key());
         registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
+        registerLive(event, env, emptyStructure, "bell_lamp_lit_by_its_bell", FN_BELL_LAMP_LIT_BY_ITS_BELL.key());
+        register(event, env, emptyStructure, "bell_lamp_of_an_old_world", FN_BELL_LAMP_OF_AN_OLD_WORLD.key());
+        register(event, env, emptyStructure, "bell_lamp_by_hand", FN_BELL_LAMP_BY_HAND.key());
         registerLive(event, env, emptyStructure, "core_fight_whole_battle", FN_CORE_FIGHT_WHOLE_BATTLE.key());
         registerLive(event, env, emptyStructure, "core_fight_lost_battle", FN_CORE_FIGHT_LOST_BATTLE.key());
         registerLive(event, env, emptyStructure, "core_fight_left_battle", FN_CORE_FIGHT_LEFT_BATTLE.key());
@@ -3919,6 +3922,7 @@ public final class McSlimeGameTests {
         for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 9) >> 4; cx++)
             for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        PrismaPlortGameTests.makeAround(level, forced);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);
@@ -4608,6 +4612,15 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
             TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_LIT_BY_ITS_BELL =
+            TEST_FUNCTIONS.register("bell_lamp_lit_by_its_bell", () -> BellLampGameTests::litByItsBell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("bell_lamp_of_an_old_world", () -> BellLampGameTests::ofAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_BY_HAND =
+            TEST_FUNCTIONS.register("bell_lamp_by_hand", () -> BellLampGameTests::byHand);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHOLE_BATTLE =
             TEST_FUNCTIONS.register("core_fight_whole_battle", () -> CoreFightGameTests::wholeBattle);

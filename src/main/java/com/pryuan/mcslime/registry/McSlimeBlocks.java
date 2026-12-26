@@ -1353,6 +1353,13 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBigBellPartBlock> LABYRINTH_BIG_BELL_PART = BLOCKS.registerBlock("labyrinth_big_bell_part",
             p -> new com.pryuan.mcslime.block.LabyrinthBigBellPartBlock(p.mapColor(MapColor.TERRACOTTA_BROWN).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
                     .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    /** Whether a region's bell has been rung: the lamp on the way to its bell room, and the end of its pipe on the wall of the Prisma Core's hall. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBellLampBlock> LABYRINTH_BELL_LAMP = BLOCKS.registerBlock("labyrinth_bell_lamp",
+            p -> new com.pryuan.mcslime.block.LabyrinthBellLampBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.AMETHYST)
+                    .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeLightBlock> LABYRINTH_PIPE_LIGHT = BLOCKS.registerBlock("labyrinth_pipe_light",
+            p -> new com.pryuan.mcslime.block.LabyrinthPipeLightBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER)
+                    .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     // 餘燼山谷迷宮入口（SR2 zoneGorgeGateTransfer 的 70%）：隧道的大圓拱、浮空歪石、焦黑枯樹、鐘乳石尖
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthLilacArchBlock> LABYRINTH_LILAC_ARCH = BLOCKS.registerBlock("labyrinth_lilac_arch",
