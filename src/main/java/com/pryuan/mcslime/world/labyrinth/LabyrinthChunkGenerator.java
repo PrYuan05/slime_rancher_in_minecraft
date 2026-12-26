@@ -645,7 +645,7 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
                 Mat w = layout.column(p.getX(), p.getZ())[p.getY()];
                 return w != null && w.supports();
             });
-            if (st != null) chunk.setBlockState(pos.set(b[0], b[1], b[2]), st);
+            if (st != null) chunk.setBlockState(pos.set(b[0], b[1], b[2]), st.setValue(com.pryuan.mcslime.block.LabyrinthBrassBandBlock.WIDTH, b[3]));
         }
         // L6: the Strand court's round brass frames (#136), every cell of the ring that falls in this chunk
         for (int[] r : layout.strandRings()) {

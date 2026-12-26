@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/rf_cypress_tree_0", "particle": "mcslime:block/rf_cypress_log"},
+ "elements": [
+  {"from": [4.496, -5.587, 7.362], "to": [14.496, 12.413, 7.362], "rotation": {"origin": [9.496, 3.413, 7.362], "x": 63.825, "y": -47.732, "z": 154.075}, "shade_direction_override": "up", "faces": {"south": {"uv": [4.53125, 7.05, 4.84375, 7.95], "texture": "#0"}}},
+  {"from": [-1.484, -4.976, 11.538], "to": [8.516, 12.024, 11.538], "rotation": {"origin": [3.516, 3.524, 11.538], "x": 38.137, "y": -19.6, "z": -162.465}, "shade_direction_override": "up", "faces": {"south": {"uv": [11.125, 8.95, 11.4375, 9.8], "texture": "#0"}}}
+ ]
+}

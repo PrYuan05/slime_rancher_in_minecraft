@@ -31,12 +31,14 @@ public final class LeafShape {
         int FLAME = 8;
         /** and, from this bit on, its colour: how far up a labyrinth tree it is, 1 (the foot, blue) to {@link #TONES} (the top, green), or 0. */
         int TONE = 4;
+        /** In place of a colour: the more a leaf looks up the paler it is, from the first of {@link #PALES} pictures to the last. */
+        int PALE = 9;
 
         int at(int x, int y, int z);
     }
 
     /** The colours of a labyrinth tree from its foot to its top: a crown picture each, {@link #ACROSS} beside each other. */
-    public static final int TONES = 8, ACROSS = 4;
+    public static final int TONES = 8, ACROSS = 4, PALES = 4;
 
     /**
      * The orchards' trees, a few hundred leaves each, or the wild ones, up to nineteen thousand: those have one larger blade a
@@ -289,7 +291,31 @@ public final class LeafShape {
         } else {
             out = shape(x, y, z, seed);
         }
-        return tone(x, y, z) == 0 ? out : toned(out, x, y, z);
+        return switch (tone(x, y, z)) {
+            case 0 -> out;
+            case Cells.PALE -> paled(out, x, y, z);
+            default -> toned(out, x, y, z);
+        };
+    }
+
+    /** SR2's dream trees are purple below and nearly white on top. Leaf by leaf, as {@link #toned}, but by how far the skin under a leaf looks up. */
+    private static List<Face> paled(List<Face> faces, int x, int y, int z) {
+        Random q = new Random(seed(x, y, z) * 0x9E3779B97F4A7C15L ^ 0x1B873593L);
+        List<Face> out = new ArrayList<>(faces.size());
+        for (Face f : faces) {
+            double nx = 0, ny = 0, nz = 0;
+            for (int c = 0; c < 4; c++) {
+                nx += f.normal[c * 3];
+                ny += f.normal[c * 3 + 1];
+                nz += f.normal[c * 3 + 2];
+            }
+            double up = ny / Math.max(1e-6, Math.sqrt(nx * nx + ny * ny + nz * nz)), most = f.twoSided ? 0.45 : 0.3;
+            int pale = (int) Math.max(0, Math.min(PALES - 1, Math.round((up - 0.20) / 0.70 * (PALES - 1) + uniform(q, -most, most))));
+            float[] uv = f.uv.clone();
+            for (int c = 0; c < 4; c++) uv[c * 2] += pale * 128;
+            out.add(new Face(f.at, uv, f.normal, f.tone, f.twoSided, f.wood));
+        }
+        return out;
     }
 
     private int tone(int x, int y, int z) {

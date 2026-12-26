@@ -29,6 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit as kit  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import STEP, El, Thing, arc, box, crystal, drop_unseen, euler, fine, flicker, hexes, holes_of, num, post, rot, save, staves  # noqa: E402
 
 EYE = 24.0                                                      # the beam's height over the floor
@@ -41,7 +42,7 @@ GOLD = hexes('#f0a445', '#f9bd63', '#ffd385', '#ffe5ac', '#fff2cf', '#fffae8')
 RED = hexes('#a3213c', '#c1364b', '#db4d5c', '#ee6c6f', '#f98f8a', '#ffbbb0', '#ffdfd6')
 VIOLET = hexes('#444a8b', '#5359a0', '#646cb4', '#7981c7', '#949ddb', '#bdc4ec', '#eff1ff')
 LENS = hexes('#5f4433', '#7a5638', '#966c3e', '#b28549', '#cd9f58', '#e3ba70', '#f3d391', '#fde8b8')
-BRONZE = hexes('#5e3c2c', '#7a4f33', '#98663b', '#b47f45', '#cd9a54', '#e2b66c', '#f2d190', '#fce8ba')
+BRONZE = ramp('brass_device')
 RAMPS = {'stone': STONE, 'cream': CREAM, 'dark': DARK, 'teal': TEAL, 'post': POST, 'lens': LENS, 'bronze': BRONZE}
 LIGHT = {'on': GOLD, 'off': RED, 'item': VIOLET, '': GOLD}
 GLOWS = ('gold', 'glow', 'lens')                        # drawn at full brightness

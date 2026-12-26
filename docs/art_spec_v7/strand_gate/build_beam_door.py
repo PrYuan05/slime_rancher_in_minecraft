@@ -9,8 +9,8 @@
 2. 特性：舊銅，玫瑰棕，邊緣磨亮，有些地方發綠；石頭和深淵上的大白拱同一種。晶體發光。
 3. 參照：SR2 影片 7:39 到 7:41 的門（銅環、石拱、門兩側的高燈）；形狀照場景檔的模型。
 4. 原版基準：copper_grate、weathered_copper；石頭照 stone_bricks 的磨亮上緣。
-色階：門框上的銅（圓環、圓牌、門檻）用天空區的淡青銅（build_sky_bronze.py 的 RAMP，使用者 2026-12-25 要求和旁邊的銅邊一致）；
-     銅柵門還是 sky_kit 的 COPPER 和 PATINA（和迷宮的銅柵門同一套）。石頭取自 labyrinth_pale_brick。
+色階：全部是淡青銅（materials.json 的 bronze_kit；門框 2026-12-25、銅柵門 2026-12-26 改的，和旁邊的銅邊一致）。
+     綠斑：門框用淡的 patina_pale，銅柵門用 patina_door（和迷宮的銅柵門同一套）。石頭取自 labyrinth_pale_brick。
 圓的、斜的都用斜放元素，不用階梯。
 
     python docs/art_spec_v7/strand_gate/build_beam_door.py [--check]
@@ -38,10 +38,7 @@ copper = load('copper_gate', HERE.parent / 'labyrinth/build_copper_gate.py')
 import sky_kit as kit  # noqa: E402
 from sky_kit import El, Thing, arc, box, flicker, rot, save  # noqa: E402
 
-DEEP = kit.MATS['copper'], kit.PATINA
-import build_sky_pendants  # noqa: E402,F401  gives the kit the sky zone's pale bronze
-PALE = kit.MATS['copper'], kit.PATINA
-kit.MATS['copper'], kit.PATINA = DEEP
+from materials import ramp  # noqa: E402
 
 JAVA = HERE.parents[2] / 'src/main/java/com/pryuan/mcslime/block/StrandBeamDoorData.java'
 X = 8.0                                                            # the door's middle, px; y = 0 is the top of the floor, z = 0 the wall's face
@@ -131,7 +128,7 @@ def green(P, tags):
 def made(name, els, seed, pale=False):
     was, patina = dict(kit.MATS), kit.PATINA
     if pale:
-        kit.MATS['copper'], kit.PATINA = PALE
+        kit.PATINA = ramp('patina_pale')
     kit.MATS['stone'] = (ember.ramp('labyrinth_pale_brick'), 0.4, 0.0, 1.4, 0.6)
     try:
         bad = flicker(els)

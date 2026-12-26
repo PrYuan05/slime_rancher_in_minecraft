@@ -1,7 +1,7 @@
 """Sky Copper Grate (mcslime:labyrinth_sky_copper_grate) — 16x16 cutout ornamental copper lattice.
 
 Replaces the borrowed vanilla minecraft:exposed_copper_grate in Connection C's round windows.
-Uses the pale bronze of the bands and rings around it (RAMP in build_sky_bronze.py, chosen by the user on 2026-12-25).
+Uses the pale bronze of the bands and rings around it (`bronze` in materials.json, chosen by the user on 2026-12-25).
 
 Design:
 - Seamless 16x16 ornamental quatrefoil-diamond lattice (no harsh vanilla square grid).
@@ -14,8 +14,12 @@ Usage:
 """
 import argparse
 import os
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from materials import tones  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUT_TEX = REPO_ROOT / "src/main/resources/assets/mcslime/textures/block/labyrinth_sky_copper_grate.png"
@@ -27,17 +31,8 @@ def rgba(h, a=255):
     return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), a)
 
 
-# build_sky_bronze.py's RAMP: shine, light, mid, low, dark, deep, groove
-PAL = {
-    ".": (0, 0, 0, 0),            # cutout hole (alpha=0)
-    "H": rgba("#e9be95"),         # shine
-    "L": rgba("#dfab7d"),         # light
-    "B": rgba("#cf966b"),         # mid
-    "M": rgba("#bb7b56"),         # low
-    "S": rgba("#ad6e50"),         # dark
-    "D": rgba("#9a6049"),         # deep
-    "K": rgba("#8a5440"),         # groove
-}
+# materials.json's bronze, dark to light: K groove, D deep, S dark, M low, (warm), B mid, L light, H shine; "." is a hole (alpha=0)
+PAL = {".": (0, 0, 0, 0), **{k: rgba(c) for k, c in zip("KDSM-BLH", tones("bronze"))}}
 
 def _dist_to_lattice(x: float, y: float) -> float:
     """Seamless 16x16 ornamental ogee / diamond-arch lattice distance field.
