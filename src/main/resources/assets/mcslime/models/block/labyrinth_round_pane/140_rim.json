@@ -1,0 +1,70 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
+  "b_light": "mcslime:block/labyrinth_bronze_flat_light"
+ },
+ "elements": [
+  {
+   "from": [
+    4.117,
+    13.356,
+    -0.58
+   ],
+   "to": [
+    14.687,
+    22.056,
+    16.58
+   ],
+   "rotation": {
+    "origin": [
+     9.402,
+     17.706,
+     8.0
+    ],
+    "axis": "z",
+    "angle": -22.093
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      10.57,
+      4
+     ],
+     "texture": "#b_light"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      10.57,
+      4
+     ],
+     "texture": "#b_dark"
+    },
+    "north": {
+     "uv": [
+      0,
+      4,
+      10.57,
+      8
+     ],
+     "texture": "#b_mid"
+    },
+    "south": {
+     "uv": [
+      0,
+      4,
+      10.57,
+      8
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  }
+ ]
+}

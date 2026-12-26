@@ -1,0 +1,378 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
+  "b_light": "mcslime:block/labyrinth_bronze_flat_light",
+  "b_hi": "mcslime:block/labyrinth_bronze_flat_hi"
+ },
+ "elements": [
+  {
+   "from": [
+    5.144,
+    1.724,
+    5.595
+   ],
+   "to": [
+    20.399,
+    17.404,
+    14.555
+   ],
+   "rotation": {
+    "origin": [
+     12.771,
+     9.564,
+     10.075
+    ],
+    "x": -13.259,
+    "y": 34.864,
+    "z": -22.402
+   },
+   "shade_direction_override": "north",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_hi"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  },
+  {
+   "from": [
+    5.32,
+    4.596,
+    4.124
+   ],
+   "to": [
+    20.303,
+    14.836,
+    15.964
+   ],
+   "rotation": {
+    "origin": [
+     12.811,
+     9.716,
+     10.044
+    ],
+    "x": -13.259,
+    "y": 34.864,
+    "z": -22.402
+   },
+   "shade_direction_override": "north",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_hi"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_light"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_light"
+    }
+   }
+  },
+  {
+   "from": [
+    5.484,
+    7.472,
+    2.829
+   ],
+   "to": [
+    20.179,
+    12.112,
+    17.229
+   ],
+   "rotation": {
+    "origin": [
+     12.831,
+     9.792,
+     10.029
+    ],
+    "x": -13.259,
+    "y": 34.864,
+    "z": -22.402
+   },
+   "shade_direction_override": "north",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_hi"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  },
+  {
+   "from": [
+    -5.859,
+    5.335,
+    13.758
+   ],
+   "to": [
+    9.396,
+    21.271,
+    22.974
+   ],
+   "rotation": {
+    "origin": [
+     1.769,
+     13.303,
+     18.366
+    ],
+    "x": -9.011,
+    "y": 36.039,
+    "z": -15.085
+   },
+   "shade_direction_override": "north",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_hi"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  },
+  {
+   "from": [
+    -5.696,
+    8.212,
+    12.297
+   ],
+   "to": [
+    9.287,
+    18.708,
+    24.393
+   ],
+   "rotation": {
+    "origin": [
+     1.796,
+     13.46,
+     18.345
+    ],
+    "x": -9.011,
+    "y": 36.039,
+    "z": -15.085
+   },
+   "shade_direction_override": "north",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_hi"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_light"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_light"
+    }
+   }
+  },
+  {
+   "from": [
+    -5.538,
+    11.09,
+    11.007
+   ],
+   "to": [
+    9.157,
+    15.986,
+    25.663
+   ],
+   "rotation": {
+    "origin": [
+     1.809,
+     13.538,
+     18.335
+    ],
+    "x": -9.011,
+    "y": 36.039,
+    "z": -15.085
+   },
+   "shade_direction_override": "north",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_hi"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_dark"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#b_mid"
+    }
+   }
+  }
+ ]
+}
