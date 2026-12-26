@@ -17,6 +17,7 @@ The round linings of the connection are numbered first, so its file stays good: 
 
 Run from the root of the repo: python -I scripts/sr2/garden_70.py [--out=<.nbt>] [--dry]        --dry: no models written
 """
+import math
 import os
 import random
 import sys
@@ -25,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import sr2_building
 import connection_70 as south
+import mod_trees
 import round_lining_model as lining
 from pipe_lines import Laid
 from tower_a_70 import G, log, add, L, FLAT, SIDE, SIX
@@ -270,7 +272,7 @@ def openings():
     empty(box((35, 41), (FEET, 112), (134, 136)))                                        # north
     arch('arch56', 'z', 38, 113, 134, 136)
     empty(box((35, 41), (111, 114), (194, 195)))                                         # south
-    arch('arch56', 'z', 38, 115, 194, 195, 'l')
+    arch('arch56', 'z', 38, 115, 194, 195)
     empty(box((34, 34), (119, 121), (168, 170)))                                         # the tower's room
     arch('arch24', 'x', 169, 122, 34, 34)
     for x, end in ((32, 'l'), (46, 'h')):                                                # niches in the drum
@@ -497,7 +499,7 @@ SMALL = [(11, 165, 111), (12, 157, 114), (36, 181, 113), (59, 175, 110), (61, 14
 #        x, z, feet, height, width: FieldsTree01 to 03
 CYPRESS = [(10, 167, 114, 8, 2.4), (15, 181, 122, 8, 2.4), (29, 140, 108, 6, 1.8), (30, 187, 112, 7, 2.2), (38, 178, 115, 8, 2.4), (48, 191, 114, 7, 2), (49, 141, 108, 7, 2),
            (50, 143, 108, 6, 1.8), (63, 168, 110, 8, 2.4), (62, 162, 110, 7, 2), (12, 168, 114, 6, 2.8), (12, 179, 116, 6, 2.8), (18, 183, 122, 6, 2.8), (23, 188, 122, 6, 2.7),
-           (28, 191, 112, 6, 2.8), (48, 145, 108, 5, 2.4), (61, 166, 110, 6, 2.7), (30, 142, 108, 9, 3), (46, 141, 108, 10, 3.3), (57, 145, 110, 11, 3.7), (60, 170, 110, 12, 4.3)]
+           (28, 191, 112, 6, 2.8), (48, 145, 108, 5, 2.4), (61, 166, 110, 6, 2.7), (30, 142, 108, 9, 3), (46, 141, 108, 10, 3.3), (57, 145, 110, 11, 3.7), (60, 169, 110, 12, 4.3)]
 #        x, z, feet, how big: fieldsBush
 BUSH = [(10, 164, 111, 2), (12, 168, 111, 2), (13, 170, 111, 2), (13, 180, 116, 2), (14, 182, 122, 3), (17, 182, 122, 2), (19, 183, 122, 3), (22, 186, 122, 2), (20, 148, 112, 2), (22, 146, 112, 3),
         (23, 145, 108, 3), (30, 139, 108, 2), (31, 174, 117, 2), (36, 164, 119, 3), (38, 163, 119, 2), (41, 163, 119, 3), (43, 165, 119, 2), (45, 168, 119, 3), (45, 171, 119, 2), (42, 174, 119, 3),
@@ -530,57 +532,67 @@ def leaf(c, kind):
         G[c] = LEAF[kind]
 
 
+#        the middles of SR2's StabilizingFieldSpawners, balls of 2.8 blocks
+FIELDS = [(59.9, 113.3, 155.6), (61.0, 120.9, 176.8), (16.6, 116.2, 156.6), (38.6, 122.3, 169.3), (41.9, 115.8, 160.0), (26.1, 110.8, 170.1)]
+
+
+class Away:
+    """where no tree may be: where one walks, in a stabilizing field, and outside the wall"""
+    def __contains__(self, c):
+        return c in KEEP or any(math.dist((c[0] + .5, c[1] + .5, c[2] + .5), f) < 1.9 for f in FIELDS) or far(c[0], c[2], MID) >= RADIUS + 1
+
+
+def grow(kind, x, y, z, high, wide, mid, base, crowns):
+    """one of the mod's trees (mod_trees.py), where SR2's height finds no room up to three blocks lower, or at the nearest place a few steps aside.
+    mid: the middle of SR2's crown, a ball's trunk leans that way; base: how far over the feet its crown begins"""
+    soil, wide = lambda v: v in (MOSS, SMOOTH, SAND, PAVING) or 'planter' in (v or ''), max(wide, 2.4)     # a narrower cypress is a bare stick
+
+    def put(a=0, b=0, less=0, least=.6, facing=None, shape=None):
+        return high - less >= 5 and mod_trees.plant(G, kind, (x + a, y, z + b), high - less, facing, wide, shape=shape, base=base, keep=Away(), trees=crowns, stands=soil, least=least)
+
+    def lean(way, shape):
+        crown = mod_trees.tree(kind, (x, y, z), high, way, wide, shape=shape, base=base)[1]
+        return math.dist(np.mean([(a + .5, b + .5) for a, _, b in crown], 0), mid)
+
+    for shape in (None, 'redwood_tree/spire_1') if mid else ():                          # the thin trunk where the roots of the other find no ground
+        for way in sorted(mod_trees.FACES, key=lambda way: lean(way, shape)):
+            if stood := put(facing=way, shape=shape):
+                return stood
+    for less in range(4):
+        if stood := put(less=less):
+            return stood
+    found = []
+    for a, b in [(a, b) for a in (0, -3, 3) for b in (0, -3, 3) if a or b]:
+        if stood := put(a, b):
+            for c in (*stood['wood'], *stood['leaves']):
+                del G[c]
+                crowns.discard(c)
+            found.append((math.dist(stood['foot'], (x, y, z)), a, b))
+    return put(*min(found)[1:]) if found else put(least=.4) or put(less=2, least=.4)
+
+
 def trees():
-    for (x, z), y, mid, r, lo, hi, kind in TREES:
-        at = spot(x, z, y, ground)
-        assert at, ('no ground for a tree', x, z)
-        x, y, z = at
-        for h in range(y, lo + 2):
-            G.pop((x, h, z), None)
-            G[x, h, z] = LOG % 'y'
-        if r > 3.5:                                                                      # roots, and two boughs under the crown
-            for a, b in ((1, 0), (0, 1)):
-                if ground((x + a, y, z + b)):
-                    G[x + a, y, z + b] = LOG % ('x' if a else 'z')
-            for a, b in ((-1, 0), (0, 1)):
-                if (x + a, lo - 1, z + b) not in G:
-                    G[x + a, lo - 1, z + b] = LOG % ('x' if a else 'z')
-        c, half = (lo + hi) / 2 - .4, (hi - lo) / 2 + .7
-        for i, k in disc(mid, r + .3):
-            for h in span(lo, hi):
-                v = (h - c) / half
-                if (far(i, k, mid) / (r + .3)) ** 2 + (v if v > 0 else v * 1.25) ** 2 < 1:
-                    leaf((i, h, k), kind)
-        log['trees'] += 1
-    for x, z, y in SMALL:
-        at = spot(x, z, y, lambda p: ground(p) or 'planter' in G.get(add(p, (0, -1, 0)), '') and p not in G)
-        if not at:
-            log['no place for a small tree'] += 1
-            continue
-        x, y, z = at
-        for h in (0, 1):
-            G[x, y + h, z] = LOG % 'y'
-        for a in (-1, 0, 1):
-            for b in (-1, 0, 1):
-                leaf((x + a, y + 2, z + b), 0)
-                if not (a and b):
-                    leaf((x + a, y + 3, z + b), 0)
-        log['small trees'] += 1
-    for x, z, y, high, wide in CYPRESS:
-        at = spot(x, z, y, ground)
-        if not at:
-            log['no place for a cypress'] += 1
-            continue
-        x, y, z = at
-        G[at] = LOG % 'y'
-        for h in range(1, high):
-            t = h / high
-            for a in (-1, 0, 1):
-                for b in (-1, 0, 1):
-                    n = abs(a) + abs(b)
-                    if n == 0 or n == 1 and t < (.6 if wide < 2.2 else .78) or n == 2 and wide >= 3.3 and .12 < t < .5:
-                        leaf((x + a, y + h, z + b), 1)
-        log['cypresses'] += 1
+    """the mod's own trees where SR2 has its: labyTree01 a ball on a brown trunk, FieldsTree a cypress, both blue below and green above"""
+    before = {p for p, v in G.items() if 'crown=' in v}
+    balls = [('ball', x, y, z, hi + 1 - y, 2 * r, mid, lo - y) for (x, z), y, mid, r, lo, hi, _ in TREES]
+    rest = [('cypress', x, y, z, high, wide, None, None) for x, z, y, high, wide in CYPRESS] + [('ball', x, y, z, 5, 3, None, None) for x, z, y in SMALL]
+    order = balls + sorted(rest, key=lambda t: -t[4])                                     # the great ones first
+    for _ in range(8):
+        crowns = set(before)
+        stood = {t: grow(*t, crowns) for t in order}
+        none = [t for t in order if not stood[t]]
+        if not none:
+            break
+        for t in stood.values():                                                         # the one that found no place is planted first
+            for p in (*t['wood'], *t['leaves']) if t else ():
+                del G[p]
+        order = none + [t for t in order if t not in none]
+    else:
+        stood = {t: grow(*t, before) for t in order}
+    for t, s in stood.items():
+        log[f'{t[0]} trees' if s else f'no place for a {t[0]} tree'] += 1
+        if not s or math.dist(s['foot'], t[1:4]) > 2.9:
+            print(t, 'stands at', s and s['foot'])
 
 
 def bushes():
