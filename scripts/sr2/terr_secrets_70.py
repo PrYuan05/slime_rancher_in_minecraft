@@ -20,6 +20,7 @@ import terr_gazebo_70 as gaz
 import terr_hall_70 as hall
 import terr_museum_70 as mus
 import terr_wall_70 as wall
+import terr_trees as trees
 from dream_kit import G, HERE, LOG_ as log, MOSS, ROCK, SMOOTH
 from terr_gate_70 import CLEAR
 from terr_gazebo_70 import LIGHT, SLAB, solid
@@ -154,10 +155,11 @@ def alcoves():
                     G[x, FEET - 1, z] = MOSS
         bed = np.array([375.5, FEET + .1, z0])
         trim.arc(bed, X * 1.9, Z * 1.9, UP, 0, 360, .5, .3, 'stone', step=1.3)
-        for y in (144, 145):
-            G[375, y, z0] = 'minecraft:dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]'
-        for p in ((375, 146, z0), (374, 146, z0), (376, 146, z0), (375, 146, z0 - 1), (375, 146, z0 + 1), (375, 147, z0), (374, 146, z0 - 1), (376, 146, z0 + 1), (375, 147, z0 - 1), (376, 147, z0)):
-            kit.leaf(p, 'minecraft:azalea_leaves[distance=7,persistent=true,waterlogged=false]')
+        with trees.place('ball', (375, 144, z0), 5, 2.8):                                    # labyTree01c
+            for y in (144, 145):
+                G[375, y, z0] = 'minecraft:dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]'
+            for p in ((375, 146, z0), (374, 146, z0), (376, 146, z0), (375, 146, z0 - 1), (375, 146, z0 + 1), (375, 147, z0), (374, 146, z0 - 1), (376, 146, z0 + 1), (375, 147, z0 - 1), (376, 147, z0)):
+                kit.leaf(p, 'minecraft:azalea_leaves[distance=7,persistent=true,waterlogged=false]')
         cup = np.array([375.0, 149.2, z0])                                                   # the round lamp under the ceiling
         trim.arc(cup, X * .8, Z * .8, -UP, 0, 360, .4, .5, 'stone', step=.8)
         trim.box(cup - UP * .1, X, Z, -UP, (.5, .5, .2), 'lamp', (0, 0, 1, 1, 1, 1))
@@ -398,6 +400,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())

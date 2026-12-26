@@ -18,6 +18,7 @@ import terr_hall_70 as hall
 import terr_kit as terr
 import terr_museum_70 as mus
 import terr_wall_70 as wall
+import terr_trees as trees
 from dream_kit import G, HERE, L, LOG_ as log, MOSS, SMOOTH, TEAL
 from terr_gate_70 import CLEAR, grow, polygon
 from terr_hall_70 import LIGHT, POT, TUFT, X, Z, parts
@@ -186,9 +187,9 @@ def plants():
         kit.pot(POT[re.search(r'0\d', p['mesh'])[0]], (int(np.floor(p['mid'][0])), FEET, int(np.floor(p['mid'][2]))), 'blue')
     for p in parts(r'FieldsTree0\d', lambda p: p['size'][1] > 3):
         x, z = int(np.floor(p['mid'][0])), min(-175, int(np.floor(p['mid'][2])))
-        kit.cypress((x, FEET, z), min(8, round(p['size'][1])), 2.0)
-    for x, z in ((468, -176), (471, -176)):                                                 # labyTerrariumTree01 with its boughs, small
-        kit.cypress((x, FEET, z), 5, 2.0)
+        trees.cypress((x, FEET, z), min(8, round(p['size'][1])), 2.0, p['size'])
+    for x, z in ((468, -176), (471, -176)):                                                 # labyTerrariumTree01 with its boughs, until the mod has a tree like it
+        trees.cypress((x, FEET, z), 5, 2.0)
     for p in parts(r'fieldsBush0\d(_LOD0)?'):
         kit.bush((int(np.floor(p['mid'][0])), FEET, min(-175, int(np.floor(p['mid'][2])))), 2.0)
     for x, z in sorted(BED - ENDS):
@@ -292,6 +293,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())
