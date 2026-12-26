@@ -85,7 +85,7 @@ def lists(up):
              'pillars': [{'mid_mod': [m[0], m[1]], 'sr2_raised_mod': sr2[k]} for k, (m, _, _) in PILLARS.items()], 'feet_low': LOW, 'feet_raised': LOW + RISE,
              'opens_by': '謎題塔的受光球（SR2 (110.5, 126.7, 3.3)，塔那一棟的機關）',
              'needs': '目前沒有會動的平台。做法：謎題解開時清掉 terr_pillars 的方塊，再放 terr_pillars_up（同樣的方塊，高 41 格），之後一直維持。'},
-            {'kind': 'light_orb（受光球，energyBeamReceiver）', 'sr2_node': 'GameObject_plat10_UP/energyBeamReceiver', 'at': (ORB[0], feet, ORB[1]), 'sr2_centre_mod': [153.0, 116.6, -101.8], 'block': 'mcslime:light_orb[activated=false]',
+            {'kind': 'light_orb（受光球，energyBeamReceiver）', 'sr2_node': 'GameObject_plat10_UP/energyBeamReceiver', 'at': (ORB[0], feet, ORB[1]), 'sr2_centre_mod': [153.0, 116.6, -101.8], 'block': 'mcslime:light_orb[activated=false]', 'gate_id': 'gate:terr_beam_door',
              'opens': '外牆的光束門（第 2 棟 terr_wall）',
              'solution': {'radiant_projectors': [[x, y, z] for x, z in PROJECTORS], 'note': '第一座轉向東北、第二座朝北、第三座朝東。每一段都在 48 格以內，離線檢查過光走的格子是空的。'},
              'needs': '第一段光從謎題塔射到第一根柱子，長約 74 格、方向不是八方位（SR2 是 (0.23, -0.97)）。現在的光束最多 48 格、只走八個方向，所以這一段要另外支援：光源指定一個目標格，或者在塔和柱子中間加一座中繼。'}]}

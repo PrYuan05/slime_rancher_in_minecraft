@@ -194,6 +194,10 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public static final RisingRoute TERRARIUM_HUNTER_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_hunter_door"), new BlockPos(399, 148, -124), "gate:terr_hunter_door"));
     public static final RisingRoute TERRARIUM_ANGLER_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_angler_door"), new BlockPos(535, 158, -122), "gate:terr_angler_door"));
 
+    /** What the light orb on the fourth pillar unlocks: the beam door in the Terrarium's outer wall. */
+    public static final String BEAM_DOOR = "gate:terr_beam_door";
+    public static final RisingRoute TERRARIUM_BEAM_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_wall_beam_door"), new BlockPos(166, 110, -129), BEAM_DOOR));
+
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
                 switches.stream().map(s -> new Switch(s.at.offset(by), s.flag)).toList(),

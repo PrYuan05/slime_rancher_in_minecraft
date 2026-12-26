@@ -1339,6 +1339,7 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "paired_door_far_off", FN_PAIRED_DOOR_FAR_OFF.key());
         registerLive(event, env, emptyStructure, "leaf_door_by_the_statue", FN_LEAF_DOOR_BY_THE_STATUE.key());
         registerLive(event, env, emptyStructure, "leaf_door_of_an_old_world", FN_LEAF_DOOR_OF_AN_OLD_WORLD.key());
+        registerLive(event, env, emptyStructure, "leaf_door_by_the_beam", FN_LEAF_DOOR_BY_THE_BEAM.key());
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4709,6 +4710,9 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LEAF_DOOR_OF_AN_OLD_WORLD =
             TEST_FUNCTIONS.register("leaf_door_of_an_old_world", () -> PrismaPlortGameTests.logged("leaf_door_of_an_old_world", LeafDoorGameTests::ofAnOldWorld));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LEAF_DOOR_BY_THE_BEAM =
+            TEST_FUNCTIONS.register("leaf_door_by_the_beam", () -> PrismaPlortGameTests.logged("leaf_door_by_the_beam", LeafDoorGameTests::byTheBeam));
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_KEPT_PLACE_NOTHING_IS_DUG =
             TEST_FUNCTIONS.register("kept_place_nothing_is_dug", () -> KeptPlacesGameTests::nothingIsDug);
