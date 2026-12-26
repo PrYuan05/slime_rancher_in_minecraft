@@ -6,6 +6,7 @@ blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0
 
 Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--door=false|true (open)]
                                python -I scripts/sr2/tower_b_70.py <a finished tower_b.nbt> --trees=only     (its two cypresses, nothing else)
+                               python -I scripts/sr2/tower_b_70.py <a finished tower_b.nbt> --fruit=only     (the fruit trees of the room, nothing else)
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -148,6 +149,9 @@ RING_CELLS = {False: [(0, 0, 0), (-1, 1, 0), (1, 1, 0), (-1, -1, 0), (1, -1, 0),
 MOON_AT = (7, 128, 80)                                                                                           # facing east: right is +z
 MOON = [(0, 0), (0, 3), (-1, 2), (1, 2)]                                                                         # LabyrinthMoonRingBlock.OFFSETS
 TREES = [('mint_mango', 6, 85), ('polaricherry', 4, 77), ('pogofruit', 12, 84), ('prickle_pear', 13, 80), ('cuberry', 10, 75)]
+CROWNS = {                                          # two stand close to the wall, which cut a corner of the crown off from the rest: there the leaves are in one piece
+    'mint_mango': [(x, y, z) for y in (130, 131) for x, z in ((5, 84), (6, 84), (7, 84), (6, 85), (7, 85))],
+    'pogofruit': [(x, y, z) for y in (130, 131) for x, z in ((11, 83), (12, 83), (11, 84), (12, 84), (11, 85))]}
 
 BUSHES = [(1, 79), (1, 80), (2, 81), (6, 75), (7, 74), (8, 74), (9, 86), (10, 85), (13, 77), (13, 82), (13, 83)]
 
@@ -195,11 +199,18 @@ def top_room():
         for q in ((x, 128, z), (x, 129, z)) if (x + z) % 2 else ((x, 128, z),):
             if q not in G:
                 G[q] = L + 'cobalt_leaves[distance=1,persistent=true,waterlogged=false]'
+    fruit_trees()
+
+
+def fruit_trees():
     for kind, x, z in TREES:
         G[x, 128, z] = 'mcslime:dream_soil'
         for a, b in FLAT:
             if not kit.full((x + a, 128, z + b)):
                 G[x + a, 128, z + b] = L + 'sky_copper_band_slab[type=bottom,waterlogged=false]'
+        if kind in CROWNS:
+            kit.fruit_tree(kind, (x, 129, z), 'y', CROWNS[kind])
+            continue
         G[x, 129, z] = f'mcslime:{kind}_log[axis=y]'
         crown = [(x, 130, z)] + [(x + a, 130, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)] + [(x + a, 131, z + b) for a, b in FLAT] + [(x, 131, z)]
         for q in crown:
@@ -319,10 +330,10 @@ def main():
     if len(args) != 1:
         sys.exit(__doc__)
     random.seed(7)
-    if opt.get('trees') == 'only':
+    if 'only' in (opt.get('trees'), opt.get('fruit')):
         _, P, k, pal, _ = check_building.load(args[0])
         G.update({tuple(p): pal[i] for p, i in zip((P + np.array(ORIGIN)).tolist(), k.tolist())})
-        trees()
+        trees() if opt.get('trees') == 'only' else fruit_trees()
         sr2_building.write_structure(np.zeros(SIZE, np.int8), opt.get('out', OUT), {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}, True)
         return
     _, P, k, pal, _ = check_building.load(args[0])
