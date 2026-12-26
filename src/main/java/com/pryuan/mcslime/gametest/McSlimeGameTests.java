@@ -1306,6 +1306,17 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "big_bell_of_an_old_world", FN_BIG_BELL_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "big_bell_lights_its_conduits", FN_BIG_BELL_LIGHTS_ITS_CONDUITS.key());
         registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
+        registerLive(event, env, emptyStructure, "bell_lamp_lit_by_its_bell", FN_BELL_LAMP_LIT_BY_ITS_BELL.key());
+        register(event, env, emptyStructure, "bell_lamp_of_an_old_world", FN_BELL_LAMP_OF_AN_OLD_WORLD.key());
+        register(event, env, emptyStructure, "bell_lamp_by_hand", FN_BELL_LAMP_BY_HAND.key());
+        registerLive(event, env, emptyStructure, "core_fight_whole_battle", FN_CORE_FIGHT_WHOLE_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_lost_battle", FN_CORE_FIGHT_LOST_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_left_battle", FN_CORE_FIGHT_LEFT_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_missed_shots", FN_CORE_FIGHT_MISSED_SHOTS.key());
+        registerLive(event, env, emptyStructure, "core_fight_plorts_from_the_hall", FN_CORE_FIGHT_PLORTS_FROM_THE_HALL.key());
+        register(event, env, emptyStructure, "core_fight_who_may_start", FN_CORE_FIGHT_WHO_MAY_START.key());
+        registerLive(event, env, emptyStructure, "core_fight_with_the_vacpack", FN_CORE_FIGHT_WITH_THE_VACPACK.key());
+        registerLive(event, env, emptyStructure, "core_fight_from_the_statues", FN_CORE_FIGHT_FROM_THE_STATUES.key());
         registerLive(event, env, emptyStructure, "rising_route_opens", FN_RISING_ROUTE_OPENS.key());
         registerLive(event, env, emptyStructure, "kept_place_nothing_is_dug", FN_KEPT_PLACE_NOTHING_IS_DUG.key());
         registerLive(event, env, emptyStructure, "kept_place_pistons", FN_KEPT_PLACE_PISTONS.key());
@@ -2271,12 +2282,27 @@ public final class McSlimeGameTests {
         var gigi = helper.spawn(McSlimeEntities.GIGI.get(), 2, 1, 2);
         var sp = new net.neoforged.neoforge.common.util.FakePlayer(
                 level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestGigi"));
-        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3);
-        gigi.interactWithPlayer(level, sp, plorts);
-        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED)) {
-            helper.fail("Gigi must unlock flag:nullifier_unlocked after receiving 3 Prisma Plorts!");
-            return;
+        // the blueprint is given in the Prisma Core only, and not before a first talk there (user 2026-12-25)
+        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 4);
+        var data = new com.pryuan.mcslime.progression.ProgressionSavedData();
+        var halls = com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.get(level);
+        String met = com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_MET, blueprint = com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED;
+        String[] talks = {"a Gigi elsewhere", "a test ground's Gigi", "a first talk in the core", "the second talk in the core", "a talk with the blueprint"};
+        for (int i = 0; i < talks.length; i++) {
+            var hall = i == 0 ? null : new com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena(gigi.blockPosition().below(2), net.minecraft.world.level.block.Rotation.NONE, i == 1);
+            if (hall != null) halls.add(hall);
+            for (int twice = 0; twice < (i < 2 ? 2 : 1); twice++) gigi.interactWithPlayer(level, sp, plorts, data);
+            if (hall != null) halls.remove(hall);
+            if (data.isFlagUnlocked(met) != i >= 2 || data.isFlagUnlocked(blueprint) != i >= 3 || plorts.getCount() != (i >= 3 ? 1 : 4)) {
+                helper.fail(talks[i] + ": met " + data.isFlagUnlocked(met) + ", blueprint " + data.isFlagUnlocked(blueprint) + ", plorts left " + plorts.getCount());
+                return;
+            }
         }
+        // a world that had the blueprint before she had to be met keeps it
+        var old = new com.pryuan.mcslime.progression.ProgressionSavedData();
+        old.unlockFlag(blueprint);
+        gigi.interactWithPlayer(level, sp, plorts, old);
+        if (!old.isFlagUnlocked(blueprint) || plorts.getCount() != 1) { helper.fail("an old world's blueprint must stay, for no more plorts"); return; }
 
         // A 3x3 unstable wall opens whole for one Nullifier beside its corner
         for (int dx = 0; dx < 3; dx++) {
@@ -3896,6 +3922,7 @@ public final class McSlimeGameTests {
         for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 9) >> 4; cx++)
             for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        PrismaPlortGameTests.makeAround(level, forced);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);
@@ -4585,6 +4612,39 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
             TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_LIT_BY_ITS_BELL =
+            TEST_FUNCTIONS.register("bell_lamp_lit_by_its_bell", () -> BellLampGameTests::litByItsBell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("bell_lamp_of_an_old_world", () -> BellLampGameTests::ofAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_BY_HAND =
+            TEST_FUNCTIONS.register("bell_lamp_by_hand", () -> BellLampGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHOLE_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_whole_battle", () -> CoreFightGameTests::wholeBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_LOST_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_lost_battle", () -> CoreFightGameTests::lostBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_LEFT_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_left_battle", () -> CoreFightGameTests::leftBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHO_MAY_START =
+            TEST_FUNCTIONS.register("core_fight_who_may_start", () -> CoreFightGameTests::whoMayStart);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WITH_THE_VACPACK =
+            TEST_FUNCTIONS.register("core_fight_with_the_vacpack", () -> CoreFightGameTests::withTheVacpack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_MISSED_SHOTS =
+            TEST_FUNCTIONS.register("core_fight_missed_shots", () -> CoreFightGameTests::missedShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_PLORTS_FROM_THE_HALL =
+            TEST_FUNCTIONS.register("core_fight_plorts_from_the_hall", () -> CoreFightGameTests::plortsFromTheHall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_FROM_THE_STATUES =
+            TEST_FUNCTIONS.register("core_fight_from_the_statues", () -> CoreFightGameTests::fromTheStatuesToTheBattle);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RISING_ROUTE_OPENS =
             TEST_FUNCTIONS.register("rising_route_opens", () -> RisingRouteGameTests::opens);

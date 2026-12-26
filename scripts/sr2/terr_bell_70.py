@@ -21,6 +21,7 @@ import terr_gazebo_70 as gaz
 import terr_hall_70 as hall
 import terr_museum_70 as mus
 import terr_wall_70 as wall
+import terr_trees as trees
 from dream_kit import G, HERE, LOG_ as log, MOSS, SMOOTH, disc
 from terr_gate_70 import CLEAR
 from terr_gazebo_70 import LIGHT, SLAB, r_to, angle, solid
@@ -367,7 +368,7 @@ def plants():
     clear = lambda p: 483 < p['mid'][0] < 534 and -240 < p['mid'][2] < -205 and p['mid'][1] > 152 and 'iniature' not in p['path']
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: clear(p) and p['size'][1] > 3):
         x, z = int(np.floor(p['mid'][0])), int(np.floor(p['mid'][2]))
-        kit.cypress((min(x, 531), gaz.TOP.get((x, z), (157,))[0], z), min(6, round(p['size'][1])), 1.4 if x > 525 else 2.0)
+        trees.cypress((min(x, 531), gaz.TOP.get((x, z), (157,))[0], z), min(6, round(p['size'][1])), 1.4 if x > 525 else 2.0, p['size'])
     for p in parts(r'fieldsBush0\d(_0)?(_LOD0)?', lambda p: clear(p) and any(G.get((int(np.floor(p['mid'][0])), y, int(np.floor(p['mid'][2])))) == MOSS for y in range(154, 158))):
         kit.bush((int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .4)), int(np.floor(p['mid'][2]))), min(3.2, max(p['size'][0], p['size'][2])))
     for p in parts(r'laby[Ll]ilypad01.*', lambda p: clear(p) and p['size'][0] > 2.4):        # the nearest free place to SR2's
@@ -499,6 +500,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())

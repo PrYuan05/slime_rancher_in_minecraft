@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "mcslime:block/harmonizer_stand"
+  },
+  "facing=west": {
+   "model": "mcslime:block/harmonizer_stand",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "mcslime:block/harmonizer_stand",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "mcslime:block/harmonizer_stand",
+   "y": 270
+  }
+ }
+}

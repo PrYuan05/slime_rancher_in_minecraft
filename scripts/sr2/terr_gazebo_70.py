@@ -21,6 +21,7 @@ import terr_gate_70 as gate
 import terr_hall_70 as hall
 import terr_museum_70 as mus
 import terr_wall_70 as wall
+import terr_trees as trees
 from dream_kit import BLUE, G, HERE, L, LOG_ as log, MOSS, SMOOTH, TEAL, disc
 from terr_gate_70 import CLEAR
 from terr_hall_70 import GLASS, LIGHT as LIGHTS, POT, SKY, TUFT, X, Z, parts
@@ -740,12 +741,13 @@ def plants():
     for p in parts(r'mesh_labyPottery0\d(B)?', clear):
         kit.pot(POT[re.search(r'0\d', p['mesh'])[0]], (int(np.floor(p['mid'][0])), int(round(p['lo'][1])), int(np.floor(p['mid'][2]))), 'blue')
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: clear(p) and p['size'][1] > 3):
-        kit.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .4)), int(np.floor(p['mid'][2]))), min(12, max(4, round(p['size'][1] - .5))), min(3.2, p['size'][0]))
+        trees.cypress((int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .4)), int(np.floor(p['mid'][2]))), min(12, max(4, round(p['size'][1] - .5))), min(3.2, p['size'][0]), p['size'])
     for p in parts(r'fieldsBush0\d(_0)?(_LOD0)?', lambda p: clear(p) and p['mid'][0] > 480 and p['mid'][1] < 176):
         kit.bush((int(np.floor(p['mid'][0])), int(round(p['lo'][1] + .4)), int(np.floor(p['mid'][2]))), max(p['size'][0], p['size'][2]))
     for p in parts(r'labyTree01[abc]?_leaves(_LOD0)?', clear):
         x, z = int(np.floor(p['mid'][0])), int(np.floor(p['mid'][2]))
-        kit.cypress((x, int(round(p['lo'][1] - 3)), z), 6, 2.4)
+        with trees.round_tree(p, parts):
+            kit.cypress((x, int(round(p['lo'][1] - 3)), z), 6, 2.4)
     for p in parts(r'laby[Ll]ilypad01.*', lambda p: clear(p) and p['size'][0] > 2.4):
         x, z = int(np.floor(p['mid'][0])) - 1, int(np.floor(p['mid'][2])) - 1
         y = 168 if p['mid'][1] > 160 else 154
@@ -921,6 +923,7 @@ def check():
 
 def main():
     build()
+    trees.swap(NAME, lists()['mechs'])
     print(dict(log))
     check()
     kit.write(NAME, lists())

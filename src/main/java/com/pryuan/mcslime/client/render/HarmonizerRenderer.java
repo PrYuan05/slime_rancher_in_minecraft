@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.pryuan.mcslime.block.BellProgressBlock;
 import com.pryuan.mcslime.block.HarmonizerBlock;
 import com.pryuan.mcslime.block.HarmonizerBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -53,7 +54,7 @@ public class HarmonizerRenderer implements BlockEntityRenderer<HarmonizerBlockEn
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         BlockState bs = be.getBlockState();
-        state.color = bs.getBlock() instanceof HarmonizerBlock h ? h.getColorId() : "gold";
+        state.color = bs.getBlock() instanceof HarmonizerBlock h ? h.getColorId() : bs.hasProperty(BellProgressBlock.COLOR) ? bs.getValue(BellProgressBlock.COLOR).getSerializedName() : "gold";
         state.active = bs.hasProperty(HarmonizerBlock.ACTIVE) && bs.getValue(HarmonizerBlock.ACTIVE);
         state.yaw = bs.hasProperty(HarmonizerBlock.FACING) ? -bs.getValue(HarmonizerBlock.FACING).toYRot() : 0.0F;   // like its blockstate
         for (int i = 0; i < BODIES.length; i++) state.lean[i] = (float) be.lean(i, partialTick);
