@@ -31,9 +31,9 @@ final class RanchShapes {
     static final VoxelShape INTAKE = Shapes.or(round(8, 0, 14.5), round(6.5, 14.5, 17), Block.box(4.5, 17, 4.5, 11.5, 19.5, 11.5));
     /** The same body, smaller, on a plinth that reaches up to the rail's raised edge (garden_dome). */
     static final VoxelShape GARDEN_DOME = Shapes.or(round(6, 0, 5), round(7.5, 5, 18), round(6.2, 18, 20.5), Block.box(5, 20.5, 5, 11, 23, 11));
-    /** Smaller again, with a sprout on top; its screen stands on the side of FACING, its mouth looks the other way (harvester). */
-    static final Map<Direction, VoxelShape> HARVESTER = Shapes.rotateHorizontal(Shapes.or(round(7, 0, 12), round(5.7, 12, 14.5),
-            Block.box(5, 14.5, 5, 11, 16.5, 11), Block.box(6, 16.5, 6, 10, 20, 10), Block.box(2, 3, 0, 14, 15, 4)));
+    /** Smaller again, on the same plinth, with a sprout on top; its screen stands on the side of FACING, its mouth looks the other way (harvester). */
+    static final Map<Direction, VoxelShape> HARVESTER = Shapes.rotateHorizontal(Shapes.or(round(5.5, 0, 5), round(7, 5, 17), round(5.7, 17, 19.5),
+            Block.box(5, 19.5, 5, 11, 21.5, 11), Block.box(6, 21.5, 6, 10, 25, 10), Block.box(2, 8, 0, 14, 20, 4)));
 
     // The feeder and the collector: a body in the lowest block, over it, behind the body's dome, the slab with the screen. Turned by 45 degrees they
     // fill the whole block, as the lowest one always does.

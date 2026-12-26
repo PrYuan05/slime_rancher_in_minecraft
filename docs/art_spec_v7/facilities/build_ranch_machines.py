@@ -72,6 +72,14 @@ def plate(w, y0, y1, z0, z1, mat='white', low=0.0, high=0.0, faces='south', ends
     return out
 
 
+def bare(els):
+    """A board's cut corners under their own name: their texels lie slantwise, what is painted on the board would run into them as a ragged strip."""
+    for e in els:
+        if abs(e.m[0, 0]) < 0.99:
+            e.tag = 'corner'
+    return els
+
+
 def arrow_up(r, tip, foot=2.0):
     """SR2's stout arrow on the front of a drum of radius r: two bars at 45 degrees make its head, a post its shaft, an eave on either side closes the head
     below. It stands 0.4 px proud of the front plate, for the plates beside it bend away; as wide as SR2's, 31 % of the body it was measured on."""
@@ -122,6 +130,8 @@ def pod(r=9.0, lamp='sun', cap='blue', eyes=True, side='grey', belt=8, foot=0.0,
         o = m @ np.array([0, 0, r])
         if a == 0:
             leaf(m, o, -w, w, foot, low, thick=0.6, faces='south up')
+            for i, f in ((-1, 'west'), (1, 'east')):           # the plates beside it end a step lower: without these one looks through that step
+                leaf(m, o, *sided(i, w - 0.3, w), low - STEP - 0.1, low - 0.01, 'drum', 0.01, 0.58, f)
         elif a == 1:                                           # the opening's lower edge climbs across this plate
             leaf(m, o, -w, w, foot, *((low - STEP, 'drum', 0.0, 0.6, 'south up') if low - foot > 1 else (low,)))
             end = ' west' if s > 0 else ' east'                # the steps' own ends: without them one looks past them, from the side, between them and the bar behind
@@ -160,7 +170,7 @@ def pod(r=9.0, lamp='sun', cap='blue', eyes=True, side='grey', belt=8, foot=0.0,
     r1, y1, r2, y2 = *line[1], *line[2]
     at = lambda rad: ((rad - inner) * math.sqrt(0.5), (rad + inner) * math.sqrt(0.5))      # the opening's side on the plates at 45 degrees
     corner = [(w, low, r)]
-    x, z = at(r)
+    x, z = at(r - STEP)                                        # behind the lip, which lies that much deeper than the shell: no end pokes through it
     corner += [(x - 0.05 * k, low + climb + 0.45 * k, z), (at(r1)[0], y1, at(r1)[1]), (at(r2)[0] - 0.35 * k, y2 + 0.1 * k, at(r2)[1] - 0.5 * k)]
     disc = 3.4 * k
     corner[3:] = [tuple(np.array(corner[2]) + (np.array(corner[3]) - corner[2]) * i / 3 + (0.1 * (i < 3), 0, 0)) for i in (1, 2, 3)]      # a hair of a bulge, so no two boards lie in one plane
@@ -403,15 +413,16 @@ def garden():
 def harvester():
     def cells(Q, M, tags, mat):
         x, y = np.floor(Q[:, 0] + 1e-3) + 0.5, np.floor(Q[:, 1] + 1e-3) + 0.5 - 9
-        f, ax, ay = M[:, 2] > 0.9, np.abs(x), np.abs(y)
+        f, ax, ay = (M[:, 2] > 0.9) & (tags != 'corner'), np.abs(x), np.abs(y)
         mat[f & (ax < 5) & (ay < 5) & (ax + ay < 8.5)] = 'recess'
         near = np.abs(Q[:, 0]) + np.abs(Q[:, 1] - 9) < 7.1      # not on the board's slanted corners
         mat[f & (ax > 1) & (ax < 4) & (ay > 1) & (ay < 4) & near] = 'card'
         return mat
-    back = Group(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south north', ends='up down', tag='back'), cells).put(yaw=180)
+    back = Group(bare(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south north', ends='up down', tag='back')), cells).put(yaw=180)
     leaves = [box(-0.5, 0.5, 16, 19, -0.5, 0.5, 'leaf', 'north south east west')]
     leaves += [El((s * 2.2, 19.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
-    return Machine('harvester', [q.put(8, 0, 8) for q in (pod(7, cap='navy'), back, Group(leaves))])
+    plinth = Group(lathe([(5, 0), (5, 4), (6.7, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)      # the garden's rail stands 5 px into its block
+    return Machine('harvester', [q.put(8, 5, 8) for q in (pod(7, cap='navy'), back, Group(leaves))] + [plinth])
 
 
 def price_sign():
@@ -554,7 +565,8 @@ def market_link():
         mat[g & (x == -2) & (y == 16)] = 'yellow'
         mat[f & (ax == 3) & (y == 20)] = 'groove'
         return mat
-    back = [box(-3.2, 3.2, 5, 12, -5.4, -2.9, 'grey', 'north east west', tag='hump'), El((0, 15.6, -3.2), (6, 8.4, 2.4), rot(x=17), 'grey', 'north east west', tag='hump')]
+    # the hump behind the board: it stands on the step just behind the drum, from the knee on it leans in until its upper edge is inside the board
+    back = [box(-3.2, 3.2, 3.4, 12, -6, -2.9, 'grey', 'north east west up', tag='hump'), El((0, 15.25, -3.04), (6, 8.4, 2.9), rot(x=22), 'grey', 'north east west', tag='hump')]
     back[1].true = True
     t = Group(plate(4.5, 5, 22, -2.9, 0.1, high=1.3, faces='south north', tag='slab') + back, prices)
     return Machine('market_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in (Group(out, prints), bud(4.0).put(0, 3), t)])
@@ -602,7 +614,7 @@ def silo(ports):
 
     def screen(Q, M, tags, mat):
         x, y = np.floor(Q[:, 0] + 1e-4) + 0.5, np.floor(Q[:, 1] + 1e-4) + 0.5
-        f, ax = M[:, 2] > 0.9, np.abs(x)
+        f, ax = (M[:, 2] > 0.9) & (tags != 'corner'), np.abs(x)
         mat[f & (ax < 3) & (y > 8) & (y < 18) & ~((ax > 2) & ((y < 9) | (y > 17)))] = 'recess'
         for low in (9, 12, 15):
             mat[f & (ax < 3) & (y > low) & (y < low + 2) & ~((ax > 2) & (y < 10))] = 'icon'
@@ -611,7 +623,7 @@ def silo(ports):
         return mat
     g = [Group(out, stuff, see)]
     for i in range(ports):
-        e = plate(4, 0, 20, 4.8, 8.5, high=2, faces='south north', tag='slab') + [box(4.3, 5.5, 2.6, 17.4, 5.6, 6.8, 'white', 'up south east west north', tag='pipe')]
+        e = bare(plate(4, 0, 20, 4.8, 8.5, high=2, faces='south north', tag='slab')) + [box(4.3, 5.5, 2.6, 17.4, 5.6, 6.8, 'white', 'up south east west north', tag='pipe')]
         # one pipe from the dome's shoulder down beside the slab and round it into the little body
         e += [El((4.0, 16.7, 5.1), (1.0, 1.0, 3.2), rot(y=38), 'white', 'up down east west', tag='bend'), El((4.1, 3.3, 7.6), (1.0, 1.0, 3.6), rot(y=-28), 'white', 'up south east west', tag='bend')]
         for q in e[-3:]:

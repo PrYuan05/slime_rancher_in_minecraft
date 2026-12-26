@@ -217,14 +217,14 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         }
     }
 
-    /** The harvester's 2x2 crop grid: cell centres x -2.5 / +2.5 px from the middle, y 11.5 (top) / 6.5 px. */
+    /** The harvester's 2x2 crop grid: cell centres x -2.5 / +2.5 px from the middle, y 16.5 (top) / 11.5 px. */
     private void drawHarvesterGrid(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, List<SlotVisual> slots, float scaleBoost) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, yRotDeg);
         poseStack.translate(0.0, 0.0, 7.9 / 16.0 + 0.004);
         for (int i = 0; i < Math.min(4, slots.size()); i++) {
-            float x = (i % 2 == 0 ? -2.5F : 2.5F) / 16.0F, y = (i < 2 ? 11.5F : 6.5F) / 16.0F;
+            float x = (i % 2 == 0 ? -2.5F : 2.5F) / 16.0F, y = (i < 2 ? 16.5F : 11.5F) / 16.0F;
             SlotVisual sv = slots.get(i);
             poseStack.pushPose();
             poseStack.translate(x - 0.3F / 16.0F, y + 0.2F / 16.0F, 0.004);
