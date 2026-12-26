@@ -205,6 +205,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // the stone over the copper gate's and the vault doors' round top, like the wall beside them
+        modEventBus.addListener(com.pryuan.mcslime.client.model.DoorArchModel::onModifyBakingResult);
         modEventBus.addListener(com.pryuan.mcslime.client.render.GlowRenderTypes::onRegisterPipelines);
         // the unstable walls' film, one sheet over a whole wall (same stages)
         modEventBus.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onRegisterPipelines);
