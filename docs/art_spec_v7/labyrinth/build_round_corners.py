@@ -276,6 +276,10 @@ def shade(model):
             e['neoforge_data'] = {'ambient_occlusion': False}
 
 
+BRONZE = 'labyrinth_terrarium_bronze_band'                             # paint_terrarium_bronze.py
+ROUND[BRONZE + '_round_corner'] = 1, 16, BRONZE, BRONZE, BRONZE + '_top'
+
+
 def files(ts):
     out = {f'textures/block/{t.name}.png': t.rgba for t in ts} | {f'textures/block/{k}.png': v for k, v in plain().items()}
     straight, askew, post = ts[:2], ts[2:4], ts[4:]

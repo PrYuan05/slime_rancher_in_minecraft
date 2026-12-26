@@ -764,6 +764,8 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_ARCH_POST_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_arch_post", McSlimeBlocks.LABYRINTH_SKY_ARCH_POST);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_round_corner", McSlimeBlocks.LABYRINTH_SKY_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER);
+    public static final DeferredItem<BlockItem> LABYRINTH_TERRARIUM_BRONZE_BAND_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_terrarium_bronze_band", McSlimeBlocks.LABYRINTH_TERRARIUM_BRONZE_BAND);
+    public static final DeferredItem<BlockItem> LABYRINTH_TERRARIUM_BRONZE_BAND_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_terrarium_bronze_band_round_corner", McSlimeBlocks.LABYRINTH_TERRARIUM_BRONZE_BAND_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_round_corner_slab", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_ROUND_CORNER_SLAB);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_WIDE_ROUND_CORNER);
     public static final DeferredItem<BlockItem> LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_sky_copper_band_wide_round_corner", McSlimeBlocks.LABYRINTH_SKY_COPPER_BAND_WIDE_ROUND_CORNER);

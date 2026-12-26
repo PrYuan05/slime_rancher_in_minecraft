@@ -84,8 +84,8 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-23: the sky buildings' lamps with their chain, the stones from square to round
             "block/labyrinth_arch_lamp", "block/labyrinth_niche_lamp", "block/labyrinth_wall_lamp", "block/labyrinth_staff_lamp", "block/labyrinth_hanging_lamp",
             "block/labyrinth_ring_lamp", "block/labyrinth_ceiling_lamp", "block/labyrinth_lamp_chain", "block/labyrinth_sky_arch_corner", "block/labyrinth_sky_arch_post", "block/round_corner",
-            "block/labyrinth_sky_round_corner", "block/labyrinth_sky_copper_band_round_corner", "block/labyrinth_sky_wide_round_corner",
-            "block/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_sky_round_corner", "item/labyrinth_sky_copper_band_round_corner",
+            "block/labyrinth_sky_round_corner", "block/labyrinth_sky_copper_band_round_corner", "block/labyrinth_terrarium_bronze_band_round_corner", "block/labyrinth_sky_wide_round_corner",
+            "block/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_sky_round_corner", "item/labyrinth_sky_copper_band_round_corner", "item/labyrinth_terrarium_bronze_band_round_corner",
             "item/labyrinth_sky_wide_round_corner", "item/labyrinth_sky_copper_band_wide_round_corner", "item/labyrinth_arch_lamp", "item/labyrinth_niche_lamp",
             "item/labyrinth_wall_lamp", "item/labyrinth_staff_lamp", "item/labyrinth_hanging_lamp", "item/labyrinth_ring_lamp", "item/labyrinth_ceiling_lamp",
             "item/labyrinth_lamp_chain", "item/labyrinth_sky_arch_corner", "item/labyrinth_sky_arch_post",
@@ -206,6 +206,26 @@ public class CoplanarFacesTest {
         assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
     }
 
+    /** The Terrarium's trims (SR2's bronze trims, turned pieces): their models stand in their blockstate file, see PartsBlockDefinition. */
+    @Test
+    void trimPartsHaveNone() throws IOException {
+        JsonObject root = JsonParser.parseString(Files.readString(ASSETS.resolve("blockstates/labyrinth_copper_trim.json"))).getAsJsonObject();
+        JsonArray parts = root.getAsJsonArray("parts");
+        List<String> bad = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+            JsonObject m = new JsonObject();
+            m.addProperty("ambientocclusion", false);
+            m.add("textures", root.get("textures"));
+            m.add("elements", JsonParser.parseString(parts.get(i).getAsString()));
+            String name = "block/labyrinth_copper_trim/p" + i;
+            READ.put(name, m);
+            bad.addAll(find(name));
+            READ.remove(name);
+        }
+        assertTrue(parts.size() > 15000, "the trims' parts: " + parts.size());
+        assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
+    }
+
     private static void check(List<Face> faces, List<String> bad) {
         // group by plane: the normal up to sign, then the offset along it
         faces.sort(Comparator.<Face>comparingDouble(f -> key(f.n())[0]).thenComparingDouble(f -> key(f.n())[1])
@@ -297,6 +317,23 @@ public class CoplanarFacesTest {
         if (els == null) return out;
         for (int e = 0; e < els.size(); e++) {
             JsonObject el = els.get(e).getAsJsonObject();
+            if (el.has("corners")) {                                       // a triangle, see PartsBlockDefinition
+                double[][] p = new double[3][];
+                for (int i = 0; i < 3; i++) {
+                    p[i] = vec(el.getAsJsonArray("corners").get(i).getAsJsonArray());
+                    for (int k = 0; k < 3; k++) p[i][k] /= 16.0;
+                }
+                double[] a = sub(p[1], p[0]), b = sub(p[2], p[0]);
+                double[] n = {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+                double l = Math.sqrt(dot(n, n));
+                assertTrue(l > 0, "a triangle without a surface in " + model);
+                n = new double[]{n[0] / l, n[1] / l, n[2] / l};
+                String tex = resolve(model, el.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString());
+                assertTrue(oneColour(tex), "a triangle's texture is of one colour: " + tex);
+                boolean glass = clearModel || partAlpha(tex);
+                out.add(new Face(model, e, "triangle", p, n, dot(n, p[0]), tex, true, glass, noAo, false, !glass && opaque(tex)));
+                continue;
+            }
             double[] f = vec(el.getAsJsonArray("from")), t = vec(el.getAsJsonArray("to"));
             double[][] rot = null; double[] org = null;
             if (el.has("rotation")) {
