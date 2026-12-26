@@ -45,20 +45,27 @@ def bowl(rim):
     n3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
 
     def stave(mid, Q, size, faces):
-        lo = np.array(mid, float) - np.array(size) / 2
+        """a piece with whole px for its corners; where it can have none it moves along by up to half a px"""
+        for by in sorted((k / 10 for k in range(-5, 6)), key=abs):
+            got = lin.whole_px(np.array(mid, float) + Q[:, 0] * by, Q, size)
+            if got:
+                break
+        lo, o = got
         a = [round(v, 3) + 0.0 for v in lin.euler(Q)]
         on = [i for i in range(3) if abs(a[i]) > 1e-3]
-        e = {'from': n3(lo), 'to': n3(lo + size), 'shade_direction_override': 'up', 'faces': faces}
-        if on:
-            e['rotation'] = {'origin': n3(mid), 'axis': 'xyz'[on[0]], 'angle': a[on[0]]} if len(on) == 1 else {'origin': n3(mid), **{'xyz'[i]: a[i] for i in range(3)}}
+        e = {'from': n3(lo), 'to': n3(lo + np.array(size)), 'shade_direction_override': 'up', 'faces': faces}
+        if o is not None:
+            e['rotation'] = {'origin': n3(o), 'axis': 'xyz'[on[0]], 'angle': a[on[0]]} if len(on) == 1 else {'origin': n3(o), **{'xyz'[i]: a[i] for i in range(3)}}
         els.append(e)
 
     metal = lambda tone: {'uv': [4, 4, 5, 5], 'texture': f'#{rim}_{tone}'}
-    for i in range(16):                                         # the rim, 5 px high; every other piece a hair lower, so that no two tops lie in one plane
+    for i in range(16):                                         # the rim, 5 px high; every other piece a hair lower and leaning, so that no two tops lie in one plane
         phi = i * math.pi / 8
         out = np.array((math.sin(phi), 0, math.cos(phi)))
         side = 'mid' if abs(out[2]) > .6 else 'dark'
-        stave(8 + out * 14 + (0, 6.5 - i % 2 * .2, 0), np.stack([np.cross((0, 1., 0), out), (0, 1., 0), out], 1), (6, 5, 2),
+        lean = math.radians(2 * (i % 2))
+        up, face = np.array((0, math.cos(lean), 0)) + out * math.sin(lean), out * math.cos(lean) - np.array((0, math.sin(lean), 0))
+        stave(8 + out * 14 + (0, 6.5 - i % 2 * .2, 0), np.stack([np.cross(up, face), up, face], 1), (6, 5, 2),
               {'south': metal(side), 'north': metal('dark'), 'up': metal('light'), 'down': metal('deep')})
     r, deep = 12.6, 9                                           # the bowl: a half ball pressed flat, in staves
     for t0, t1, n in ((0, 34, 16), (34, 62, 12), (62, 90, 6)):
@@ -69,7 +76,7 @@ def bowl(rim):
             flat = np.array((math.sin(phi), 0, math.cos(phi)))
             out = lin.norm(flat * math.cos(m) / r - np.array((0, math.sin(m) / deep, 0)))
             up = lin.norm(np.cross(out, np.cross((0, 1., 0), out)))
-            wide = math.ceil(2 * r * math.cos(t0) * math.tan(math.pi / n))
+            wide = 2 * math.ceil(r * math.cos(t0) * math.tan(math.pi / n))
             high = math.ceil(math.hypot(r * (math.cos(t0) - math.cos(t1)), deep * (math.sin(t1) - math.sin(t0))))
             q = np.array((8, 12, 8)) + flat * r * math.cos(m) - (0, deep * math.sin(m), 0) - out
             stave(q, np.stack([np.cross(up, out), up, out], 1), (wide, high, 2),
