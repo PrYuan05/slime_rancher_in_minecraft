@@ -1,0 +1,103 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "sand": "mcslime:block/labyrinth_drift_sand"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    14.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      1.5,
+      12.5,
+      3.5,
+      14.5
+     ],
+     "texture": "#sand"
+    }
+   }
+  },
+  {
+   "from": [
+    4.648,
+    21.546,
+    3.96
+   ],
+   "to": [
+    17.759,
+    25.066,
+    17.709
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     11.203,
+     23.306,
+     10.834
+    ],
+    "x": 41.478,
+    "y": 0.0,
+    "z": -37.169
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      0.6806,
+      0.6407,
+      2.3194,
+      2.3593
+     ],
+     "texture": "#sand"
+    },
+    "north": {
+     "uv": [
+      0.6806,
+      0.6407,
+      2.3194,
+      1.0807
+     ],
+     "texture": "#sand"
+    },
+    "south": {
+     "uv": [
+      0.6806,
+      0.6407,
+      2.3194,
+      1.0807
+     ],
+     "texture": "#sand"
+    },
+    "east": {
+     "uv": [
+      0.6806,
+      0.6407,
+      2.3992,
+      1.0807
+     ],
+     "texture": "#sand"
+    },
+    "west": {
+     "uv": [
+      0.6806,
+      0.6407,
+      2.3992,
+      1.0807
+     ],
+     "texture": "#sand"
+    }
+   }
+  }
+ ]
+}

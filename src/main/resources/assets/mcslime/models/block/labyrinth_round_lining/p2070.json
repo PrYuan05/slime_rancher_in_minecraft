@@ -1,0 +1,173 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "sand": "mcslime:block/labyrinth_drift_sand"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    14.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      1.125,
+      13.875,
+      3.125,
+      15.875
+     ],
+     "texture": "#sand"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.038,
+    19.76,
+    -1.699
+   ],
+   "to": [
+    10.831,
+    23.28,
+    8.976
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     4.897,
+     21.52,
+     3.639
+    ],
+    "x": 11.852,
+    "y": 0.0,
+    "z": 31.365
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      1.7582,
+      1.8329,
+      3.2418,
+      3.1671
+     ],
+     "texture": "#sand"
+    },
+    "north": {
+     "uv": [
+      1.7582,
+      1.8329,
+      3.2418,
+      2.2729
+     ],
+     "texture": "#sand"
+    },
+    "south": {
+     "uv": [
+      1.7582,
+      1.8329,
+      3.2418,
+      2.2729
+     ],
+     "texture": "#sand"
+    },
+    "east": {
+     "uv": [
+      1.7582,
+      1.8329,
+      3.0925,
+      2.2729
+     ],
+     "texture": "#sand"
+    },
+    "west": {
+     "uv": [
+      1.7582,
+      1.8329,
+      3.0925,
+      2.2729
+     ],
+     "texture": "#sand"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.508,
+    17.739,
+    6.306
+   ],
+   "to": [
+    11.582,
+    21.259,
+    16.977
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     5.037,
+     19.499,
+     11.642
+    ],
+    "x": 11.744,
+    "y": 0.0,
+    "z": 37.008
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      1.6819,
+      0.8331,
+      3.3181,
+      2.1669
+     ],
+     "texture": "#sand"
+    },
+    "north": {
+     "uv": [
+      1.6819,
+      0.8331,
+      3.3181,
+      1.2731
+     ],
+     "texture": "#sand"
+    },
+    "south": {
+     "uv": [
+      1.6819,
+      0.8331,
+      3.3181,
+      1.2731
+     ],
+     "texture": "#sand"
+    },
+    "east": {
+     "uv": [
+      1.6819,
+      0.8331,
+      3.0158,
+      1.2731
+     ],
+     "texture": "#sand"
+    },
+    "west": {
+     "uv": [
+      1.6819,
+      0.8331,
+      3.0158,
+      1.2731
+     ],
+     "texture": "#sand"
+    }
+   }
+  }
+ ]
+}

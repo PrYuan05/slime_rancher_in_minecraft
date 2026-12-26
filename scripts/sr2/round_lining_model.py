@@ -40,6 +40,7 @@ STEP = 11.25
 # r: inner radius, px; cx, cy: where in its cell the middle lies, px across (8 if not given) and up; low: the lowest row of cells,
 # counted from the middle's; band: thickness of the skin; step: degrees a flat piece covers, if not STEP; full: how much of a cell has to
 # lie inside to leave it empty; high: the highest row, if not all of them; metal: of both rings of a glass section ('g', 't')
+# toe: flatter pieces that lead its foot on to the floor: where each begins (across, up from the middle), px, its slope, how far it goes
 # even: its inside has a tone of its own for every piece (EVEN), so close that no edge shows between two; the others have the ten-percent steps of shade()
 SECTIONS = {
     'tube': dict(r=62, cy=8, low=-3, band=3, even=True),            # labyBuildingCylinder_Hollow: 3.81 blocks
@@ -51,7 +52,7 @@ SECTIONS = {
     'vault56': dict(r=56, cy=0, low=0, band=3),
     'vault72': dict(r=72, cy=0, low=0, band=3),
     'vault88': dict(r=88, cy=0, low=0, band=3, even=True),
-    'frame88': dict(r=88, cy=0, low=-5, band=8, even=True),
+    'frame88': dict(r=88, cy=0, low=-5, band=8, even=True, toe=((46.35, -75, 17, 9), (37.75, -77.65, 8, 17))),
     'rim136': dict(r=136, cy=0, low=-9, band=3, step=5.625, rim=True),      # the stone ring round it
     'arch24': dict(r=24, cy=0, low=0, band=3, step=22.5),          # the garden tower's door and niches, three cells wide
     'slab40': dict(r=40, cy=0, low=0, band=3, rim=True),            # the round top of the slab in its fountain
@@ -73,6 +74,8 @@ SECTIONS |= {                                                           # Tower 
     'arch104': dict(r=104, cy=0, low=0, band=3),                        # between the round pillars
 }
 SECTIONS['well108'] = dict(r=108, cy=8, low=-8, band=3, poly=True, bar='g', trim={'l': (-1, 5), 't': (5, 11)})        # the switch room's shaft: 6.75
+SECTIONS |= {n: dict(r=r, cy=0, made=wet, late=True) for n, r, wet in (                         # connection_parts.py's, each part drawn by itself; r: what it is of
+    ('sand', 1, 6), ('sand_wet', 1, 7), ('slab', 0, 6), ('slab_wet', 0, 7), ('sunk', 2, 7), ('kerb', 0, 6), ('pilaster', 0, 6), ('column', 0, 6))}
 SECTIONS['tank_end'] = dict(r=128, cy=8, low=-3, band=3, rock=True, flat=range(-3, 9), late=True)     # the plain wall at either end of it: a whole cell for each row
 RING = ((-10, -7, 5, 1), (-7, -3, 3, -1), (-3, 1, 5, 0))             # the metal ring: from, to px from the glass (1 px into it), how far it stands out, tone
 TONES = ('deep', 'dark', 'mid', 'light', 'hi')
@@ -81,6 +84,9 @@ EVEN = 'labyrinth_bridge_arch_even'                                 # 4 x 4 pict
 EVENS = np.linspace(0.70, 0.99, 16)                                  # SR2's pipe: a little darker overhead (recording, 4:30)
 TANK = 'labyrinth_tank_rock'                                         # the rock about the water, 8 x 8 pieces of 16 px, the topmost first: one gradient all the way down; from the fifth line on the rows of the plain walls
 TANKS = ((90, (35, 28, 104)), (55, (52, 50, 130)), (20, (80, 88, 158)), (-10, (100, 124, 182)), (-30, (108, 136, 190)))     # degrees over the middle: SR2's water, deep above, paler over the sand (recording, 4:36)
+SAND = 'labyrinth_drift_sand'                                        # sr2_sand, 4 x 4 pictures from its darkest tone to a little over its own
+SANDS = np.linspace(0.70, 1.06, 16)
+MADE = {}                                                             # of the sections with 'made': the elements of each part, or the name of the model it shows
 LAMP_OUT = 9.5                                                        # px the lamp is moved out of the wall
 PARTS = {}                                                          # (section, ends, axis, a, q, lamp) -> number
 LATE = 2015                                                         # the first number of the 'late' sections, after all others: what is added there leaves the numbers in the other buildings' files as they are
@@ -250,6 +256,19 @@ def models(name, ends, axis, cut):
                 if on in ends and not (trims and on == 'l'):
                     faces[f] = {'uv': uv(u0, v0 + 8, w, b), 'texture': shade((0, 0, -1 if on == 'l' else 1), axis)}
         out[cell].append(turned(cell, s, r, r + b, phi, w, z0, z1, faces))
+    for i, (x, y, slope, far) in enumerate(s.get('toe', ())):
+        for side in (-1, 1):
+            t, phi = math.radians(slope), 270 + side * slope
+            mx, my, w = side * (x - far / 2), y - far / 2 * math.tan(t), round(far / math.cos(t) + 1, 3)
+            c, up = math.cos(math.radians(phi)), math.sin(math.radians(phi))
+            cell = min(cut, key=lambda v: (v[0] * 16 + 8 - s.get('cx', 8) - mx) ** 2 + (v[1] * 16 + 8 - s['cy'] - my) ** 2)
+            u, v = (len(EVENS) - 1) % 4 * 4 + i * 1.5, (len(EVENS) - 1) // 4 * 4
+            z0, z1 = (-2.4 + i / 5 if 'l' in ends else 0), (18.4 - i / 5 if 'h' in ends else 16)         # a hair before the ring's own ends
+            faces = {'down': {'uv': [round(k, 4) for k in (u, v, u + w / 16, v + (z1 - z0) / 16)], 'texture': '#even'}}
+            for f, on in (('north', 'l'), ('south', 'h')):
+                if on in ends:
+                    faces[f] = {'uv': [round(k / 4, 4) for k in (8 + i * 20, 8, 8 + i * 20 + w, 12)], 'texture': shade((0, 0, -1 if on == 'l' else 1), axis)}
+            out[cell].append(turned(cell, {'cx': s.get('cx', 8) + mx - 40 * c, 'cy': s['cy'] + my - 40 * up}, 40, 44, phi, w, z0, z1, faces))
     if ends and not s.get('glass'):
         for (a, q), els in out.items():
             strips(els, q, pixels(s, a, q) <= r - b / 2 if s.get('rim') else pixels(s, a, q) >= r + b / 2, ends, {e: '#rock' if e in rock else s.get('wall') or shade((0, 0, -1 if e == 'l' else 1), axis) for e in ends})
@@ -351,7 +370,13 @@ def write():
         os.remove(os.path.join(folder, f))
     made, shown, most = {}, [], 0
     for (name, ends, axis, a, q, lamp), n in PARTS.items():
-        if (name, ends, axis) not in made:
+        if 'made' in SECTIONS[name] and isinstance(MADE[name][a], str):          # another block's model
+            arches.dump(f'models/block/{NAME}/p{n}.json', {'parent': MADE[name][a]})
+            shown.append({'when': {'part': str(n)}, 'apply': {'model': f'mcslime:block/{NAME}/p{n}'}})
+            continue
+        if 'made' in SECTIONS[name]:
+            made[name, ends, axis] = {(a, q): MADE[name][a]}
+        elif (name, ends, axis) not in made:
             if name.startswith('dome'):
                 domes = dome()
                 made |= {(f'dome{k}', '', 'y'): {c[1:]: v for c, v in domes.items() if c[0] == k} for k in range(DOME['levels'])}
@@ -374,6 +399,8 @@ def write():
             tex['even'] = f'mcslime:block/{EVEN}'
         if '"#tank"' in text:
             tex['tank'] = f'mcslime:block/{TANK}'
+        if '"#sand"' in text:
+            tex['sand'] = f'mcslime:block/{SAND}'
         if '"#pane"' in text:
             tex['pane'] = 'minecraft:block/light_blue_stained_glass'
             model['render_type'] = 'minecraft:translucent'
@@ -392,6 +419,7 @@ def write():
     steel()
     even()
     tank()
+    sand()
     arches.dump(f'blockstates/{NAME}.json', {'multipart': shown})
     java(sorted(PARTS.items(), key=lambda t: t[1]))
     return len(PARTS), most
@@ -443,6 +471,14 @@ def tank():
     picture(TANK, np.clip(out, 0, 250).round().astype(np.uint8))
 
 
+def sand():
+    """sr2_sand in SANDS' tones, two by two of it in each, so that a piece's picture can begin at any px of it"""
+    px = np.array(Image.open(os.path.join(ROOT, 'textures', 'block', 'sr2_sand.png')).convert('RGB'), float)
+    px = np.tile(px, (2, 2, 1))
+    rows = [np.concatenate([np.clip(px * SANDS[i * 4 + j], 0, 250) for j in range(4)], 1) for i in range(4)]
+    picture(SAND, np.concatenate(rows).round().astype(np.uint8))
+
+
 def java(parts):
     names = list(SECTIONS)
     rows = {n: f'{names.index(name)}, {"zxy".index(axis)}, {a}, {q}' for (name, ends, axis, a, q, _), n in parts}
@@ -451,8 +487,8 @@ def java(parts):
     text = ['package com.pryuan.mcslime.block;', '',
             '/** Written by scripts/sr2/round_lining_model.py: the round openings of {@link LabyrinthRoundLiningBlock} and the cell of each part. */',
             'final class LabyrinthRoundLiningData {',
-            '    /** By section: radius, where in its cell the middle lies (across, up), px; 1 for glass, 2 for rock in water, 3 for the outside of something round, 4 for one level of a dome, and how high that lies over the middle of its sphere. */',
-            '    static final int[][] SECTIONS = {' + ', '.join('{%d, %d, %d, %d, %d}' % (s['r'], s.get('cx', 8), s['cy'], 1 if s.get('glass') else 5 if 'flat' in s else 2 if s.get('rock') else 3 if s.get('rim') else 4 if 'up' in s else 0, s.get('up', 0)) for s in SECTIONS.values()) + '};',
+            '    /** By section: radius, where in its cell the middle lies (across, up), px; 1 for glass, 2 for rock in water, 3 for the outside of something round, 4 for one level of a dome, 5 for a whole block of rock, 6 for a thing that stands by itself, 7 for one in water, whose part gives its height, and how high the dome\'s level lies over the middle of its sphere. */',
+            '    static final int[][] SECTIONS = {' + ', '.join('{%d, %d, %d, %d, %d}' % (s['r'], s.get('cx', 8), s['cy'], 1 if s.get('glass') else s['made'] if 'made' in s else 5 if 'flat' in s else 2 if s.get('rock') else 3 if s.get('rim') else 4 if 'up' in s else 0, s.get('up', 0)) for s in SECTIONS.values()) + '};',
             '    /** The parts with a lamp in them. */',
             '    static final int[] LAMPS = {' + ', '.join(str(n) for k, n in parts if k[5]) + '};',
             '    /** Four numbers a part: its section, 1 if the opening runs along x, 2 if along y, its cell across and up from the middle\'s. */',

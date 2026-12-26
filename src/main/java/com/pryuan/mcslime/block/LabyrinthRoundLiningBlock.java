@@ -17,7 +17,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 天空區建築裡圓形空間的弧面：圓石管、玻璃管、水族箱的岩壁、拱頂、圓拱，和圓亭的圓環、圓頂（SR2 {@code labyBuildingCylinder_Hollow}、{@code labyCurvedGlassFull}…）。
+ * 天空區建築裡圓形空間的弧面：圓石管、玻璃管、水族箱的岩壁、拱頂、圓拱，和圓亭的圓環、圓頂（SR2 {@code labyBuildingCylinder_Hollow}、{@code labyCurvedGlassFull}…），
+ * 以及連接段裡不能照方格擺的東西：沙丘、斜放的石塊、牆腳、柱頭柱腳。
  * 使用者的規定：圓的部分用斜放元素做，不用階梯。
  *
  * <p>{@link #PART} 是哪一種圓、哪一個方向、圓上的哪一格。模型、方塊狀態、{@link LabyrinthRoundLiningData} 和用到它的結構檔都由
@@ -42,6 +43,7 @@ public class LabyrinthRoundLiningBlock extends Block {
         int[] section = LabyrinthRoundLiningData.SECTIONS[all[part * 4]];
         int along = all[part * 4 + 1];
         if (section[3] == 5) return Shapes.block();
+        if (section[3] > 5) return all[part * 4 + 3] == 0 ? Shapes.empty() : Block.box(0, 0, 0, 16, all[part * 4 + 3], 16);
         if (section[3] == 4) return dome(section, all[part * 4 + 2], all[part * 4 + 3]);
         VoxelShape out = Shapes.empty();
         for (int y = 0; y < 16; y += 4) {
@@ -87,7 +89,7 @@ public class LabyrinthRoundLiningBlock extends Block {
         return LAMPS.get(state.getValue(PART)) ? 15 : 0;
     }
 
-    /** 0 石頭、1 玻璃、2 泡在水裡的岩壁、3 圓環的外緣、4 圓頂、5 水槽兩頭平的岩壁（整格實心）。 */
+    /** 0 石頭、1 玻璃、2 泡在水裡的岩壁、3 圓環的外緣、4 圓頂、5 水槽兩頭平的岩壁（整格實心）、6 單獨擺著的東西（沙丘、斜放的石塊、牆腳、柱頭柱腳）、7 同樣的東西泡在水裡。 */
     private static int kind(BlockState state) {
         return LabyrinthRoundLiningData.SECTIONS[LabyrinthRoundLiningData.PARTS[state.getValue(PART) * 4]][3];
     }
@@ -99,7 +101,7 @@ public class LabyrinthRoundLiningBlock extends Block {
     /** 岩壁這一格也有水，水面才不會停在弧面前面一格一格的。 */
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return kind(state) == 2 ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return kind(state) == 2 || kind(state) == 7 ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
@@ -133,6 +135,11 @@ public class LabyrinthRoundLiningBlock extends Block {
         return new ItemStack(switch (kind(state)) {
             case 1 -> McSlimeBlocks.TERRARIUM_GLASS.get();
             case 2, 5 -> McSlimeBlocks.LABYRINTH_VIOLET_ROCK.get();
+            case 6, 7 -> switch (LabyrinthRoundLiningData.SECTIONS[LabyrinthRoundLiningData.PARTS[state.getValue(PART) * 4]][0]) {
+                case 1 -> McSlimeBlocks.SR2_SAND.get();
+                case 2 -> McSlimeBlocks.LABYRINTH_VIOLET_ROCK.get();
+                default -> McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get();
+            };
             default -> McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get();
         });
     }
