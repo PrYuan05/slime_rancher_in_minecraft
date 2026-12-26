@@ -636,7 +636,7 @@ def lists():
             {'kind': 'long_beam（降下來之後射出去的光）', 'at': UP(LOWERED), 'to': list(UP(TARGET)), 'vector': d.tolist(), 'length': round(float(np.linalg.norm(d)), 1), 'direction': [round(float(v), 3) for v in d / np.linalg.norm(d)],
              'sr2_direction': [.23, 0, -.97], 'through_door': '穿過銅門時在 x 117.7、y 117（門洞五排的中間那排），所以門要先開。',
              'needs': '長度超過現在的上限（RadiantBeamNetwork.MAX_SEGMENT_LENGTH = 48），方向也不是八方位：要讓光源指定一個目標格。塔裡和門口的格子離線檢查過是空的；門到柱子之間是空中。'}],
-        'not_built': {'史萊姆生成點、資源點': 'SR2 的 nodeSlimeTrigger 和資源點沒有放。', '粗水管的彎頭': '模組還沒有，先用圓銅箱接（待畫清單）。', '發藍光的藤蔓': '錄影裡藤蔓有藍色小光點，先用一般藤蔓（待畫清單）。',
+        'not_built': {'史萊姆生成點、資源點': 'SR2 的 nodeSlimeTrigger 和資源點沒有放。', '粗水管上的玻璃窗': '模組還沒有這麼粗的，先不開窗（待畫清單）。', '發藍光的藤蔓': '錄影裡藤蔓有藍色小光點，先用一般藤蔓（待畫清單）。',
                       '頂樓的四葉燈': 'SR2 labyLampWall03 在天花板正中央，先用吊燈。', '沙堆': '大廳兩處 moundSand，先用草地。'},
         'decor': {}}
 
