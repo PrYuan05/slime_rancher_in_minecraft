@@ -179,9 +179,10 @@ def walls():
 
 
 def beds():
-    """the round bed on the terrace, and the half-round shelves on the walls"""
+    """the round bed on the terrace, and the half-round shelves on the walls. SR2's pomegranites are umbrellas: two rows of leaves, nothing on top (one leaf by itself
+    would be a second, small ball: client/render/tree/LeafShape)"""
     tree = lambda x, y, z, high, r: (lay([(x, z)], span(y, y + high - 1), 'mcslime:pomegranite_log[axis=y]'),
-                                     [kit.leaf((x + a, y + high - 1 + h, z + b), 'mcslime:pomegranite_leaves[age=0]') for a, h, b in box((-2, 2), (0, 2), (-2, 2)) if np.hypot(a, b) < (r if h < 2 else r - 1)])
+                                     [kit.leaf((x + a, y + high - 1 + h, z + b), 'mcslime:pomegranite_leaves[age=0]') for a, h, b in box((-2, 2), (0, 1), (-2, 2)) if np.hypot(a, b) < r])
     c = (-210.5, -350.5)
     kit.rounded(disc(c, 1.6), 149, SMOOTH, CORNER)
     kit.rounded(disc(c, 1.6), 150, COPPER, BAND)
