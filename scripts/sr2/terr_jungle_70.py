@@ -347,8 +347,8 @@ def drum(p, r, y0, y1):
         trim.box(p + UP * (y0 + y1) / 2, d, np.cross(UP, d), UP, (r * .924, r * .383, (y1 - y0) / 2), 'stone', (1, 1, 1, 1, 1, 1))
 
 
-def tree(x, z, arms):
-    """ruinPlanter03 with its cage and the stone tree on it"""
+def tree(x, z, arms, bush):
+    """ruinPlanter03 with its cage and the stone tree on it; the one by the way in holds flowers only"""
     p = np.array([x, 0, z])
     for r, y0, y1, wide in ((2.75, 143.9, 144.25, .62), (1.9, 143.9, 145.0, .5)):
         trim.arc(p + UP * (y0 + y1) / 2, X * r, Z * r, UP, 0, 360, wide, y1 - y0, 'stone', step=1.1)
@@ -378,8 +378,8 @@ def tree(x, z, arms):
         for j in range(-1, 2):
             G[int(x - .5) + i, 144, int(np.floor(z)) + j] = MOSS
     a, b = int(x - .5), int(np.floor(z))
-    G[a, 145, b] = trees.TRUNK
-    for q in ((a, 146, b), (a - 1, 146, b), (a + 1, 146, b), (a, 146, b - 1), (a, 146, b + 1), (a, 147, b)):       # more leaves, and their blades reach out of the cage
+    G[a, 145, b] = trees.TRUNK if bush else 'mcslime:ev_amber_tuft'
+    for q in bush * ((a, 146, b), (a - 1, 146, b), (a + 1, 146, b), (a, 146, b - 1), (a, 146, b + 1), (a, 147, b)):       # more leaves, and their blades reach out of the cage
         G[q] = LEAF % (q[1] - 139)
     for i, j, s in ((-1, 0, 'mcslime:ev_amber_tuft'), (1, 1, 'mcslime:ev_amber_tuft'), (0, 1, 'mcslime:ember_teal_tuft'), (1, -1, 'mcslime:ember_teal_tuft'), (-1, -1, 'mcslime:ev_amber_tuft')):
         G[a + i, 145, b + j] = s
@@ -538,7 +538,7 @@ def build():
     bands()
     floor()
     for t, arms in zip(TREES, (((409.2, -34.4), (411.0, -43.0), (415.5, -35.9)), ((417.8, -47.6), (424.2, -48.6), (422.4, -40.9)))):
-        tree(*t, arms)
+        tree(*t, arms, t is not TREES[0])
     round_room()
     lamps()
     stairs()
