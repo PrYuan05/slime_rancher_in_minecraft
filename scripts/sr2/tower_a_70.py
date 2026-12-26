@@ -58,6 +58,20 @@ def wall(p, why):
     log[why] += 1
 
 
+def fruit_tree(kind, trunk, axis, crown, gone=()):
+    """a fruit tree at a wall: one block of trunk and its leaves in one piece. The game draws leaves that touch as one ball (client/render/tree/LeafShape);
+    one that stands out by itself is a second, small ball. What was there of the tree, and the cells of gone, make room"""
+    x, y, z = trunk
+    for p in [(x + a, y + b, z + c) for a in range(-3, 4) for b in range(-3, 5) for c in range(-3, 4)]:
+        if f':{kind}_l' in G.get(p, '') or p in gone:
+            del G[p]
+    for p in [trunk, *crown]:
+        assert p not in G, (kind, 'in the way', p, G[p])
+        G[p] = f'mcslime:{kind}_leaves[age=0,falls=false]'
+    G[trunk] = f'mcslime:{kind}_log[axis={axis},long=false,root=none]'
+    log['fruit trees'] += 1
+
+
 # --- 1 clean ---
 
 def clean(limit):
@@ -529,6 +543,13 @@ def check(pipes):
     assert not outside, ('outside the box', outside[:5])
 
 
+def fruit_trees():
+    """SR2's two treePolaricherry03: balls of leaves 2.2 and 2 blocks wide, straight out of the wall, their middles at (67.4, 97.3, 72.9) and (63.5, 135, 76.3)"""
+    for trunk, low, foot in (((67, 97, 72), (67, 96, 71), (67, 96, 72)), ((63, 134, 76), (62, 134, 76), (63, 134, 76))):
+        ball = [add(low, (a, b, c)) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+        fruit_tree('polaricherry', trunk, 'z', [p for p in ball if p != trunk], [foot] if 'dream_soil' in G.get(foot, '') else [])
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
@@ -553,6 +574,7 @@ def main():
     held_vines()
     for p in [p for p, v in G.items() if 'cut_copper_slab' in v]:        # SR2's fruit trees grow out of the wall, with no pot round their foot
         del G[p]
+    fruit_trees()
     floor_button()
     for x, z in EAST_BOWL_PIPE:                     # still water round the pipe's foot too: left open, the bowl would run out into it
         assert G.get((x, 113, z)) is None, (x, z, G.get((x, 113, z)))

@@ -13,6 +13,7 @@ The geyser, the Twin statue and the projector are not in the file: tower_e_mechs
 --with-mechs=<file.nbt> also writes a copy with the geyser, for photos.
 
 Run from the root of the repo: python -I scripts/sr2/tower_e_70.py <raw .nbt> [--out=<.nbt>] [--with-mechs=<.nbt>]
+                               python -I scripts/sr2/tower_e_70.py <a finished tower_e.nbt> --fruit=only     (its fruit tree, nothing else)
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -398,17 +399,15 @@ def small_things():
 
 
 def tree():
-    """SR2's small polaricherry, growing out of the wall over the ledge"""
+    """SR2's small polaricherry (treePolaricherry03), growing out of the wall over the ledge: a ball 2.1 blocks wide, its middle at (-43.9, 133.6, 53)"""
     for y in (130, 131, 132, 133, 134, 135):
         for x in (-46, -45, -44, -43):
             for z in (51, 52, 53):
                 if G.get((x, y, z)) and not solid((x, y, z)):
                     del G[x, y, z]
     back = next(z for z in range(52, 58) if solid((-45, 133, z)))
-    G[-45, 133, back - 1] = 'mcslime:polaricherry_log[axis=z]'
-    for x, y, z in ((-45, 133, back - 2), (-44, 133, back - 2), (-45, 134, back - 2), (-44, 134, back - 2), (-44, 133, back - 1), (-45, 134, back - 1), (-44, 134, back - 1), (-46, 133, back - 2)):
-        assert not solid((x, y, z))
-        G[x, y, z] = 'mcslime:polaricherry_leaves'
+    trunk = (-45, 133, back - 1)
+    kit.fruit_tree('polaricherry', trunk, 'z', [p for p in ((x, y, z) for x in (-45, -44) for y in (133, 134) for z in (back - 2, back - 1)) if p != trunk])
 
 
 def geyser():
@@ -467,6 +466,10 @@ def main():
     random.seed(7)
     _, P, k, pal, _ = check_building.load(args[0])
     G.update({tuple(p): pal[i] for p, i in zip((P + np.array(ORIGIN)).tolist(), k.tolist())})
+    if opt.get('fruit') == 'only':
+        tree()
+        write(opt.get('out', OUT))
+        return
     leaves = {}
     for p, v in list(G.items()):                    # the converter's stand-ins, laid again below; its copper is stone until 3
         if 'starlight_blue_leaves' in v or 'crimson_spruce_leaves' in v:
