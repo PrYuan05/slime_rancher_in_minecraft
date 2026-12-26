@@ -209,7 +209,7 @@ final class LiftGameTests {
                 for (int i = 0; i < 2; i++) {
                     if (wrong[0] == null) wrong[0] = p.hurt(i == 0 ? "who stood on a pillar" : "who was over one", cows[i]);
                     double y = cows[i].getY() - p.by.getY();
-                    if (wrong[0] == null && (y < 116 || y > 116 + (i == 0 ? 0.3 : 1.1))) wrong[0] = "cow " + i + " should have come up with it, not be at " + y;      // one floats, and stays where it was pushed
+                    if (wrong[0] == null && (y < 116 || y > 116 + (i == 0 ? 0.313 : 1.1))) wrong[0] = "cow " + i + " should have come up with it, not be at " + y;      // one stands on the floor or on its ring, 5 px high; the other floats, and stays where it was pushed
                 }
                 if (wrong[0] == null && LinkNodeManager.isUnlocked(level, p.lift.orb().gate())) wrong[0] = "the pillar's own orb has had no light yet";
                 // as the server leaves it when it stops on the way
