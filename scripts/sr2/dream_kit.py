@@ -510,11 +510,12 @@ def ring(d, middle, facing, keep=lambda p: True, on=FULL):
                 i += 1
 
 
-def bows(axis, at, way, rings, bars=()):
+def bows(axis, at, way, rings, bars=(), frame=0):
     """copper that bends and meets in one plane (axis 'x' or 'z', at `at`), looking `way`: its ends run into each other instead of stopping short.
     rings: (d, (h, y), a, b): the brass ring of d whose middle is at (h, y), h being z or x, from bearing a to b in degrees, anticlockwise from +h.
     bars: (d, side, (h0, h1), (y0, y1)): straight pieces, the middle cell of that ring's 'left' (-h), 'right', 'top' or 'bottom' again and again.
     A cell holds one block, so it goes to the piece that leaves the least of the whole drawing out; what is missing over copper counts little.
+    frame: so many of the rings, from the first, and the bars go round the others: they get every cell they run through, or an arc's end would stand out beyond them
     Cells that hold something else than such a ring stay as they are"""
     dx, dz = WAY[way]
     turn = 1 if way in ('west', 'south') else -1                                         # does h grow to the right of one who looks at it
@@ -545,9 +546,11 @@ def bows(axis, at, way, rings, bars=()):
     w16 = wide(weight)
     least, owner = count(want * w16), np.full(n, -1)
     whole = least.copy()
+    outer = [k < frame or k >= len(rings) for k in range(len(pieces))] if frame else [False] * len(pieces)
+    taken = np.any([count(w) >= 8 for (_, w, _), f in zip(pieces, outer) if f], 0) if frame else np.zeros(n, bool)
     for k, (px, wanted, _) in enumerate(pieces):
         loss = whole - count((want & px) * w16) + .7 * count((px & ~want) * w16)
-        better = (count(wanted) > 0) & free & (loss < least - 1e-3)
+        better = (count(wanted) > 0) & free & (taken & (owner < 0) | (loss < least - 1e-3)) & (outer[k] | ~taken) & (~taken | (count(wanted) >= 8))
         least, owner = np.where(better, loss, least), np.where(better, k, owner)
     for i, j in zip(*np.nonzero(owner >= 0)):
         d, cx, cy = pieces[owner[i, j]][2](i + lo[0], j + lo[1])
@@ -762,12 +765,12 @@ def crown_of(mid, r, lo, hi, colours, waves=0):
     LOG_['trees'] += 1
 
 
-def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE), waves=0, wood_at=lambda p: True):
+def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE), waves=0, wood_at=lambda p: True, way=None):
     """one of the mod's trunks under a crown as wide and high as SR2's: teal on top and blue below, as in the recording"""
     first, wood, low, tip = SHAPES[shape]
     x, y, z = foot
     lean = lambda f: np.hypot(TURN[f][0] * tip[0] + TURN[f][1] * tip[2] + x - crown[0], TURN[f][2] * tip[0] + TURN[f][3] * tip[2] + z - crown[1])
-    way = min(TURN, key=lean)
+    way = way or min(TURN, key=lean)
     for i, (a, h, b) in enumerate(wood):
         p = (x + TURN[way][0] * a + TURN[way][1] * b, y + h, z + TURN[way][2] * a + TURN[way][3] * b)
         if h < -90 or not wood_at(p):                               # a part this shape has no use for; a bough that is not wanted
@@ -1020,7 +1023,7 @@ def stands():
                 or any(f'{s}=true' in v and f'{s}=true' in G.get(add(p, (0, 1, 0)), '') and 'ivy[' in G[add(p, (0, 1, 0))] for s in WAY), ('ivy on nothing', p, v)
         if 'wisteria' in v or any(w in v for w in ('chain', 'pendant', 'hanging_lamp')):
             over = G.get(add(p, (0, 1, 0)), '')
-            assert over in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
+            assert over.split('[')[0] in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
         if 'capsule_lamp' in v:
             d = WAY[re.search(r'facing=(\w+)', v)[1]]
             assert G.get((p[0] - d[0], p[1], p[2] - d[1])) in FULL, ('no wall for a lamp', p, v)

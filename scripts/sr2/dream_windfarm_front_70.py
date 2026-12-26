@@ -144,11 +144,17 @@ def stones():
 
 
 def oak():
-    """the great tree: the trunk of the mod's midday tree with its roots and as much of its boughs as SR2's crown has room for"""
+    """the great tree: the mod's teal trunk made after SR2's; its roots lie in the earth"""
     crown = max(parts('labyTree01_leaves.*'), key=lambda p: p['size'][0])
     mid, r = (crown['mid'][0], crown['mid'][2]), crown['size'][0] / 2 - .6
-    inside = lambda p: p[1] < 167 or (far(p[0], p[2], mid) / (r - 1.5)) ** 2 + (max(0, p[1] - 171) / 7) ** 2 < 1
-    kit.tree('ss_midday_tree/midday_2', kit.spot((-340, FEET, -372)), mid, r, 167, 180, (PURPLE, VIOLET), waves=.12, wood_at=inside)
+    foot, turn = (-340, FEET, -372), kit.TURN['west']
+    for a, h, b in kit.SHAPES['aurora_pine_tree/laby_3'][1]:
+        x, z = foot[0] + turn[0] * a + turn[1] * b, foot[2] + turn[2] * a + turn[3] * b
+        for y in span(FEET + max(h, 0), FEET + 3) if h > -90 else ():
+            if G.get((x, y, z)) == LILAC:
+                del G[x, y, z]
+                log['earth where the roots are'] += 1
+    kit.tree('aurora_pine_tree/laby_3', foot, mid, r, 167, 180, (PURPLE, VIOLET), waves=.12, way='west')
 
 
 def hang():

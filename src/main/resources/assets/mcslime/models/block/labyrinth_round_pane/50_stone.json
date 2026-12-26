@@ -1,0 +1,144 @@
+{
+ "textures": {
+  "particle": "mcslime:block/labyrinth_sky_coursing_ctm",
+  "labyrinth_sky_coursing_ctm": "mcslime:block/labyrinth_sky_coursing_ctm"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    12.0,
+    8.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      11.0,
+      6.0,
+      12.0,
+      6.5
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      6.0,
+      7.0,
+      6.5
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    8.0,
+    9.0
+   ],
+   "to": [
+    16.0,
+    12.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      11.125,
+      6.5,
+      12.0,
+      7.0
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      6.5,
+      6.875,
+      7.0
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    2.0,
+    10.0
+   ],
+   "to": [
+    16.0,
+    8.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      11.25,
+      7.0,
+      12.0,
+      7.75
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      7.0,
+      6.75,
+      7.75
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    11.0
+   ],
+   "to": [
+    16.0,
+    2.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      11.375,
+      7.75,
+      12.0,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      7.75,
+      6.625,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_coursing_ctm",
+     "cullface": "east"
+    }
+   }
+  }
+ ]
+}

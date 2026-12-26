@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import dream_kit as kit
+import round_pane
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, COPPER, LILAC, ROCK, PURPLE, VIOLET, COBALT, GLASS, FULL, FLAT, add, box, span, disc, far, bearing, lay, parts, spot
 
 NAME = 'dream_garden_entrance'
@@ -34,6 +35,7 @@ APSE = (-226.5, -230.5)
 POOL = [(x, z) for x in span(-221, -198) for z in span(-234, -228) if np.hypot(max(0, x + .5 + 201.5, -217.5 - x - .5), z + .5 + 230.5) <= 3.7]
 GEYSERS = ((-212, FEET, -231), (-204, FEET, -231))
 SOURCE, ORB = (-216, FEET, -227), (-197, FEET, -208)
+PANES = round_pane.Panes(NAME)
 PROJECTORS = ((-216, FEET, -238), (-201, FEET, -238), (-201, FEET, -222))       # one way to lead the light; the player sets them up
 
 
@@ -210,26 +212,27 @@ def way_north():
 
 
 def window():
-    """the long round window in the east wall: glass in a frame of copper, and thin round bows before it, inside and outside"""
-    ends = (-235, -224)                                           # the middle cells of its two round ends, 11 across
-    for z in span(ends[0] - 6, ends[1] + 6):
-        for y in span(FEET, FEET + 10):
-            r = np.hypot(max(0, z - ends[1], ends[0] - z), y - 148)
-            if r < 5.6:
-                flat = ends[0] < z < ends[1] and abs(y - 148) == 5
-                G[-191, y, z] = COPPER if r > 4.7 else GLASS
-                G.pop((-192, y, z), None)
-                if flat:
-                    G[-192, y, z] = COPPER
-    for cx, cy in kit.ring_cells(11):                             # the frame is round, so it needs its corners free too
-        if cx in (0, 1, 2, 3, 4, 5):
-            G.pop((-192, 143 + cy, ends[0] - 5 + cx), None)
-            G.pop((-192, 143 + cy, ends[1] + 5 - cx), None)
-    frame = ((11, (-234.5, 148.5), 90, 270), (11, (-223.5, 148.5), -90, 90))
-    bows = ((17, (-240.5, 140.5), 20, 85), (9, (-239.5, 149.5), -33, 56), (15, (-239.5, 149.5), -38, 30),                  # the northern three
+    """the long round window in the east wall: glass in a frame of copper in a niche of the wall, and thin round bows before it, inside and outside"""
+    ends = (-234.5, -223.5)                                       # the middles of its two round ends, 11 across
+    away = lambda z, y: np.hypot(max(0, z - ends[1], ends[0] - z), y - 148.5)
+    wall = {(x, y, z): G.get((x, y, z)) for x in (-192, -191) for z in span(-242, -216) for y in span(FEET - 1, FEET + 11)}
+    for x, y, z in wall:
+        r = away(z + .5, y + .5)
+        if x == -192 and r < 5.5:
+            G.pop((x, y, z), None)
+        elif x == -191 and r < 5.5 - kit.RING_WIDTH[11] / 32:
+            G[x, y, z] = GLASS
+    frame = ((11, (ends[0], 148.5), 90, 270), (11, (ends[1], 148.5), -90, 90))
+    bows = ((17, (-240.5, 140.5), 20, 85), (9, (-239.5, 149.5), -33, 56), (15, (-239.5, 149.5), -38, 34),                  # the northern three
             (11, (-217.5, 145.5), 103, 204), (9, (-222.5, 152.5), 163, 279), (8, (-220, 154), 184, 276))                    # and the southern
-    kit.bows('x', -192, 'west', frame + bows)
-    kit.bows('x', -190, 'east', frame + bows, [(11, side, (ends[0] + 1, ends[1] - 1), (y, y)) for side, y in (('top', 153), ('bottom', 143))])
+    for x, way in ((-192, 'west'), (-190, 'east')):
+        kit.bows('x', x, way, frame + bows, [(11, side, (-234, -225), (y, y)) for side, y in (('top', 153), ('bottom', 143))], frame=2)
+    of = lambda x, r, inner: lambda z, y: inner if away(z, y) < r else wall[x, int(np.floor(y)), int(np.floor(z))]
+    PANES.cut(G, 'x', -191, [round_pane.ring(*f) for f in frame] + [round_pane.line('h', 154, *ends, ring=11), round_pane.line('h', 143, *ends, ring=11, side=-1)],
+              of(-191, 5.5 - kit.RING_WIDTH[11] / 32, GLASS))
+    PANES.cut(G, 'x', -192, [round_pane.edge(5.5 + round_pane.HALF / 16, *f[1:]) for f in frame], of(-192, 5.5, ''), '-', lambda z, y: FEET <= y < FEET + 11)
+    for side in '-+':
+        PANES.mend(G, 'x', -191, side, frame + bows)
 
 
 def opening():
@@ -394,7 +397,7 @@ def plants():
             todo = [p]
             while todo:
                 q = todo.pop()
-                if G.get(q) in (PURPLE, VIOLET, COBALT):
+                if G.get(q) in (PURPLE, VIOLET, COBALT) or 'wisteria' in G.get(q, ''):
                     del G[q]
                     todo += [add(q, d) for d in kit.SIX]
 
@@ -500,6 +503,7 @@ def main():
     build()
     check()
     print(dict(log))
+    print(PANES.write())
     kit.out()
     kit.write(NAME, lists())
 
