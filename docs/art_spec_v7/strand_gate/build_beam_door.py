@@ -9,7 +9,8 @@
 2. 特性：舊銅，玫瑰棕，邊緣磨亮，有些地方發綠；石頭和深淵上的大白拱同一種。晶體發光。
 3. 參照：SR2 影片 7:39 到 7:41 的門（銅環、石拱、門兩側的高燈）；形狀照場景檔的模型。
 4. 原版基準：copper_grate、weathered_copper；石頭照 stone_bricks 的磨亮上緣。
-色階：銅用 sky_kit 的 COPPER 和 PATINA（和迷宮的銅柵門同一套），石頭取自 labyrinth_pale_brick。
+色階：全部是淡青銅（materials.json 的 bronze_kit；門框 2026-12-25、銅柵門 2026-12-26 改的，和旁邊的銅邊一致）。
+     綠斑：門框用淡的 patina_pale，銅柵門用 patina_door（和迷宮的銅柵門同一套）。石頭取自 labyrinth_pale_brick。
 圓的、斜的都用斜放元素，不用階梯。
 
     python docs/art_spec_v7/strand_gate/build_beam_door.py [--check]
@@ -36,6 +37,8 @@ ember = load('ember_parts', HERE.parent / 'ember_gate/build_gate_parts.py')
 copper = load('copper_gate', HERE.parent / 'labyrinth/build_copper_gate.py')
 import sky_kit as kit  # noqa: E402
 from sky_kit import El, Thing, arc, box, flicker, rot, save  # noqa: E402
+
+from materials import ramp  # noqa: E402
 
 JAVA = HERE.parents[2] / 'src/main/java/com/pryuan/mcslime/block/StrandBeamDoorData.java'
 X = 8.0                                                            # the door's middle, px; y = 0 is the top of the floor, z = 0 the wall's face
@@ -107,22 +110,25 @@ def tones(P, L, N, tags):
     front = np.abs(N[..., 2]) > 0.9
     across = np.where(P[..., 1] < SPRING, np.abs(P[..., 0] - X), np.hypot(P[..., 0] - X, P[..., 1] - SPRING)) - 35
     rubbed = np.where(front & (tags == 'bar'), np.where(np.abs(L[..., 0]) < 1.6, 1.3, 0.0) - np.where(L[..., 0] * np.sign(L[..., 2]) > 2.4, 0.9, 0.0), 0.0) + np.where((tags == 'tri') & front, 1.9, 0.0) + np.where((tags == 'loop') & front, 0.9, 0.0)
-    ringed = np.where(tags == 'ring', 1.1 + np.where(front & (np.abs(L[..., 1]) > 3), 0.8, 0.0), 0.0)
+    ringed = np.where(tags == 'ring', -0.4 + np.where(front & (np.abs(L[..., 1]) > 3), 0.8, 0.0), 0.0)
     dark = np.where(tags == 'plate', -2.6, 0.0) + np.where(tags == 'disc', -2.0, 0.0) + np.where(front & (tags == 'rim'), 0.4 + np.where(np.abs(across) < 2, 1.0, 0.0) - np.where(np.abs(across) > 4, 0.9, 0.0), 0.0)
     r = np.hypot(P[..., 0] - X, P[..., 1] - SPRING)
     edge = np.where((tags == 'arch') & front & ((r < INNER + 2) | (r > OUTER - 2)), 0.9, 0.0) - np.where((tags == 'arch') & front & (np.abs(r - INNER - 4) < 0.7), 1.2, 0.0)
     joint = -np.where((tags == 'leg') & front & (np.round(P[..., 1] - 0.5) % 16 == 0), 1.4, 0.0) - np.where((tags == 'arch') & (np.abs(L[..., 0]) > 5.1), 1.2, 0.0)
-    return rubbed + ringed + dark + edge + joint
+    pale = np.where(tags == 'sill', 0.5, 0.0) + np.where((tags == 'tri') | (tags == 'loop'), 0.9, 0.0)      # the pale bronze is lighter: as bright as the bands on the wall beside it
+    return rubbed + ringed + dark + edge + joint - pale
 
 
 def green(P, tags):
     x, y = np.floor(P[..., 0] / 2) * 2 + 0.7 * np.floor(P[..., 2] / 3), np.floor(P[..., 1])
     n = 0.65 * copper.cloud(x, y, 13, 5.0) + 0.35 * copper.cloud(x, y, 5, 2.0)
-    return n > np.select([tags == 'ring', tags == 'plate', tags == 'disc', (tags == 'tri') | (tags == 'loop')], [0.70, 0.66, 0.66, 2.0], 0.74)
+    return n > np.select([tags == 'ring', tags == 'sill', tags == 'plate', tags == 'disc', (tags == 'tri') | (tags == 'loop')], [0.77, 0.80, 0.66, 0.72, 2.0], 0.74)
 
 
-def made(name, els, seed):
-    was = dict(kit.MATS)
+def made(name, els, seed, pale=False):
+    was, patina = dict(kit.MATS), kit.PATINA
+    if pale:
+        kit.PATINA = ramp('patina_pale')
     kit.MATS['stone'] = (ember.ramp('labyrinth_pale_brick'), 0.4, 0.0, 1.4, 0.6)
     try:
         bad = flicker(els)
@@ -132,6 +138,7 @@ def made(name, els, seed):
     finally:
         kit.MATS.clear()
         kit.MATS.update(was)
+        kit.PATINA = patina
 
 
 def cells_of(*things):
@@ -180,7 +187,7 @@ public final class StrandBeamDoorData {{
 
 
 if __name__ == '__main__':
-    f, o, s, g, l = made('strand_beam_door', frame(), 51), made('strand_beam_door_ring', ring(), 52), made('strand_beam_door_seal', seal(), 54), made('strand_beam_gate', gate(), 53), made('strand_beam_light', light(), 55)
+    f, o, s, g, l = made('strand_beam_door', frame(), 51), made('strand_beam_door_ring', ring(), 52, True), made('strand_beam_door_seal', seal(), 54, True), made('strand_beam_gate', gate(), 53), made('strand_beam_light', light(), 55)
     cells = cells_of(f, o, s)
     files = {f'textures/block/{t.name}.png': t.rgba for t in (f, o, s, g, l)}
     files |= {'models/part/strand_beam_gate.json': part(g, z=8.0), 'models/part/strand_beam_light.json': part(l)}

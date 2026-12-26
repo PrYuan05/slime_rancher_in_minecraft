@@ -1306,6 +1306,17 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "big_bell_of_an_old_world", FN_BIG_BELL_OF_AN_OLD_WORLD.key());
         registerLive(event, env, emptyStructure, "big_bell_lights_its_conduits", FN_BIG_BELL_LIGHTS_ITS_CONDUITS.key());
         registerLive(event, env, emptyStructure, "big_bell_struck_by_shots", FN_BIG_BELL_STRUCK_BY_SHOTS.key());
+        registerLive(event, env, emptyStructure, "bell_lamp_lit_by_its_bell", FN_BELL_LAMP_LIT_BY_ITS_BELL.key());
+        register(event, env, emptyStructure, "bell_lamp_of_an_old_world", FN_BELL_LAMP_OF_AN_OLD_WORLD.key());
+        register(event, env, emptyStructure, "bell_lamp_by_hand", FN_BELL_LAMP_BY_HAND.key());
+        registerLive(event, env, emptyStructure, "core_fight_whole_battle", FN_CORE_FIGHT_WHOLE_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_lost_battle", FN_CORE_FIGHT_LOST_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_left_battle", FN_CORE_FIGHT_LEFT_BATTLE.key());
+        registerLive(event, env, emptyStructure, "core_fight_missed_shots", FN_CORE_FIGHT_MISSED_SHOTS.key());
+        registerLive(event, env, emptyStructure, "core_fight_plorts_from_the_hall", FN_CORE_FIGHT_PLORTS_FROM_THE_HALL.key());
+        register(event, env, emptyStructure, "core_fight_who_may_start", FN_CORE_FIGHT_WHO_MAY_START.key());
+        registerLive(event, env, emptyStructure, "core_fight_with_the_vacpack", FN_CORE_FIGHT_WITH_THE_VACPACK.key());
+        registerLive(event, env, emptyStructure, "core_fight_from_the_statues", FN_CORE_FIGHT_FROM_THE_STATUES.key());
         registerLive(event, env, emptyStructure, "rising_route_opens", FN_RISING_ROUTE_OPENS.key());
         registerLive(event, env, emptyStructure, "kept_place_nothing_is_dug", FN_KEPT_PLACE_NOTHING_IS_DUG.key());
         registerLive(event, env, emptyStructure, "kept_place_pistons", FN_KEPT_PLACE_PISTONS.key());
@@ -1478,6 +1489,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_hitbox_gordo", FN_SLIME_HITBOX_GORDO.key());
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
         register(event, env, emptyStructure, "waterworks_tube_walk", FN_WATERWORKS_TUBE_WALK.key());
+        register(event, env, emptyStructure, "waterworks_streams", FN_WATERWORKS_STREAMS.key());
+        register(event, env, emptyStructure, "waterworks_gate_by_hand", FN_WATERWORKS_GATE_BY_HAND.key());
+        register(event, env, emptyStructure, "waterworks_gate_opens", FN_WATERWORKS_GATE_OPENS.key());
         register(event, env, emptyStructure, "gordo_snare_shows_its_bait", FN_GORDO_SNARE_SHOWS_ITS_BAIT.key());
     }
 
@@ -2268,12 +2282,27 @@ public final class McSlimeGameTests {
         var gigi = helper.spawn(McSlimeEntities.GIGI.get(), 2, 1, 2);
         var sp = new net.neoforged.neoforge.common.util.FakePlayer(
                 level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestGigi"));
-        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 3);
-        gigi.interactWithPlayer(level, sp, plorts);
-        if (!com.pryuan.mcslime.progression.LinkNodeManager.isUnlocked(level, com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED)) {
-            helper.fail("Gigi must unlock flag:nullifier_unlocked after receiving 3 Prisma Plorts!");
-            return;
+        // the blueprint is given in the Prisma Core only, and not before a first talk there (user 2026-12-25)
+        ItemStack plorts = new ItemStack(McSlimeItems.PRISMA_PLORT.get(), 4);
+        var data = new com.pryuan.mcslime.progression.ProgressionSavedData();
+        var halls = com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.get(level);
+        String met = com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_MET, blueprint = com.pryuan.mcslime.entity.npc.GigiEntity.FLAG_NULLIFIER_UNLOCKED;
+        String[] talks = {"a Gigi elsewhere", "a test ground's Gigi", "a first talk in the core", "the second talk in the core", "a talk with the blueprint"};
+        for (int i = 0; i < talks.length; i++) {
+            var hall = i == 0 ? null : new com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena(gigi.blockPosition().below(2), net.minecraft.world.level.block.Rotation.NONE, i == 1);
+            if (hall != null) halls.add(hall);
+            for (int twice = 0; twice < (i < 2 ? 2 : 1); twice++) gigi.interactWithPlayer(level, sp, plorts, data);
+            if (hall != null) halls.remove(hall);
+            if (data.isFlagUnlocked(met) != i >= 2 || data.isFlagUnlocked(blueprint) != i >= 3 || plorts.getCount() != (i >= 3 ? 1 : 4)) {
+                helper.fail(talks[i] + ": met " + data.isFlagUnlocked(met) + ", blueprint " + data.isFlagUnlocked(blueprint) + ", plorts left " + plorts.getCount());
+                return;
+            }
         }
+        // a world that had the blueprint before she had to be met keeps it
+        var old = new com.pryuan.mcslime.progression.ProgressionSavedData();
+        old.unlockFlag(blueprint);
+        gigi.interactWithPlayer(level, sp, plorts, old);
+        if (!old.isFlagUnlocked(blueprint) || plorts.getCount() != 1) { helper.fail("an old world's blueprint must stay, for no more plorts"); return; }
 
         // A 3x3 unstable wall opens whole for one Nullifier beside its corner
         for (int dx = 0; dx < 3; dx++) {
@@ -3533,24 +3562,25 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("shadow_vault_door_cells", () -> McSlimeGameTests::testShadowVaultDoorCells);
 
     /**
-     * The Shadow vaults' door (style=vault): (1) the cells at its round top are cut to the picture's outline, so the
-     * clear corners neither stop the player nor take the outline; (2) the door counts as one (user: 「改成整扇門共用
+     * The Shadow vaults' door (style=vault): (1) the stone over its round top fills up the cells there, and is what is left
+     * of them when it is opened; (2) the door counts as one (user: 「改成整扇門共用
      * 一個計數」): plorts fed into two of its cells add up and open it, while a door elsewhere with its own id is untouched.
      */
     private static void testShadowVaultDoorCells(GameTestHelper helper) {
         var level = helper.getLevel();
         var door = McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get();
-        // (1) part 2: the top row's left of middle. Its top-left corner is outside the round top, its foot inside
+        // (1) part 2: the top row's left of middle. Its top-left corner is over the round top, its foot under it
         BlockPos a = new BlockPos(1, 1, 1), b = new BlockPos(3, 1, 1);
         helper.setBlock(a, door.defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
                 .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 2));
         BlockPos aAbs = helper.absolutePos(a);
-        var shape = level.getBlockState(aAbs).getCollisionShape(level, aAbs);
-        helper.assertTrue(!shape.isEmpty() && shape.bounds().maxY <= 1.0, "the round top's cell should keep a shape: " + shape);
-        boolean cornerClear = shape.toAabbs().stream().noneMatch(bx -> bx.minX < 0.06 && bx.maxY > 0.94);
-        boolean footSolid = shape.toAabbs().stream().anyMatch(bx -> bx.maxX > 0.94 && bx.minY < 0.06);
-        helper.assertTrue(cornerClear && footSolid, "part 2 should be clear at its top-left corner and solid at its foot: " + shape.toAabbs());
+        helper.assertTrue(level.getBlockState(aAbs).getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "door and stone should fill the round top's cell");
+        var shape = level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN, true).getCollisionShape(level, aAbs);
+        helper.assertTrue(!shape.isEmpty() && shape.bounds().maxY == 1.0, "the stone over the round top should stay when the door is opened: " + shape);
+        boolean cornerSolid = shape.toAabbs().stream().anyMatch(bx -> bx.minX < 0.06 && bx.maxY > 0.94);
+        boolean footClear = shape.toAabbs().stream().noneMatch(bx -> bx.maxX > 0.94 && bx.minY < 0.06);
+        helper.assertTrue(cornerSolid && footClear, "part 2, opened, should be stone at its top-left corner and clear at its foot: " + shape.toAabbs());
         helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28)
                 .getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "a cell below the round top stays a full block");
         helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28).getShadeBrightness(level, aAbs) == 1.0F,
@@ -3892,6 +3922,7 @@ public final class McSlimeGameTests {
         for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 9) >> 4; cx++)
             for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        PrismaPlortGameTests.makeAround(level, forced);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(9, 0, 3))) level.setBlock(q, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos q : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(9, 30, 3))) level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
         BlockPos mid = floor.above(), gordo = floor.offset(6, 0, 0);
@@ -4316,7 +4347,7 @@ public final class McSlimeGameTests {
 
     /**
      * Tower B's small Shadow door (style=vault_small), its two top corners left to the arch's stones: shut it bars the way, plorts fed
-     * into its first and its last cell count together, and once full all 14 cells open and the whole doorway is free.
+     * into its first and its last cell count together, and once full all 14 cells open and the doorway is free under the arch.
      */
     private static void testShadowVaultSmallDoor(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -4342,8 +4373,10 @@ public final class McSlimeGameTests {
         helper.succeedWhen(() -> {
             for (BlockPos pos : cells) {
                 var st = level.getBlockState(pos);
-                helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) && st.getCollisionShape(level, pos).isEmpty(),
-                        "part " + st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) + " should be open and free");
+                int part = st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART);
+                boolean stone = part <= 5 || part == 8;                                  // over the arch, in the door's own cells
+                helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) && st.getCollisionShape(level, pos).isEmpty() != stone,
+                        "part " + part + " should be open and " + (stone ? "keep its stone" : "free"));
             }
         });
     }
@@ -4580,6 +4613,39 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BIG_BELL_STRUCK_BY_SHOTS =
             TEST_FUNCTIONS.register("big_bell_struck_by_shots", () -> BigBellGameTests::struckByShots);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_LIT_BY_ITS_BELL =
+            TEST_FUNCTIONS.register("bell_lamp_lit_by_its_bell", () -> BellLampGameTests::litByItsBell);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("bell_lamp_of_an_old_world", () -> BellLampGameTests::ofAnOldWorld);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_BELL_LAMP_BY_HAND =
+            TEST_FUNCTIONS.register("bell_lamp_by_hand", () -> BellLampGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHOLE_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_whole_battle", () -> CoreFightGameTests::wholeBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_LOST_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_lost_battle", () -> CoreFightGameTests::lostBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_LEFT_BATTLE =
+            TEST_FUNCTIONS.register("core_fight_left_battle", () -> CoreFightGameTests::leftBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WHO_MAY_START =
+            TEST_FUNCTIONS.register("core_fight_who_may_start", () -> CoreFightGameTests::whoMayStart);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_WITH_THE_VACPACK =
+            TEST_FUNCTIONS.register("core_fight_with_the_vacpack", () -> CoreFightGameTests::withTheVacpack);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_MISSED_SHOTS =
+            TEST_FUNCTIONS.register("core_fight_missed_shots", () -> CoreFightGameTests::missedShots);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_PLORTS_FROM_THE_HALL =
+            TEST_FUNCTIONS.register("core_fight_plorts_from_the_hall", () -> CoreFightGameTests::plortsFromTheHall);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_FROM_THE_STATUES =
+            TEST_FUNCTIONS.register("core_fight_from_the_statues", () -> CoreFightGameTests::fromTheStatuesToTheBattle);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RISING_ROUTE_OPENS =
             TEST_FUNCTIONS.register("rising_route_opens", () -> RisingRouteGameTests::opens);
 
@@ -4633,6 +4699,16 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_TUBE_WALK =
             TEST_FUNCTIONS.register("waterworks_tube_walk", () -> WaterworksLiningGameTests::walkTheTube);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_STREAMS =
+            TEST_FUNCTIONS.register("waterworks_streams", () -> WaterworksLiningGameTests::streams);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_GATE_BY_HAND =
+            TEST_FUNCTIONS.register("waterworks_gate_by_hand", () -> WaterworksGateGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_GATE_OPENS =
+            TEST_FUNCTIONS.register("waterworks_gate_opens", () -> WaterworksGateGameTests::opens);
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_BODY =
             TEST_FUNCTIONS.register("plort_statue_body", () -> PlortStatueBodyGameTest::run);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SABER_MOVED =

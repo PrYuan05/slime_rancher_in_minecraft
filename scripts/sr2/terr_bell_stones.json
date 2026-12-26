@@ -1,0 +1,23 @@
+[
+{"path": "Sector/Solid Filler/labyBlock_Arch_A_01 (12)", "kind": "A_01", "green": false, "at": [503.4894, 164.3101, -228.7731], "m": [[0.53124, 0.0, 0.0], [0.0, 0.53124, 0.0], [-0.0, 0.0, 0.53124]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_A_01 (13)", "kind": "A_01", "green": false, "at": [514.5984, 164.3101, -239.9381], "m": [[0.0, 0.0, -0.53124], [0.0, 0.53124, 0.0], [0.53124, 0.0, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_A_01 (2)", "kind": "A_01", "green": false, "at": [525.7424, 151.9901, -228.7871], "m": [[-0.53124, 0.0, 0.0], [0.0, 0.53124, 0.0], [-0.0, 0.0, -0.53124]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_A_01 (3)", "kind": "A_01", "green": false, "at": [514.5959, 151.9901, -217.6117], "m": [[0.0, 0.0, 0.53124], [0.0, 0.53124, 0.0], [-0.53124, 0.0, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_A_01 (8)", "kind": "A_01", "green": false, "at": [503.4894, 150.6251, -228.7731], "m": [[0.53124, 0.0, 0.0], [0.0, 0.53124, 0.0], [-0.0, 0.0, 0.53124]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_A_01 (9)", "kind": "A_01", "green": false, "at": [514.5984, 150.6251, -239.9381], "m": [[0.0, 0.0, -0.53124], [0.0, 0.53124, 0.0], [0.53124, 0.0, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_B_01 (9)", "kind": "B_01", "green": false, "at": [506.9507, 158.5316, -212.1468], "m": [[0.73904, 0.0, 0.0], [0.0, -0.0, -0.73904], [-0.0, 1.08128, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_B_03_0 (100)", "kind": "B_03", "green": false, "at": [481.6347, 164.2499, -220.4627], "m": [[0.68584, 0.0, 0.0], [0.0, -1.78888, 0.0], [-0.0, 0.0, -0.68584]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_B_03_0 (97)", "kind": "B_03", "green": false, "at": [529.871, 168.3407, -228.0192], "m": [[0.0, 0.0, -0.29286], [-0.29285, -0.0, 0.0], [-0.0, 3.32346, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_B_03_0 (98)", "kind": "B_03", "green": false, "at": [530.0572, 168.3162, -208.849], "m": [[0.0, -0.0, 0.29285], [-0.29285, -0.0, 0.0], [-0.0, -3.32346, -0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_B_03_0 (99)", "kind": "B_03", "green": false, "at": [491.8834, 164.2499, -230.6708], "m": [[0.0, 0.0, 0.68584], [0.0, -1.78888, 0.0], [0.68584, 0.0, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_C_01", "kind": "C_01", "green": false, "at": [528.4177, 148.531, -224.0193], "m": [[-1.10549, 0.0, -0.0], [0.0, 1.10549, 0.0], [0.0, 0.0, -1.10549]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_C_01 (1)", "kind": "C_01", "green": false, "at": [500.8939, 148.531, -224.0193], "m": [[1.10549, 0.0, -0.0], [0.0, 1.10549, 0.0], [-0.0, 0.0, -1.10549]]},
+{"path": "Sector/Solid Filler/labyBlock_Cube01_cut02_0 (10)", "kind": "Cube02", "green": false, "at": [506.9134, 154.027, -208.8296], "m": [[0.76663, 0.0, 0.0], [0.0, 0.76663, 0.0], [-0.0, 0.0, 1.12166]]},
+{"path": "Sector/Solid Filler/labyBlock_Cube01_cut02_0 (12)", "kind": "Cube02", "green": false, "at": [519.9405, 167.313, -209.055], "m": [[0.0, 0.0, -0.7463], [0.0, 0.7463, 0.0], [1.09191, 0.0, 0.0]]},
+{"path": "Sector/Solid Filler/window (2)/labyBlock_Arch_C_02 (2)", "kind": "C_02", "green": false, "at": [505.0164, 155.0841, -234.7154], "m": [[0.50727, -5e-05, 0.55734], [-2e-05, -1.04104, -4e-05], [0.32153, 2e-05, -0.87929]]},
+{"path": "Sector/Solid Filler/window (2)/labyBlock_Arch_C_02 (3)", "kind": "C_02", "green": false, "at": [505.0164, 170.4911, -234.7154], "m": [[0.50727, -4e-05, 0.55734], [-2e-05, -0.94439, -4e-05], [0.32153, 2e-05, -0.87929]]},
+{"path": "Sector/Solid Filler/window (2)/labyBlock_CubeTall01 (1)", "kind": "CubeTall01", "green": false, "at": [504.5197, 153.851, -231.6285], "m": [[0.20943, 0.0, -0.29686], [0.0, 0.94752, 0.0], [0.06141, 0.0, 1.01234]]},
+{"path": "Sector/Solid Filler/window/labyBlock_Arch_C_02", "kind": "C_02", "green": false, "at": [524.1968, 148.874, -234.7153], "m": [[-0.5072, 0.0, -0.55752], [0.0, 1.04104, 0.0], [0.32164, 0.0, -0.87917]]},
+{"path": "Sector/Solid Filler/window/labyBlock_Arch_C_02 (1)", "kind": "C_02", "green": false, "at": [524.1968, 164.239, -234.7153], "m": [[-0.5206, 0.0, -0.51908], [0.0, 1.04104, 0.0], [0.29946, 0.0, -0.9024]]},
+{"path": "Sector/Solid Filler/window/labyBlock_CubeTall01 (1)", "kind": "CubeTall01", "green": false, "at": [524.6938, 153.851, -231.6283], "m": [[-0.20943, 0.0, -0.29686], [0.0, 0.94752, 0.0], [0.06141, 0.0, -1.01234]]}
+]

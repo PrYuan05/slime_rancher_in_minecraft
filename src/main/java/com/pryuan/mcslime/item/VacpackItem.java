@@ -229,9 +229,10 @@ public class VacpackItem extends Item {
 
             // 1. Check Water Tank refill if looking at water
             BlockHitResult fluidHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
-            if (fluidHit.getType() == HitResult.Type.BLOCK && vac.hasWaterTank()) {
+            boolean waterBall = vac.hasWaterTank() && com.pryuan.mcslime.block.CoreWaterStandBlock.ballBetween(level, eye, fluidHit.getLocation());
+            if ((waterBall || fluidHit.getType() == HitResult.Type.BLOCK) && vac.hasWaterTank()) {
                 BlockState hitState = level.getBlockState(fluidHit.getBlockPos());
-                if (hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty()) {
+                if (waterBall || hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty() || hitState.getBlock() instanceof com.pryuan.mcslime.block.CoreWaterStandBlock) {
                     int added = vac.fillWater(5);
                     if (added > 0) {
                         player.syncData(McSlimeAttachments.VACPACK_DATA);
@@ -360,6 +361,7 @@ public class VacpackItem extends Item {
             if (dist <= 2.4D) {
                 if (entity instanceof BaseSlimeEntity slime) {
                     if (com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, 1) > 0) {
+                        com.pryuan.mcslime.mechanic.corefight.CoreFight.taken(level, player, slime, entryKey, 1);
                         unlockSlimepedia(player, "slime_" + slime.getSpecies().getId());
                         if (slime.isRadiant()) unlockSlimepedia(player, "slime_radiant");
                         slime.discard();
@@ -391,6 +393,7 @@ public class VacpackItem extends Item {
                     int inserted = com.pryuan.mcslime.vacpack.VacHotbar.tryInsert(player, entryKey, stack.getCount(), expiry);
                     if (inserted > 0) {
                         storePoof(level, player, McSlimeParticles.GLOW.get(), 5);
+                        com.pryuan.mcslime.mechanic.corefight.CoreFight.taken(level, player, itemEntity, entryKey, inserted);
                         stack.shrink(inserted);
                         if (stack.isEmpty()) {
                             itemEntity.discard();
@@ -712,6 +715,7 @@ public class VacpackItem extends Item {
                     level.sendParticles(McSlimeParticles.WATER_SPRAY.get(), p.x, p.y, p.z, 0, v.x, v.y + 0.05D, v.z, 1.0D);
                 }
             }
+            com.pryuan.mcslime.mechanic.corefight.CoreFight.spray(level, player instanceof net.minecraft.server.level.ServerPlayer sp ? sp : null, eye, look);
             // 水柱沿途擊碎 Crystal 晶簇（含落點下方一格）
             for (int i = 1; i <= 16; i++) {
                 Vec3 p = eye.add(look.scale(i * 0.5D));
@@ -782,6 +786,7 @@ public class VacpackItem extends Item {
                 slime.needsSync = true;
                 level.addFreshEntity(slime);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(slime, null, player);
+                com.pryuan.mcslime.mechanic.corefight.CoreFight.shot(level, player, slime, entry);
                 player.playSound(com.pryuan.mcslime.registry.McSlimeSounds.SLIME_BOUNCE.get(), 0.75F, 1.05F);
             }
         } else if (entry.startsWith("chicken:")) {
@@ -798,6 +803,7 @@ public class VacpackItem extends Item {
                 chicken.setPersistenceRequired();   // the player's own, as a slime: else the game removes it once they are far away
                 level.addFreshEntity(chicken);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(chicken, com.pryuan.mcslime.registry.McSlimeSounds.VAC_HIT_CHICKEN::get, player);
+                com.pryuan.mcslime.mechanic.corefight.CoreFight.shot(level, player, chicken, entry);
                 level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.CHICKEN_FLAP.get(),
                         net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.2F);
             }
@@ -861,6 +867,7 @@ public class VacpackItem extends Item {
                 PlortDecay.loose(dropped);
                 level.addFreshEntity(dropped);
                 com.pryuan.mcslime.vacpack.ShotImpact.track(dropped, com.pryuan.mcslime.vacpack.ShotImpact.soundForItem(item), player);
+                com.pryuan.mcslime.mechanic.corefight.CoreFight.shot(level, player, dropped, entry);
             }
         }
     }

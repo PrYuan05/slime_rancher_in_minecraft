@@ -106,10 +106,10 @@ def gate():
     for x in (WALL[0], WALL[2]):
         for z, turn in ((GATE - 3, 6), (GATE + 2, 2)):
             G[x, LEDGE + 5, z] = f'{L}sky_arch_corner[turn={turn}]'
-    for y in span(LEDGE, LEDGE + 5):                             # the frame round the bars
+    for y in span(LEDGE, LEDGE + 5):                             # stone round the bars, as SR2's; the two top corners stay empty, the gate draws its round stones there
         for z in span(GATE - 3, GATE + 2):
-            if not (GATE - 2 <= z < GATE + 2 and y < LEDGE + 4) or y == LEDGE + 3 and z in (GATE - 2, GATE + 1):
-                G[WALL[1], y, z] = COPPER
+            if not (GATE - 2 <= z < GATE + 2 and y < LEDGE + 4):
+                G[WALL[1], y, z] = SMOOTH
     for p in box((WALL[0] - 3, WALL[2] + 3), (LEDGE - 2, LEDGE - 1), (GATE - 3, GATE + 2)):
         G[p] = SMOOTH
     lay([(WALL[1], z) for z in span(GATE - 2, GATE + 1)], (LEDGE - 1,), COPPER)
@@ -322,7 +322,7 @@ def lists():
         'joints': {'東': '開關小屋的西圓台（腳高 144）隔 7 格，用飛的。第一個光源就放在那個圓台上。', '西': '燈塔中塔（第 21 棟）在 15 格外，從西邊圓台（腳高 144）飛過去。'},
         'mechs': [
             {'kind': 'labyrinth_copper_gate（鋼柵門，暫用銅柵門）', 'sr2_node': 'Cliffs/labyDoorSimple_steel', 'at': (WALL[1], LEDGE, GATE + 1), 'sr2_centre_mod': [-236.4, 155.0, -104.3], 'block': 'mcslime:labyrinth_copper_gate[gate=shut,turn=2]',
-             'cells': '4 寬 4 高，part = 欄 + 4 × 高，欄從 z -104 往北數；最上面一排的兩端是銅框。', 'opens_with': '兩顆受光球都亮（推論：兩根柱子上各有一個受光燈，正好在門的兩邊）'},
+             'cells': '4 寬 4 高，part = 欄 + 4 × 高，欄從 z -104 往北數；最上面一排的兩端（part 12、15）也要放，圓弧石磚由門自己畫。', 'opens_with': '兩顆受光球都亮（推論：兩根柱子上各有一個受光燈，正好在門的兩邊）'},
             {'kind': 'light_source（光源）', 'sr2_node': 'Constructs/energyBeamEmitter (1)', 'at': SOURCES['west'], 'sr2_centre_mod': [-210.0, 144.5, -132.3], 'block': 'mcslime:light_source[facing=west]', 'place_note': '在開關小屋的西圓台上。'},
             {'kind': 'light_source（光源）', 'sr2_node': 'Constructs/energyBeamEmitter', 'at': SOURCES['north'], 'sr2_centre_mod': [-218.8, 144.4, -94.8], 'block': 'mcslime:light_source[facing=north]'},
             orb('west', 'Constructs/energyBeamReceiver', [-233.5, 143.8, -124.5]), orb('north', 'Constructs/energyBeamReceiver (1)', [-214.2, 143.8, -103.1]),
