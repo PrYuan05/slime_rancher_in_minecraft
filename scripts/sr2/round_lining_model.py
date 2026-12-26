@@ -544,7 +544,7 @@ def sunken():
     steps = [DEEP(d) for d in (60, 80, 100, 120)]
     picture(SUNK, np.concatenate([np.concatenate([sink(px * v * 0.9, d) for v in SUNKEN], 1) for d in steps]).round().astype(np.uint8))
     px = np.array(Image.open(os.path.join(folder, 'labyrinth_violet_boulder.png')).convert('RGBA'), float)
-    picture(SUNK + '_violet', np.concatenate([sink(px[..., :3], DEEP(84)), px[..., 3:]], 2).round().astype(np.uint8))
+    picture(SUNK + '_violet', np.concatenate([sink(px[..., :3].mean(2, keepdims=True) * (1.12, 1.14, 1.24), DEEP(66)), px[..., 3:]], 2).round().astype(np.uint8))
 
 
 def sand():
