@@ -53,6 +53,9 @@ public class GigiEntity extends PathfinderMob {
     private @Nullable BlockPos projector;
     private Vec3 lens = Vec3.ZERO;
     private int faded;
+    /** Whom the one over a lamp has just answered, and when: a button held down does not make her say it again and again. */
+    private int answered = -1;
+    private long answeredAt;
 
     public GigiEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -159,6 +162,10 @@ public class GigiEntity extends PathfinderMob {
     /** {@code data}: the world's own progress; tests bring one of theirs. */
     public InteractionResult interactWithPlayer(ServerLevel sl, ServerPlayer sp, ItemStack held, ProgressionSavedData data) {
         if (projector != null) {   // only lines the game has already: what SR2's Gigi says at most of her projectors is not known
+            boolean again = answered == sp.getId() && sl.getGameTime() - answeredAt < 20;
+            answered = sp.getId();
+            answeredAt = sl.getGameTime();
+            if (again) return InteractionResult.SUCCESS;
             sendChat(sp, data.isLabyrinthStabilized() ? Component.translatable("dialogue.mcslime.gigi.stabilized")
                     : data.isFlagUnlocked(FLAG_NULLIFIER_UNLOCKED) ? Component.translatable("dialogue.mcslime.gigi.harmonizers_hint")
                     : Component.translatable("dialogue.mcslime.gigi.find_core"));

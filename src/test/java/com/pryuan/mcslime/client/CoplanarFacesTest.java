@@ -139,6 +139,8 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-23: the Waterworks' sea plants
             "block/labyrinth_broad_seaweed", "block/labyrinth_bubble_seaweed", "block/labyrinth_tall_bubble_seaweed",
             "block/labyrinth_blue_finger_coral", "block/labyrinth_pink_finger_coral", "block/labyrinth_yellow_finger_coral",
+            // textures/models 2026-12-27: Gigi's projector
+            "block/gigi_projector",
             "item/labyrinth_broad_seaweed", "item/labyrinth_bubble_seaweed", "item/labyrinth_tall_bubble_seaweed",
             "item/labyrinth_blue_finger_coral", "item/labyrinth_pink_finger_coral", "item/labyrinth_yellow_finger_coral"
             // next area: one string per line here

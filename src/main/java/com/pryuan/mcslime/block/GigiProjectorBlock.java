@@ -61,14 +61,17 @@ public class GigiProjectorBlock extends Block implements EntityBlock {
     }
 
     /** The middle of the lens, where she stands. */
-    public static Vec3 lens(BlockPos pos, BlockState state) {
-        Direction front = state.getValue(FACING);
+    public static Vec3 lens(BlockPos pos, Direction front) {
         return Vec3.atBottomCenterOf(pos).add(front.getStepX() * FORWARD, GLASS, front.getStepZ() * FORWARD);
+    }
+
+    static VoxelShape shape(Direction front) {
+        return SHAPES.get(front);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
+        return shape(state.getValue(FACING));
     }
 
     @Override

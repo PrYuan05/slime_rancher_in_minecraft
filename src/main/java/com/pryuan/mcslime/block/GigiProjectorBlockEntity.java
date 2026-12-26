@@ -4,7 +4,7 @@ import com.pryuan.mcslime.entity.npc.GigiEntity;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,8 +28,18 @@ public class GigiProjectorBlockEntity extends BlockEntity {
 
     void tick(ServerLevel level) {
         if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), LOOK_EVERY) != 0) return;
-        Vec3 lens = GigiProjectorBlock.lens(worldPosition, getBlockState());
-        shine(level, level.getNearestPlayer(lens.x, lens.y, lens.z, getBlockState().getValue(GigiProjectorBlock.LIT) ? FAR : NEAR, EntitySelector.NO_SPECTATORS) != null);
+        shine(level, watched(level.players()));
+    }
+
+    private Vec3 lens() {
+        return GigiProjectorBlock.lens(worldPosition, getBlockState().getValue(GigiProjectorBlock.FACING));
+    }
+
+    /** Whether one of them is near enough to see her; ghosts do not count. */
+    public boolean watched(Iterable<? extends Player> players) {
+        double reach = getBlockState().getValue(GigiProjectorBlock.LIT) ? FAR : NEAR;
+        for (Player p : players) if (!p.isSpectator() && p.position().distanceToSqr(lens()) < reach * reach) return true;
+        return false;
     }
 
     /** Lights up or goes out. {@code somebody}: whether anyone is there to see it. */
@@ -39,7 +49,7 @@ public class GigiProjectorBlockEntity extends BlockEntity {
         if (on != getBlockState().getValue(GigiProjectorBlock.LIT)) level.setBlock(worldPosition, getBlockState().setValue(GigiProjectorBlock.LIT, on), Block.UPDATE_ALL);
         if (gigi != null && gigi.isRemoved()) gigi = null;
         if (!on && gigi != null) gigi.fade();
-        else if (on && gigi == null) gigi = GigiEntity.over(level, worldPosition, GigiProjectorBlock.lens(worldPosition, getBlockState()));
+        else if (on && gigi == null) gigi = GigiEntity.over(level, worldPosition, lens());
     }
 
     /** The Gigi that stands over it now, if she is not going out. */
