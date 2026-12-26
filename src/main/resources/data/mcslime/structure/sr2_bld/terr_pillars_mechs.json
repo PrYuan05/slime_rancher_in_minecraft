@@ -74,7 +74,8 @@
    "feet_low": 75,
    "feet_raised": 116,
    "opens_by": "謎題塔的受光球（SR2 (110.5, 126.7, 3.3)，塔那一棟的機關）",
-   "needs": "目前沒有會動的平台。做法：謎題解開時清掉 terr_pillars 的方塊，再放 terr_pillars_up（同樣的方塊，高 41 格），之後一直維持。",
+   "needs": "謎題塔的受光球（GateId 就是 flag）亮了以後，RisingRoute.TERRARIUM_PILLARS 讓四根柱子一格一格升起來，停在 terr_pillars_up 的位置。地圖上只放 terr_pillars。",
+   "flag": "gate:terr_puzzle_tower",
    "struct": [
     5,
     64,
@@ -118,6 +119,7 @@
    },
    "needs": "第一段光從謎題塔射到第一根柱子，長約 74 格、方向不是八方位（SR2 是 (0.23, -0.97)）。現在的光束最多 48 格、只走八個方向，所以這一段要另外支援：光源指定一個目標格，或者在塔和柱子中間加一座中繼。",
    "gate_id": "gate:terr_beam_door",
+   "placed_by": "RisingRoute.TERRARIUM_PILLARS 會自己把受光球放在第四根柱子上，跟著升起來；放地圖的時候不用另外放。",
    "struct": [
     28,
     64,

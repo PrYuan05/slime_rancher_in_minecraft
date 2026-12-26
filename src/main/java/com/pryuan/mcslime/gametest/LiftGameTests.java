@@ -3,8 +3,10 @@ package com.pryuan.mcslime.gametest;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
 import com.pryuan.mcslime.block.LabyrinthGeyserBlockEntity;
+import com.pryuan.mcslime.block.LightOrbBlockEntity;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute;
 import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
+import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -167,6 +169,62 @@ final class LiftGameTests {
             if (wrong[0] == null) wrong[0] = p.wrong(way);
             if (wrong[0] == null && p.geyser(way).asleep()) wrong[0] = "in an old world the geyser should be awake";
             for (Cow cow : cows) cow.discard();
+            p.end();
+            if (wrong[0] != null) helper.fail(wrong[0]);
+            else done.run();
+        });
+    }
+
+    /**
+     * The light orb of the puzzle's tower brings the four pillars up, to where terr_pillars_up has them, with who stands on one, past the islands'
+     * rocks that lie in their way. The fourth pillar's own orb goes up with it, and still does what it is there for.
+     */
+    static void fourPillars(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(0, 60, 2900);
+        Pillars p = Pillars.of(helper, rel, RisingRoute.TERRARIUM_PILLARS, "lift_pillars", new BlockPos(141, 11, -92), new BoundingBox(124, 10, -108, 159, 119, -75), "core_road_scenery");
+        ServerLevel level = p.level;
+        BlockPos tower = new BlockPos(122, 75, -92).offset(p.by);
+        int way = p.lift.by(), there = 25 + way * 4 + 6;
+        Cow[] cows = new Cow[2];
+        String[] wrong = {null};
+        PrismaPlortGameTests.whenLive(helper, rel, 24, () -> {
+            p.lay(0, true);
+            level.setBlock(tower, McSlimeBlocks.LIGHT_ORB.get().defaultBlockState(), Block.UPDATE_ALL);
+            ((LightOrbBlockEntity) level.getBlockEntity(tower)).setGateId(p.lift.flag());
+            RisingRoutes.TEST.add(new RisingRoutes.Trial(level, p.route));
+            cows[0] = p.cow(130.5, 75, -80.5, false);                               // with its feet in the ring on the floor
+            cows[1] = p.cow(142.5, 82, -85.5, true);
+            Map<BlockPos, BlockState> raised = new HashMap<>(), file = RisingRouteGameTests.blocks(McSlimeMod.id("sr2_bld/terr_pillars_up"), LeafDoorGameTests.Leaf.origin("terr_pillars_up").offset(p.by));
+            file.values().removeIf(BlockState::isAir);
+            p.first.forEach((q, s) -> { if (!p.isOn(q)) raised.put(p.gone(q, way), s); });
+            if (!raised.equals(file)) wrong[0] = "they should come to stand where terr_pillars_up has them";
+        }, (t, done) -> {
+            if (t == 25 && wrong[0] == null) {
+                wrong[0] = p.wrong(0);
+                ((LightOrbBlockEntity) level.getBlockEntity(tower)).addCharge(level, LightOrbBlockEntity.REQUIRED_CHARGE_TICKS);
+            }
+            if (t == 25 + 4 * 10 + 2 && wrong[0] == null) wrong[0] = p.wrong(10);
+            if (t == there && wrong[0] == null) {
+                wrong[0] = p.wrong(way);
+                for (int i = 0; i < 2; i++) {
+                    if (wrong[0] == null) wrong[0] = p.hurt(i == 0 ? "who stood on a pillar" : "who was over one", cows[i]);
+                    double y = cows[i].getY() - p.by.getY();
+                    if (wrong[0] == null && (y < 116 || y > 116 + (i == 0 ? 0.3 : 1.1))) wrong[0] = "cow " + i + " should have come up with it, not be at " + y;      // one floats, and stays where it was pushed
+                }
+                if (wrong[0] == null && LinkNodeManager.isUnlocked(level, p.lift.orb().gate())) wrong[0] = "the pillar's own orb has had no light yet";
+                // as the server leaves it when it stops on the way
+                p.lay(20, false);
+                RisingRoutes.forget(p.route);
+            }
+            if (t < there + 30 && wrong[0] == null) return;
+            if (wrong[0] == null) wrong[0] = p.wrong(way);
+            if (wrong[0] == null) {
+                if (level.getBlockEntity(p.gone(p.lift.orb().at(), way)) instanceof LightOrbBlockEntity orb) orb.addCharge(level, LightOrbBlockEntity.REQUIRED_CHARGE_TICKS);
+                if (!LinkNodeManager.isUnlocked(level, p.lift.orb().gate())) wrong[0] = "the orb on the fourth pillar should open its door";
+            }
+            for (Cow cow : cows) cow.discard();
+            level.setBlock(tower.above(), Blocks.AIR.defaultBlockState(), QUIET);
+            level.setBlock(tower, Blocks.AIR.defaultBlockState(), QUIET);
             p.end();
             if (wrong[0] != null) helper.fail(wrong[0]);
             else done.run();
