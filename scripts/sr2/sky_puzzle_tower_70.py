@@ -276,13 +276,19 @@ def gate():
     for x0, x1 in ((111, 113), (122, 124)):
         put(box2(x0, x1, 4, 8), span(HALL, HALL + 3), SMOOTH)
     put(box2(117, 119, 5, 8), span(HALL + 8, HALL + 9), SMOOTH)
-    # solid stone behind the ring's rim: a ring cell is half empty, and the game draws what lies deeper in such a hole black
+    # solid stone behind the ring's rim: a ring cell is half empty, and the game draws what lies deeper in such a hole black. Only cells
+    # with part=0 make way: the others draw the ring's pieces, for their neighbours too
+    unseen = lambda p: 'bridge_arch' in G.get(p, '') and G[p].endswith('part=0]')
     rim = lambda x, y: np.hypot(max(0, abs(x + .5 - GATE) - .5), max(0, abs(y + .5 - 118) - .5)) > 3.15
     for x, y in ((x, y) for x in span(111, 124) for y in span(HALL, HALL + 7)):
         if (x, y) not in clear and rim(x, y):
             for z in span(4, 7):
-                if 'bridge_arch' in G.get((x, y, z), '') or (x, y, z) not in G and (z > 4 or x > 121):
+                if unseen((x, y, z)) or (x, y, z) not in G and (z > 4 or x > 121):
                     G[x, y, z] = COURSING
+    for x, y in ((113, 118), (122, 118), (117, 122), (118, 122), (119, 122)):      # beside its feet and under the stones on its head
+        for z in (3, 8):
+            assert unseen((x, y, z))
+            G[x, y, z] = SMOOTH
     for x in (112, 123):
         G[x, HALL + 2, 9] = L + 'capsule_lamp[facing=south]'
     KEEP.update((x, y, z) for x, y in clear for z in span(0, 11))
