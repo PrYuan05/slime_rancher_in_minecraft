@@ -2,8 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "s90": "mcslime:block/labyrinth_bridge_arch_shade90",
-  "s100": "mcslime:block/labyrinth_bridge_arch"
+  "even": "mcslime:block/labyrinth_bridge_arch_even"
  },
  "elements": [
   {
@@ -30,12 +29,12 @@
    "faces": {
     "down": {
      "uv": [
-      7.5,
-      5.0,
-      12.0,
-      9.0
+      5.875,
+      13.25,
+      7.0,
+      14.25
      ],
-     "texture": "#s90"
+     "texture": "#even"
     }
    }
   },
@@ -63,12 +62,12 @@
    "faces": {
     "down": {
      "uv": [
-      10.75,
-      6.75,
-      15.25,
-      10.75
+      10.6875,
+      13.6875,
+      11.8125,
+      14.6875
      ],
-     "texture": "#s100"
+     "texture": "#even"
     }
    }
   }

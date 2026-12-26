@@ -2,7 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -25,16 +25,16 @@
     "axis": "z",
     "angle": -42.188
    },
-   "shade_direction_override": "down",
+   "shade_direction_override": "up",
    "faces": {
     "down": {
      "uv": [
-      1,
+      14.125,
       0,
-      15,
-      16
+      15.875,
+      2
      ],
-     "texture": "#rock"
+     "texture": "#tank"
     }
    }
   },
@@ -58,16 +58,16 @@
     "axis": "z",
     "angle": -36.562
    },
-   "shade_direction_override": "down",
+   "shade_direction_override": "up",
    "faces": {
     "down": {
      "uv": [
-      1,
+      12.125,
       0,
-      15,
-      16
+      13.875,
+      2
      ],
-     "texture": "#rock"
+     "texture": "#tank"
     }
    }
   }

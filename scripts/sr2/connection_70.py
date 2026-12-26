@@ -31,7 +31,7 @@ from tower_a_70 import G, log, add, L, SIDE, SIX
 
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/strand_hub_connection.nbt'
 SMOOTH, PAVING, STEEL, CORNICE = (L + n for n in ('sky_smooth', 'sky_paving', 'steel', 'sky_cornice'))
-ROCK, SAND, WATER, GLASS = L + 'violet_rock', 'mcslime:sr2_sand', 'minecraft:water', 'mcslime:terrarium_glass'
+ROCK, MOSS, SAND, WATER, GLASS = L + 'violet_rock', L + 'teal_moss', 'mcslime:sr2_sand', 'minecraft:water', 'mcslime:terrarium_glass'
 AXIS = (38, 115)                    # the cell the tube's middle lies in, x and y; the hall and the alcove share its x
 ARM = 283                           # the same for the arm, the room and the frame: z
 SHELL = 9.0                         # outer radius of the stone about it all, SR2's 8.94
@@ -118,6 +118,12 @@ def shell():
                     for j in (-1, 0, 1):
                         if (a + i, q + j) not in cut | inside:
                             G.setdefault((AXIS[0] + a + i, AXIS[1] + q + j, z), ROCK)
+    for lo, hi in BAYS:                                                                 # the plain walls at its ends
+        for z, end in ((lo - 1, 'h'), (hi + 1, 'l')):
+            for a, q in cut | inside:
+                p = (AXIS[0] + a, AXIS[1] + q, z)
+                if G.get(p) == ROCK and p not in ROOM and p not in LINING:
+                    LINING[p] = lining.part('tank_end', end, 'z', 0, q)
     cut, inside = lining.cells('rim136')
     for x in span(13, 15):                                                              # the big stone ring round the frame
         for a, q in inside:
@@ -259,14 +265,21 @@ def fittings():
     for x, y, z, kind, plant in ((41, 112, 280, 'round', 'blue'), (41, 112, 286, 'round', 'pink'), (19, 111, 278, 'round', 'pink'), (19, 111, 288, 'round', 'pink'),
                                  (12, 111, 279, 'round', 'pink'), (12, 111, 287, 'round', 'pink'), (11, 111, 280, 'low', 'none'), (11, 111, 286, 'low', 'none')):
         put((x, y, z), f'{L}pot_{kind}[plant={plant}]')
-    for p, side in (((43, 119, 273), 'east'), ((43, 118, 273), 'east'), ((33, 119, 269), 'west'), ((33, 118, 269), 'west'), ((19, 119, 280), 'east'), ((19, 118, 280), 'east')):
+    for x, z, side, y0, y1 in ((43, 273, 'east', 116, 119), (43, 272, 'east', 118, 119), (33, 268, 'west', 118, 119), (33, 269, 'west', 116, 119), (33, 270, 'west', 118, 119),        # over the fountains
+                               (19, 280, 'east', 117, 119), (19, 279, 'east', 116, 118)):                                                                                       # the northern pillar
         sides = ','.join(f'{d}={str(d == side).lower()}' for d in ('east', 'north', 'south', 'up', 'west'))
-        put(p, f'{L}ivy[{sides},tip={str(p[1] == 118).lower()}]')
-    for h, tip in ((118, 'false'), (117, 'false'), (116, 'true')):                      # weed from the beam, beside the fountain
-        put((42, h, 286), f'{L}hanging_kelp[tip={tip}]')
-    for p in ((33, 270), (43, 272), (43, 282)):
-        put((p[0], 112, p[1]), 'minecraft:seagrass', WATER)
-    put((42, 112, 271), L + 'coral[waterlogged=true]', WATER)
+        for y in span(y0, y1):
+            put((x, y, z), f'{L}ivy[{sides},tip={str(y == y0).lower()}]')
+    for h in range(118, 113, -1):                                                       # weed from the beam, beside the fountain
+        put((42, h, 286), f'{L}hanging_kelp[tip={str(h == 114).lower()}]')
+    # what grows in the basins: a tuft of moss under it, as high as the water
+    for x, z, plant in ((34, 270, 'broad'), (33, 270, 'bud'), (34, 272, 'broad'), (33, 272, 'broad'), (42, 272, 'broad'), (43, 272, 'bud'), (42, 270, 'broad'), (41, 282, 'broad'), (42, 282, 'bud')):
+        put((x, 112, z), MOSS, WATER)
+        put((x, 113, z), f'{L}{plant}_grass')
+    for x, z, facing, y1, thin in ((33, 271, 'east', 114, 'true'), (43, 271, 'west', 114, 'true'), (43, 282, 'west', 117, 'true'), (43, 284, 'west', 117, 'true')):        # from the two grates; beside the slime
+        for y in span(113, y1):
+            put((x, y, z), f"{L}water_stream[facing={facing},part={'foot' if y == 113 else 'fall'},thin={thin}]")
+    put((42, 113, 283), f'{L}water_stream[facing=west,part=foot,thin=true]')            # out of its mouth
     for x, z in ((34, 271), (43, 271), (42, 283)):
         put((x, 112, z), L + 'sound[sound=labyrinth_fountain,waterlogged=true]', WATER)
 
@@ -286,22 +299,50 @@ def alcove():
                 put((x, y, z), GLASS, SMOOTH)
 
 
-# what grows in the tank, at SR2's places: kind, x, z
-SEA = [('coral', *p) for p in ((43, 224), (43, 217), (44, 249), (32, 222), (43, 252), (44, 222), (32, 237), (44, 250), (43, 225))] \
-    + [('fan', *p) for p in ((32, 224), (43, 222), (32, 251), (44, 223))] + [('anemone', *p) for p in ((44, 251), (32, 225), (43, 218), (44, 221))] \
-    + [('grass', *p) for p in ((32, 249), (43, 235), (33, 234), (33, 218), (43, 226), (33, 226), (32, 250), (43, 248), (33, 239), (43, 237), (32, 219), (44, 236))] \
-    + [('tall', *p) for p in ((33, 254), (32, 236), (44, 238), (32, 223))] + [('kelp', *p) for p in ((32, 239), (32, 248), (44, 219), (32, 254), (44, 253))]
+# The bed of the tank, measured in SR2's cell (labels: its names). Two cells wide on either side of the walk and a third on the rock's foot, x 31 and 45.
+# sand laid on the bed: x, from z, to z, how high
+DUNES = ((31, 221, 226, 1), (32, 224, 226, 1), (31, 234, 240, 1), (32, 235, 238, 1), (31, 236, 238, 2), (31, 251, 255, 1),          # moundSand01b, 01 (two)
+         (45, 219, 226, 1), (44, 221, 225, 1), (45, 237, 240, 1), (45, 250, 255, 1), (44, 252, 255, 1), (45, 252, 254, 2))          # moundSand01b (two), 01
+# blocks fallen from the ruin: x, z, how high
+RUINS = ((31, 216, 2.5), (31, 217, 2), (32, 216, 1.5), (32, 217, 1), (31, 218, 1), (45, 234, 2.5), (45, 235, 2), (44, 234, 1.5), (44, 235, 1), (45, 236, 1), (31, 248, 3), (32, 248, 2), (31, 249, 2), (32, 249, 1))      # ruinBlockPile03, 04, ruinPillar03
+STONES = ((31, 235, 1), (32, 235, 0), (31, 238, 0), (45, 253, 1), (44, 254, 0), (45, 255, 0), (43, 219, 0), (44, 219, 0), (33, 223, 0))      # envMagma_DarkRock, decoFieldsRock: x, z, 1 for a whole block and a slab on it, 0 for a slab
+# what grows there: kind, x, z. coral stands for bushReef03 and treeReef05 / 06, anemone for popCluster02 / 03, fan for the shells, the others for the seaweeds, until there are blocks for them
+SEA = [('anemone', *p) for p in ((31, 220), (32, 220), (32, 221), (43, 216), (44, 216), (44, 217), (44, 221), (44, 222), (43, 240), (44, 240), (44, 239), (32, 252), (32, 253), (31, 252), (33, 253), (43, 255))] \
+    + [('coral', *p) for p in ((33, 221), (31, 224), (32, 225), (43, 218), (43, 221), (43, 224), (32, 236), (32, 237), (43, 238), (44, 249), (44, 250), (44, 251), (45, 250), (45, 251))] \
+    + [('fan', *p) for p in ((33, 224), (43, 223), (33, 251), (43, 253))] \
+    + [('grass', *p) for p in ((33, 219), (32, 219), (32, 224), (33, 226), (43, 222), (43, 226), (33, 234), (33, 238), (43, 236), (45, 238), (33, 249), (33, 254), (43, 251), (43, 254), (44, 225))] \
+    + [('tall', *p) for p in ((31, 222), (33, 225), (32, 226), (44, 224), (45, 226), (33, 239), (32, 240), (33, 240), (43, 235), (44, 236), (33, 248), (33, 255), (43, 248), (43, 249), (45, 249))] \
+    + [('kelp', *p) for p in ((31, 219, 4), (31, 226, 3), (45, 225, 5), (45, 222, 3), (31, 239, 6), (31, 240, 4), (44, 237, 3), (45, 237, 4), (32, 250, 3), (32, 254, 4), (31, 255, 5), (44, 252, 4), (45, 248, 3))]
 
 
 def tank():
-    for kind, x, z in SEA:
-        c = (x, 112, z)
+    """SR2's sea bed: dunes with rocks on them, what fell from the ruin, and corals and weeds in clumps, tall ones behind low ones"""
+    for x, z0, z1, high in DUNES:
+        for z in span(z0, z1):
+            for y in range(112, 112 + high):
+                G[x, y, z] = SAND
+    for x, z, high in RUINS:
+        for y in range(112, 112 + int(high)):
+            G[x, y, z] = SMOOTH
+        if high % 1:
+            put((x, 112 + int(high), z), SMOOTH + '_slab[type=bottom,waterlogged=true]', WATER)
+    top = lambda x, z: next(y for y in range(112, 120) if G.get((x, y, z)) == WATER)
+    for x, z, whole in STONES:
+        for part in ([ROCK] if whole else []) + [ROCK + '_slab[type=bottom,waterlogged=true]']:
+            put((x, top(x, z), z), part, WATER)
+    for kind, x, z, *high in SEA:
+        c = (x, top(x, z), z)
+        under = add(c, (0, -1, 0))
+        if 'round_lining' in G[under]:                                                  # nothing roots on the round rock: the sand goes on up to there
+            G[under] = SAND
+        assert G[under] in (SAND, SMOOTH), (c, G[under])
         if kind == 'tall':
             for h, half in enumerate(('lower', 'upper')):
                 put(add(c, (0, h, 0)), f'minecraft:tall_seagrass[half={half}]', WATER)
         elif kind == 'kelp':
-            for h in range(4):
-                put(add(c, (0, h, 0)), 'minecraft:kelp_plant' if h < 3 else 'minecraft:kelp[age=25]', WATER)      # 25: it grows no further
+            n = next(h for h in range(high[0] + 1) if h == high[0] or G.get(add(c, (0, h, 0))) != WATER)     # (no higher than the round wall)
+            for h in range(n):
+                put(add(c, (0, h, 0)), 'minecraft:kelp_plant' if h < n - 1 else 'minecraft:kelp[age=25]', WATER)      # 25: it grows no further
         else:
             put(c, 'minecraft:seagrass' if kind == 'grass' else L + {'coral': 'coral', 'fan': 'coral_fan', 'anemone': 'anemone'}[kind] + '[waterlogged=true]', WATER)
         log['in the tank: ' + kind] += 1
@@ -320,11 +361,18 @@ def tank():
 
 
 def sand():
-    """SR2's drifts: in the hall's corner by the tube, and in the alcove"""
-    for cells in ([(33, z) for z in span(264, 266)] + [(34, z) for z in span(264, 268)] + [(35, z) for z in span(264, 267)] + [(36, 264), (36, 265)],
-                  [(x, z) for x in span(35, 41) for z in span(289, 292)] + [(x, 288) for x in span(37, 40)]):
+    """SR2's drifts: in the hall's corner by the tube, along the arm's northern wall, and in the alcove"""
+    for y, cells in ((111, [(33, z) for z in span(264, 266)] + [(34, z) for z in span(264, 268)] + [(35, z) for z in span(264, 268)] + [(36, z) for z in span(264, 270)] + [(37, z) for z in span(265, 269)] + [(38, 267), (38, 268)]),
+                     (111, [(x, z) for x in span(35, 41) for z in span(289, 292)] + [(x, 288) for x in span(37, 40)] + [(37, 287), (38, 287), (39, 287), (38, 286), (39, 286), (37, 286), (38, 285)]),
+                     (110, [(x, z) for x in (24, 25) for z in span(280, 283)] + [(23, 281), (23, 282), (22, 281), (22, 282)])):
         for x, z in cells:
-            put((x, 111, z), SAND, PAVING)
+            put((x, y, z), SAND, PAVING)
+    for p in ((33, 112, 264), (33, 112, 265), (33, 112, 266), (34, 112, 265), (34, 112, 266)):                                     # the heap in the corner
+        put(p, SAND)
+    for p in ((34, 113, 266), (35, 112, 267)):
+        put(p, ROCK + '_slab[type=bottom,waterlogged=false]')
+    for p in ((35, 112, 265), (36, 112, 269), (24, 111, 280), (25, 111, 281), (38, 112, 286)):
+        put(p, L + 'violet_pebbles')
 
 
 def build():

@@ -4,8 +4,8 @@
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s50": "mcslime:block/labyrinth_bridge_arch_shade50",
   "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
-  "s90": "mcslime:block/labyrinth_bridge_arch_shade90",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "even": "mcslime:block/labyrinth_bridge_arch_even",
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -32,12 +32,12 @@
    "faces": {
     "down": {
      "uv": [
-      2.5,
-      5.0,
-      6.0,
-      9.25
+      4.625,
+      13.25,
+      5.5,
+      14.3125
      ],
-     "texture": "#s80"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -101,12 +101,12 @@
    "faces": {
     "down": {
      "uv": [
-      5.75,
-      6.75,
-      9.25,
-      11.25
+      9.4375,
+      13.6875,
+      10.3125,
+      14.8125
      ],
-     "texture": "#s90"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -157,15 +157,16 @@
     6,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "north": {
      "uv": [
-      14,
-      10,
-      16,
-      16
+      7.75,
+      11.25,
+      8.0,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -181,15 +182,16 @@
     4,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "north": {
      "uv": [
-      12,
-      12,
-      14,
-      16
+      7.5,
+      11.5,
+      7.75,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -205,15 +207,16 @@
     3,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "north": {
      "uv": [
-      10,
-      13,
-      12,
-      16
+      7.25,
+      11.625,
+      7.5,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -229,15 +232,16 @@
     1,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "north": {
      "uv": [
-      8,
-      15,
-      10,
-      16
+      7.0,
+      11.875,
+      7.25,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }

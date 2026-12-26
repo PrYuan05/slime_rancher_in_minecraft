@@ -41,6 +41,7 @@ public class LabyrinthRoundLiningBlock extends Block {
         int[] all = LabyrinthRoundLiningData.PARTS;
         int[] section = LabyrinthRoundLiningData.SECTIONS[all[part * 4]];
         int along = all[part * 4 + 1];
+        if (section[3] == 5) return Shapes.block();
         if (section[3] == 4) return dome(section, all[part * 4 + 2], all[part * 4 + 3]);
         VoxelShape out = Shapes.empty();
         for (int y = 0; y < 16; y += 4) {
@@ -86,7 +87,7 @@ public class LabyrinthRoundLiningBlock extends Block {
         return LAMPS.get(state.getValue(PART)) ? 15 : 0;
     }
 
-    /** 0 石頭、1 玻璃、2 泡在水裡的岩壁、3 圓環的外緣。 */
+    /** 0 石頭、1 玻璃、2 泡在水裡的岩壁、3 圓環的外緣、4 圓頂、5 水槽兩頭平的岩壁（整格實心）。 */
     private static int kind(BlockState state) {
         return LabyrinthRoundLiningData.SECTIONS[LabyrinthRoundLiningData.PARTS[state.getValue(PART) * 4]][3];
     }
@@ -131,7 +132,7 @@ public class LabyrinthRoundLiningBlock extends Block {
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(switch (kind(state)) {
             case 1 -> McSlimeBlocks.TERRARIUM_GLASS.get();
-            case 2 -> McSlimeBlocks.LABYRINTH_VIOLET_ROCK.get();
+            case 2, 5 -> McSlimeBlocks.LABYRINTH_VIOLET_ROCK.get();
             default -> McSlimeBlocks.LABYRINTH_SKY_SMOOTH.get();
         });
     }
