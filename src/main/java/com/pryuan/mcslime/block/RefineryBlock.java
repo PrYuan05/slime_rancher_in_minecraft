@@ -312,7 +312,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                         for (int i = 0; i < 3; i++) {   // from each of the three slanted chimneys: one over the front, the others a third of a turn on
                             double a = front + i * 2.0 * Math.PI / 3.0;
                             sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                                    center.getX() + 0.5 - 1.02 * Math.sin(a), center.getY() + 1.6, center.getZ() + 0.5 + 1.02 * Math.cos(a), 3, 0.08, 0.05, 0.08, 0.02);
+                                    center.getX() + 0.5 - 0.77 * Math.sin(a), center.getY() + 1.27, center.getZ() + 0.5 + 0.77 * Math.cos(a), 3, 0.05, 0.05, 0.05, 0.02);
                         }
                     }
                     player.sendOverlayMessage(Component.literal(

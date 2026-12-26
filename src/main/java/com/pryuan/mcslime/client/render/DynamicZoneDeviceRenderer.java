@@ -31,17 +31,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Live 3D BlockEntityRenderer for Auto-Feeder & Plort Collector towers:
- * - Renders stored food/plort 3D icons and counts directly on the dark-blue screen panels (#port_ring):
- *   - AUTO_FEEDER: 1 dark-blue screen panel on FACING (y=1.0625, z=+0.485).
- *   - PLORT_COLLECTOR: the two capsule screens of the corner (L-shaped) SR2 collector (plort icon + count, or a grey X when empty).
- * - Also renders a rotating 3D preview above the top chute/dome with dispense/suction pulse animations.
+ * What changes on the ranch's zone machines, drawn onto the models of docs/art_spec_v7/facilities/build_ranch_machines.py:
+ * the feeder's and the collector's screens (icon and count, a grey X when empty), the harvester's four cells and the music box's beating speakers.
  */
 public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZoneBlockEntity, DynamicZoneDeviceRenderer.RenderState> {
-    /** 16×8: left 8×8 = SR2's grey X on the dark icon square (empty slot), right = the plain square (under a plort icon). */
+    /** 16×16: SR2's grey X in the middle of the upper left 8×8, for an empty slot; the dark icon square under it is the model's. */
     private static final Identifier SCREEN_ICONS = com.pryuan.mcslime.McSlimeMod.id("textures/block/device_screen_icons.png");
-    /** 16×8: left 8×8 = the Music Box's big speaker cone (6 px round), right = its tweeter cone (4 px round). */
+    /** 16×16: the music box's big speaker cone, 5 px round, at (0, 0), its tweeter's, 3 px, at (8, 0); the same as on the model behind them. */
     private static final Identifier SPEAKER_CONES = com.pryuan.mcslime.McSlimeMod.id("textures/block/music_box_speaker.png");
+    /** Where the slab behind the round body has its screen, in blocks from the machine's middle: the glass, and over the ground the icon and the count. */
+    private static final float SCREEN_Z = 7.5F / 16.0F - 0.5F + 0.004F, ICON_Y = 30.0F / 16.0F, FEEDER_COUNT_Y = 25.5F / 16.0F, COLLECTOR_COUNT_Y = 25.0F / 16.0F;
     private final Font font;
     private final ItemModelResolver itemModelResolver;
 
@@ -189,31 +188,30 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         float t = state.animTime;
 
         if (state.kind == DynamicZoneBlockEntity.DeviceKind.AUTO_FEEDER) {
-            // SR2-style Auto-Feeder: one screen in the slab behind the round body (model x 3..13, front z = 6 px): icon square centre y = 1.8125,
-            // count row y = 1.625 above the base block; the speed pill under it is painted (lit bars = tier).
+            // one screen in the slab behind the round body; the row of bars under it is painted (lit bars = tier)
             float scaleBoost = 1.0F + pulse * 0.22F;
-            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, -0.121F, 0.0F, 1.8125F, 1.6250F,
+            drawCollectorScreen(poseStack, collector, dirToYRot(state.facing) + state.diagDeg, 0.0F, SCREEN_Z, 0.0F, FEEDER_COUNT_Y,
                     state.slots.isEmpty() ? List.of() : List.of(state.slots.getFirst()), light, scaleBoost);
         } else if (state.kind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
             // Crop Harvester (model harvester.json): its slime mouth faces the garden; the screen faces out (FACING,
-            // model -z, front 6 px out from the centre) with 2x2 cream cells like an inventory: each shows one kind of
+            // model -z, front 7.9 px out from the centre) with 2x2 cream cells like an inventory: each shows one kind of
             // crop it has collected and how many (user 2026-12-10: "a place that shows the crops it got and how many").
             float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.15F;
             drawHarvesterGrid(poseStack, collector, dirToYRot(state.facing), state.slots, scaleBoost);
         } else {
-            // SR2 Plort Collector wrapped around a corral corner (an L): capsule A faces the device's facing, its screen
-            // front at model (8, z 6); capsule B faces the right-hand side, its screen front at model (x 22, z -8).
+            // SR2's Plort Collector round a corral's corner (an L): body A faces the device's facing, its glass at model
+            // (8, z 7.5); body B faces the right-hand side, its glass at model (x 23.5, z -8).
             // Screen A shows plort type 0, screen B type 1; an empty screen shows SR2's grey X and "x0".
             float rot = dirToYRot(state.facing);
             float scaleBoost = 1.0F + Mth.sin(pulse * (float) Math.PI) * 0.25F;
             for (int screen = 0; screen < 2; screen++) {
                 List<SlotVisual> shown = screen < state.slots.size() ? List.of(state.slots.get(screen)) : List.of();
-                if (state.twin) {   // fallback: the two capsules side by side (model x -6..4 and 12..22, front z = 6 px)
-                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, -0.121F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                if (state.twin) {   // where no corner fits: the two bodies side by side, round model x -1 and 17
+                    drawCollectorScreen(poseStack, collector, rot, screen == 0 ? -0.5625F : 0.5625F, SCREEN_Z, 0.0F, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
                 } else if (screen == 0) {
-                    drawCollectorScreen(poseStack, collector, rot, 0.0F, -0.121F, 0.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, 0.0F, SCREEN_Z, 0.0F, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
                 } else {
-                    drawCollectorScreen(poseStack, collector, rot, 0.879F, -1.0F, 90.0F, 1.75F, 1.40F, shown, light, scaleBoost);
+                    drawCollectorScreen(poseStack, collector, rot, SCREEN_Z + 1.0F, -1.0F, 90.0F, COLLECTOR_COUNT_Y, shown, light, scaleBoost);
                 }
             }
         }
@@ -224,7 +222,7 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, yRotDeg);
-        poseStack.translate(0.0, 0.0, 0.379);
+        poseStack.translate(0.0, 0.0, 7.9 / 16.0 + 0.004);
         for (int i = 0; i < Math.min(4, slots.size()); i++) {
             float x = (i % 2 == 0 ? -2.5F : 2.5F) / 16.0F, y = (i < 2 ? 11.5F : 6.5F) / 16.0F;
             SlotVisual sv = slots.get(i);
@@ -246,20 +244,20 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     }
 
     /**
-     * A capsule's screen card. In the device's frame (rotated to its facing, origin at its block centre) the screen's
+     * A body's screen card. In the device's frame (rotated to its facing, origin at its block centre) the screen's
      * front is at (offX, offZ), turned {@code turnDeg} more (90 = facing the device's right-hand side).
-     * Icon square centre {@code iconY} above the base block, count row {@code textY}.
+     * The icon square's middle lies {@link #ICON_Y} over the base block's floor, the count's middle {@code countY}.
      */
     private void drawCollectorScreen(PoseStack poseStack, SubmitNodeCollector collector, float yRotDeg, float offX, float offZ,
-                                     float turnDeg, float iconY, float textY, List<SlotVisual> shown, int light, float scaleBoost) {
+                                     float turnDeg, float countY, List<SlotVisual> shown, int light, float scaleBoost) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.rotateDegrees(Axis.YP, yRotDeg);
         poseStack.translate(offX, 0.0, offZ);
         poseStack.rotateDegrees(Axis.YP, turnDeg);
-        drawIconSquare(poseStack, collector, iconY, shown.isEmpty(), light);
         if (shown.isEmpty()) {
-            drawLabel(poseStack, collector, "x0", 0.0F, textY - 0.05F, 1.0F / 64.0F, 0xFF2B2E40, light);
+            drawCross(poseStack, collector, ICON_Y, shade(yRotDeg + turnDeg), light);
+            drawLabel(poseStack, collector, "x0", 0.0F, countY, 1.0F / 64.0F, 0xFF2B2E40, light);
         } else {
             int n = shown.size();
             float size = n == 1 ? 0.30F : 0.17F;
@@ -267,12 +265,12 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
                 float x = n == 1 ? 0.0F : (i == 0 ? -0.09F : 0.09F);
                 SlotVisual sv = shown.get(i);
                 poseStack.pushPose();
-                poseStack.translate(x, iconY, 0.004);
+                poseStack.translate(x, ICON_Y, 0.004);
                 float sc = size * scaleBoost;
                 poseStack.scale(sc, sc, 0.04F);
                 sv.icon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
                 poseStack.popPose();
-                drawLabel(poseStack, collector, "x" + sv.count, x, textY - 0.05F, n == 1 ? 1.0F / 64.0F : 1.0F / 96.0F, 0xFF2B2E40, light);
+                drawLabel(poseStack, collector, "x" + sv.count, x, countY, n == 1 ? 1.0F / 64.0F : 1.0F / 96.0F, 0xFF2B2E40, light);
             }
         }
         poseStack.popPose();
@@ -280,63 +278,65 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
 
     /**
      * The Music Box's two speaker cones, pumping on the song's own drum hits (MusicBoxBeats: the big speaker on the
-     * kicks, the tweeter on the lighter hits), timed from the tick the server started the song; still when it is silent. Static model: speaker rings with dark holes at model (8, y 21, front z 11) and (8, y 11, front z 10);
-     * the cones sit just in front of the holes and bulge out up to 1 px on each beat, the big one growing 14 %,
-     * the small one 28 % (so its 4 px cone visibly pumps too).
+     * kicks, the tweeter on the lighter hits), timed from the tick the server started the song; still when it is silent. The model has
+     * the same cones, their fronts at (8, y 31, z 11) and (8, y 24.4, z 10.6); these lie just in front of them and bulge out up to 1 px
+     * on each beat, the big one growing 14 %, the small one 28 % (so its 3 px visibly pump too).
      */
     private static void drawSpeakers(PoseStack poseStack, SubmitNodeCollector collector, RenderState state) {
         float t = state.animTime;
         float kick = MusicBoxBeats.pump(MusicBoxBeats.KICK, t);
         float off = MusicBoxBeats.pump(MusicBoxBeats.HAT, t);
+        float yRot = dirToYRot(state.facing) + state.diagDeg;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        poseStack.rotateDegrees(Axis.YP, dirToYRot(state.facing) + state.diagDeg);
-        drawCone(poseStack, collector, 1.0F + 21.0F / 16.0F, 11.0F / 16.0F - 0.5F, kick, 0.14F, 0.0F, state.lightCoords);
-        drawCone(poseStack, collector, 1.0F + 11.0F / 16.0F, 10.0F / 16.0F - 0.5F, off, 0.28F, 0.5F, state.lightCoords);
+        poseStack.rotateDegrees(Axis.YP, yRot);
+        drawCone(poseStack, collector, 31.0F / 16.0F, 11.0F / 16.0F - 0.5F, kick, 0.14F, 5, 0, shade(yRot), state.lightCoords);
+        drawCone(poseStack, collector, 24.4F / 16.0F, 10.6F / 16.0F - 0.5F, off, 0.28F, 3, 8, shade(yRot), state.lightCoords);
         poseStack.popPose();
     }
 
-    /** One 8×8 px cell of SPEAKER_CONES (0.5 blocks), centred at height y, front plane z, starting at texture u {@code u0}. */
+    /** One cone of SPEAKER_CONES, {@code px} wide from texel ({@code u}, 0), its middle at height y, front plane z. */
     private static void drawCone(PoseStack poseStack, SubmitNodeCollector collector, float y, float z, float beat, float grow,
-                                 float u0, int light) {
-        float h = 0.25F * (1.0F + grow * beat);
-        float zz = z + 0.004F + beat * (1.0F / 16.0F);   // just in front of the dark hole at rest
-        float u1 = u0 + 0.5F;
-        // the entity shader would shade a sideways quad darker than the block faces around it: give it an upward
-        // normal (fully lit) and bake in the block renderer's 0.8 shade for a north/south face instead
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SPEAKER_CONES), (pose, vc) -> {
-            litVertex(pose, vc, -h, y - h, zz, u0, 1.0F, light);
-            litVertex(pose, vc, h, y - h, zz, u1, 1.0F, light);
-            litVertex(pose, vc, h, y + h, zz, u1, 0.0F, light);
-            litVertex(pose, vc, -h, y + h, zz, u0, 0.0F, light);
+                                 int px, int u, float shade, int light) {
+        float h = px / 32.0F * (1.0F + grow * beat);
+        float zz = z + 0.004F + beat * (1.0F / 16.0F);   // just in front of the model's own at rest
+        litSquare(poseStack, collector, SPEAKER_CONES, y, h, zz, u / 16.0F, (u + px) / 16.0F, px / 16.0F, shade, light);
+    }
+
+    /**
+     * How bright the game draws a block's side that looks {@code yRotDeg} round from the south. The entity shader would shade a sideways square
+     * otherwise than the block faces around it: these squares get an upward normal (fully lit) and this shade in their colour instead.
+     */
+    private static float shade(float yRotDeg) {
+        float s = Mth.sin(yRotDeg * Mth.DEG_TO_RAD);
+        return 0.8F - 0.2F * s * s;
+    }
+
+    /** An upright square of half width h round (0, y) at depth z, showing u0..u1 and the picture's first rows down to v1. */
+    private static void litSquare(PoseStack poseStack, SubmitNodeCollector collector, Identifier picture, float y, float h, float z,
+                                  float u0, float u1, float v1, float shade, int light) {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(picture), (pose, vc) -> {
+            litVertex(pose, vc, -h, y - h, z, u0, v1, shade, light);
+            litVertex(pose, vc, h, y - h, z, u1, v1, shade, light);
+            litVertex(pose, vc, h, y + h, z, u1, 0.0F, shade, light);
+            litVertex(pose, vc, -h, y + h, z, u0, 0.0F, shade, light);
         });
     }
 
-    private static void litVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, int light) {
-        vc.addVertex(pose, x, y, z).setColor(0.8F, 0.8F, 0.8F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
+    private static void litVertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, float shade, int light) {
+        vc.addVertex(pose, x, y, z).setColor(shade, shade, shade, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light).setNormal(pose, 0, 1, 0);
     }
 
-    /** The 6×6 px dark icon square (8×8 tile with a clear 1 px rim = 0.5 blocks), drawn just in front of the painted one. */
-    private static void drawIconSquare(PoseStack poseStack, SubmitNodeCollector collector, float iconY, boolean empty, int light) {
-        float h = 0.25F, z = 0.002F;
-        float u0 = empty ? 0.0F : 0.5F, u1 = u0 + 0.5F;
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(SCREEN_ICONS), (pose, vc) -> {
-            vertex(pose, vc, -h, iconY - h, z, u0, 1.0F, light);
-            vertex(pose, vc, h, iconY - h, z, u1, 1.0F, light);
-            vertex(pose, vc, h, iconY + h, z, u1, 0.0F, light);
-            vertex(pose, vc, -h, iconY + h, z, u0, 0.0F, light);
-        });
+    /** SR2's grey X on the model's dark icon square. */
+    private static void drawCross(PoseStack poseStack, SubmitNodeCollector collector, float iconY, float shade, int light) {
+        litSquare(poseStack, collector, SCREEN_ICONS, iconY, 0.25F, 0.002F, 0.0F, 0.5F, 0.5F, shade, light);
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer vc, float x, float y, float z, float u, float v, int light) {
-        vc.addVertex(pose, x, y, z).setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light).setNormal(pose, 0, 0, 1);
-    }
-
+    /** A line of text whose digits have their middle at (x, y): they are 7 of the font's 9 px high. */
     private void drawLabel(PoseStack poseStack, SubmitNodeCollector collector, String label, float x, float y, float scale, int color, int light) {
         poseStack.pushPose();
-        poseStack.translate(x, y + 8 * scale / 2, 0.006);
+        poseStack.translate(x, y + 3.5F * scale, 0.006);
         poseStack.scale(scale, -scale, scale);
         FormattedCharSequence seq = Component.literal(label).getVisualOrderText();
         collector.submitText(poseStack, -font.width(seq) / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, light, color, 0, 0);

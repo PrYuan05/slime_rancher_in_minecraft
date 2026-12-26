@@ -1,0 +1,88 @@
+package com.pryuan.mcslime.block;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.junit.jupiter.api.Test;
+
+/** The ranch's machines can be clicked where their models show something to click, and their shapes turn with them. */
+class RanchShapesTest {
+    private static final BlockPos LOW = new BlockPos(40, 70, -30);
+
+    private static BlockState silo(Direction facing, int ports, DoubleBlockHalf half) {
+        return McSlimeBlocks.SILO.get().defaultBlockState().setValue(SiloBlock.FACING, facing).setValue(SiloBlock.PORTS, ports).setValue(SiloBlock.HALF, half);
+    }
+
+    /** What someone hits who stands two blocks before a side of the silo and aims at this place of it: px from its middle to the right, px up. */
+    private static int click(Direction facing, int ports, Direction side, double right, double up) {
+        Vec3 middle = Vec3.atBottomCenterOf(LOW), out = Vec3.atLowerCornerOf(side.getUnitVec3i()), along = Vec3.atLowerCornerOf(side.getClockWise().getUnitVec3i());
+        Vec3 at = middle.add(along.scale(right / 16)).add(0, up / 16, 0), from = at.add(out.scale(2.5)), to = at;
+        BlockHitResult first = null;
+        BlockState hit = null;
+        for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
+            BlockPos pos = half == DoubleBlockHalf.LOWER ? LOW : LOW.above();
+            BlockState state = silo(facing, ports, half);
+            BlockHitResult r = state.getShape(EmptyBlockGetter.INSTANCE, pos).clip(from, to, pos);
+            if (r != null && (first == null || r.getLocation().distanceToSqr(from) < first.getLocation().distanceToSqr(from))) {
+                first = r;
+                hit = state;
+            }
+        }
+        assertNotNull(first, "nothing there to click at " + right + ", " + up + " on the " + side + " side");
+        return SiloBlock.clickedSlot(hit, first.getBlockPos(), first);
+    }
+
+    @Test
+    void everyButtonOfTheSiloChoosesItsOwnSlot() {
+        for (Direction facing : Direction.Plane.HORIZONTAL) for (int ports = 1; ports <= SiloBlockEntity.MAX_PORTS; ports++) {
+            Direction side = facing;
+            for (int port = 0; port < ports; port++, side = side.getClockWise()) {
+                for (int row = 0; row < SiloBlock.BUTTON_Y.length; row++) for (double right : new double[]{-2.8, 0, 2.8}) for (double up : new double[]{0.1, 1, 1.9}) {
+                    assertEquals(port * SiloBlockEntity.SLOTS_PER_PORT + row, click(facing, ports, side, right, SiloBlock.BUTTON_Y[row] + up),
+                            "silo to the " + facing + " with " + ports + " ports, port " + port + ", button " + row);
+                }
+                assertEquals(-1, click(facing, ports, side, 0, 19), "the panel's upper edge is no button");
+                assertEquals(-1, click(facing, ports, side, 0, 5), "nor is the little body under it");
+                assertEquals(-1, click(facing, ports, side, 5.5, 13), "nor the tank beside it");
+            }
+        }
+    }
+
+    @Test
+    void theSiloGrowsWithItsPorts() {
+        double before = 0;
+        for (int ports = 1; ports <= SiloBlockEntity.MAX_PORTS; ports++) {
+            double top = silo(Direction.NORTH, ports, DoubleBlockHalf.UPPER).getShape(EmptyBlockGetter.INSTANCE, LOW.above()).max(Direction.Axis.Y);
+            assertTrue(top > before && top < 1, ports + " ports: " + top);
+            before = top;
+        }
+    }
+
+    /** A machine's front, its screen's slab and its back turn round with FACING, and none reaches out of its own block. */
+    @Test
+    void theShapesTurnWithTheMachines() {
+        for (var block : List.of(McSlimeBlocks.AUTO_FEEDER, McSlimeBlocks.PLORT_COLLECTOR, McSlimeBlocks.SLIME_MUSIC_BOX, McSlimeBlocks.HARVESTER)) {
+            for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
+                VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, LOW);
+                AABB box = shape.bounds();
+                assertTrue(box.minX > -1e-6 && box.minZ > -1e-6 && box.maxX < 1 + 1e-6 && box.maxZ < 1 + 1e-6 && box.minY > -1e-6, state + ": " + box);
+                Direction f = state.getValue(DynamicZoneBlock.FACING);
+                AABB south = state.setValue(DynamicZoneBlock.FACING, Direction.SOUTH).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds();
+                double front = switch (f) { case SOUTH -> box.maxZ; case NORTH -> 1 - box.minZ; case EAST -> box.maxX; default -> 1 - box.minX; };
+                assertEquals(south.maxZ, front, 1e-6, state.toString());
+            }
+        }
+    }
+}

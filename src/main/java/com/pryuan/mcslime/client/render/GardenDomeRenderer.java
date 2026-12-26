@@ -34,10 +34,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Renders the planted crop/fruit as a glowing fluorescent-green silhouette in the dark centre of the green sun LED at
- * the back of the SR2-style dome's recessed intake (model garden_dome.json: intake centred at x 8, y 15, LED plate at
- * z 11), and the "planted/total" count on the white dome above it (y 21..24, z 14). The dome stands on a 5 px plinth
- * so the corner rail's raised outer edge does not hide its blue band. With nothing planted the LED just shows its sun.
+ * Renders the planted crop/fruit as a glowing fluorescent-green silhouette in the lit hoop at the back of the dome's
+ * mouth (model garden_dome.json by build_ranch_machines.py: the hoop's middle at x 8, y 17.17, its plate at z 11.13), and the
+ * "planted/total" count in the same green on the dark label of the visor over the mouth, which leans back by 47 degrees.
+ * The dome stands on a 5 px plinth so the corner rail's raised outer edge does not hide its blue band. With nothing
+ * planted the hoop stays empty and the label dark.
  */
 public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEntity, GardenDomeRenderer.RenderState> {
     private final Font font;
@@ -135,9 +136,9 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
         poseStack.rotateDegrees(Axis.YP, yRot);
 
         if (state.hasIcon) {
-            if (state.iconSprite != null) {   // glowing green silhouette in the LED's dark centre
+            if (state.iconSprite != null) {   // glowing green silhouette in the hoop's dark centre
                 Identifier tex = silhouette(state.iconSprite);
-                float hs = 0.125F, cy = 15.0F / 16.0F, z = 11.0F / 16.0F - 0.5F + 0.004F;
+                float hs = 0.125F, cy = 17.17F / 16.0F, z = 3.13F / 16.0F + 0.004F;
                 collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tex), (pose, vc) -> {
                     glowVertex(pose, vc, -hs, cy - hs, z, 0.0F, 1.0F);
                     glowVertex(pose, vc, hs, cy - hs, z, 1.0F, 1.0F);
@@ -147,12 +148,15 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
             }
 
             String label = state.plantedCount + "/" + state.totalSoil;
-            poseStack.pushPose();   // on the white dome above the intake
-            poseStack.translate(0.0, 23.4 / 16.0, 14.0 / 16.0 - 0.5 + 0.004);
-            float ts = 1.0F / 80.0F;
-            poseStack.scale(ts, -ts, ts);
             FormattedCharSequence seq = Component.literal(label).getVisualOrderText();
-            collector.submitText(poseStack, -font.width(seq) / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, light, 0xFF2B6FB8, 0, 0);
+            int wide = font.width(seq) - 1;
+            poseStack.pushPose();   // on the visor's label, 5 px wide and 2.6 px high
+            poseStack.translate(0.0, 21.55 / 16.0, 4.79 / 16.0);
+            poseStack.rotateDegrees(Axis.XP, -47.0F);
+            float ts = Math.min(1.0F / 90.0F, 4.6F / 16.0F / wide);
+            poseStack.translate(0.0, 3.5F * ts, 0.005);
+            poseStack.scale(ts, -ts, ts);
+            collector.submitText(poseStack, -wide / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFF9BEA3C, 0, 0);
             poseStack.popPose();
         }
 

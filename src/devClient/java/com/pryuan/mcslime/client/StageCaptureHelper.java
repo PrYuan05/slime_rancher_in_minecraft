@@ -1952,9 +1952,9 @@ public final class StageCaptureHelper {
         // the panel-button click maths: south silo, port 0 (south) top button and port 1 (west) middle button, and the upper half
         BlockPos sp = new BlockPos(9, g, SILO_OZ);
         net.minecraft.world.level.block.state.BlockState st = level.getBlockState(sp);
-        var hit0 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 15.5 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
-        var hit1 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.0, g + 11.5 / 16.0, SILO_OZ + 0.5), net.minecraft.core.Direction.WEST, sp, false);
-        var hit2 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 7.5 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
+        var hit0 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 16.0 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
+        var hit1 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.0, g + 13.0 / 16.0, SILO_OZ + 0.5), net.minecraft.core.Direction.WEST, sp, false);
+        var hit2 = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 10.0 / 16.0, SILO_OZ + 1.0), net.minecraft.core.Direction.SOUTH, sp, false);
         var hitT = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(9.5, g + 1.2, SILO_OZ + 0.95), net.minecraft.core.Direction.SOUTH, sp.above(), false);
         McSlimeMod.LOGGER.info("[mcslime capture] silo click slots: port0 top={} (want 0) port1 middle={} (want 4) port0 bottom={} (want 2) upper tank={} (want -1) upperHalf={}",
                 com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit0), com.pryuan.mcslime.block.SiloBlock.clickedSlot(st, sp, hit1),

@@ -419,6 +419,9 @@
   - 做法：合回一塊，每個塔一張 `<模型>_panels.png`，照面板實際大小畫（螢幕、進料口、+／− 餵食鈕、喇叭）。柱身和底座不動。
   - 這三種的物品圖示原本是每面都貼平面圖示的方塊，改成縮小的塔（`<id>_item.json`）。
   - 2026-12-25 起這些塔（還有投入口、花園巨蛋、採收機、價格牌、兩個連結器、筒倉、精煉廠）改由 [`build_ranch_machines.py`](../art_spec_v7/facilities/build_ranch_machines.py) 產生，照 SR2 的圓身形狀。`build_ranch_towers.py` 和 `rebake_tower_panels.py` 不要再執行，會蓋掉新的模型。
+  - 2026-12-26 再照 SR2 的原模型重做一次形狀和比例（使用者：「這些與原版都有點差別 我覺得需要照原來的模型去做」）。每台先定一個縮放比例，整台等比縮。
+    - 碰撞和點擊的外框在 `RanchShapes.java`，模型改了要跟著改；筒倉三顆按鈕的高度是 `SiloBlock.BUTTON_Y`，`RanchShapesTest` 會檢查每顆都點得到。
+    - 會變的東西由程式畫在模型上：螢幕（`DynamicZoneDeviceRenderer`）、菜園圓頂的作物和數字（`GardenDomeRenderer`）、筒倉的格子（`SiloRenderer`）。它們用的三張小圖（`device_screen_icons`、`music_box_speaker`、`misc/silo_select`）也由同一支產生器寫出。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
   - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。陷阱盤子上的餌由 `GordoSnareRenderer` 畫：放什麼就畫什麼，用作物掉在地上時的立體模型（`item/<作物>_3d`）。只有灰燼沒有立體模型，用它的物品圖交叉立著。
   - 2026-12-25 起寶藏艙、地圖資料節點、嚮導晶標改由 [`build_field_devices.py`](../art_spec_v7/facilities/build_field_devices.py) 產生。寶藏艙照 SR2 圖示和實機那顆的上半部，地圖節點照 SR2 的 `model_journalDevice`，嚮導晶標是自己設計的投影台（SR2 沒有）。`build_map_node.py` 不要再執行，`build_ranch_towers.py` 也不要再拿來做寶藏艙。`guide_beacon_top`、`guide_beacon_side`、`pod_window` 三張舊圖現在沒有模型在用，先留著。

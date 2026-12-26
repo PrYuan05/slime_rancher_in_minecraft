@@ -30,7 +30,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
@@ -42,12 +41,6 @@ import java.util.List;
  */
 public class PlortIntakeBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    /** SR2-style pink intake capsule (model plort_intake.json, baked by build_ranch_towers.py): 1.5 blocks tall. */
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(2.0, 0.0, 2.0, 14.0, 20.0, 14.0),
-            Block.box(3.0, 20.0, 3.0, 13.0, 24.0, 13.0)
-    );
-
     public PlortIntakeBlock(Properties properties) {
         super(properties.strength(2.5F).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
@@ -65,11 +58,11 @@ public class PlortIntakeBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return RanchShapes.INTAKE;
     }
 
     /**
-     * The two slime-eye LEDs (model x 3..5 and 11..13, y 16..18, front z 15; their texture ranch_led_eye.png blinks)
+     * The two slime-eye LEDs (model px (4.46, 17.34, 12.17) and (11.54, 17.34, 12.17); their texture ranch_led_eye.png blinks)
      * now and then give off a little green sparkle, like the garden dome's and the Plort Collector's.
      */
     @Override
@@ -77,10 +70,10 @@ public class PlortIntakeBlock extends Block {
         Direction f = state.getValue(FACING), r = f.getCounterClockWise();
         for (int side = -1; side <= 1; side += 2) {
             if (random.nextFloat() < 0.6F) continue;
-            double lx = side * 3.6 / 16.0, lz = 4.6 / 16.0 + 0.04;
+            double lx = side * 3.54 / 16.0, lz = 4.17 / 16.0 + 0.04;
             double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
             double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
-            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 18.0 / 16.0, z,
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 17.6 / 16.0, z,
                     f.getStepX() * 0.006, 0.01 + random.nextFloat() * 0.01, f.getStepZ() * 0.006);
         }
     }

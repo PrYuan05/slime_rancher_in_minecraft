@@ -267,14 +267,14 @@ def hump(z=-3.5, w=5.5, y1=37):
 
 
 def tank(z=-7.4, r=4.4, y1=35):
-    """The feeder's tank behind its slab."""
-    out = lathe([(r, 0), (r, 10)], 8, 'grey', 112.5, 'tank') + lathe([(r - 0.3, 10), (r - 0.3, 29)], 8, 'navy', 112.5, 'tank') + lathe([(r, 29), (r, y1 - 0.8), (0, y1)], 8, 'grey', 112.5, 'tank')
+    """The feeder's tank behind its slab. It is round all the way: between the two one sees its front from the side."""
+    out = lathe([(r, 0), (r, 10), (r - 0.02, 29), (r - 0.04, y1 - 0.8), (0, y1)], 8, ('grey', 'navy', 'grey', 'grey'), tag='tank')
     return Group(out).put(z=z, yaw=180)
 
 
 def clamp(z, reach=None, y=24):
     """The ring that holds the corral's post at z, with an arm forward to reach."""
-    return Group([box(-4, 4, y, y + 3, z - 4, z + 4, 'white', tag='clamp')] + ([box(-3, 3, y - 2, y + 5, z + 4, reach, 'grey', 'up down east west', tag='clamp')] if reach else []))
+    return Group([box(-4, 4, y, y + 3, z - 4, z + 4, 'white', tag='clamp')] + ([box(-3, 3, y - 2, y + 5, z + 4, reach, 'grey', 'up down east west south', tag='clamp')] if reach else []))
 
 
 def lamp_post(tier):
@@ -331,20 +331,20 @@ def collector(tier=1, twin=False):
     one = lambda: [pod(hide=7, wall=True), slab(), hump()]
     if twin:
         g = [q.put(-1, 0, 7) for q in one()] + [q.put(17, 0, 7) for q in one()]
-        g += [lamp_post(tier).put(8, 0, 13), clamp(-8, -1).put(8), Group([box(0, 16, 22.2, 28.8, -2.6, 1.4, 'grey', 'up down north south', tag='clamp')]).put()]
+        g += [lamp_post(tier).put(8, 0, 13), clamp(-8, -1).put(8), Group([box(0, 16, 22.2, 28.8, -2.6, 1.4, 'grey', 'up down north south east west', tag='clamp')]).put()]
     else:
         g = [q.put(8, 0, 7) for q in one()] + [q.put(0, 0, 7).put(8, yaw=90, at=(0, -8)) for q in one()]
         g += [lamp_post(tier).put(19, 0, 3), clamp(-8).put(8)]
         m = rot(y=45)                                          # closes the corner between the two slabs
-        g.append(Group([El(np.array([17.6, y, 1.7]), (5, h, 5), m, 'grey', f, tag='spine') for y, h, f in ((10, 20, 'south'), (28.5, 17, 'south up'))]).put())
+        g.append(Group([El(np.array([17.6, y, 1.7]), (5, h, 5), m, 'grey', f, tag='spine') for y, h, f in ((10, 20, 'south north east west'), (28.5, 17, 'south north east west up'))]).put())
     return Machine(name_of('plort_collector_twin_tower' if twin else 'plort_collector_tower', tier), g)
 
 
 def speaker(y, z, r, cone):
     """A speaker: a dark ring round a painted cone whose front is at z; the renderer lets the cone beat."""
     w, n = 2 * r * math.tan(math.pi / 8), len(cone)
-    out = [El((0, y, z - 1.0 - 0.2 * i), (w, 2 * r, 1.6), rot(z=a), 'navy', 'south up down', tag='ring') for i, a in enumerate((0, 90, 45, 135))]
-    out.append(box(-n / 2, n / 2, y - n / 2, y + n / 2, z - 0.4, z, 'cream', 'south up down east west', tag='cone'))
+    out = [El((0, y, z - 1.0 - 0.2 * i), (w, 2 * r, 1.6), rot(z=a), 'navy', 'south north up down', tag='ring') for i, a in enumerate((0, 90, 45, 135))]
+    out.append(box(-n / 2, n / 2, y - n / 2, y + n / 2, z - 0.9, z, 'cream', 'south up down east west', tag='cone'))
     for e in out:
         e.true = True
 
@@ -357,6 +357,9 @@ def speaker(y, z, r, cone):
     return Group(out, stuff)
 
 
+BIG, SMALL = ('.ccc.', 'cdddc', 'cdDdc', 'cdddc', '.ccc.'), ('ccc', 'cDc', 'ccc')        # the music box's two speaker cones
+
+
 def music(tier=1):
     y, w = 26, 5.0                                             # the middle of its round lower half
     out = plate(w, y - 5, 37, 3, 7, low=2.93, high=2, faces='south north', ends='up down', tag='shield')
@@ -367,7 +370,7 @@ def music(tier=1):
         b = (tags == 'board') & (M[:, 2] > 0.9)
         mat[b & (np.abs(Q[:, 0]) > 3 - 1e-3) & (np.abs(Q[:, 1] - 31) > 3 - 1e-3)] = 'white'
         return mat
-    g = [Group(out, rivets), speaker(31, 9, 3.6, ('.ccc.', 'cdddc', 'cdDdc', 'cdddc', '.ccc.')), speaker(24.4, 8.6, 2.4, ('ccc', 'cDc', 'ccc'))]
+    g = [Group(out, rivets), speaker(31, 9, 3.6, BIG), speaker(24.4, 8.6, 2.4, SMALL)]
     for s in (-1, 1):                                          # SR2's two light strips, stadium-shaped, each turned to its own side: a third of their light for each level
         lights = [box(-1.5, 1.5, 3.5 + 9 * k, 12.5 + 9 * k, 1.5, 1.7, 'citrus' if k < tier else 'cream', 'south', tag='light') for k in range(3)]
         e = plate(3, 0.6, 33.6, -1.5, 1.5, low=1.75, high=1.75, faces='south north', ends='up down', tag='strip') + lights
@@ -405,7 +408,7 @@ def harvester():
         near = np.abs(Q[:, 0]) + np.abs(Q[:, 1] - 9) < 7.1      # not on the board's slanted corners
         mat[f & (ax > 1) & (ax < 4) & (ay > 1) & (ay < 4) & near] = 'card'
         return mat
-    back = Group(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south', ends='up down', tag='back'), cells).put(yaw=180)
+    back = Group(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south north', ends='up down', tag='back'), cells).put(yaw=180)
     leaves = [box(-0.5, 0.5, 16, 19, -0.5, 0.5, 'leaf', 'north south east west')]
     leaves += [El((s * 2.2, 19.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
     return Machine('harvester', [q.put(8, 0, 8) for q in (pod(7, cap='navy'), back, Group(leaves))])
@@ -434,7 +437,7 @@ def small(name):
     """What stands where there is no room above: the body alone, as high as the cell."""
     if name == 'slime_music_box':
         out = plate(5, 0, 16, 3, 7, low=2.93, high=2, faces='south north', ends='up down', tag='shield') + [box(-4, 4, 6, 14, 7, 7.6, 'blue', 'south up down east west', tag='board')]
-        return Machine(name, [q.put(8) for q in (Group(out), speaker(10, 9, 3.6, ('.ccc.', 'cdddc', 'cdDdc', 'cdddc', '.ccc.')), speaker(3.4, 8.6, 2.4, ('ccc', 'cDc', 'ccc')))])
+        return Machine(name, [q.put(8) for q in (Group(out), speaker(10, 9, 3.6, BIG), speaker(3.4, 8.6, 2.4, SMALL))])
     return Machine(name, [pod(6.7, 'leaf' if name == 'auto_feeder' else 'sun', cap='yellow' if name == 'auto_feeder' else 'blue').put(8, 0, 8)])
 
 
@@ -500,7 +503,10 @@ def bud(r, z=0.0, button=None):
     out.append(box(-rr, rr, y - 0.5, y + 0.2, -rr, rr, 'blue', 'up south east west', tag='cap'))
     top = line[1][1]
     out += [box(-w, w, low - 0.2, top + 0.6, inside - 0.6, inside, 'recess', 'south', tag='board'), box(-1.5, 1.5, low + 0.4, low + 3.4, inside, inside + 0.3, 'lime', 'south', tag='lamp')]
-    out += [box(*sorted((s * w, s * (w + 0.4))), low - 0.2, top, inside, r - 0.05 - 0.4, 'bowl', 'west' if s > 0 else 'east', tag='bowl') for s in (-1, 1)]
+    for s in (-1, 1):                                          # the opening's two side walls: upright, then leaning back with the dome's first ring
+        side, m = 'west' if s > 0 else 'east', rot(x=-24)
+        out.append(box(*sorted((s * w, s * (w + 0.06))), low - 0.2, drum, inside, r - 0.08, 'bowl', side, tag='bowl'))
+        out.append(El(np.array([s * (w + 0.03 + STEP), drum, r]) + m @ np.array([0, 2.6 * k, -1.08]), (0.06, 5.2 * k, 2), m, 'bowl', side, tag='bowl'))
     for e in out:
         e.true = True
     see = []
@@ -521,7 +527,7 @@ def bud(r, z=0.0, button=None):
         mat[L] = np.where(np.array([list(q) for q in pattern])[j, i] == '#', 'lime', 'dark')
         return mat
     if button:
-        out += turned([box(-1.5, 1.5, -0.6, 0.8, -1.5, 1.5, 'blue', 'up north south east west', tag='ring_'), box(-1, 1, 0.8, 1.4, -1, 1, button, 'up north south east west', tag='button')], rot(x=40), (0, top + 1.6, line[1][0] - 0.6))
+        out += turned([box(-1.5, 1.5, -1.8, 0.8, -1.5, 1.5, 'blue', 'up north south east west', tag='ring_'), box(-1, 1, 0.8, 1.4, -1, 1, button, 'up north south east west', tag='button')], rot(x=40), (0, top + 1.6, line[1][0] - 0.6))
     return Group(out, stuff, see).put(z=z)
 
 
@@ -563,7 +569,10 @@ def silo(ports):
     for i in range(8):
         m = rot(y=45 * i + 22.5)
         out.append(El(m @ np.array([0, 6.3, 6.2]), (1.8, 9.8, 1.8), m, 'grey', 'south east west north', tag='strut'))
-    out += lathe([(7.4, 4), (7.4, 5.5)], N, 'white', tag='hoop') + lathe([(7.7, 11), (7.7, 13.6)], N, 'white', tag='waist') + lathe([(8, 13.5), (7.9, 14.4), (7.3, 14.7)], N, ('navy', 'white'), tag='rim')
+    hoop = lathe([(7.4, 4), (7.4, 5.5)], N, 'white', tag='hoop')
+    for e in hoop:                                             # between the pillars one sees the far side of the hoop from inside
+        e.faces = [*e.faces, 'north']
+    out += hoop + lathe([(5.6, 10.6), (7.7, 11), (7.7, 13.6)], N, 'white', tag='waist') + lathe([(8, 13.5), (7.9, 14.4), (7.3, 14.7)], N, ('navy', 'white'), tag='rim')
     line = [(7.4, 14.6), (7.4, 15.4 + up)]
     for lean, long in ((17, 3.0), (39, 3.0), (60, 3.0)):
         line.append((line[-1][0] - long * math.sin(math.radians(lean)), line[-1][1] + long * math.cos(math.radians(lean))))
@@ -602,7 +611,7 @@ def silo(ports):
         return mat
     g = [Group(out, stuff, see)]
     for i in range(ports):
-        e = plate(4, 0, 20, 4.8, 8.5, high=2, faces='south', tag='slab') + [box(4.3, 5.5, 2.6, 17.4, 5.6, 6.8, 'white', 'up south east west north', tag='pipe')]
+        e = plate(4, 0, 20, 4.8, 8.5, high=2, faces='south north', tag='slab') + [box(4.3, 5.5, 2.6, 17.4, 5.6, 6.8, 'white', 'up south east west north', tag='pipe')]
         # one pipe from the dome's shoulder down beside the slab and round it into the little body
         e += [El((4.0, 16.7, 5.1), (1.0, 1.0, 3.2), rot(y=38), 'white', 'up down east west', tag='bend'), El((4.1, 3.3, 7.6), (1.0, 1.0, 3.6), rot(y=-28), 'white', 'up south east west', tag='bend')]
         for q in e[-3:]:
@@ -618,7 +627,7 @@ def refinery_body():
     n = 24
     out = lathe([(22.6, 0), (23, 0.9), (21.8, 2.4), (20.4, 2.6), (19.9, 1.0), (0, 3.2)], n, ('white', 'blue', 'blue', 'white', 'grey'), tag='dish')
     ball = lambda a: (15 * math.cos(math.radians(a)), 17.5 + 15 * math.sin(math.radians(a)))
-    out += lathe([ball(a) for a in (-64, -42, -22, -8)], n, 'navy', tag='ball') + lathe([(15.8, 14.6), (15.8, 18)], n, 'white', tag='belt')
+    out += lathe([ball(a) for a in (-64, -42, -22, -8)], n, 'navy', tag='ball') + lathe([(14.4, 14.2), (15.8, 14.6), (15.8, 18)], n, 'white', tag='belt')
     out += lathe([(15.6, 17.9), (16.4, 18.6), (16.2, 19.4), (14.6, 20.2)], n, ('navy', 'navy', 'white'), tag='hoop')
     out += lathe([(14.8, 20.1), ball(30), ball(50), ball(68), ball(80)], n, 'navy', tag='ball') + knob(32, 33.4, 2.9, 'grey', 'cap')
     for a in (0, 52, 104, 156, 208, 260, 312):                 # the round feet in the dish
@@ -752,13 +761,34 @@ def cubes():
     return files
 
 
+def drawn():
+    """The small pictures the renderers lay on the models: the X of an empty screen, the cones that beat, the frame round the silo's chosen slot."""
+    def picture(w, h, rows, tones, at=(0, 0)):
+        a = np.zeros((h, w, 4), np.uint8)
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c != '.':
+                    a[at[1] + j, at[0] + i] = [int(tones[c][k:k + 2], 16) for k in (1, 3, 5)] + [255]
+        return a
+    cross = picture(16, 16, ('a..a', '.aa.', '.bb.', 'b..b'), {'a': '#d4d8e6', 'b': '#b4b9cc'}, (2, 2))
+    t = baked(music())                                        # the cones exactly as the model has them, so nothing jumps when a beat begins
+    cones = np.zeros((16, 16, 4), np.uint8)
+    for rows, x in ((BIG, 0), (SMALL, 8)):
+        n = len(rows)
+        r = next(r for r in t.rects if t.els[r.cube.idx].tag == 'cone' and r.face == 'south' and r.pw == n)
+        cones[:n, x:x + n] = t.rgba[r.py:r.py + n, r.px:r.px + n]
+        cones[:n, x:x + n, 3] = [[255 * (c != '.') for c in row] for row in rows]
+    frame = picture(12, 6, ('.aaaaaaaaaa.', *['a..........b'] * 4, '.bbbbbbbbbb.'), {'a': '#96ff50', 'b': '#60dc40'})
+    return {'textures/block/device_screen_icons.png': cross, 'textures/block/music_box_speaker.png': cones, 'textures/misc/silo_select.png': frame}
+
+
 MIDDLE = (0, 1, 0)                                             # the towers and the refinery are drawn by the block in their middle
 #: name: (what makes it, which of its blocks draws it, how many levels it has, whether it also stands turned by 45 degrees)
 BUILD = {'auto_feeder_tower': (feeder, MIDDLE, 3, True), 'plort_collector_tower': (collector, MIDDLE, 3, False), 'plort_collector_twin_tower': (lambda t=1: collector(t, True), MIDDLE, 3, False),
          'slime_music_box_tower': (music, MIDDLE, 3, True), 'plort_intake': (intake,), 'garden_dome': (garden,), 'harvester': (harvester,), 'plort_price_sign': (price_sign,),
          'refinery_link_shell': (refinery_link,), 'market_link_shell': (market_link,),
          **{f'silo_p{k}': (lambda k=k: silo(k),) for k in (1, 2, 3, 4)}, 'refinery_formed_body': (refinery_body, MIDDLE, 1, False), 'refinery_formed_chimneys': (refinery_chimneys,),
-         **{n: (lambda n=n: small(n),) for n in ('auto_feeder', 'plort_collector', 'slime_music_box')}, 'refinery_blocks': (cubes,)}
+         **{n: (lambda n=n: small(n),) for n in ('auto_feeder', 'plort_collector', 'slime_music_box')}, 'refinery_blocks': (cubes,), 'drawn': (drawn,)}
 
 
 # what shows a machine as an item: (the model that only poses it, or None: its own; how far round its front is from the south; how large it is in the hand)
@@ -767,13 +797,20 @@ ITEMS = {'auto_feeder_tower': ('block/auto_feeder_item', 0, 0.25), 'plort_collec
          'silo_p1': (None, 180, 0.35), 'market_link_shell': (None, 180, 0.4), 'refinery_link_shell': (None, 180, 0.4)}
 
 
+def baked(t):
+    """Painted, and every face shows exactly as much of the picture as it is large, also those that are not whole px."""
+    for e in t.els:
+        e.true = True
+    return t.bake()
+
+
 def build(n):
     """{file: what it holds} of one machine, and a line about it."""
-    if n == 'refinery_blocks':
-        files = cubes()
+    if n in ('refinery_blocks', 'drawn'):
+        files = BUILD[n][0]()
         return files, f'{n:28s} {len(files)} files'
     make, cell, tiers, diag = (*BUILD[n], (0, 0, 0), 1, False)[:4] if len(BUILD[n]) == 1 else BUILD[n]
-    files, t = {}, make().bake()
+    files, t = {}, baked(make())
     bad, (els, faces) = K.flicker(t.els), t.counts()
     P = np.concatenate([e.c + (e.m @ (e.h * np.array(np.meshgrid(*[(-1, 1)] * 3)).T.reshape(-1, 3)).T).T for e in t.els + t.eyes])
     line = f'{n:28s} {els:4d} elements {faces + sum(len(e.faces) for e in t.eyes):4d} faces  {t.tw} x {t.th}  px {np.round(P.min(0), 1)} .. {np.round(P.max(0), 1)}  eyes {[list(np.round(e.c, 1)) for e in t.eyes]}  too near {len(bad)}'
@@ -791,7 +828,7 @@ def build(n):
     if diag:
         files[f'models/block/{n}_diag.json'] = t.model(cell, 45)
     for k in range(2, tiers + 1):                              # the same model, other lamps lit
-        other = make(k).bake()
+        other = baked(make(k))
         files[f'textures/block/{n}_lv{k}.png'] = other.rgba
         if [e.mat in LIT for e in other.els] != [e.mat in LIT for e in t.els]:
             for d, turn in (('', 0), ('_diag', 45)) if diag else (('', 0),):
