@@ -109,4 +109,27 @@ class RanchShapesTest {
             }
         }
     }
+
+    /** No machine takes light away from itself, whichever way it stands; the refinery's plain blocks still do. */
+    @Test
+    void daylightReachesEveryMachine() {
+        for (var block : List.of(McSlimeBlocks.AUTO_FEEDER, McSlimeBlocks.PLORT_COLLECTOR, McSlimeBlocks.SLIME_MUSIC_BOX, McSlimeBlocks.HARVESTER, McSlimeBlocks.PLORT_INTAKE,
+                McSlimeBlocks.GARDEN_DOME, McSlimeBlocks.PLORT_PRICE_SIGN, McSlimeBlocks.MARKET_LINK, McSlimeBlocks.REFINERY_LINK, McSlimeBlocks.SILO)) {
+            for (BlockState state : block.get().getStateDefinition().getPossibleStates()) assertEquals(0, dampening(state), state.toString());
+        }
+        for (BlockState state : McSlimeBlocks.REFINERY.get().getStateDefinition().getPossibleStates()) {
+            assertEquals(state.getValue(RefineryBlock.FORMED) ? 0 : 1, dampening(state), state.toString());
+        }
+        for (var part : List.of(McSlimeBlocks.REFINERY_CASING, McSlimeBlocks.REFINERY_BASE)) {
+            for (BlockState state : part.get().getStateDefinition().getPossibleStates()) {
+                assertEquals(state.getValue(RefineryPartBlock.VISUAL) == RefineryPartBlock.FormedVisual.NONE ? 1 : 0, dampening(state), state.toString());
+            }
+        }
+    }
+
+    /** The levels of daylight a block takes away, worked out here: without the game's own start the state still says 0. */
+    private static int dampening(BlockState state) {
+        state.initCache();
+        return state.getLightDampening();
+    }
 }

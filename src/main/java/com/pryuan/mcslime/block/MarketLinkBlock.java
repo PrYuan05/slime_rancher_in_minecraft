@@ -29,6 +29,12 @@ public class MarketLinkBlock extends Block {
         super(properties.strength(2.0F).lightLevel(s -> 6).noOcclusion());
     }
 
+    /** Lets daylight through: the machine is much smaller than its outline. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {

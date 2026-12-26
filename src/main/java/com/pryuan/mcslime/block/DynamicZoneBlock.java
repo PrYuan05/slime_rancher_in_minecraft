@@ -287,6 +287,12 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
         return RenderShape.MODEL;
     }
 
+    /** Lets daylight through, also where the outline fills the whole cell (at 45 degrees, one block high): a machine is equally bright whichever way it stands. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.SPRINKLER) {

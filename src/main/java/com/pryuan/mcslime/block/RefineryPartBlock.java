@@ -78,6 +78,12 @@ public class RefineryPartBlock extends Block {
         return state.getValue(VISUAL) == FormedVisual.NONE ? super.getShadeBrightness(state, level, pos) : 1.0F;
     }
 
+    /** Formed, daylight reaches the refinery's body, as it does the other ranch machines. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(VISUAL) != FormedVisual.NONE || super.propagatesSkylightDown(state);
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(VISUAL) != FormedVisual.NONE) {

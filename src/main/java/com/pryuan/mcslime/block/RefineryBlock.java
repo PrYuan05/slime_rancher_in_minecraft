@@ -83,6 +83,12 @@ public class RefineryBlock extends Block implements EntityBlock {
         return state.getValue(FORMED) ? 1.0F : super.getShadeBrightness(state, level, pos);
     }
 
+    /** Formed, daylight reaches the refinery's body, as it does the other ranch machines. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(FORMED) || super.propagatesSkylightDown(state);
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new RefineryBlockEntity(pos, state);
