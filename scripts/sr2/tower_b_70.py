@@ -199,7 +199,7 @@ def top_room():
         G[x, 128, z] = 'mcslime:dream_soil'
         for a, b in FLAT:
             if not kit.full((x + a, 128, z + b)):
-                G[x + a, 128, z + b] = 'minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]'
+                G[x + a, 128, z + b] = L + 'sky_copper_band_slab[type=bottom,waterlogged=false]'
         G[x, 129, z] = f'mcslime:{kind}_log[axis=y]'
         crown = [(x, 130, z)] + [(x + a, 130, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)] + [(x + a, 131, z + b) for a, b in FLAT] + [(x, 131, z)]
         for q in crown:
