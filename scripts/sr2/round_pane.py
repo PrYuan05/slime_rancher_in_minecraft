@@ -10,6 +10,7 @@ of its band.
   p.cut(G, 'x', at, edges, what)                  one layer: axis and at as in dream_kit.bows
   p.mend(G, 'x', at, '-', arcs)                   what the brass rings before the layer leave out of these arcs: a cell holds one piece of a ring, so
                                                   where one runs into another it stopped at the border. Short pieces stand out from the wall there
+  p.roof(G, centre, r, y, high, a, b, ribs)       a round roof of glass over a way that bends, with bronze ribs: see there
   p.write()                                       models, block states, LabyrinthRoundPaneData.java
 
 edges: ring(d, middle, a, b)  behind the brass ring labyrinth_brass_ring_d<d>, from bearing a to b, degrees anticlockwise from +h, rim of bronze
@@ -31,6 +32,7 @@ import re
 import numpy as np
 
 import bridge_arch_model as arches
+import copper_trim
 import round_lining_model as lining
 import smooth_glass
 from dream_kit import FULL, RING_WIDTH, ring_cells
@@ -56,6 +58,12 @@ def edge(r, middle, a=0, b=360):
 def line(way, at, lo, hi, ring=None, side=1, free=False):
     """side: 1 if the ring's outer edge lies above (or beyond) the line `at`, which is that outer edge; -1 if below"""
     return 'line', way, at * 16 - (side * RING_WIDTH[ring] / 2 if ring else 0), lo * 16, hi * 16, 'bronze' if ring else 'stone', RING_WIDTH[ring] / 2 - .3 if free else HALF, side
+
+
+def copper(n, more):
+    """a rib's face that looks along n: light from above, painted in"""
+    k = 2 + more * (abs(n[1]) < .5) + 2 * (n[1] > .5) - (n[1] < -.5)
+    return {'uv': [0, 0, 16, 16], 'texture': '#b_' + lining.TONES[k]}
 
 
 def overlap(p, q):
@@ -142,7 +150,7 @@ class Panes:
             for s, rects in by.items():
                 for r in joined(rects):
                     (glass if s == GLASS else stone).append(self.flat(axis, p, r, s, sides))
-            rim = [self.rim(axis, c, edges[n][5], q, sides, edges[n][6], n % 3 * .08 + (edges[n][5] == 'stone') * .04) for n, q in rims.get(c, [])]     # where two edges meet their rims do not end in one plane
+            rim = [e for n, q in rims.get(c, []) for e in self.rim(axis, c, edges[n][5], q, sides, edges[n][6], n % 3 * .08 + (edges[n][5] == 'stone') * .04)]     # where two edges meet their rims do not end in one plane
             mask = sum(1 << (i + 4 * j) for i in range(4) for j in range(4) if grid[i * 4:i * 4 + 4, j * 4:j * 4 + 4].sum() >= 8)
             ring = G.get(p, '') if 'brass_ring' in G.get(p, '') else ''
             self.put(G, p, axis, mask, stone, glass, rim, ring)
@@ -208,6 +216,80 @@ class Panes:
             flat = lambda tone: {'uv': [0, 0, round(min(16, q), 2), round(min(16, wide), 2)], 'texture': '#b_' + tone}
             self.cells[p][2][4].append({**e, 'faces': {'up': flat(tone), 'down': flat(tone), self.names(axis, side)[0][1]: flat(face)}})
 
+    def roof(self, G, centre, r, y, high, a, b, ribs, keep=lambda p: True):
+        """Half a tube of glass (its middle line at height y, r from the point centre = (x, z), high: its own radius) from bearing a to b, 0 east and 90 north,
+        in turned panes of a block at most, each with the glass's whole picture. ribs: the bearings where a bronze rib runs over it; keep(point): what is
+        wanted. Four panes are drawn by the one free cell in their middle; the other cells the glass passes through hold a part that draws nothing, so
+        that nobody falls through"""
+        up = np.array((0, 1., 0))
+        out = lambda t: np.array((math.cos(math.radians(t)), 0, -math.sin(math.radians(t))))
+        spot = lambda t, phi, q: np.array((centre[0], y, centre[1])) + out(t) * (r + q * math.cos(phi)) + up * q * math.sin(phi)
+        low = math.radians(8)                                           # its feet stand in the beams
+        rows, cols = math.ceil((math.pi - 2 * low) * high), math.ceil(math.radians(b - a) * (r + high))
+        dp, dt = (math.pi - 2 * low) / rows, (b - a) / cols
+        groups = {}
+
+        def lay(kind, group, mid, axes, half, paint):
+            if keep(mid):
+                groups.setdefault((kind, *group), []).append((mid, axes, half, paint))
+
+        for i in range(rows):
+            phi = low + (i + .5) * dp
+            for j in range(cols):
+                t = a + (j + .5) * dt
+                n = out(t) * math.cos(phi) + up * math.sin(phi)
+                along = np.cross(up, out(t))
+                mid = spot(t, phi, high * math.cos(dp / 2) + j % 2 * .006)     # up there two neighbours would lie in one plane
+                wide = np.linalg.norm(mid[[0, 2]] - centre) * math.radians(dt)
+                lay('glass', (i // 2, j // 2), mid, (along, np.cross(n, along), n), (wide / 2 + .003, high * math.sin(dp / 2) + .003, .015),
+                    lambda k, n: {'uv': [0, 0, 16, 16], 'texture': '#pane'} if k == 2 else None)
+        for t in ribs:
+            k = math.ceil((math.pi - 2 * low) * high / .9)
+            along = np.cross(up, out(t))
+            for i in range(k):
+                phi, step = low + (i + .5) * (math.pi - 2 * low) / k, (math.pi - 2 * low) / k
+                n = out(t) * math.cos(phi) + up * math.sin(phi)
+                for lo, hi, deep, more in ((-.52, .46, .28, 0), (-.34, .3, .37, 1), (-.16, .13, .45, 0)):       # a flat band and two ridges on both its sides, as SR2 has it
+                    grow = i % 2 * .008
+                    lay('rib', (t, i // 2), spot(t, phi, high + (lo + hi) / 2), (np.cross(n, along), n, along),
+                        ((high + hi) * math.tan(step / 2) + .004, (hi - lo) / 2 + grow, deep + grow), lambda k, n, more=more: None if k == 0 else copper(n, more))
+        held, taken = {}, 0
+        todo = [(kind == 'rib', pieces) for (kind, *_), pieces in sorted(groups.items(), key=lambda g: g[0][0])]
+        for rib, pieces in todo:
+            mid = np.mean([p[0] for p in pieces], 0)
+            home = np.floor(mid).astype(int)
+            near = sorted(((np.abs(mid - home - d - .5).max(), tuple((home + d).tolist())) for d in np.ndindex(3, 3, 3) for d in [np.array(d) - 1]))
+            made = ((c, [self.piece(c, *p) for p in pieces]) for _, c in near if c not in G)
+            c, made = next(((c, es) for c, es in made if min(min(e['from']) for e in es) >= -16 and max(max(e['to']) for e in es) <= 32), (None, None))      # as far as a model may reach
+            if c:
+                held.setdefault(c, ([], []))[rib].extend({**e, 'shade_direction_override': 'north'} if rib else e for e in made)       # in the light of a wall's face, as the brass rings
+            elif len(pieces) > 1:
+                todo += [(rib, [p]) for p in pieces]
+            else:
+                taken += 1                                              # inside the walls or the beams
+        through = {}
+        for t in np.arange(a, b, .2):
+            for phi in np.arange(low, math.pi - low, .025):
+                p = spot(t, phi, high)
+                if keep(p):
+                    c = tuple(np.floor(p).astype(int).tolist())
+                    through[c] = through.get(c, 0) + 1
+        through = {c for c, n in through.items() if n >= 6 and c not in G}
+        for c in sorted(through | set(held)):
+            glass, rib = held.get(c, ([], []))
+            self.put(G, c, 'z', 0xffff if c in through else 0, [], glass, rib)
+        return {'cells': len(through | set(held)), 'that draw': len(held), 'pieces inside the walls': taken}
+
+    @staticmethod
+    def piece(cell, mid, axes, half, paint):
+        """a box in any direction, drawn by a cell. paint(which of its axes, the way the face looks): the face, or None"""
+        p, s, R, turn = copper_trim.turned(axes)
+        at, h = (mid - cell) * 16, np.array([half[p[k]] for k in range(3)]) * 16
+        faces = {f: q for f, (k, w) in copper_trim.FACES.items() for q in [paint(p[k], R[:, k] * w)] if q}
+        turn = [round(v, 3) + 0. for v in turn]
+        return {'from': (at - h).round(3).tolist(), 'to': (at + h).round(3).tolist(),
+                **({'rotation': {'origin': at.round(3).tolist(), **dict(zip('xyz', turn))}} if any(turn) else {}), 'shade_direction_override': 'up', 'faces': faces}
+
     # --- elements: (across, up, deep) -> the block's x, y, z ---
 
     @staticmethod
@@ -252,21 +334,23 @@ class Panes:
         out = OUT + i % 2 / 4 + more
         lo, hi = -out if '-' in sides else 0, 16 + out if '+' in sides else 16
         n = math.cos(math.radians(t)), math.sin(math.radians(t))
-        e = self.turned(axis, (u + n[0] * (far - HALF) / 2, v + n[1] * (far - HALF) / 2), t, w, (far + HALF) / 2, lo, hi)
+        body = lambda lo, hi: self.turned(axis, (u + n[0] * (far - HALF) / 2, v + n[1] * (far - HALF) / 2), t, w, (far + HALF) / 2, lo, hi)
+        a = i * 13 % (arches.SIDE - 20)
+        if kind == 'stone':
+            # what stands out before the wall is as light as the wall's own face on every side, or it draws a bright thin line round the hole (seen in the game)
+            wall = lambda f, d: {'uv': [round(x / 4, 4) for x in (a, 40, a + w, 40 + d)], 'texture': lining.shade((0, 0, 1), axis)}
+            out = [{**body(max(lo, 0), min(hi, 16)), 'faces': {f: {'uv': [round(x / 4, 4) for x in (a, 8, a + w, 24)], 'texture': lining.shade((s * n[0], s * n[1], 0), axis)} for f, s in (('up', 1), ('down', -1))}}]
+            for k, f in self.names(axis, sides):
+                out.append({**body(*((16, hi) if k == 0 else (lo, 0))), 'faces': {'up': wall('up', 1), 'down': wall('down', 1), f: wall(f, 4)}})
+            return [{**e, 'shade_direction_override': 'up'} for e in out]
+        e = body(lo, hi)
         faces = {}
         for f, s in (('up', 1), ('down', -1)):
-            if kind == 'bronze':
-                k = 2 + (s * n[1] > .36) - (s * n[1] < -.36)
-                faces[f] = {'uv': [0, 0, min(16, round(w, 2)), 4], 'texture': '#b_' + lining.TONES[k]}
-            else:
-                a = i * 13 % (arches.SIDE - 20)
-                faces[f] = {'uv': [round(x / 4, 4) for x in (a, 8, a + w, 8 + hi - lo)], 'texture': lining.shade((s * n[0], s * n[1], 0), axis)}
+            k = 2 + (s * n[1] > .36) - (s * n[1] < -.36)
+            faces[f] = {'uv': [0, 0, min(16, round(w, 2)), 4], 'texture': '#b_' + lining.TONES[k]}
         for _, f in self.names(axis, sides):
-            a = i * 13 % (arches.SIDE - 20)
-            faces[f] = {'uv': [0, 4, min(16, round(w, 2)), 8], 'texture': '#b_mid'} if kind == 'bronze' else \
-                {'uv': [round(x / 4, 4) for x in (a, 40, a + w, 44)], 'texture': lining.shade((0, 0, 1), axis)}
-        # bronze takes the light as the brass rings do; the stone's own is in its tones already
-        return {**e, **({} if kind == 'bronze' else {'shade_direction_override': 'up'}), 'faces': faces}
+            faces[f] = {'uv': [0, 4, min(16, round(w, 2)), 8], 'texture': '#b_mid'}
+        return [{**e, 'faces': faces}]                                  # bronze takes the light as the brass rings do; the stone's own is in its tones already
 
     # --- the block ---
 
@@ -285,11 +369,11 @@ class Panes:
             if key not in known:
                 n = parts.index(None) if None in parts else len(parts)
                 axis, mask, *made, ring = part
-                files = [f for f, e in zip(('stone', 'glass', 'rim'), made) if e]
+                files = [f for f, e in zip(('stone', 'glass', 'rim'), made) if e] or ['none']
                 parts[n:n + 1] = [{'of': self.of, 'axis': axis, 'mask': mask, 'files': files, **({'ring': ring} if ring else {})}]
                 known[key] = n
-                for f, e in zip(('stone', 'glass', 'rim'), made):
-                    if e:
+                for f, e in zip(('stone', 'glass', 'rim', 'none'), (*made, [])):
+                    if f in files:
                         arches.dump(f'models/block/{NAME}/{n}_{f}.json', model(f, e))
             G[p] = f'mcslime:{NAME}[part={known[key]}]'
         for f in os.listdir(FOLDER):
@@ -341,7 +425,7 @@ def sheets(block):
 def model(kind, elements):
     text = json.dumps(elements)
     tex = {}
-    if kind == 'glass':
+    if kind in ('glass', 'none'):
         tex['pane'] = GLASS.replace(':', ':block/')
     for sheet, _ in SHEETS.values():
         if f'"#{sheet}"' in text:
@@ -352,7 +436,7 @@ def model(kind, elements):
     for t in lining.TONES:
         if f'"#b_{t}"' in text:
             tex['b_' + t] = f'mcslime:block/labyrinth_bronze_flat_{t}'
-    assert set(tex) == {f['texture'][1:] for e in elements for f in e['faces'].values()}
+    assert kind == 'none' or set(tex) == {f['texture'][1:] for e in elements for f in e['faces'].values()}
     return {**({'render_type': 'minecraft:translucent'} if kind == 'glass' else {'ambientocclusion': False} if kind == 'rim' else {}),
             'textures': {'particle': next(iter(tex.values())), **tex}, 'elements': elements}
 

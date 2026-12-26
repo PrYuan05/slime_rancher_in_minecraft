@@ -7,36 +7,44 @@
  "elements": [
   {
    "from": [
-    0.0,
-    0.0,
-    0.0
+    1.736,
+    4.082,
+    7.279
    ],
    "to": [
-    16.0,
-    16.0,
-    16.0
+    17.45,
+    19.649,
+    7.759
    ],
+   "rotation": {
+    "origin": [
+     9.593,
+     11.866,
+     7.519
+    ],
+    "x": 37.52,
+    "y": -11.576,
+    "z": 0.0
+   },
    "shade_direction_override": "up",
    "faces": {
-    "west": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#pane",
-     "cullface": "west"
+     "texture": "#pane"
     },
-    "east": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#pane",
-     "cullface": "east"
+     "texture": "#pane"
     }
    }
   }

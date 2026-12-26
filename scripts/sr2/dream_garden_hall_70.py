@@ -24,10 +24,10 @@ FEET, SPRING = 143, 160                                          # the floor, th
 CENTRE = (-271.65, -237.08)
 INNER, MIDDLE, OUTER = 60.7, 69.3, 78.2                          # the two rows of arches and the middle of the way
 PIERS = {INNER: (4.7, 18.3, 31.9, 45.3, 58.9, 72.6), OUTER: (5, 15.5, 26.2, 36.8, 50.9, 61.5, 71.9, 82.5)}       # the outer row leaves a wide gap at 44
-RIBS = (7.7, 24.4, 37, 52.2, 66.2)
+RIBS = (7.7, 24.4, 37, 52.2, 66.2, 78.7)                         # the last one stands over the window
 BELL = (-292.3, -309)                                            # the round house of the bell stands across the hallway's west end
 PANES = round_pane.Panes(NAME)
-WINDOW = (-258, 161, -305)
+WINDOW = (-258, 160, -305)                                       # as high as SR2's: its ring just fits under the last rib
 
 
 def polar(x, z):
@@ -98,15 +98,8 @@ def arches():
 
 
 def roof():
-    """half a tube of glass that follows the bend"""
-    for (x, z), (r, t) in PLAN.items():
-        if not 2 <= t <= 82:
-            continue
-        rib = any(abs(t - a) * np.pi / 180 * MIDDLE < .95 for a in RIBS) or x in (WINDOW[0], WINDOW[0] - 1) and z < -280
-        for y in span(SPRING + 1, SPRING + 10):
-            d = np.hypot(r - MIDDLE, y + .5 - SPRING - .3)
-            if 7.5 <= d < (9.5 if rib else 8.6):
-                G[x, y, z] = COPPER if rib else GLASS
+    """half a tube of glass that follows the bend, round as SR2's: turned panes, turned ribs"""
+    log['roof'] = PANES.roof(G, CENTRE, MIDDLE, SPRING - .4, 8.45, 5.2, 81, RIBS, keep=lambda p: p[2] < -243.1)
 
 
 def window():
@@ -117,10 +110,10 @@ def window():
         if np.hypot(z - z0, y - y0) < edge:
             G[x, y, z] = GLASS
     for z in (*span(z0 - 9, z0 - 7), *span(z0 + 7, z0 + 9)):      # what holds it at its sides
-        if (x, SPRING + 1, z) not in G:
-            G[x, SPRING + 1, z] = COPPER
-    arcs = ((13, (-304.5, 161.5), 0, 360), (17, (-314.5, 156.5), -7, 60), (15, (-297.5, 166.5), 170, 261), (9, (-309.5, 163.5), -57, 58),
-            (11, (-301.5, 155.5), 92, 162), (8, (-301, 155), 61, 175))
+        if (x, y0, z) not in G:
+            G[x, y0, z] = COPPER
+    arcs = ((13, (-304.5, 160.5), 0, 360), (17, (-314.5, 155.5), -7, 60), (15, (-297.5, 165.5), 170, 261), (9, (-309.5, 162.5), -57, 58),
+            (11, (-301.5, 154.5), 92, 162), (8, (-301, 154), 61, 175))
     PANES.cut(G, 'x', x, [round_pane.ring(*arcs[0])], lambda z, y: GLASS if np.hypot(z - z0 - .5, y - y0 - .5) < edge else around[int(np.floor(y)), int(np.floor(z))])
     for a, way, side in ((x - 1, 'west', '-'), (x + 1, 'east', '+')):
         for p in [p for p in G if p[0] == a and np.hypot(p[2] - z0, p[1] - y0) < 6.9]:

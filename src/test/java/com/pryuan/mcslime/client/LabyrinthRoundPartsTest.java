@@ -60,7 +60,7 @@ class LabyrinthRoundPartsTest {
         }
     }
 
-    /** And for the edges of the round windows: up to three models a part, stone, glass and rim, and no part that draws nothing. */
+    /** And for the edges of the round windows: up to three models a part, stone, glass and rim, or one (none) that says it draws nothing: it is there to stand on, under a round roof. */
     @Test
     void everyPartOfTheRoundPaneIsDrawn() throws IOException {
         try (var list = Files.list(assets().resolve("models/block/labyrinth_round_pane"))) {

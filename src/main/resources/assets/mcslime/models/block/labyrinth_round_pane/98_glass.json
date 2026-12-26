@@ -7,211 +7,173 @@
  "elements": [
   {
    "from": [
-    0.0,
-    0.0,
-    0.0
+    15.407,
+    17.722,
+    -6.004
    ],
    "to": [
-    16.0,
-    6.0,
-    16.0
+    28.645,
+    18.202,
+    9.563
    ],
+   "rotation": {
+    "origin": [
+     22.026,
+     17.962,
+     1.779
+    ],
+    "x": 39.36,
+    "y": -10.84,
+    "z": 0.0
+   },
    "shade_direction_override": "up",
    "faces": {
-    "west": {
+    "up": {
      "uv": [
       0,
-      10,
+      0,
       16,
       16
      ],
-     "texture": "#pane",
-     "cullface": "west"
+     "texture": "#pane"
     },
-    "east": {
+    "down": {
      "uv": [
       0,
-      10,
+      0,
       16,
       16
      ],
-     "texture": "#pane",
-     "cullface": "east"
+     "texture": "#pane"
     }
    }
   },
   {
    "from": [
-    0.0,
-    6.0,
-    1.0
+    2.474,
+    17.796,
+    -8.333
    ],
    "to": [
-    16.0,
-    8.0,
-    16.0
+    15.711,
+    18.276,
+    7.234
    ],
+   "rotation": {
+    "origin": [
+     9.092,
+     18.036,
+     -0.549
+    ],
+    "x": 39.36,
+    "y": -10.104,
+    "z": 0.0
+   },
    "shade_direction_override": "up",
    "faces": {
-    "west": {
-     "uv": [
-      1,
-      8,
-      16,
-      10
-     ],
-     "texture": "#pane",
-     "cullface": "west"
-    },
-    "east": {
+    "up": {
      "uv": [
       0,
-      8,
-      15,
-      10
+      0,
+      16,
+      16
      ],
-     "texture": "#pane",
-     "cullface": "east"
+     "texture": "#pane"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
     }
    }
   },
   {
    "from": [
-    0.0,
-    8.0,
-    3.0
+    13.343,
+    -0.284,
+    12.699
    ],
    "to": [
-    16.0,
-    10.0,
-    16.0
+    26.436,
+    15.283,
+    13.179
    ],
+   "rotation": {
+    "origin": [
+     19.89,
+     7.499,
+     12.939
+    ],
+    "x": -44.08,
+    "y": -10.84,
+    "z": 0.0
+   },
    "shade_direction_override": "up",
    "faces": {
-    "west": {
-     "uv": [
-      3,
-      6,
-      16,
-      8
-     ],
-     "texture": "#pane",
-     "cullface": "west"
-    },
-    "east": {
+    "south": {
      "uv": [
       0,
-      6,
-      13,
-      8
+      0,
+      16,
+      16
      ],
-     "texture": "#pane",
-     "cullface": "east"
+     "texture": "#pane"
+    },
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
     }
    }
   },
   {
    "from": [
-    0.0,
-    10.0,
-    4.0
+    0.552,
+    -0.217,
+    10.405
    ],
    "to": [
-    16.0,
-    12.0,
-    16.0
+    13.643,
+    15.35,
+    10.885
    ],
+   "rotation": {
+    "origin": [
+     7.098,
+     7.566,
+     10.645
+    ],
+    "x": -44.08,
+    "y": -10.104,
+    "z": 0.0
+   },
    "shade_direction_override": "up",
    "faces": {
-    "west": {
-     "uv": [
-      4,
-      4,
-      16,
-      6
-     ],
-     "texture": "#pane",
-     "cullface": "west"
-    },
-    "east": {
+    "south": {
      "uv": [
       0,
-      4,
-      12,
-      6
-     ],
-     "texture": "#pane",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    12.0,
-    5.0
-   ],
-   "to": [
-    16.0,
-    14.0,
-    16.0
-   ],
-   "shade_direction_override": "up",
-   "faces": {
-    "west": {
-     "uv": [
-      5,
-      2,
-      16,
-      4
-     ],
-     "texture": "#pane",
-     "cullface": "west"
-    },
-    "east": {
-     "uv": [
-      0,
-      2,
-      11,
-      4
-     ],
-     "texture": "#pane",
-     "cullface": "east"
-    }
-   }
-  },
-  {
-   "from": [
-    0.0,
-    14.0,
-    6.0
-   ],
-   "to": [
-    16.0,
-    16.0,
-    16.0
-   ],
-   "shade_direction_override": "up",
-   "faces": {
-    "west": {
-     "uv": [
-      6,
       0,
       16,
-      2
+      16
      ],
-     "texture": "#pane",
-     "cullface": "west"
+     "texture": "#pane"
     },
-    "east": {
+    "north": {
      "uv": [
       0,
       0,
-      10,
-      2
+      16,
+      16
      ],
-     "texture": "#pane",
-     "cullface": "east"
+     "texture": "#pane"
     }
    }
   }
