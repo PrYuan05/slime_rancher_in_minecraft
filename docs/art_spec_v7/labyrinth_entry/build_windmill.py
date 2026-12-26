@@ -33,6 +33,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import ssbrush_baker as sb  # noqa: E402
 sys.path.insert(0, str(ROOT / 'docs/art_spec_v7/models'))
 import vanilla_paint as vp  # noqa: E402
+sys.path.insert(0, str(ROOT / 'docs/art_spec_v7/labyrinth'))
+from materials import tones  # noqa: E402
 
 RES = ROOT / 'src/main/resources/assets/mcslime'
 PREVIEW = ROOT / 'build/previews/labyrinth_entry'
@@ -43,7 +45,7 @@ MATS = {
     # 2026-12-14: the frame now uses the shared Labyrinth brass (labyrinth_brass_* blocks, paint_brass_frame.py: mid
     # #a36c41 .. light #d1a264, shadows red-brown), and the panels are cream like the far windmills in SR2
     # ALl5YeG1MZw t=2080 / t=2159 (pale greige-cream, H 25-45, low saturation; was lilac).
-    'gold': vp.Mat('#b98249', 0.085, up=0.12, down=0.12, n=7),
+    'gold': vp.Mat(tones('brass_windmill')[3], 0.085, up=0.12, down=0.12, n=7),
     'cream': vp.Mat('#e8dcc2', 0.055, rim=False, up=0.08, down=0.08, ground=False),   # smooth painted panel
 }
 

@@ -3536,24 +3536,25 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("shadow_vault_door_cells", () -> McSlimeGameTests::testShadowVaultDoorCells);
 
     /**
-     * The Shadow vaults' door (style=vault): (1) the cells at its round top are cut to the picture's outline, so the
-     * clear corners neither stop the player nor take the outline; (2) the door counts as one (user: 「改成整扇門共用
+     * The Shadow vaults' door (style=vault): (1) the stone over its round top fills up the cells there, and is what is left
+     * of them when it is opened; (2) the door counts as one (user: 「改成整扇門共用
      * 一個計數」): plorts fed into two of its cells add up and open it, while a door elsewhere with its own id is untouched.
      */
     private static void testShadowVaultDoorCells(GameTestHelper helper) {
         var level = helper.getLevel();
         var door = McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get();
-        // (1) part 2: the top row's left of middle. Its top-left corner is outside the round top, its foot inside
+        // (1) part 2: the top row's left of middle. Its top-left corner is over the round top, its foot under it
         BlockPos a = new BlockPos(1, 1, 1), b = new BlockPos(3, 1, 1);
         helper.setBlock(a, door.defaultBlockState()
                 .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE, com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.VAULT)
                 .setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 2));
         BlockPos aAbs = helper.absolutePos(a);
-        var shape = level.getBlockState(aAbs).getCollisionShape(level, aAbs);
-        helper.assertTrue(!shape.isEmpty() && shape.bounds().maxY <= 1.0, "the round top's cell should keep a shape: " + shape);
-        boolean cornerClear = shape.toAabbs().stream().noneMatch(bx -> bx.minX < 0.06 && bx.maxY > 0.94);
-        boolean footSolid = shape.toAabbs().stream().anyMatch(bx -> bx.maxX > 0.94 && bx.minY < 0.06);
-        helper.assertTrue(cornerClear && footSolid, "part 2 should be clear at its top-left corner and solid at its foot: " + shape.toAabbs());
+        helper.assertTrue(level.getBlockState(aAbs).getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "door and stone should fill the round top's cell");
+        var shape = level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN, true).getCollisionShape(level, aAbs);
+        helper.assertTrue(!shape.isEmpty() && shape.bounds().maxY == 1.0, "the stone over the round top should stay when the door is opened: " + shape);
+        boolean cornerSolid = shape.toAabbs().stream().anyMatch(bx -> bx.minX < 0.06 && bx.maxY > 0.94);
+        boolean footClear = shape.toAabbs().stream().noneMatch(bx -> bx.maxX > 0.94 && bx.minY < 0.06);
+        helper.assertTrue(cornerSolid && footClear, "part 2, opened, should be stone at its top-left corner and clear at its foot: " + shape.toAabbs());
         helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28)
                 .getCollisionShape(level, aAbs).equals(net.minecraft.world.phys.shapes.Shapes.block()), "a cell below the round top stays a full block");
         helper.assertTrue(level.getBlockState(aAbs).setValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART, 28).getShadeBrightness(level, aAbs) == 1.0F,
@@ -4319,7 +4320,7 @@ public final class McSlimeGameTests {
 
     /**
      * Tower B's small Shadow door (style=vault_small), its two top corners left to the arch's stones: shut it bars the way, plorts fed
-     * into its first and its last cell count together, and once full all 14 cells open and the whole doorway is free.
+     * into its first and its last cell count together, and once full all 14 cells open and the doorway is free under the arch.
      */
     private static void testShadowVaultSmallDoor(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -4345,8 +4346,10 @@ public final class McSlimeGameTests {
         helper.succeedWhen(() -> {
             for (BlockPos pos : cells) {
                 var st = level.getBlockState(pos);
-                helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) && st.getCollisionShape(level, pos).isEmpty(),
-                        "part " + st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) + " should be open and free");
+                int part = st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART);
+                boolean stone = part <= 5 || part == 8;                                  // over the arch, in the door's own cells
+                helper.assertTrue(st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.OPEN) && st.getCollisionShape(level, pos).isEmpty() != stone,
+                        "part " + part + " should be open and " + (stone ? "keep its stone" : "free"));
             }
         });
     }
