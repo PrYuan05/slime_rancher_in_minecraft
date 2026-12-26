@@ -87,7 +87,7 @@ LACQUERS = ((116, 72, 112), (142, 91, 130), (172, 115, 150), (190, 132, 162), (2
 STEEL = 'labyrinth_steel_flat_'                                     # the same five tones of labyrinth_steel
 EVEN = 'labyrinth_bridge_arch_even'                                 # 4 x 4 pictures of labyrinth_bridge_arch, 64 px each, from the darkest tone to the plain one
 EVENS = np.linspace(0.70, 0.99, 16)                                  # SR2's pipe: a little darker overhead (recording, 4:30)
-TANK = 'labyrinth_tank_rock'                                         # the rock about the water, 8 x 8 pieces of 16 px, the topmost first: one gradient all the way down; from the fifth line on the rows of the plain walls
+TANK = 'labyrinth_tank_rock'                                         # the rock about the water, 8 x 8 pieces of 16 px, each with 8 px about it of what lies beside it on the wall (the game takes a hair of that at a piece's edge), the topmost first: one gradient all the way down; from the fifth line on the rows of the plain walls
 TANKS = ((90, (35, 28, 104)), (55, (52, 50, 130)), (20, (80, 88, 158)), (-10, (100, 124, 182)), (-30, (108, 136, 190)))     # degrees over the middle: SR2's water, deep above, paler over the sand (recording, 4:36)
 SAND = 'labyrinth_drift_sand'                                        # sr2_sand, 4 x 4 pictures from its darkest tone to a little over its own
 SANDS = np.linspace(0.70, 1.06, 16)
@@ -175,14 +175,14 @@ def tone(phi, step, metal):
     return f'#{metal}_' + TONES[max(0, min(4, v))]
 
 
-def angles(s, name):
-    """the middles of the flat pieces that show over the floor"""
+def angles(s, r=None):
+    """the middles of the flat pieces that show over the floor, r px from the middle if not where the section's inside is"""
     step = s.get('step', STEP)
     half = step / 2
     out = []
     for i in range(round(360 / step)):
         phi = (i + 0.5) * step
-        ends = [s['r'] * math.sin(math.radians(phi + d)) for d in (-half, half)]
+        ends = [(r or s['r']) * math.sin(math.radians(phi + d)) for d in (-half, half)]
         if max(ends) > s['low'] * 16 - s['cy'] + 0.5 and min(ends) < s.get('high', 99) * 16 + 15.5 - s['cy']:
             out.append((i, phi))
     return out
@@ -204,12 +204,14 @@ def models(name, ends, axis, cut):
     near = lambda phi, r: min(cut, key=lambda c: (c[0] * 16 + 8 - s.get('cx', 8) - r * math.cos(math.radians(phi))) ** 2 + (c[1] * 16 + 8 - s['cy'] - r * math.sin(math.radians(phi))) ** 2)
     r, b = s['r'], s['band']
     half = math.tan(math.radians(s.get('step', STEP) / 2))
-    for i, phi in angles(s, name):
+    shown = angles(s)
+    for i, phi in angles(s, r + RING[0][0]) if s.get('glass') and ends else shown:         # (the ring's foot goes on into the floor where the glass has ended)
         c, y = math.cos(math.radians(phi)), math.sin(math.radians(phi))
         cell = near(phi, r)
         if s.get('glass'):
             w = round(2 * r * half, 3)
-            out[cell].append(turned(cell, s, r, r + b, phi, w, 0, 16, {'down': {'uv': [6, 6, 7, 7], 'texture': '#pane'}, 'up': {'uv': [6, 6, 7, 7], 'texture': '#pane'}}))
+            if (i, phi) in shown:
+                out[cell].append(turned(cell, s, r, r + b, phi, w, 0, 16, {'down': {'uv': [6, 6, 7, 7], 'texture': '#pane'}, 'up': {'uv': [6, 6, 7, 7], 'texture': '#pane'}}))
             for r0, r1, deep, step in [(r + a, r + b, *t) for a, b, *t in RING] if ends else ():
                 w = math.ceil(2 * r1 * half) + 1
                 deep = deep - (i % 2) * 0.5
@@ -223,8 +225,8 @@ def models(name, ends, axis, cut):
             continue
         if s.get('rock'):                                           # its light is painted, so that it changes from px to px and not from piece to piece
             k = int((90 - (phi if phi < 90 else 180 - phi if phi < 270 else phi - 360)) / s['step'])
-            u, v = k % 8 * 2, k // 8 * 2
-            out[cell].append(turned(cell, s, r, r + b, phi, 14, 0, 16, {'down': {'uv': [u + 0.125, v, u + 1.875, v + 2] if phi < 90 or phi > 270 else [u + 1.875, v, u + 0.125, v + 2], 'texture': '#tank'}}))
+            u, v = tank_at(k)
+            out[cell].append(turned(cell, s, r, r + b, phi, 14, 0, 16, {'down': {'uv': [u + 0.0625, v, u + 0.9375, v + 1] if phi < 90 or phi > 270 else [u + 0.9375, v, u + 0.0625, v + 1], 'texture': '#tank'}}))
             continue
         if s.get('rim'):
             z0, z1 = (-1 - i % 2 if 'l' in ends else 0), (17 + i % 2 if 'h' in ends else 16)
@@ -339,10 +341,15 @@ def dome():
     return out
 
 
+def tank_at(k):
+    """where the k-th piece begins in the tank's picture, as uv"""
+    return k % 8 * 2 + 0.5, k // 8 * 2 + 0.5
+
+
 def tank_row(q, x0, y0, x1, y1):
     """uv of that part of a cell of the tank's plain walls"""
-    u, v = (40 - q) % 8 * 2, (40 - q) // 8 * 2
-    return [u + x0 / 8, v + 2 - y1 / 8, u + x1 / 8, v + 2 - y0 / 8]
+    u, v = tank_at(40 - q)
+    return [u + x0 / 16, v + 1 - y1 / 16, u + x1 / 16, v + 1 - y0 / 16]
 
 
 def strips(els, q, solid, ends, flat):
@@ -466,17 +473,17 @@ def tank():
     rock = np.array(Image.open(os.path.join(folder, 'labyrinth_violet_rock.png')).convert('RGB'), float).mean(2)
     grain = (rock - rock.mean()) * 0.55                                 # less of it: the water takes the detail
     at, tones = [t for t, _ in TANKS][::-1], np.array([c for _, c in TANKS][::-1], float)
-    out, s = np.zeros((128, 128, 3)), SECTIONS['tank']
+    out, s, edge = np.zeros((256, 256, 3)), SECTIONS['tank'], np.arange(-8, 24)
     for q in SECTIONS['tank_end']['flat']:
-        for py in range(16):
+        for py in edge:
             up = math.degrees(math.asin(min(1, (q * 16 + 7.5 - py) / s['r'])))
-            out[(40 - q) // 8 * 16 + py, (40 - q) % 8 * 16:(40 - q) % 8 * 16 + 16] = np.array([np.interp(up, at, tones[:, c]) for c in range(3)]) + grain[py][:, None]
+            out[(40 - q) // 8 * 32 + 8 + py, (40 - q) % 8 * 32 + 8 + edge] = np.array([np.interp(up, at, tones[:, c]) for c in range(3)]) + grain[py % 16, edge % 16][:, None]
     for k in range(32):
-        for px in range(16):
+        for px in edge:
             down = (k + 0.5) * s['step'] + math.degrees((px - 7.5) / s['r'])
             row = int(math.radians(down) * s['r']) % 16
             tone = np.array([np.interp(90 - down, at, tones[:, c]) for c in range(3)])
-            out[k // 8 * 16:k // 8 * 16 + 16, k % 8 * 16 + px] = tone + grain[row][:, None]
+            out[k // 8 * 32 + 8 + edge, k % 8 * 32 + 8 + px] = tone + grain[row, edge % 16][:, None]
     picture(TANK, np.clip(out, 0, 250).round().astype(np.uint8))
 
 

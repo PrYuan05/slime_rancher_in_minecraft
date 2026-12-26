@@ -9129,7 +9129,9 @@ public final class StageCaptureHelper {
                 lv.setChunkForced(kx, kz, true);
                 lv.getChunk(kx, kz);
             }
-            boolean ok = tpl.placeInWorld(lv, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), lv.getRandom(), 2);
+            // as the map is placed (setKnownShape): nothing drops for want of a neighbour that is still to come
+            boolean ok = tpl.placeInWorld(lv, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setKnownShape(true),
+                    lv.getRandom(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
             boolean one = lv.setBlock(at.offset(-2, 0, -2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
             var tag = tpl.save(new net.minecraft.nbt.CompoundTag());
             McSlimeMod.LOGGER.info("[SR2BLD] placed {} at " + at.toShortString() + " size {} ok={} blocks in file {} palette {}; a test stone {} {}; {} blocks there",

@@ -92,10 +92,10 @@
    "faces": {
     "north": {
      "uv": [
+      9.25,
+      8.5,
       9.5,
-      8.0,
-      10.0,
-      9.125
+      9.0625
      ],
      "texture": "#tank",
      "cullface": "north"
@@ -118,9 +118,9 @@
     "north": {
      "uv": [
       9.0,
-      8.0,
-      9.5,
-      9.25
+      8.5,
+      9.25,
+      9.125
      ],
      "texture": "#tank",
      "cullface": "north"
@@ -142,10 +142,10 @@
    "faces": {
     "north": {
      "uv": [
+      8.75,
       8.5,
-      8.0,
       9.0,
-      9.375
+      9.1875
      ],
      "texture": "#tank",
      "cullface": "north"
@@ -167,10 +167,10 @@
    "faces": {
     "north": {
      "uv": [
-      8.25,
-      8.0,
+      8.625,
       8.5,
-      9.5
+      8.75,
+      9.25
      ],
      "texture": "#tank",
      "cullface": "north"
@@ -192,10 +192,10 @@
    "faces": {
     "north": {
      "uv": [
-      8.0,
-      8.0,
-      8.25,
-      9.625
+      8.5,
+      8.5,
+      8.625,
+      9.3125
      ],
      "texture": "#tank",
      "cullface": "north"
