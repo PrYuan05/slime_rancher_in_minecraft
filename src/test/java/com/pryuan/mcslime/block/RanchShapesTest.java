@@ -25,10 +25,19 @@ class RanchShapesTest {
         return McSlimeBlocks.SILO.get().defaultBlockState().setValue(SiloBlock.FACING, facing).setValue(SiloBlock.PORTS, ports).setValue(SiloBlock.HALF, half);
     }
 
-    /** What someone hits who stands two blocks before a side of the silo and aims at this place of it: px from its middle to the right, px up. */
+    /** A place before a side of the silo: px from its middle to the right, px up, px out from its axis. */
+    private static Vec3 place(Direction side, double right, double up, double out) {
+        return Vec3.atBottomCenterOf(LOW).add(Vec3.atLowerCornerOf(side.getClockWise().getUnitVec3i()).scale(right / 16)).add(0, up / 16, 0)
+                .add(Vec3.atLowerCornerOf(side.getUnitVec3i()).scale(out / 16));
+    }
+
+    /** What someone hits who stands two blocks before a side of the silo and looks straight at this place of it: px from its middle to the right, px up. */
     private static int click(Direction facing, int ports, Direction side, double right, double up) {
-        Vec3 middle = Vec3.atBottomCenterOf(LOW), out = Vec3.atLowerCornerOf(side.getUnitVec3i()), along = Vec3.atLowerCornerOf(side.getClockWise().getUnitVec3i());
-        Vec3 at = middle.add(along.scale(right / 16)).add(0, up / 16, 0), from = at.add(out.scale(2.5)), to = at;
+        return look(facing, ports, place(side, right, up, 40), place(side, right, up, 0));
+    }
+
+    /** Which button a look from one place to another hits. */
+    private static int look(Direction facing, int ports, Vec3 from, Vec3 to) {
         BlockHitResult first = null;
         BlockState hit = null;
         for (DoubleBlockHalf half : DoubleBlockHalf.values()) {
@@ -40,7 +49,7 @@ class RanchShapesTest {
                 hit = state;
             }
         }
-        assertNotNull(first, "nothing there to click at " + right + ", " + up + " on the " + side + " side");
+        assertNotNull(first, "nothing there to click between " + from + " and " + to);
         return SiloBlock.clickedSlot(hit, first.getBlockPos(), first);
     }
 
@@ -56,6 +65,21 @@ class RanchShapesTest {
                 assertEquals(-1, click(facing, ports, side, 0, 19), "the panel's upper edge is no button");
                 assertEquals(-1, click(facing, ports, side, 0, 5), "nor is the little body under it");
                 assertEquals(-1, click(facing, ports, side, 5.5, 13), "nor the tank beside it");
+            }
+        }
+    }
+
+    /** The little body before a panel hides a part of its lowest row from someone who stands there and looks down at it. The button is chosen all the same. */
+    @Test
+    void aPlayerWhoStandsBeforeTheSiloReachesEveryButton() {
+        for (Direction facing : Direction.Plane.HORIZONTAL) for (int ports = 1; ports <= SiloBlockEntity.MAX_PORTS; ports++) {
+            Direction side = facing;
+            for (int port = 0; port < ports; port++, side = side.getClockWise()) {
+                for (int row = 0; row < SiloBlock.BUTTON_Y.length; row++) for (double away : new double[]{20, 40, 64}) for (double aside : new double[]{-16, 0, 16}) for (double up : new double[]{0.3, 1.1, 1.8}) {
+                    Vec3 eye = place(side, aside, 1.62 * 16, 8 + away), button = place(side, 0, SiloBlock.BUTTON_Y[row] + up, 8);
+                    assertEquals(port * SiloBlockEntity.SLOTS_PER_PORT + row, look(facing, ports, eye, button.add(button.subtract(eye).scale(0.05))),
+                            "silo to the " + facing + " with " + ports + " ports, port " + port + ", button " + row + ", from " + away + " px away and " + aside + " px aside, " + up + " px up on it");
+                }
             }
         }
     }
