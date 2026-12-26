@@ -84,7 +84,7 @@ def lists(up):
             {'kind': 'lift_platform（四根柱子升起）', 'sr2_node': 'GameObject_plat_6_UP、GameObject_PLA11_UP、GameObject_plat12_UP、GameObject_plat10_UP', 'at': (PILLARS['GameObject_plat_6_UP'][0][0], feet, PILLARS['GameObject_plat_6_UP'][0][1]),
              'pillars': [{'mid_mod': [m[0], m[1]], 'sr2_raised_mod': sr2[k]} for k, (m, _, _) in PILLARS.items()], 'feet_low': LOW, 'feet_raised': LOW + RISE,
              'opens_by': '謎題塔的受光球（SR2 (110.5, 126.7, 3.3)，塔那一棟的機關）',
-             'needs': '謎題塔的受光球（GateId 就是 flag）亮了以後，RisingRoute.TERRARIUM_PILLARS 讓四根柱子一格一格升起來，停在 terr_pillars_up 的位置。地圖上只放 terr_pillars。', 'flag': 'gate:terr_puzzle_tower'},
+             'needs': '謎題塔的受光球（GateId 就是 flag）亮了以後，RisingRoute.TERRARIUM_PILLARS 讓四根柱子一格一格升起來，停在 terr_pillars_up 的位置。地圖上只放 terr_pillars。', 'flag': 'gate:sky_puzzle_tower'},
             {'kind': 'light_orb（受光球，energyBeamReceiver）', 'sr2_node': 'GameObject_plat10_UP/energyBeamReceiver', 'at': (ORB[0], feet, ORB[1]), 'sr2_centre_mod': [153.0, 116.6, -101.8], 'block': 'mcslime:light_orb[activated=false]', 'gate_id': 'gate:terr_beam_door',
              'placed_by': 'RisingRoute.TERRARIUM_PILLARS 會自己把受光球放在第四根柱子上，跟著升起來；放地圖的時候不用另外放。',
              'opens': '外牆的光束門（第 2 棟 terr_wall）',

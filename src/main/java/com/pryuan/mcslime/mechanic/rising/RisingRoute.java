@@ -223,8 +223,8 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public static final String BEAM_DOOR = "gate:terr_beam_door";
     public static final RisingRoute TERRARIUM_BEAM_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_wall_beam_door"), new BlockPos(166, 110, -129), BEAM_DOOR));
 
-    /** What brings the four pillars up. The light orb of the beam puzzle's tower is to have it as its GateId; the tower is built with the sky's buildings. */
-    public static final String PUZZLE_TOWER = "gate:terr_puzzle_tower";
+    /** What brings the four pillars up: the GateId of the light orb in the sky's beam puzzle tower (sky_puzzle_tower_mechs.json). */
+    public static final String PUZZLE_TOWER = "gate:sky_puzzle_tower";
     /** The four pillars before the Terrarium come up out of the clouds, from 75 to 116 (feet), with the light orb on the fourth. */
     public static final RisingRoute TERRARIUM_PILLARS = lifting(List.of(),
             new Lift(McSlimeMod.id("sr2_bld/terr_pillars"), new BlockPos(125, 11, -107), 41, null, new Orb(new BlockPos(153, 75, -102), BEAM_DOOR), PUZZLE_TOWER));

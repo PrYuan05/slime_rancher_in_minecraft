@@ -75,7 +75,7 @@
    "feet_raised": 116,
    "opens_by": "謎題塔的受光球（SR2 (110.5, 126.7, 3.3)，塔那一棟的機關）",
    "needs": "謎題塔的受光球（GateId 就是 flag）亮了以後，RisingRoute.TERRARIUM_PILLARS 讓四根柱子一格一格升起來，停在 terr_pillars_up 的位置。地圖上只放 terr_pillars。",
-   "flag": "gate:terr_puzzle_tower",
+   "flag": "gate:sky_puzzle_tower",
    "struct": [
     5,
     64,
