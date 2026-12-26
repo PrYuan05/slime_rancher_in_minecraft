@@ -10,6 +10,7 @@ import com.pryuan.mcslime.mechanic.rising.RisingRoute;
 import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +39,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,6 +51,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** The way from the switch room to the core: the button, the door in the well, the rainbow ball, the two bridges, and the jump down to the islands (2026-12-25); and the Waterworks' walkway. */
@@ -120,7 +124,12 @@ final class RisingRouteGameTests {
         return out;
     }
 
-    /** The button brings up the ball and no bridge; the ball brings up the bridge, near end first. */
+    /** The middle of a structure whose low corner is at {@code low}: where it is heard from as it comes up. */
+    private static Vec3 middle(ServerLevel level, Identifier structure, BlockPos low) {
+        return Vec3.atLowerCornerOf(low).add(Vec3.atLowerCornerOf(level.getServer().getStructureTemplateManager().get(structure).orElseThrow().getSize()).scale(0.5));
+    }
+
+    /** The button brings up the ball and no bridge; the ball brings up the bridge, near end first and with one sound. */
     static void opens(GameTestHelper helper) {
         Way w = Way.at(helper, 270, "rising_opens");
         ServerLevel level = w.level;
@@ -128,6 +137,8 @@ final class RisingRouteGameTests {
         RisingRoutes.TEST.add(new RisingRoutes.Trial(level, w.route));
         int near = w.bridge.keySet().stream().mapToInt(BlockPos::getZ).max().orElseThrow(), far = w.bridge.keySet().stream().mapToInt(BlockPos::getZ).min().orElseThrow();
         String[] wrong = {null};
+        List<Consumer<PlayLevelSoundEvent.AtPosition>> made = new ArrayList<>();
+        List<Vec3> heard = MechanismSoundGameTests.listen(helper, McSlimeSounds.LABYRINTH_BRIDGE_RISE.get(), middle(level, BRIDGE, w.route.rises().getFirst().low()), 1, made);
         helper.runAfterDelay(22, () -> {
             if (!level.getBlockState(w.ball()).isAir() || w.there(p -> true) > 0) wrong[0] = "nothing should be there before the button is pressed";
             if (!LabyrinthFloorButtonBlock.press(level, w.c)) wrong[0] = "the button could not be pressed";
@@ -137,7 +148,7 @@ final class RisingRouteGameTests {
             if (wrong[0] != null) return;
             if (!(ball.getBlock() instanceof PortalSwitchBlock) || ball.getValue(PortalSwitchBlock.ACTIVE)) wrong[0] = "the button should bring up a ball that is not pressed yet: " + ball;
             else if (!LinkNodeManager.isUnlocked(level, w.room) || LinkNodeManager.isUnlocked(level, w.road)) wrong[0] = "the button should unlock its own flag only";
-            else if (w.there(p -> true) > 0) wrong[0] = "the button alone should bring up no bridge";
+            else if (w.there(p -> true) > 0 || !heard.isEmpty()) wrong[0] = "the button alone should bring up no bridge";
             else if (!w.road.equals(PortalSwitchFlow.press(level, w.ball()))) wrong[0] = "the ball should unlock the road";
         });
         helper.runAfterDelay(52, () -> {
@@ -147,20 +158,24 @@ final class RisingRouteGameTests {
             long is = w.there(p -> true);
             boolean lit = level.getBlockState(w.ball()).getBlock() instanceof PortalSwitchBlock && level.getBlockState(w.ball()).getValue(PortalSwitchBlock.ACTIVE);
             w.end();
+            made.forEach(NeoForge.EVENT_BUS::unregister);
             if (wrong[0] != null) helper.fail(wrong[0]);
+            else if (heard.size() != 1) helper.fail("the bridge should be heard once, from its middle, not " + heard.size() + " times");
             else if (!lit) helper.fail("a pressed ball should stay lit");
             else if (is != w.bridge.size()) helper.fail("the whole bridge should be there: " + is + " of " + w.bridge.size() + " blocks");
             else helper.succeed();
         });
     }
 
-    /** All pressed before, in a world whose chunks do not have it: the lit ball and the bridge are there at the next look, and a door that is still shut opens. */
+    /** All pressed before, in a world whose chunks do not have it: the lit ball and the bridge are there at the next look, without a sound, and a door that is still shut opens. */
     static void ofAnOldWorld(GameTestHelper helper) {
         Way w = Way.at(helper, 290, "rising_old_world");
         BlockPos door = w.route.doors().getFirst().at();
         McSlimeBlocks.LABYRINTH_ROUND_DOOR.get().cells(door, Direction.NORTH).forEach((p, s) -> w.level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         RisingRoutes.TEST.add(new RisingRoutes.Trial(w.level, w.route));
         String[] wrong = {null};
+        List<Consumer<PlayLevelSoundEvent.AtPosition>> made = new ArrayList<>();
+        List<Vec3> heard = MechanismSoundGameTests.listen(helper, McSlimeSounds.LABYRINTH_BRIDGE_RISE.get(), middle(w.level, BRIDGE, w.route.rises().getFirst().low()), 1, made);
         helper.runAfterDelay(22, () -> {
             if (w.level.getBlockState(door).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "the door must stay shut until its flag is unlocked";
             LinkNodeManager.unlock(w.level, w.room);
@@ -178,7 +193,9 @@ final class RisingRouteGameTests {
             BlockState now = w.level.getBlockState(door);
             boolean free = now.getCollisionShape(w.level, door).isEmpty();
             w.end();
+            made.forEach(NeoForge.EVENT_BUS::unregister);
             if (wrong[0] != null) helper.fail(wrong[0]);
+            else if (!heard.isEmpty()) helper.fail("a bridge that came up long ago was heard");
             else if (now.getValue(LabyrinthRoundDoorBlock.GATE) != Gate.OPEN || !free) helper.fail("the door should be open: " + now);
             else helper.succeed();
         });
@@ -286,6 +303,8 @@ final class RisingRouteGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Vec3 eye = box.getCenter().add(0, -6, 0), up = new Vec3(0, 1, 0);
         String[] wrong = {null};
+        List<Consumer<PlayLevelSoundEvent.AtPosition>> made = new ArrayList<>();
+        List<Vec3> heard = MechanismSoundGameTests.listen(helper, McSlimeSounds.LABYRINTH_WALKWAY_RISE.get(), middle(level, real.rises().getFirst().structure(), low), 1, made);
         helper.runAfterDelay(22, () -> {
             BlockPos wall = BlockPos.containing(eye).above(2);
             level.setBlock(wall, Blocks.STONE.defaultBlockState(), 3);
@@ -309,7 +328,9 @@ final class RisingRouteGameTests {
             rider.discard();
             clear.run();
             for (ChunkPos p : forced) level.setChunkForced(p.x(), p.z(), false);
+            made.forEach(NeoForge.EVENT_BUS::unregister);
             if (wrong[0] != null) helper.fail(wrong[0]);
+            else if (heard.size() != 1) helper.fail("the walkway should be heard once, from its middle, not " + heard.size() + " times");
             else if (is != walkway.size()) helper.fail("the whole walkway should be there: " + is + " of " + walkway.size() + " blocks");
             else if (Math.abs(y - top - 1) > 0.01) helper.fail("who stands over its foot should end up on top, " + (top + 1) + ", not at " + y);
             else helper.succeed();
