@@ -551,6 +551,8 @@ def main():
     round_the_balcony()
     doorways()
     held_vines()
+    for p in [p for p, v in G.items() if 'cut_copper_slab' in v]:        # SR2's fruit trees grow out of the wall, with no pot round their foot
+        del G[p]
     floor_button()
     for x, z in EAST_BOWL_PIPE:                     # still water round the pipe's foot too: left open, the bowl would run out into it
         assert G.get((x, 113, z)) is None, (x, z, G.get((x, 113, z)))

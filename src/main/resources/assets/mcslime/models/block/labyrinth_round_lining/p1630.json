@@ -3,8 +3,8 @@
  "render_type": "minecraft:translucent",
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "g_dark": "mcslime:block/labyrinth_brass_flat_dark",
-  "g_mid": "mcslime:block/labyrinth_brass_flat_mid",
+  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
   "pane": "minecraft:block/light_blue_stained_glass"
  },
  "elements": [
@@ -79,7 +79,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     },
     "down": {
      "uv": [
@@ -88,7 +88,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     },
     "up": {
      "uv": [
@@ -97,7 +97,7 @@
       12,
       6
      ],
-     "texture": "#g_dark"
+     "texture": "#b_dark"
     }
    }
   }
