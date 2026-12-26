@@ -1333,7 +1333,7 @@
     "part": "56"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c0_3",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c0_3",
     "y": 270
    }
   },
@@ -1358,7 +1358,7 @@
     "part": "57"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c0_4",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c0_4",
     "y": 270
    }
   },
@@ -1383,7 +1383,7 @@
     "part": "58"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c0_6",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c0_6",
     "y": 270
    }
   },
@@ -1408,7 +1408,7 @@
     "part": "59"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c0_7",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c0_7",
     "y": 270
    }
   },
@@ -1457,7 +1457,7 @@
     "part": "62"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c1_2",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c1_2",
     "y": 270
    }
   },
@@ -1474,7 +1474,7 @@
     "part": "63"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c1_8",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c1_8",
     "y": 270
    }
   },
@@ -1547,7 +1547,7 @@
     "part": "67"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c3_0",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c3_0",
     "y": 270
    }
   },
@@ -1572,7 +1572,7 @@
     "part": "68"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c3_10",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c3_10",
     "y": 270
    }
   },
@@ -1589,7 +1589,7 @@
     "part": "69"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c4_0",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c4_0",
     "y": 270
    }
   },
@@ -1606,7 +1606,7 @@
     "part": "70"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c4_10",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c4_10",
     "y": 270
    }
   },
@@ -1623,7 +1623,7 @@
     "part": "71"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c6_0",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c6_0",
     "y": 270
    }
   },
@@ -1640,7 +1640,7 @@
     "part": "72"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c6_10",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c6_10",
     "y": 270
    }
   },
@@ -1665,7 +1665,7 @@
     "part": "73"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c7_0",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c7_0",
     "y": 270
    }
   },
@@ -1690,7 +1690,7 @@
     "part": "74"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c7_10",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c7_10",
     "y": 270
    }
   },
@@ -1755,7 +1755,7 @@
     "part": "78"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c9_2",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c9_2",
     "y": 270
    }
   },
@@ -1772,7 +1772,7 @@
     "part": "79"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c9_8",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c9_8",
     "y": 270
    }
   },
@@ -1829,7 +1829,7 @@
     "part": "82"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c10_3",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c10_3",
     "y": 270
    }
   },
@@ -1854,7 +1854,7 @@
     "part": "83"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c10_4",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c10_4",
     "y": 270
    }
   },
@@ -1879,7 +1879,7 @@
     "part": "84"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c10_6",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c10_6",
     "y": 270
    }
   },
@@ -1904,7 +1904,7 @@
     "part": "85"
    },
    "apply": {
-    "model": "mcslime:block/brass_ring/labyrinth_brass_ring_d11_c10_7",
+    "model": "mcslime:block/labyrinth_round_pane/ring_labyrinth_brass_ring_d11_c10_7",
     "y": 270
    }
   },
