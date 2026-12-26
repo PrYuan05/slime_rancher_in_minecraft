@@ -53,6 +53,9 @@ import org.joml.Vector3fc;
  * <p>An element may be a triangle instead of a box: {@code {"corners": [[x, y, z], [x, y, z], [x, y, z]], "faces": {"up": {"texture": "#..."}}}},
  * seen from the side its corners run round against the clock, in a texture of one colour. Triangles that share their corners make a bent
  * surface without a slit, which boxes cut from corner to corner by their texture do not.
+ *
+ * <p>With a list of {@code "uv"} beside its {@code "texture"}, one [u, v] for each corner from 0 to 1, a face shows its texture there, and may have
+ * four corners: {@code {"corners": [...], "uv": [[u, v], ...], "texture": "#..."}}. The curled plants are made of these.
  */
 public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts) implements CustomBlockModelDefinition {
     public static final MapCodec<PartsBlockDefinition> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -96,7 +99,7 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
             for (JsonElement element : JsonParser.parseString(elements).getAsJsonArray()) {
                 JsonObject object = element.getAsJsonObject();
                 if (object.has("corners")) {
-                    quads.addUnculledFace(triangle(object, baker));
+                    quads.addUnculledFace(object.has("uv") ? textured(object, baker) : triangle(object, baker));
                 } else {
                     boxes.add(CuboidModel.GSON.fromJson(object, CuboidModelElement.class));
                 }
@@ -118,6 +121,24 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
             BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(material, material.sprite().contents().computeTransparency(0, 0, 1, 1), -1, Direction.UP, 0, false);
             long middle = UVPair.pack(material.sprite().getU(0.5F), material.sprite().getV(0.5F));
             return new BakedQuad(at[0], at[1], at[2], at[2], middle, middle, middle, middle, Direction.getApproximateNearest(normal.x, normal.y, normal.z), info);
+        }
+
+        /** Three or four corners, each with its place in the texture. A triangle's last corner stands twice. */
+        private BakedQuad textured(JsonObject element, ModelBaker baker) {
+            JsonArray corners = element.getAsJsonArray("corners");
+            JsonArray places = element.getAsJsonArray("uv");
+            Material.Baked material = baker.materials().resolveSlot(slots, element.get("texture").getAsString(), name);
+            Vector3f[] at = new Vector3f[4];
+            long[] uv = new long[4];
+            for (int i = 0; i < 4; i++) {
+                JsonArray c = corners.get(Math.min(i, corners.size() - 1)).getAsJsonArray();
+                JsonArray p = places.get(Math.min(i, corners.size() - 1)).getAsJsonArray();
+                at[i] = new Vector3f(c.get(0).getAsFloat(), c.get(1).getAsFloat(), c.get(2).getAsFloat()).div(16);
+                uv[i] = UVPair.pack(material.sprite().getU(p.get(0).getAsFloat()), material.sprite().getV(p.get(1).getAsFloat()));
+            }
+            Vector3f normal = new Vector3f(at[2]).sub(at[0]).cross(new Vector3f(at[3]).sub(at[1]));
+            BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(material, material.sprite().contents().computeTransparency(0, 0, 1, 1), -1, Direction.UP, 0, false);
+            return new BakedQuad(at[0], at[1], at[2], at[3], uv[0], uv[1], uv[2], uv[3], Direction.getApproximateNearest(normal.x, normal.y, normal.z), info);
         }
 
         @Override
