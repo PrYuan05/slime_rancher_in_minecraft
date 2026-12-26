@@ -9,7 +9,7 @@ Step 0:
             round it five dishes with the signs of the five zones, all of them on every stand.
   shower    the great shower head under the dome, in the intake's white and blue (SR2's video does not show its colours well).
   tar       the Tarr's own black skin with its flakes of colour (slime_tex/paint_tarr_skin.py); struck by water it glows red with white veins.
-  made of   enamel: smooth, soft light, no grain; bronze: as the Labyrinth's gates (sky_kit.COPPER, PATINA)
+  made of   enamel: smooth, soft light, no grain; bronze: the shared ramps of materials.json, bronze_kit and patina_door (sky_kit.COPPER, PATINA)
   vanilla   white_concrete / iron_block (few soft tones), blue_concrete, copper_block / exposed_copper
   frames    54kTuh6IKoQ 11:36:26 (the mouth's cross), 11:36:56 (machine and tube); the user's word: sheets 77c and 79
 

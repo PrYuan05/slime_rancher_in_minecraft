@@ -83,7 +83,7 @@
 | 月環石雕的底座 | `labyrinth_moon_ring` | 一致 | `bronze_kit` | objLabyrinthDonut01（自己的石頭），底座一圈青銅 | 2026-12-26 換成乙 |
 | 花槽的上緣 | `labyrinth_planter_rim` | 一致 | `bronze` | labyrinthPlanter：青銅 240、鋼 18 | 2026-12-26 換成乙 |
 | 水工廠的青銅 | `waterworks_bronze`、`waterworks_bronze_flat_*` | 一致 | `bronze` `bronze_kit` | envLabyrinthBronzeTrim01 |  |
-| 最後一戰的出水台 | `core_water_stand` | 一致 | `bronze_kit` `pale_stone` | 還沒查 | 310 現在還是舊粉銅，合併前要重畫 |
+| 最後一戰的出水台 | `core_water_stand` | 一致 | `bronze_kit` `patina_door` `pale_stone` | mesh_labyGeyser02：envLabyrinthBronzeTrim01 1252 面（46.3 平方公尺），最外圈石階是 envLabyrinthWallFlat01 | 2026-12-26 換成乙，綠斑不變；五個印記和水有自己的顏色 |
 | 水管配件 | `labyrinth_pipe_fitting*`、`labyrinth_pipe_kit_brass_*`、`labyrinth_pipe_kit_edge` | 維持 | `brass` `brass_pipe` `brass_pipe_dark` `brass_pipe_light` `brass_pipe_deep` `brass_fitting` `brass_fitting_dark` `brass_fitting_light` `brass_fitting_bright` `brass_fitting_flat` | labyPipe：鋼 423；管帽：鋼 322、青銅 51 | 使用者：金黃色那一家不要動 |
 | 水管管身和銅圈 | `labyrinth_round_pipe`、`labyrinth_pipe_trough_*`、`labyrinth_pipe`、`labyrinth_pipe_kit_body` | 維持 | `pipe_steel` `brass_hoop` | labyPipe：鋼 423 | 使用者：水管維持 |
 | 手輪閥、水閘、單色黃銅 | `labyrinth_brass_flat_*`、`labyrinth_brass_tones`、`labyrinth_gate_brass_sides` | 維持 | `brass` | 閥門：鋼 9；水閘：envTechLabMetalTrim01 | 使用者：金黃色那一家不要動 |
