@@ -5,11 +5,14 @@ blocks. The moon ring is the 70% one, four cells (LabyrinthMoonRingBlock, part 0
 (style=vault_small): only its doorway is laid here, the door itself is LabyrinthLayout's (--door puts it in too, for photos only).
 
 Run from the root of the repo: python -I scripts/sr2/tower_b_70.py <raw .nbt> [--out=<.nbt>] [--door=false|true (open)]
+                               python -I scripts/sr2/tower_b_70.py <a finished tower_b.nbt> --trees=only     (its two cypresses, nothing else)
+                               python -I scripts/sr2/tower_b_70.py <a finished tower_b.nbt> --fruit=only     (the fruit trees of the room, nothing else)
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import sr2_building, check_building
+import mod_trees
 import tower_a_70 as kit
 from tower_a_70 import G, log, add, wall, L, FLAT, SIX
 from pipe_lines import Laid, footing
@@ -146,6 +149,9 @@ RING_CELLS = {False: [(0, 0, 0), (-1, 1, 0), (1, 1, 0), (-1, -1, 0), (1, -1, 0),
 MOON_AT = (7, 128, 80)                                                                                           # facing east: right is +z
 MOON = [(0, 0), (0, 3), (-1, 2), (1, 2)]                                                                         # LabyrinthMoonRingBlock.OFFSETS
 TREES = [('mint_mango', 6, 85), ('polaricherry', 4, 77), ('pogofruit', 12, 84), ('prickle_pear', 13, 80), ('cuberry', 10, 75)]
+CROWNS = {                                          # two stand close to the wall, which cut a corner of the crown off from the rest: there the leaves are in one piece
+    'mint_mango': [(x, y, z) for y in (130, 131) for x, z in ((5, 84), (6, 84), (7, 84), (6, 85), (7, 85))],
+    'pogofruit': [(x, y, z) for y in (130, 131) for x, z in ((11, 83), (12, 83), (11, 84), (12, 84), (11, 85))]}
 
 BUSHES = [(1, 79), (1, 80), (2, 81), (6, 75), (7, 74), (8, 74), (9, 86), (10, 85), (13, 77), (13, 82), (13, 83)]
 
@@ -193,11 +199,18 @@ def top_room():
         for q in ((x, 128, z), (x, 129, z)) if (x + z) % 2 else ((x, 128, z),):
             if q not in G:
                 G[q] = L + 'cobalt_leaves[distance=1,persistent=true,waterlogged=false]'
+    fruit_trees()
+
+
+def fruit_trees():
     for kind, x, z in TREES:
         G[x, 128, z] = 'mcslime:dream_soil'
         for a, b in FLAT:
             if not kit.full((x + a, 128, z + b)):
-                G[x + a, 128, z + b] = 'minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]'
+                G[x + a, 128, z + b] = L + 'sky_copper_band_slab[type=bottom,waterlogged=false]'
+        if kind in CROWNS:
+            kit.fruit_tree(kind, (x, 129, z), 'y', CROWNS[kind])
+            continue
         G[x, 129, z] = f'mcslime:{kind}_log[axis=y]'
         crown = [(x, 130, z)] + [(x + a, 130, z + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)] + [(x + a, 131, z + b) for a, b in FLAT] + [(x, 131, z)]
         for q in crown:
@@ -294,12 +307,35 @@ def lift_chains():
             log['chains lifted'] += 1
 
 
+# FieldsTree01: the old one's cells (from, to), foot, height, width
+CYPRESSES = (((40, 103, 81), (48, 118, 89), (44, 103, 85), 14, 4.7), ((36, 103, 74), (38, 111, 76), (37, 104, 75), 6, 2.4))
+
+
+def trees():
+    """the mod's own cypresses (mod_trees.py) where SR2 has its two"""
+    _, P, _, _, _ = check_building.load(kit.OUT)
+    keep, crowns = set(map(tuple, (P + np.array(kit.ORIGIN)).tolist())), set()                 # Tower A stands beside the tall one
+    for lo, hi, foot, high, wide in CYPRESSES:
+        for p in [p for p, v in G.items() if ('cypress_l' in v or 'cypress_tree' in v) and all(a <= b <= c for a, b, c in zip(lo, p, hi))]:
+            del G[p]
+        stood = mod_trees.plant(G, 'cypress', foot, high, wide=wide, keep=keep, trees=crowns)
+        assert stood, foot
+        log['cypresses'] += 1
+        print('cypress', foot, 'stands at', stood['foot'], len(stood['leaves']), 'leaves')
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--'))
     if len(args) != 1:
         sys.exit(__doc__)
     random.seed(7)
+    if 'only' in (opt.get('trees'), opt.get('fruit')):
+        _, P, k, pal, _ = check_building.load(args[0])
+        G.update({tuple(p): pal[i] for p, i in zip((P + np.array(ORIGIN)).tolist(), k.tolist())})
+        trees() if opt.get('trees') == 'only' else fruit_trees()
+        sr2_building.write_structure(np.zeros(SIZE, np.int8), opt.get('out', OUT), {tuple(p[i] - ORIGIN[i] for i in range(3)): v for p, v in G.items()}, True)
+        return
     _, P, k, pal, _ = check_building.load(args[0])
     G.update({tuple(p): pal[i] for p, i in zip((P + np.array(RAW)).tolist(), k.tolist())})
     trims()
@@ -315,8 +351,6 @@ def main():
     door_platform()
     shadow_doorway()
     beside_tower_a()
-    for y in range(103, 110):                       # the tall cypress' trunk, which the cleaning takes for a bump
-        G[44, y, 85] = 'mcslime:rf_cypress_log[axis=y]'
     lift_chains()
     full = lambda p: any(w in G.get(p, '') for w in ('sky_', 'cream_brick', 'andesite', 'teal_moss'))
     for p in [p for p, v in G.items() if v in (L + 'sky_smooth', L + 'sky_copper_band') and np.hypot(p[0] + .5 - 16, p[2] + .5 - 80) < 23 and sum(full(add(p, d)) for d in SIX) < 2]:
@@ -325,6 +359,7 @@ def main():
             if 'copper' in v and full(q):
                 G[q] = v
         log['lone blocks'] += 1
+    trees()
     kit.held_vines()
     check(pipes)
     if 'door' in opt:

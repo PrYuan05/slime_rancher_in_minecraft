@@ -2,7 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "s60": "mcslime:block/labyrinth_bridge_arch_shade60"
+  "even": "mcslime:block/labyrinth_bridge_arch_even"
  },
  "elements": [
   {
@@ -29,12 +29,12 @@
    "faces": {
     "down": {
      "uv": [
-      4.5,
-      1.0,
-      9.0,
-      5.0
+      13.125,
+      0.25,
+      14.25,
+      1.25
      ],
-     "texture": "#s60"
+     "texture": "#even"
     }
    }
   }

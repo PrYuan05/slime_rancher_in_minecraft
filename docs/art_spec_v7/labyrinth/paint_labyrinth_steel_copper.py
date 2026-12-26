@@ -3,13 +3,18 @@
 User 2026-12-21: 「主要是連續啦然後做一點材質變化」 ("看起來很雜"). Same colours as before; the structure is new:
 large plates with few seams and rivets only at plate corners, plus soft low-frequency wear (clustered, never noise).
 Every pattern repeats at 128 px, so the sheet wraps on both axes.
+The sky copper band in the game is painted by build_sky_bronze.py since 2026-12-25: do not copy this script's labyrinth_sky_copper_band*.png over it.
 
     python -I paint_labyrinth_steel_copper.py <out dir>
 """
 import math
 import random
 import sys
+from pathlib import Path
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from materials import tones  # noqa: E402
 
 N = 128
 
@@ -71,8 +76,7 @@ def streaks(img, seed, rows_light, rows_dark, density, run=(5, 14), plate=None):
 
 
 def steel():
-    P = {k: hexc(v) for k, v in dict(seam='#2c3644', deep='#3c4a57', low='#4a5b66', base='#556a71', mid='#5f767b',
-                                      edge='#6e878a', rivet='#8ba3a2').items()}
+    P = {k: hexc(v) for k, v in zip(('seam', 'deep', 'low', 'base', 'mid', 'edge', 'rivet'), tones('steel')[1:])}           # materials.json
     W, H = 64, 32   # a plate is 4 x 2 blocks; rows staggered by half a plate
     wr = wear(21)
     img = Image.new('RGB', (N, N))

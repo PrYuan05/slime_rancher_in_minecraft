@@ -31,6 +31,7 @@ import check_building
 import connection_70 as south
 import courtyard_70 as court
 import garden_70 as garden
+import mod_trees
 import round_lining_model as lining
 import sr2_building
 import tower_d_70 as tower_d
@@ -363,7 +364,7 @@ def shaft():
         if (x, z) not in hole and any((x + a, z + b) in hole for a, b in FLAT):
             G[x, 150, z] = COPPER
     empty(EXIT_CLEAR)                                                                    # the bronze door's own cells
-    cut, _ = lining.cells('well108')                                                     # truly round from over the ivy up to the lip, a gold bar along its lower end and one higher up
+    cut, _ = lining.cells('well108')                                                     # truly round from over the ivy up to the lip, a band of SR2's magenta paint along its lower end and one higher up
     cut = [(63 + a, -104 - q, a, q) for a, q in cut]
     for y in range(WELL, 149):
         for x, z, a, q in cut:
@@ -721,7 +722,7 @@ def write_list(lo, size):
                     + [{'sr2': 'ResourceNodeSpawnerOre_TinPetal/BlackIndigo', 'mod': m} for m in ([73.6, 145.9, -62.8], [51.0, 150.9, -80.0], [79.8, 151.7, -77.2], [83.2, 152.0, -68.2])],
             '史萊姆生成點': slimes('nodeSlime', ([52.8, 156.3, -49.8], [59.5, 156.8, -43.3], [67.3, 155.4, -52.7]))
                       + slimes('nodeSlimeSHADOW', ([78.0, 147.5, -47.2], [51.2, 147.7, -44.1], [63.1, 145.9, -44.0], [59.0, 145.9, -47.3], [68.3, 145.9, -49.6], [59.9, 145.9, -55.4], [52.8, 145.9, -48.5]))},
-        'decor': {'石雕史萊姆': '大笑和微笑嵌在南牆兩邊，睡著 ×2、裂痕 ×1 躺在牆邊的台階上；都是裝飾，不吃 plort', '燈': '膠囊燈 6、壁燈 4', '金環': 'labyrinth_brass_ring d9 ×3（圓門兩面、Twin Gordo 的位置）、d13（小屋地上）、d11 的上半加 labyrinth_brass_band（小屋和井之間的拱，兩面）；井身的圓壁有兩圈金邊（腳高 127、141，做在 labyrinth_round_lining 裡）',
+        'decor': {'石雕史萊姆': '大笑和微笑嵌在南牆兩邊，睡著 ×2、裂痕 ×1 躺在牆邊的台階上；都是裝飾，不吃 plort', '燈': '膠囊燈 6、壁燈 4', '金環': 'labyrinth_brass_ring d9 ×3（圓門兩面、Twin Gordo 的位置）、d13（小屋地上）、d11 的上半加 labyrinth_brass_band（小屋和井之間的拱，兩面）；井身的圓壁有兩圈紫紅漆邊（腳高 127、141，做在 labyrinth_round_lining 裡）',
                   '先用代替品的': '按鈕、井底的銅拱門、有圓孔的柱子（現在是一般柱子）、銅框的窗（現在是圓頂玻璃）、漩渦浮雕帶、平台外的圓形金屬板；清單在交接筆記'}}
     with open(OUT.replace('.nbt', '_mechs.json'), 'w', encoding='utf-8', newline='') as f:
         f.write((json.dumps(out, ensure_ascii=False, indent=1) + '\n').replace('\n', '\r\n'))
@@ -758,6 +759,7 @@ def build():
 def main():
     opt = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a)
     build()
+    log['leaves of crowns'] = mod_trees.mark(G)
     if '--dry' not in sys.argv:
         print('lining: %d parts, up to %d elements' % lining.write())
     lo, hi = np.array(list(G)).min(0), np.array(list(G)).max(0)

@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/** The bells whose chunks are loaded, great and small, so that nobody has to look for one block by block. Server thread only. */
+/** The bells whose chunks are loaded, great and small, and the lights that show their progress, so that nobody has to look for one block by block. Server thread only. */
 public final class LabyrinthBells {
     private static final Map<ServerLevel, Set<BlockPos>> LOADED = new WeakHashMap<>();
 
@@ -38,6 +38,7 @@ public final class LabyrinthBells {
 
     private static @Nullable String colorOf(BlockState state) {
         Block block = state.getBlock();
+        if (block instanceof BellProgressBlock) return state.getValue(BellProgressBlock.COLOR).getSerializedName();
         return block instanceof HarmonizerBlock small ? small.getColorId() : block instanceof LabyrinthBigBellBlock ? state.getValue(LabyrinthBigBellBlock.COLOR).getSerializedName() : null;
     }
 

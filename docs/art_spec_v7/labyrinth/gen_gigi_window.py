@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from materials import tones
+
 A = Path('src/main/resources/assets/mcslime')
 JAVA = Path('src/main/java/com/pryuan/mcslime/block/LabyrinthGigiWindowCells.java')
 NAME = 'labyrinth_gigi_window'
@@ -235,8 +237,8 @@ def model(c):
 
 
 # ---------------------------------------------------------------- 貼圖：圖 119 的乙（偏淡的銅）
-PALE = dict(groove='#8a5440', deep='#9a6049', dark='#ad6e50', low='#bb7b56', warm='#c4875f', mid='#cf966b', light='#dfab7d', shine='#e9be95', olive='#aa8c66')
 TONES = ('groove', 'deep', 'dark', 'low', 'warm', 'mid', 'light', 'shine')
+PALE = dict(zip(TONES, tones('bronze')), olive=tones('bronze_olive')[0])                                  # materials.json
 ROWS = {'steep': ('low', 'warm'), 'flat': ('mid', 'light'), 'one3': ('warm', 'mid', 'light'), 'one2': ('mid', 'light'), 'flat_': ('mid', 'low'), 'steep_': ('low', 'dark'),
         'one3_': ('mid', 'low', 'dark'), 'one2_': ('low', 'dark'), 'c2': ('mid', 'warm'), 'c4': ('dark', 'mid', 'warm', 'dark'), 'c7': ('dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark')}
 

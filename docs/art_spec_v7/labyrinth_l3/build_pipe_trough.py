@@ -42,6 +42,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_l3_models as l3  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'labyrinth'))
+from materials import tones  # noqa: E402
 
 vp = l3.vp
 
@@ -136,7 +138,7 @@ def design(part):
 COLLAR = ('side', 'corner', 'bottom')
 COLLAR_W = 4.0
 COLLAR_Z = (5, 11)
-l3.MATS['brass'] = l3.vp.Mat('#a36c41', 0.08, rim=False, up=0.12, down=0.12, ground=False, n=7)
+l3.MATS['brass'] = l3.vp.Mat(tones('brass_hoop')[3], 0.08, rim=False, up=0.12, down=0.12, ground=False, n=7)
 
 
 def collar_mask(part):

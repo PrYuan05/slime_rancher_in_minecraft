@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 from ww_corridor_70 import G, MECH, POOLS, L, WATER, SOUTH, NORTH, STAIR, SIDE, FLAT, add, full, put, ivy, kelp, reef, statue, log
 
@@ -667,7 +668,7 @@ def write_mechs(path, lo, size):
                          '寬葉海草：現有的兩種海草', '圓柱：天空區圓角 2×2', '噴泉史萊姆臉：石頭史萊姆放大到 6.4 格'],
            'not_built': ['天花板西北 ⌀21 的超大斜管', '破水管和散落的管段', '粗鎖鏈的扣環', '深淵的青色光和霧（現在只有看不見的光源，沒有顏色）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -713,7 +714,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'with-mechs' in opt:
         sr2_building.write_structure(empty, opt['with-mechs'], local({**G, **MECH}), True)

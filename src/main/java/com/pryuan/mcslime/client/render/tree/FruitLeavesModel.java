@@ -81,7 +81,7 @@ record FruitLeavesModel(BlockStateModel original, BakedQuad.MaterialInfo leaf) i
         return quads;
     }
 
-    private static BakedQuad quad(LeafShape.Face f, BlockPos at, boolean back, BakedQuad.MaterialInfo leaf) {
+    static BakedQuad quad(LeafShape.Face f, BlockPos at, boolean back, BakedQuad.MaterialInfo leaf) {
         float across = leaf.sprite().contents().width(), down = leaf.sprite().contents().height();   // LeafShape counts in texels
         Vector3f[] p = new Vector3f[4];
         long[] uv = new long[4];

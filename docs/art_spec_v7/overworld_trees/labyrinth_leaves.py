@@ -1,4 +1,4 @@
-"""迷宮的樹的葉片圖：八階顏色、柏樹往上長的長葉。大小和位置照 wild_leaves.py（128 x 128，16 texel／格）。
+"""迷宮的樹的葉片圖：八階顏色、柏樹往上長的長葉，還有天空區的深藍葉、夢境的紫葉。大小和位置照 wild_leaves.py（128 x 128，16 texel／格）。
 
 繪製前設定卡
 1. 這是什麼：灰色迷宮裡樹的葉片。SR2 稜鏡花園的柏樹從腳到頂是藍到綠（實機畫面量到 197 → 150 度），圓樹是 215 → 158 度。
@@ -8,11 +8,14 @@
 
 labyrinth_tree_crown.png 是 512 x 256：八張 128 x 128，左上最藍（第 1 階），右下最綠（第 8 階）。
 長葉四張 15 x 28，在每張圖的 (50／66／82／108, 60)，第四張是樹頂。
+labyrinth_cobalt_leaves_crown.png、dream_canopy_crown.png 是小圓瓣葉叢，顏色就是各自方塊的顏色，不漸層（SR2 夢境的柏樹從腳到頂同一種藍紫）。
+dream_canopy_crown.png 是 512 x 128：四張，左邊是方塊的紫，右邊是 SR2 圓樹頂端的淡紫（實機量到色相 264、飽和度 .12～.28）；葉片越朝上用越右邊的。
 
     python -I docs/art_spec_v7/overworld_trees/labyrinth_leaves.py [--to 資料夾]
 """
 import colorsys
 import importlib.util
+import json
 import math
 import sys
 from pathlib import Path
@@ -26,6 +29,10 @@ BLOCK = HERE.parents[2] / 'src/main/resources/assets/mcslime/textures/block'
 STEPS = [(214, .52, .90), (206, .53, .85), (197, .53, .77), (187, .53, .715), (176, .51, .71), (166, .51, .71), (158, .51, .72), (150, .48, .74)]
 # 原圖的亮度 -> 色相往亮的一側轉多少、飽和度、亮度
 KEY = [(36, -.42, 1.32, .46), (61, -.30, 1.28, .60), (89, -.17, 1.20, .72), (111, -.08, 1.12, .85), (134, 0, 1, 1), (162, .09, .78, 1.12), (168, .11, .74, 1.15)]
+
+
+# 這兩種照 wild_leaves.py 的小圓瓣畫；顏色少，兩端不往中間收。每階取方塊顏色由暗到亮的哪裡
+OWN = {'labyrinth_cobalt_leaves': (.0, .22, .55, .9, 1.0), 'dream_canopy': tuple(np.array((.14, .46, .70, .88, .98)) ** 1.2)}
 
 
 def ramp(step):
@@ -106,6 +113,42 @@ def tree():
     return out
 
 
+def own(name):
+    leaves = wild()
+    t = np.asarray(Image.open(BLOCK / f'{name}.png').convert('RGBA'))
+    p = t[t[..., 3] > 0][:, :3].astype(float)
+    p = p[np.argsort(p @ [.3, .6, .1])]
+    shades = [p[int(q * (len(p) - 1))] for q in OWN[name]]
+    leaves.LEAVES[name] = ('round', 5, 5.6, 2.3, 'ss_umbrella_tree')
+    leaves.ramp = lambda *_: [shades[0] * .74] + shades
+    return lances(leaves.sheet(name), leaves.ramp())
+
+
+
+# dream_canopy 由暗到亮的六色，和最淡那張裡對應的色相、飽和度、亮度
+DREAM = [(65, 47, 123), (88, 64, 167), (118, 74, 188), (150, 86, 209), (182, 105, 231), (209, 122, 245)]
+PALE = [(252, .47, .58), (255, .41, .71), (259, .34, .82), (264, .27, .91), (269, .20, .96), (277, .14, .98)]
+
+
+def pales(im):
+    out = np.zeros((128, 512, 4), np.uint8)
+    for i, t in enumerate((0, .38, .72, 1)):
+        one = im.copy()
+        for c, (h, s, v) in zip(DREAM, PALE) if t else ():
+            at = np.array(colorsys.rgb_to_hsv(*(np.array(c) / 255)))
+            to = colorsys.hsv_to_rgb(*(at + (np.array((h / 360, s, v)) - at) * t))
+            one[(im[..., :3] == c).all(-1) & (im[..., 3] > 0), :3] = [round(255 * x) for x in to]
+        out[:, i * 128:i * 128 + 128] = one
+    return out
+
+
 if __name__ == '__main__':
     to = Path(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else BLOCK
     Image.fromarray(tree()).save(to / 'labyrinth_tree_crown.png')
+    for name in OWN:
+        Image.fromarray(pales(own(name)) if name == 'dream_canopy' else own(name)).save(to / f'{name}_crown.png')
+        if to == BLOCK:
+            (to / f'{name}_crown.png.mcmeta').write_bytes((BLOCK / 'rf_cypress_leaves_crown.png.mcmeta').read_bytes())
+            model = json.loads((BLOCK.parents[1] / 'models/block/rf_cypress_leaves_crown.json').read_text(encoding='utf-8'))
+            model['textures'] = {'particle': f'mcslime:block/{name}', 'leaf': f'mcslime:block/{name}_crown'}
+            (BLOCK.parents[1] / f'models/block/{name}_crown.json').write_text(json.dumps(model, indent=1) + '\n', encoding='utf-8', newline='\r\n')

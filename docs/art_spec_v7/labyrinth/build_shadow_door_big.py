@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_shadow_door_small as small  # noqa: E402
 import sky_kit  # noqa: E402
 from build_shadow_door_small import many  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import ASSETS, STEP, T16, El, Thing, arc, box, flicker, hexes, rot, save  # noqa: E402
 
 NAME = 'shadow_sundial_door_'
@@ -44,8 +45,8 @@ BAR, RAIL = (51, 58), 5                                        # the crossbar's 
 EYE, BOSS, RING, HOLE = 54, 14, 12, 9                          # the boss's middle over the floor; radii
 BARS = (-30, -15, 0, 15, 30)
 LONG, SHORT = ((12, 18, 6), (18, 24, 4), (24, 29, 2)), ((12, 17, 5), (17, 23, 2))       # a ray's boxes: from, to, how wide
-CARVED = hexes('#3a2629', '#523a35', '#6e5246', '#7e6050', '#8a6a57', '#a08068', '#b09278', '#c8ae92')
-GOLD = hexes('#7a3a1c', '#964a1e', '#ae5c20', '#c66c22', '#d98029', '#e89634', '#f4b452')
+CARVED = ramp('carved')
+GOLD = ramp('brass_rail')
 SIGN = hexes('#4ea63a', '#7ade4a', '#b6f47a')
 LIT = hexes('#7ade4a', '#b6f47a', '#dcffb0')
 ROCK = np.array(Image.open(ASSETS / 'textures' / 'block' / 'sr2_soft_rock.png').convert('RGB')) / 255

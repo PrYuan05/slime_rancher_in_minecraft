@@ -17,13 +17,16 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -85,7 +88,7 @@ final class CopperGateGameTests {
         for (int eighth = 0; eighth < 8; eighth++) {
             float yaw = 45 * eighth - 180;
             arena(level, c);
-            int turn = Math.floorMod(-eighth, 4), want = turn % 2 == 0 ? 14 : 10;
+            int turn = Math.floorMod(-eighth, 4), want = turn % 2 == 0 ? 16 : 10;                     // a straight one with the stone in its top corners
             BlockPos taken = c.above(2);
             level.setBlock(taken, Blocks.STONE.defaultBlockState(), 3);
             put(helper, c, yaw);
@@ -98,7 +101,7 @@ final class CopperGateGameTests {
                 return;
             }
             BlockPos origin = LabyrinthCopperGateBlock.originOf(is.get(c), c);
-            if (!is.equals(gate().cells(origin, turn)) || !(level.getBlockEntity(origin) instanceof LabyrinthCopperGateBlockEntity)) { helper.fail("the cells of a gate turned " + turn + " are not where it says"); return; }
+            if (!is.equals(gate().cells(origin, turn, true)) || !(level.getBlockEntity(origin) instanceof LabyrinthCopperGateBlockEntity)) { helper.fail("the cells of a gate turned " + turn + " are not where it says"); return; }
             // nobody slips past it, between its cells either: all along its line there is no room for a player
             Vec3 middle = LabyrinthCopperGateBlock.middle(origin, turn).subtract(0, LabyrinthCopperGateBlock.HEIGHT / 2.0, 0);
             for (double t = -1.9; t <= 1.9; t += 0.1) {
@@ -113,7 +116,7 @@ final class CopperGateGameTests {
                     to.put(q, s.mirror(m).rotate(r));
                 });
                 var one = to.entrySet().iterator().next();
-                if (!to.equals(gate().cells(LabyrinthCopperGateBlock.originOf(one.getValue(), one.getKey()), one.getValue().getValue(LabyrinthCopperGateBlock.TURN)))) {
+                if (!to.equals(gate().cells(LabyrinthCopperGateBlock.originOf(one.getValue(), one.getKey()), one.getValue().getValue(LabyrinthCopperGateBlock.TURN), true))) {
                     helper.fail("a gate turned " + turn + " falls apart when it is " + m + " and " + r);
                     return;
                 }
@@ -123,9 +126,51 @@ final class CopperGateGameTests {
             gate().playerWillDestroy(level, hit, level.getBlockState(hit), player);
             level.setBlock(hit, Blocks.AIR.defaultBlockState(), 3);
             if (!found(level, c).isEmpty()) { helper.fail("a broken gate should go whole, " + found(level, c).size() + " cells are left"); return; }
+            // where the wall has stone of its own in one of the arch's corners, the gate goes in and leaves it there
+            if (turn % 2 != 0) continue;
+            BlockPos corner = LabyrinthCopperGateBlock.step(origin, turn, 3).above(3);
+            level.setBlock(corner, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+            put(helper, c, yaw);
+            if (found(level, c).size() != 15 || !level.getBlockState(corner).is(Blocks.STONE_BRICKS)) {
+                helper.fail("a gate turned " + turn + " beside a corner of brick should have 15 cells: " + found(level, c).size() + ", " + level.getBlockState(corner));
+                return;
+            }
+        }
+        for (int turn = 0; turn < 4; turn++) for (LabyrinthCopperGateBlock.Gate at : LabyrinthCopperGateBlock.Gate.values()) {
+            arena(level, c);
+            String wrong = stoneOverTheArch(level, c, turn, at);
+            if (wrong != null) { helper.fail("a gate turned " + turn + ", " + at + ": " + wrong); return; }
         }
         arena(level, c);
         helper.succeed();
+    }
+
+    /** The stone over a straight gate's arch is seen and in the way whether the gate is shut or not; an askew one has none. Null if all is well. */
+    private static @Nullable String stoneOverTheArch(ServerLevel level, BlockPos c, int turn, LabyrinthCopperGateBlock.Gate at) {
+        Map<BlockPos, BlockState> cells = gate().cells(c, turn, true);
+        cells.forEach((p, s) -> level.setBlock(p, s.setValue(LabyrinthCopperGateBlock.GATE, at), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        boolean open = at == LabyrinthCopperGateBlock.Gate.OPEN;
+        for (BlockPos p : cells.keySet()) {
+            BlockState s = level.getBlockState(p);
+            int n = LabyrinthCopperGateBlock.columns(turn), column = s.getValue(LabyrinthCopperGateBlock.PART) % n, row = s.getValue(LabyrinthCopperGateBlock.PART) / n;
+            boolean stone = turn % 2 == 0 && (row == 3 || row == 2 && (column == 0 || column == 3)), drawn = s.getRenderShape() != RenderShape.INVISIBLE;
+            VoxelShape in = s.getCollisionShape(level, p);
+            if (drawn != (stone || at == LabyrinthCopperGateBlock.Gate.SHUT) || in.isEmpty() != (open && !stone)) return "cell " + column + "," + row + " is drawn " + drawn + ", in the way " + in;
+            if (!open || !stone) continue;
+            // it hangs from the wall over it, as deep as that, and comes down lower on the side of the hole than towards the middle
+            AABB all = in.bounds();
+            boolean alongX = turn == 0, first = alongX ? p.getX() < c.getX() + 2 : p.getZ() < c.getZ() - 1;
+            double side = lowest(in, alongX, first ? 0.05 : 0.95), middle = lowest(in, alongX, first ? 0.95 : 0.05);
+            if (all.maxY != 1 || (alongX ? all.getZsize() : all.getXsize()) != 1 || side >= middle) return "the stone in cell " + column + "," + row + " hangs wrong: " + in.toAabbs();
+        }
+        return null;
+    }
+
+    /** How high a shape begins at a place along the gate. */
+    private static double lowest(VoxelShape shape, boolean alongX, double at) {
+        double low = 1;
+        for (AABB b : shape.toAabbs()) if (at > (alongX ? b.minX : b.minZ) && at < (alongX ? b.maxX : b.maxZ)) low = Math.min(low, b.minY);
+        return low;
     }
 
     static void opens(GameTestHelper helper) {
@@ -147,9 +192,9 @@ final class CopperGateGameTests {
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, ear);
         PortalSwitchFlow.press(level, button);
         PortalSwitchFlow.press(level, button);               // it is on already: nothing more happens
-        // a redstone signal opens one too
-        gate().cells(third, 2).forEach((p, s) -> level.setBlock(p, s, 3));
-        level.setBlock(third.offset(1, 0, 0), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        // a redstone signal opens one too, also where it only reaches the stone in its corner, and leaves it open
+        gate().cells(third, 2, true).forEach((p, s) -> level.setBlock(p, s, 3));
+        level.setBlock(third.offset(1, 3, 0), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
         helper.runAfterDelay(LabyrinthCopperGateBlockEntity.SINK / 2, () -> {
             for (BlockPos o : List.of(straight, askew, third)) {
                 BlockPos foot = o, head = o.offset(o == askew ? 1 : o == straight ? 1 : 0, 3, o == askew ? -1 : o == third ? -1 : 0);
@@ -166,7 +211,7 @@ final class CopperGateGameTests {
             if (pressed.size() != 1) { helper.fail("the switch should be heard once: " + pressed); return; }
             for (BlockState s : found(level, c).values()) if (s.getValue(LabyrinthCopperGateBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("a cell is still " + s); return; }
             for (Vec3 w : ways) if (!room(level, w)) { helper.fail("an open gate should let a player through at " + w); return; }
-            if (found(level, c).size() != 14 + 10 + 14) { helper.fail("the open gates should still be there"); return; }
+            if (found(level, c).size() != 14 + 10 + 16) { helper.fail("the open gates should still be there"); return; }
             arena(level, c);
             helper.succeed();
         });

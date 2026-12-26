@@ -1,0 +1,256 @@
+{
+ "building": "terr_wall",
+ "origin_mod_y100": [
+  148,
+  11,
+  -199
+ ],
+ "size": [
+  78,
+  175,
+  129
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub_Vista/cellT_ExteriorWall（不含 Main Nav/backTower、sideBridge、Mountains/tower (1)：第 19 棟遠景）",
+ "build_note": "scripts/sr2/terr_wall_70.py：圓心和半徑照 SR2 模型量，銅條逐條照 SR2 的位置（copper_trim.py）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西南": "四根柱子（第 1 棟）的第四座圓台飛到入口圓台，腳高 110。",
+  "樓梯": "入口圓台往西南下 4 格就斷了，下面是雲。SR2 也是斷的。",
+  "東": "門後的平台腳高 110，往東接花園（第 3 棟），平台內緣是半徑 65 的圓弧，圓心 (247.6, -156.6)。"
+ },
+ "mechs": [
+  {
+   "kind": "beam_door（光束門，labyDoorEnergyBeam_bronze）",
+   "sr2_node": "Lights/labyDoorEnergyBeam",
+   "opens_by": "第四根柱子的受光球（terr_pillars_up 的 light_orb）",
+   "closed_cells": [
+    [
+     166,
+     110,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1370]"
+    ],
+    [
+     166,
+     111,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1370]"
+    ],
+    [
+     166,
+     112,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1370]"
+    ],
+    [
+     166,
+     113,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1370]"
+    ],
+    [
+     166,
+     114,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1370]"
+    ],
+    [
+     167,
+     110,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1369]"
+    ],
+    [
+     167,
+     110,
+     -128,
+     "mcslime:labyrinth_copper_trim[part=1368]"
+    ],
+    [
+     167,
+     110,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1367]"
+    ],
+    [
+     167,
+     111,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1373]"
+    ],
+    [
+     167,
+     111,
+     -128,
+     "mcslime:labyrinth_copper_trim[part=1368]"
+    ],
+    [
+     167,
+     111,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1372]"
+    ],
+    [
+     167,
+     112,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1376]"
+    ],
+    [
+     167,
+     112,
+     -128,
+     "mcslime:labyrinth_copper_trim[part=1368]"
+    ],
+    [
+     167,
+     112,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1375]"
+    ],
+    [
+     167,
+     113,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1379]"
+    ],
+    [
+     167,
+     113,
+     -128,
+     "mcslime:labyrinth_copper_trim[part=1368]"
+    ],
+    [
+     167,
+     113,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1378]"
+    ],
+    [
+     167,
+     114,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1383]"
+    ],
+    [
+     167,
+     114,
+     -128,
+     "mcslime:labyrinth_copper_trim[part=1382]"
+    ],
+    [
+     167,
+     114,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1381]"
+    ],
+    [
+     167,
+     115,
+     -129,
+     "mcslime:labyrinth_copper_trim[part=1387]"
+    ],
+    [
+     167,
+     115,
+     -128,
+     "mcslime:labyrinth_copper_trim[part=1386]"
+    ],
+    [
+     167,
+     115,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1385]"
+    ],
+    [
+     168,
+     110,
+     -126,
+     "mcslime:labyrinth_copper_trim[part=1366]"
+    ],
+    [
+     168,
+     111,
+     -126,
+     "mcslime:labyrinth_copper_trim[part=1371]"
+    ],
+    [
+     168,
+     112,
+     -126,
+     "mcslime:labyrinth_copper_trim[part=1374]"
+    ],
+    [
+     168,
+     113,
+     -126,
+     "mcslime:labyrinth_copper_trim[part=1377]"
+    ],
+    [
+     168,
+     114,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1390]"
+    ],
+    [
+     168,
+     114,
+     -126,
+     "mcslime:labyrinth_copper_trim[part=1380]"
+    ],
+    [
+     168,
+     115,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1389]"
+    ],
+    [
+     168,
+     115,
+     -126,
+     "mcslime:labyrinth_copper_trim[part=1384]"
+    ],
+    [
+     168,
+     116,
+     -127,
+     "mcslime:labyrinth_copper_trim[part=1388]"
+    ]
+   ],
+   "needs": "closed_cells 是關著時要放的方塊（[x, y, z, 方塊狀態]，mod 座標）；門開了就換成空氣，之後一直開著。",
+   "struct": [
+    20,
+    99,
+    72
+   ],
+   "mod": [
+    168,
+    110,
+    -127
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser_small",
+   "sr2_node": "Constructs/labyGeyser",
+   "block": "mcslime:labyrinth_geyser_small",
+   "note": "入口圓台上的小噴泉。",
+   "struct": [
+    13,
+    99,
+    80
+   ],
+   "mod": [
+    161,
+    110,
+    -119
+   ]
+  }
+ ],
+ "lowest_corner_of_the_leaf": [
+  166,
+  110,
+  -129
+ ]
+}

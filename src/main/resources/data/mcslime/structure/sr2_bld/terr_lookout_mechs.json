@@ -1,0 +1,108 @@
+{
+ "building": "terr_lookout",
+ "origin_mod_y100": [
+  381,
+  153,
+  -12
+ ],
+ "size": [
+  30,
+  23,
+  49
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_GoldRoom（Solid Filler/Outlook）",
+ "build_note": "scripts/sr2/terr_lookout_70.py。走道照模型的平面圖，彩繪玻璃的銅框照窗的模型檔描，顏色照使用者的錄影（play4/seg_010，29–39 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "東北": "第 14 棟實驗室的圓拱門 (404, −8)，腳高 155，不穩定牆擋住。",
+  "下面": "第 11 棟黃金房的天窗在走道西邊下面，不相通。"
+ },
+ "mechs": [
+  {
+   "kind": "crate（獎勵箱）",
+   "sr2_node": "nodeCrate (8)",
+   "struct": [
+    10,
+    9,
+    37
+   ],
+   "mod": [
+    391,
+    162,
+    25
+   ]
+  },
+  {
+   "kind": "crate（獎勵箱）",
+   "sr2_node": "nodeCrate (9)",
+   "struct": [
+    20,
+    9,
+    37
+   ],
+   "mod": [
+    401,
+    162,
+    25
+   ]
+  },
+  {
+   "kind": "patch（胡蘿蔔）",
+   "sr2_node": "patchCarrot03",
+   "struct": [
+    22,
+    9,
+    44
+   ],
+   "mod": [
+    403,
+    162,
+    32
+   ]
+  },
+  {
+   "kind": "patch（胡蘿蔔）",
+   "sr2_node": "patchCarrot03 (1)",
+   "struct": [
+    8,
+    9,
+    44
+   ],
+   "mod": [
+    389,
+    162,
+    32
+   ]
+  },
+  {
+   "kind": "patch（渦輪薯）",
+   "sr2_node": "patchTater03",
+   "struct": [
+    26,
+    9,
+    41
+   ],
+   "mod": [
+    407,
+    162,
+    29
+   ]
+  },
+  {
+   "kind": "patch（渦輪薯）",
+   "sr2_node": "patchTater03 (1)",
+   "struct": [
+    5,
+    9,
+    42
+   ],
+   "mod": [
+    386,
+    162,
+    30
+   ]
+  }
+ ]
+}

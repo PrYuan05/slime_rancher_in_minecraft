@@ -60,8 +60,8 @@ def properties(c):
 def classes():
     out = {}
     for t in (text('McSlimeBlocks'),):
-        for c, n in re.findall(r'DeferredBlock<([\w.]+)>\s+\w+\s*=\s*[\w.]*\(\s*"(\w+)"', t):
-            out['mcslime:' + n] = c.split('.')[-1]
+        for c, n, made in re.findall(r'DeferredBlock<([\w.]+)>\s+\w+\s*=\s*[\w.]*\(\s*"(\w+)"\s*,?\s*(?:\w+\s*->\s*new ([\w.]+)\()?', t):
+            out['mcslime:' + n] = (made if c == 'Block' and made else c).split('.')[-1]
     t = text('Blocks')
     for n, body in re.findall(r'public static final Block \w+ = register\w*\(\s*(?:BlockIds\.)?"?(\w+)"?,(.*?);\n', t, re.S):
         m = re.search(r'new (\w+)\(|(\w+)::new', body)

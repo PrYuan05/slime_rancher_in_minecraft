@@ -21,6 +21,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '../../docs/art_spec_v7/labyrinth')]
 import numpy as np
 import garden_70 as garden
 import gen_gigi_window as gigi_window
+import mod_trees
 import sr2_building
 import ww_corridor_70
 from tower_a_70 import G, log, L
@@ -131,6 +132,17 @@ def window():
         G[at(-x, y, 31)] = f'{L}gigi_window[cell={n},facing=east]'
     for part in (0, 1):
         G[at(0, 16 + part, 38)] = f'{L}ring_lamp[part={part},rotation=4]'
+
+
+def gigi_tree():
+    """the one tree of SR2's hall: labyTree01b in Gigi's room, there before the core is purified too, 5.2 high, 3.4 to 4 wide, at (-9.3, 44.2) with
+    fieldsBush02 beside it. Our room ends at 42, so it stands in the same corner, up against the walls"""
+    keep = {at(x, y, z) for x in range(-3, 4) for y in range(7, 18) for z in range(33, 43)}      # Gigi, their lamp and the way to them
+    t = mod_trees.plant(G, 'ball', at(-7, 7, 40), 5, wide=4, keep=keep)
+    log['trees'] += t is not None
+    print("Gigi's tree", t and (t['foot'], len(t['leaves'])))
+    for x, y, z in ((-9, 7, 42), (-10, 7, 42), (-10, 7, 41), (-9, 7, 41), (-10, 8, 42)):
+        G.setdefault(at(x, y, z), 'mcslime:rf_cypress_leaves' + mod_trees.STATE)
 
 
 # --- the wall where the five zones' pipes meet, and the two pipes up to the shower ---
@@ -307,6 +319,7 @@ def build():
     hall(grid, lo)
     stairs(grid, lo)
     window()
+    gigi_tree()
     five_pipes()
     pipes()
     for x in (-6, 6):                                                                        # a hole one block wide behind the fallen stone

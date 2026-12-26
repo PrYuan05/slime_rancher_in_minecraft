@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building, check_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 import ww_strand_70 as st
 from ww_corridor_70 import G, MECH, POOLS, L, WATER, SOUTH, NORTH, SIDE, FLAT, add, full, put, ivy, kelp, reef, statue, log, ring
@@ -597,7 +598,7 @@ def write_mechs(path, lo, size):
                          '方花台、圓花台：暮色磚', '寬葉海草：現有的兩種海草', '黃色手指珊瑚：現有珊瑚加隱形光源', '圓柱：照 SR2 外形用石磚', '水之聖所的圓拱：半徑 2 格的圓角石，拱頂中間平 2 格；SR2 是整個半圓，要有半徑 3 格的零件才做得到', '下層北牆的岩石坡：SR2 的岩石比較陡；這裡做成一格一階，讓掉進海裡的人走得回來'],
            'not_built': ['圓頂上的雕花（只放 ⌀15 銅環）', '海面下的深處', 'SR2 的稜晶光體積（PrismaBarrier 旁的 Cube Light）', '飄著的金色星環（場景檔裡找不到）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -648,7 +649,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'with-mechs' in opt:
         sr2_building.write_structure(empty, opt['with-mechs'], local({**G, **MECH}), True)

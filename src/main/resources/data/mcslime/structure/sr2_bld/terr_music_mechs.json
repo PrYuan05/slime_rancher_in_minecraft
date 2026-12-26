@@ -1,0 +1,88 @@
+{
+ "building": "terr_music",
+ "origin_mod_y100": [
+  309,
+  134,
+  -112
+ ],
+ "size": [
+  62,
+  39,
+  78
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_MusicRoom",
+ "build_note": "scripts/sr2/terr_music_70.py。兩間圓房照模型檔的圓心和半徑，圓牆和圓頂用薄片貼成真的圓。使用者的錄影沒有拍到這間，顏色不確定。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "東北": "第 9 棟雜草通道的不穩定牆 x 371、z −101..−96，腳高 147。",
+  "下面": "熔岩鐘房，不相通。"
+ },
+ "trees": [
+  {
+   "sr2": "icetree01",
+   "mod": [
+    321.0,
+    140.1,
+    -89.6
+   ],
+   "high": 7.0
+  },
+  {
+   "sr2": "icetree02",
+   "mod": [
+    335.6,
+    140.1,
+    -100.2
+   ],
+   "high": 7.2
+  },
+  {
+   "sr2": "icetree03",
+   "mod": [
+    324.7,
+    140.2,
+    -109.0
+   ],
+   "high": 1.6
+  },
+  {
+   "sr2": "icetree02",
+   "mod": [
+    325.9,
+    139.1,
+    -89.6
+   ],
+   "high": 7.8
+  },
+  {
+   "sr2": "icetree01",
+   "mod": [
+    334.1,
+    138.9,
+    -95.3
+   ],
+   "high": 7.9
+  },
+  {
+   "sr2": "icetree01",
+   "mod": [
+    325.7,
+    140.4,
+    -108.5
+   ],
+   "high": 7.3
+  },
+  {
+   "sr2": "icetree01",
+   "mod": [
+    316.6,
+    140.1,
+    -101.5
+   ],
+   "high": 7.8
+  }
+ ],
+ "mechs": []
+}

@@ -1,0 +1,197 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
+  "s70": "mcslime:block/labyrinth_bridge_arch_shade70",
+  "s90": "mcslime:block/labyrinth_bridge_arch_shade90"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    3.893,
+    4.301
+   ],
+   "to": [
+    16.0,
+    7.893,
+    14.378
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     5.893,
+     9.34
+    ],
+    "axis": "x",
+    "angle": 46.552
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      2.25,
+      2.0,
+      4.769,
+      6.0
+     ],
+     "texture": "#s90"
+    },
+    "down": {
+     "uv": [
+      2.25,
+      2.0,
+      4.769,
+      6.0
+     ],
+     "texture": "#s70"
+    }
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    -0.87,
+    3.893,
+    4.301
+   ],
+   "to": [
+    0.0,
+    7.893,
+    14.378
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     5.893,
+     9.34
+    ],
+    "axis": "x",
+    "angle": 46.552
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      2.25,
+      10.0,
+      4.769,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "down": {
+     "uv": [
+      2.25,
+      10.0,
+      4.769,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "west": {
+     "uv": [
+      2.25,
+      10.0,
+      4.769,
+      11.0
+     ],
+     "texture": "#s60"
+    }
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    0.0,
+    10.595,
+    -2.773
+   ],
+   "to": [
+    16.0,
+    14.595,
+    7.303
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     12.595,
+     2.265
+    ],
+    "axis": "x",
+    "angle": 40.345
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      5.5,
+      2.0,
+      8.019,
+      6.0
+     ],
+     "texture": "#s90"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      2.0,
+      8.019,
+      6.0
+     ],
+     "texture": "#s60"
+    }
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    -0.62,
+    10.595,
+    -2.773
+   ],
+   "to": [
+    0.0,
+    14.595,
+    7.303
+   ],
+   "rotation": {
+    "origin": [
+     8.0,
+     12.595,
+     2.265
+    ],
+    "axis": "x",
+    "angle": 40.345
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      5.5,
+      10.0,
+      8.019,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "down": {
+     "uv": [
+      5.5,
+      10.0,
+      8.019,
+      10.25
+     ],
+     "texture": "#s60"
+    },
+    "west": {
+     "uv": [
+      5.5,
+      10.0,
+      8.019,
+      11.0
+     ],
+     "texture": "#s60"
+    }
+   },
+   "shade_direction_override": "up"
+  }
+ ]
+}

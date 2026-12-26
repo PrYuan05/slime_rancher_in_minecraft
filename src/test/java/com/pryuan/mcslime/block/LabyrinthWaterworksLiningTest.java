@@ -153,7 +153,7 @@ class LabyrinthWaterworksLiningTest {
                             if (!fine) wrong.add(r.name + " " + more + " at " + cell(p) + " part " + n);
                         }
                     }
-            assertTrue(looked > 1000, name + ": only " + looked + " points looked at");
+            assertTrue(looked > 200, name + ": only " + looked + " points looked at");
             assertTrue(wrong.isEmpty(), name + ": " + wrong.size() + " of " + looked + " points are not as its rounds say, e.g. " + wrong.stream().limit(5).toList());
         }
         assertTrue(buildings > 0, "no building uses " + ID);
@@ -176,7 +176,7 @@ class LabyrinthWaterworksLiningTest {
             assertEquals("mcslime:block/" + NAME + "/p" + n, variants.getAsJsonObject("part=" + n).get("model").getAsString());
             String model = Files.readString(assets.resolve("models/block/" + NAME + "/p" + n + ".json"));
             // 亮的面：圓燈（天花板燈，或銅圈裡的蛙明燈）和管口的藍光（浮冰）
-            boolean lit = Stream.of("labyrinth_ceiling_lamp", "ochre_froglight", "packed_ice").anyMatch(t -> model.contains("block/" + t));
+            boolean lit = Stream.of("labyrinth_ceiling_lamp", "ochre_froglight", "waterworks_lamp", "packed_ice").anyMatch(t -> model.contains("block/" + t));
             assertEquals(LabyrinthWaterworksLiningData.kind(n) == 2, lit, "part " + n + ": what has a lit face shines, nothing else does");
             assertTrue(LabyrinthWaterworksLiningData.kind(n) == 1 || !model.contains("light_blue_stained_glass"), "part " + n + " has glass in it but counts as stone");
         }

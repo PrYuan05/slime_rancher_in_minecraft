@@ -19,11 +19,12 @@ Step 0 設定卡
 import os, sys, random
 from PIL import Image
 
-TONES = [(246, 222, 152), (230, 190, 120), (206, 156, 94), (160, 106, 66), (104, 64, 50)]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from materials import ints, tones  # noqa: E402
+
+LIGHTER, *TONES, DARKER = ints(tones('brass'))[::-1]   # materials.json，由亮到暗；LIGHTER、DARKER 是最亮、最暗那格再往外內插的端點
 FLAT_NAMES = ('hi', 'light', 'mid', 'dark', 'deep')
 
-
-LIGHTER, DARKER = (252, 240, 196), (72, 42, 40)       # 最亮、最暗那格再往外內插的端點
 LEVELS = (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6)       # 每格 7 階：往相鄰色階走的比例
 # 每一列沿軸向的明暗（列 = 16 - 模型高度 y）：第 2 列頂蓋、3-4 圓頂小層、5-6 圓頂大層、7 亮帶、8~15 圓鼓（前緣到牆）
 ROW = [0.0, 0.0, 0.15, 0.25, -0.2, 0.25, -0.2, 0.15, 0.35, 0.2, 0.1, 0.0, -0.1, -0.2, -0.3, -0.45]

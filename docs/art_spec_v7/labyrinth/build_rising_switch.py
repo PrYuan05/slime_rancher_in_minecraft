@@ -131,7 +131,7 @@ class Switch(Thing):
             for e in v:
                 e.part = k
                 e.true = bool(np.any(np.abs(2 * e.h - np.round(2 * e.h)) > 1e-6))        # 16 texels a block on those too that are not whole px wide
-        super().__init__('portal_switch_' + style, [e for v in parts.values() for e in v], seed=4, extra=self.tone)
+        super().__init__('portal_switch_' + style, [e for v in parts.values() for e in v], seed=4, extra=self.tone, copper=K.ROSE)      # materials.json: the switch keeps the rose copper
 
     def tone(self, P, L, N, tags):
         u, v = P[..., 0] - 8, P[..., 2] - 8

@@ -1,0 +1,168 @@
+{
+ "building": "terr_jungle",
+ "origin_mod_y100": [
+  393,
+  140,
+  -68
+ ],
+ "size": [
+  61,
+  15,
+  43
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_JungleRoom_Building、cellTerrarium_JungleSwitchesDoors",
+ "build_note": "scripts/sr2/terr_jungle_70.py。形狀照 SR2 模型檔，顏色照使用者的錄影（play4/seg_010，4–8 秒、47–52 秒）。屋頂上的高塔（y 154 以上）另做一棟。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "接第 10 棟秘密走廊的圓拱門：x 393、z −40..−33、腳高 144。",
+  "西北": "開著的圓拱（414.6, −49.8）往第 13 棟叢林遊戲間，下 2 階（腳高 143）。",
+  "北": "格柵門 A（435.6, −64.1）往第 13 棟，下 2 階（腳高 143）。",
+  "南": "格柵門 B（418.2, −33.1）、C（440, −46）往第 14 棟，下 4 階（腳高 142）。",
+  "東": "格柵門 D（449, −52）往第 14 棟，下 4 階（腳高 142）。",
+  "上": "圓房間和方房間的屋頂是二樓平台，腳高 153。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_copper_gate（格柵門 A，由按鈕 A 打開）",
+   "sr2_node": "labyDoorSimple_bronze_A",
+   "centre": [
+    436.17,
+    144,
+    -64.72
+   ],
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=3]",
+   "cells": "3 格寬、4 格高（同 tower_a 的門 B），放在門洞正中間",
+   "note": "最上排左右兩格是拱角，不放柵門。門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。"
+  },
+  {
+   "kind": "labyrinth_copper_gate（格柵門 B，由按鈕 B 打開）",
+   "sr2_node": "labyDoorSimple_bronze_B",
+   "centre": [
+    418.29,
+    144,
+    -32.98
+   ],
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=1]",
+   "cells": "3 格寬、4 格高（同 tower_a 的門 B），放在門洞正中間",
+   "note": "最上排左右兩格是拱角，不放柵門。門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。"
+  },
+  {
+   "kind": "labyrinth_copper_gate（格柵門 C，由按鈕 C 打開）",
+   "sr2_node": "labyDoorSimple_bronze_C",
+   "centre": [
+    440.0,
+    144,
+    -46.0
+   ],
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=0]",
+   "cells": "4 格寬、4 格高（同 tower_a 的門 A），放在門洞正中間",
+   "note": "最上排左右兩格是拱角，不放柵門。"
+  },
+  {
+   "kind": "labyrinth_copper_gate（格柵門 D，由按鈕 D 打開）",
+   "sr2_node": "labyDoorSimple_bronze_D",
+   "centre": [
+    449.0,
+    144,
+    -52.0
+   ],
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=2]",
+   "cells": "4 格寬、4 格高（同 tower_a 的門 A），放在門洞正中間",
+   "note": "最上排左右兩格是拱角，不放柵門。"
+  },
+  {
+   "kind": "labyrinth_copper_gate（格柵門 E，由按鈕 E 打開）",
+   "sr2_node": "labyDoorSimple_bronze_E",
+   "centre": [
+    426.06,
+    144,
+    -53.06
+   ],
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=3]",
+   "cells": "3 格寬、4 格高（同 tower_a 的門 B），放在門洞正中間",
+   "note": "最上排左右兩格是拱角，不放柵門。"
+  },
+  {
+   "kind": "floor_button（按鈕 E）",
+   "sr2_node": "labySwitchSimple_E",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "在圓房間正中間；打開格柵門 E。",
+   "struct": [
+    38,
+    4,
+    9
+   ],
+   "mod": [
+    431,
+    144,
+    -59
+   ]
+  },
+  {
+   "kind": "floor_button（按鈕 D）",
+   "sr2_node": "labySwitchSimple_D",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "二樓平台，第 14 棟；打開格柵門 D。",
+   "struct": [
+    58,
+    13,
+    15
+   ],
+   "mod": [
+    451,
+    153,
+    -53
+   ]
+  },
+  {
+   "kind": "floor_button（按鈕 C）",
+   "sr2_node": "labySwitchSimple_C",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "第 14 棟；打開格柵門 C。",
+   "struct": [
+    70,
+    12,
+    34
+   ],
+   "mod": [
+    463,
+    152,
+    -34
+   ]
+  },
+  {
+   "kind": "floor_button（按鈕 B）",
+   "sr2_node": "labySwitchSimple_B",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "第 14 棟；打開格柵門 B。",
+   "struct": [
+    54,
+    21,
+    39
+   ],
+   "mod": [
+    447,
+    161,
+    -29
+   ]
+  },
+  {
+   "kind": "floor_button（按鈕 A）",
+   "sr2_node": "labySwitchSimple_A",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "第 13 棟；打開格柵門 A。",
+   "struct": [
+    45,
+    13,
+    -14
+   ],
+   "mod": [
+    438,
+    153,
+    -82
+   ]
+  }
+ ]
+}

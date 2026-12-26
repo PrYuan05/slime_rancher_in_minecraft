@@ -1,0 +1,132 @@
+{
+ "building": "terr_pillars",
+ "origin_mod_y100": [
+  125,
+  11,
+  -107
+ ],
+ "size": [
+  34,
+  66,
+  32
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub_C/cellPuzzleTowerObjects",
+ "build_note": "scripts/sr2/terr_pillars_70.py 照 SR2 的圓柱、圓台和矮圍牆的尺寸砌。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "state_in_nbt": "一開始（沉在雲裡），圓台腳高 75",
+ "other_state": "terr_pillars_up",
+ "joints": {
+  "西南": "從謎題塔的石門（SR2 (117, 115, -27)）飛過來，門是塔那一棟的。",
+  "東北": "第四根的圓台到外牆的入口平台（第 2 棟，腳高 110）：中心相距約 16 格，往下飛。"
+ },
+ "mechs": [
+  {
+   "kind": "lift_platform（四根柱子升起）",
+   "sr2_node": "GameObject_plat_6_UP、GameObject_PLA11_UP、GameObject_plat12_UP、GameObject_plat10_UP",
+   "pillars": [
+    {
+     "mid_mod": [
+      130,
+      -81
+     ],
+     "sr2_raised_mod": [
+      130.8,
+      116.0,
+      -80.5
+     ]
+    },
+    {
+     "mid_mod": [
+      142,
+      -86
+     ],
+     "sr2_raised_mod": [
+      142.5,
+      116.3,
+      -85.4
+     ]
+    },
+    {
+     "mid_mod": [
+      140,
+      -102
+     ],
+     "sr2_raised_mod": [
+      140.3,
+      116.5,
+      -101.1
+     ]
+    },
+    {
+     "mid_mod": [
+      153,
+      -102
+     ],
+     "sr2_raised_mod": [
+      153.2,
+      116.4,
+      -101.7
+     ]
+    }
+   ],
+   "feet_low": 75,
+   "feet_raised": 116,
+   "opens_by": "謎題塔的受光球（SR2 (110.5, 126.7, 3.3)，塔那一棟的機關）",
+   "needs": "目前沒有會動的平台。做法：謎題解開時清掉 terr_pillars 的方塊，再放 terr_pillars_up（同樣的方塊，高 41 格），之後一直維持。",
+   "struct": [
+    5,
+    64,
+    26
+   ],
+   "mod": [
+    130,
+    75,
+    -81
+   ]
+  },
+  {
+   "kind": "light_orb（受光球，energyBeamReceiver）",
+   "sr2_node": "GameObject_plat10_UP/energyBeamReceiver",
+   "sr2_centre_mod": [
+    153.0,
+    116.6,
+    -101.8
+   ],
+   "block": "mcslime:light_orb[activated=false]",
+   "opens": "外牆的光束門（第 2 棟 terr_wall）",
+   "solution": {
+    "radiant_projectors": [
+     [
+      131,
+      116,
+      -78
+     ],
+     [
+      141,
+      116,
+      -88
+     ],
+     [
+      141,
+      116,
+      -102
+     ]
+    ],
+    "note": "第一座轉向東北、第二座朝北、第三座朝東。每一段都在 48 格以內，離線檢查過光走的格子是空的。"
+   },
+   "needs": "第一段光從謎題塔射到第一根柱子，長約 74 格、方向不是八方位（SR2 是 (0.23, -0.97)）。現在的光束最多 48 格、只走八個方向，所以這一段要另外支援：光源指定一個目標格，或者在塔和柱子中間加一座中繼。",
+   "struct": [
+    28,
+    64,
+    5
+   ],
+   "mod": [
+    153,
+    75,
+    -102
+   ]
+  }
+ ]
+}

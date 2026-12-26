@@ -74,7 +74,7 @@ public class LabyrinthCopperGateBlockEntity extends BlockEntity {
     private void set(ServerLevel level, int from, int to, LabyrinthCopperGateBlock.Gate gate) {
         if (!(getBlockState().getBlock() instanceof LabyrinthCopperGateBlock block)) return;
         List<BlockPos> cells = new ArrayList<>();
-        block.cells(worldPosition, getBlockState().getValue(LabyrinthCopperGateBlock.TURN)).forEach((p, shut) -> {
+        block.cells(worldPosition, getBlockState().getValue(LabyrinthCopperGateBlock.TURN), true).forEach((p, shut) -> {
             int up = p.getY() - worldPosition.getY();
             if (up >= from && up < to && LabyrinthCopperGateBlock.sameCell(level.getBlockState(p), shut)) cells.add(p);
         });

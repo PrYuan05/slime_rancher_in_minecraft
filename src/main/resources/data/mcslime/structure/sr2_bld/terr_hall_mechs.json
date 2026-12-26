@@ -1,0 +1,57 @@
+{
+ "building": "terr_hall",
+ "origin_mod_y100": [
+  297,
+  148,
+  -194
+ ],
+ "size": [
+  91,
+  22,
+  63
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinth_Terrarium/cellTerrarium_HallsOfLore（不含第二間屋頂上的大圓頂：只有從外面才看得到，算遠景）",
+ "build_note": "scripts/sr2/terr_hall_70.py：牆的弧線圓心、半徑照 SR2 模型量。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "長柱廊西門接第 3 棟的圓廳：x 298、z -148..-140、腳高 151。",
+  "東": "兩層大拱接微縮博物館（第 5 棟）：x 387、z -174..-154、腳高 151。",
+  "北": "傳送門小間沒有別的出口。"
+ },
+ "mechs": [
+  {
+   "kind": "unstable_wall（不穩定牆，後面是傳送門小間）",
+   "sr2_node": "Constructs/Discordant Wall (3)",
+   "block": "mcslime:unstable_wall",
+   "cells": "6×6 一層：x 345..350、y 151..156、z -172",
+   "note": "要用大鐘震破。不在主線上。",
+   "struct": [
+    48,
+    3,
+    22
+   ],
+   "mod": [
+    345,
+    151,
+    -172
+   ]
+  },
+  {
+   "kind": "portal（回程傳送門 LabyrinthPortal_staticDown）",
+   "sr2_node": "Constructs/LabyrinthPortal_staticDown",
+   "note": "圓形地面傳送門，直徑 9 的銅環已經在 nbt 裡。通到哪裡不確定（SR2 的節點叫 TeleportTrigger_Terrarium）。",
+   "struct": [
+    50,
+    3,
+    11
+   ],
+   "mod": [
+    347,
+    151,
+    -183
+   ]
+  }
+ ]
+}

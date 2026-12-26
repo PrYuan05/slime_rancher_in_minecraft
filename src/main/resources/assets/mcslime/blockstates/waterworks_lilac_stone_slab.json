@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mcslime:block/waterworks_lilac_stone_slab"
+    },
+    "type=top": {
+      "model": "mcslime:block/waterworks_lilac_stone_slab_top"
+    },
+    "type=double": {
+      "model": "mcslime:block/waterworks_lilac_stone"
+    }
+  }
+}

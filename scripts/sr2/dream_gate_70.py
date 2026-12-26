@@ -87,7 +87,7 @@ def shape(u, y):
         return 'mural'
     if r1 <= 17.2:
         return 'lower'
-    if rose <= 5.6 or y >= 150 and r2 <= 15.2:
+    if rose <= 5.7 or y >= 150 and r2 <= 15.2:
         return 'window'
     if y >= 155 and (r2 <= 20.6 or rose <= 9.2 and y > 169) or 147 <= y < 155 and abs(u) <= min(20.6, 17.6 + .9 * (y - 146)):
         return 'upper'
@@ -96,9 +96,8 @@ def shape(u, y):
 
 def tracery(u, y):
     rose = np.hypot(u, y - 169)
-    if rose <= 5.6:
-        star = np.hypot(abs(u) - 4.6, abs(y - 169) - 4.6)
-        return rose > 4.6 or 4.05 < star < 4.95
+    if rose <= 5.7:
+        return rose > 4.6                                                                 # the bows in it: rings()
     return 15.6 <= np.hypot(u, y - 146) <= 17.2 or y < 171 and 10.6 <= np.hypot(u, y - 171) <= 12
 
 
@@ -133,7 +132,7 @@ def rings():
         for a, b in disc((X0 + u + .5, y + .5), r):
             G.setdefault((a, b, -80), COPPER)
         if u:
-            kit.ring(d, (X0 + u, y, -79), 'south')
+            kit.ring(d, (X0 + u, y, -79), 'south', on=FULL | {None})
             G[X0 + u, y, -79] = L + 'capsule_lamp[facing=south]'
     for z, way in ((-80, 'south'), (-84, 'north')):
         kit.ring(17, (X0, RING, z), way, lambda p: p[1] >= FEET)
@@ -142,9 +141,11 @@ def rings():
         behind = G.setdefault((x, y, -80), COPPER)                                       # the wall, or the great ring, which goes on behind the plate
         assert (behind in FULL or behind.startswith(L + 'brass_ring_d17')) and (x, y, -79) not in G
         G[x, y, -79] = f'{L}slime_face[cell={i},facing=south]'
-    kit.ring(11, (X0, 169, -80), 'south')
+    kit.ring(11, (X0, 169, -80), 'south', on=FULL | {None})
+    for z, way in ((Z0 + 1, 'south'), (Z0 - 1, 'north')):                                 # SR2's five bows, measured in the plane of its gate
+        kit.bows('z', z, way, ((13, (-82.5, 174.5), 274, 368), (13, (-68.5, 165.5), 114, 199), (9, (-71.5, 171.5), 127, 237), (11, (-79.5, 163.5), 15, 104), (9, (-80.5, 163.5), 8, 112)))
     for d in (17, 11, 5):
-        kit.ring(d, (X0, FEET, -80), 'up', lambda p: p[2] > -79 or p[2] < -84)
+        kit.ring(d, (X0, FEET, -80), 'up', lambda p: p[2] >= -79 or p[2] < -84)
 
 
 def pillars():
@@ -243,6 +244,7 @@ def vines():
 
 
 def fields():
+    KEEP.update(((-94, 136, -85), (-92, 136, -86)))                                       # the entry court's wall stands here (dream_entry_court_70.py)
     ground = [(x, y, z) for (x, y, z), v in G.items() if v == LILAC and (x, y + 1, z) not in G and (x, y, z) not in kit.NEAR]
     for x, y, z in sorted(ground):
         if random.random() < .12 and (x, y + 1, z) not in KEEP:

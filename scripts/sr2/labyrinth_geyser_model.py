@@ -20,6 +20,9 @@ import sys
 
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'art_spec_v7', 'labyrinth'))
+from materials import tones  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets', 'mcslime')
 NAME = 'labyrinth_geyser'
 STONE = 'mcslime:block/labyrinth_sky_smooth'
@@ -170,9 +173,8 @@ def cell_no(dx, dz):
 
 def textures():
     from PIL import Image
-    # light to dark, two near tones a band: SR2's rose copper (labyrinth_sky_copper_band beside it) and its green patina
-    pal = {'copper': ['#ECBC98', '#E4B08C', '#D9A07D', '#D09472', '#C08268', '#B6785F', '#A2685A', '#965F53'],
-           'patina': ['#A6C6B2', '#9ABCA8', '#87AD9A', '#7CA391', '#699084', '#5F867C', '#52746F', '#4A6A67']}
+    # light to dark, two near tones a band: SR2's bronze (labyrinth_sky_copper_band beside it) and its green patina; docs/art_spec_v7/labyrinth/materials.json
+    pal = {'copper': tones('bronze_kit')[7::-1], 'patina': tones('patina_geyser')[::-1]}
     # soft worn patches, wider than high, wrapping round; no streaks along the row (they read as wood)
     rows = ['0000111100001111', '0001111100000111', '1001122110000111', '2222233222111222', '2233333222222233', '2233332222233333',
             '3222222233333322', '3344422333332224', '4444444455544444', '5444444555544445', '5544445555444455', '4455544444444554',

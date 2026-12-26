@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/core_water_stand", "particle": "mcslime:block/core_water_stand"},
+ "elements": [
+  {"from": [2.5, 0, -2], "to": [13.5, 2, 2], "rotation": {"origin": [8, 1, 0], "x": 180, "y": 0, "z": 180}, "faces": {"south": {"uv": [6.625, 1.625, 8, 1.875], "texture": "#0"}, "up": {"uv": [13.125, 0.125, 14.5, 0.625], "texture": "#0"}}}
+ ]
+}

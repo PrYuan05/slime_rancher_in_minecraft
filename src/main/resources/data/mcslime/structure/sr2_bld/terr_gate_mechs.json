@@ -1,0 +1,74 @@
+{
+ "building": "terr_gate",
+ "origin_mod_y100": [
+  183,
+  47,
+  -183
+ ],
+ "size": [
+  118,
+  165,
+  86
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinth_Terrarium/cellTerrarium_GatesOfGold（不含 Mountains/tower1、skyboxWalls：第 19 棟遠景）",
+ "build_note": "scripts/sr2/terr_gate_70.py：圓心、半徑、樓層照 SR2 模型量，斜的銅條照 SR2 的位置（copper_trim.py）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "第 2 棟門後的平台腳高 110，它的內緣（半徑 65）接三條步道，走過三道石拱門進花園；步道之間的內緣是這一棟的矮牆。",
+  "柱島": "花園腳高 110，柱島 1 腳高 131，柱島 2 腳高 138，陽台前小島腳高 146，陽台和門廳腳高 151。",
+  "東": "門廳東門 x 299、z -148..-140、腳高 151，接知識大廳（第 4 棟）。"
+ },
+ "mechs": [
+  {
+   "kind": "labyrinth_geyser_small",
+   "sr2_node": "Constructs/labyGeyser",
+   "block": "mcslime:labyrinth_geyser_small",
+   "lift": 29,
+   "note": "花園亭子中央。要升到柱島 1（上 21 格）和柱島 2（上 28 格），預設的 21.7 不夠。",
+   "struct": [
+    37,
+    63,
+    52
+   ],
+   "mod": [
+    220,
+    110,
+    -131
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser_small",
+   "sr2_node": "Constructs/labyGeyser (1)",
+   "block": "mcslime:labyrinth_geyser_small",
+   "note": "柱島 1，往陽台。",
+   "struct": [
+    43,
+    84,
+    21
+   ],
+   "mod": [
+    226,
+    131,
+    -162
+   ]
+  },
+  {
+   "kind": "labyrinth_geyser_small",
+   "sr2_node": "Constructs/labyGeyser (2)",
+   "block": "mcslime:labyrinth_geyser_small",
+   "note": "柱島 2，往陽台。",
+   "struct": [
+    56,
+    91,
+    74
+   ],
+   "mod": [
+    239,
+    138,
+    -109
+   ]
+  }
+ ]
+}

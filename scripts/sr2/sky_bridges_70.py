@@ -193,6 +193,9 @@ def main_bridge():
     for side, cells in (('west', (59, 60)), ('east', (66, 67))):
         rail(side, 19, (span(19, 29), span(32, 37)), cells, 110)
         rail(side, 58, (span(58, 61), span(64, 73)), cells, 110)
+    for x in (60, 66):                                              # the feet of the bronze arch round Tower D's door come down to the deck here;
+        for y, z in ((y, z) for z in (20, 21) for y in span(111, 113)):   # as in SR2 the stones beside them are one thick, or they would hide them
+            assert G.pop((x, y, z), SMOOTH) == SMOOTH
     for x, z in stand:                                              # round the round floor
         dx, dz = x + .5 - DRUM[0], z + .5 - DRUM[1]
         if np.hypot(dx, dz) > 9.3 and not 61 <= x <= 65:

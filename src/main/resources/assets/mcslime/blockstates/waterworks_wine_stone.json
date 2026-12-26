@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": {
+      "type": "mcslime:position_tiled",
+      "size": 8,
+      "template": "mcslime:block/ctm/cube8",
+      "maps": [
+        {
+          "side": "mcslime:block/waterworks_wine_stone_ctm",
+          "top": "mcslime:block/waterworks_wine_stone_ctm",
+          "bottom": "mcslime:block/waterworks_wine_stone_ctm"
+        }
+      ]
+    }
+  }
+}

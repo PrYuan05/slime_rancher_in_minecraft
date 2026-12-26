@@ -89,7 +89,7 @@ def nacelle():
             for z in span(HUB[2] - 6, HUB[2] + 6):
                 if np.hypot(y + .5 - y0, z + .5 - z0) <= 5.5 and (x, y, z) not in G and far(x, z, MID) > 17.4:
                     G[x, y, z] = COPPER if x in (HUB[0] - 1, HUB[0] - 4) else SMOOTH
-    kit.ring(11, (HUB[0], HUB[1], HUB[2]), 'east')
+    kit.ring(11, (HUB[0], HUB[1], HUB[2]), 'east', on=FULL | {None})                      # its corners reach past the housing
     kit.ring(5, (HUB[0], HUB[1], HUB[2]), 'east')
     G[HUB] = L + 'windmill_hub[facing=east,scale=10]'
     log['windmill'] += 1

@@ -1,0 +1,42 @@
+{
+ "textures": {
+  "particle": "mcslime:block/labyrinth_sky_smooth_ctm",
+  "labyrinth_sky_smooth_ctm": "mcslime:block/labyrinth_sky_smooth_ctm"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    12.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      12.0,
+      0.0,
+      14.0,
+      0.5
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      4.0,
+      0.0,
+      6.0,
+      0.5
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "east"
+    }
+   }
+  }
+ ]
+}

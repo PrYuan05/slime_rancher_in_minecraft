@@ -1,0 +1,126 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_stand"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "mcslime:item/harmonizer_bell"
+      },
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_sign_gold"
+      }
+     ]
+    }
+   },
+   {
+    "when": "blue",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_stand"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "mcslime:item/harmonizer_bell"
+      },
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_sign_blue"
+      }
+     ]
+    }
+   },
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_stand"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "mcslime:item/harmonizer_bell"
+      },
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_sign_red"
+      }
+     ]
+    }
+   },
+   {
+    "when": "violet",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_stand"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "mcslime:item/harmonizer_bell"
+      },
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_sign_violet"
+      }
+     ]
+    }
+   },
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:composite",
+     "models": [
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_stand"
+      },
+      {
+       "type": "minecraft:model",
+       "model": "mcslime:item/harmonizer_bell"
+      },
+      {
+       "type": "mcslime:evenly_lit",
+       "model": "mcslime:item/harmonizer_sign_emerald"
+      }
+     ]
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "mcslime:evenly_lit",
+     "model": "mcslime:item/harmonizer_stand"
+    },
+    {
+     "type": "minecraft:model",
+     "model": "mcslime:item/harmonizer_bell"
+    },
+    {
+     "type": "mcslime:evenly_lit",
+     "model": "mcslime:item/harmonizer_sign_gold"
+    }
+   ]
+  }
+ }
+}

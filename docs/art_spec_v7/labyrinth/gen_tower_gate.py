@@ -14,14 +14,18 @@
 import json
 import math
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from materials import tones  # noqa: E402
 
 A = 'src/main/resources/assets/mcslime/'
 NAME = 'labyrinth_tower_gate'
 SIZES = {'tall': 9.5, 'low': 10.2}                 # 建築那條弧的半徑（格）
 FRONT, DEEP = -2, 6                                # 正面離牆面幾 px、多厚
-TONES = {'light': '#63666f', 'mid': '#54575f', 'dark': '#454950', 'deep': '#31343b'}   # 貼圖的四格，左上、右上、左下、右下
+TONES = dict(zip(('light', 'mid', 'dark', 'deep'), tones('grey_steel')[::-1]))   # 貼圖的四格，左上、右上、左下、右下
 CELL = {t: [8 * (i % 2) + 3, 8 * (i // 2) + 3, 8 * (i % 2) + 4, 8 * (i // 2) + 4] for i, t in enumerate(TONES)}
 
 

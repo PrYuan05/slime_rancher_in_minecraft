@@ -47,6 +47,9 @@ import sys
 
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from materials import tones  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 ASSETS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'mcslime')
 
@@ -359,19 +362,8 @@ def build_texture():
       - y=0..47:  cool indigo-purple grey pipe body from labyrinth_pipe.png
       - y=48..63: warm antique brass flange from labyrinth_pipe_trough_side_collar.png
     """
-    body_deep = hexc('#2a2738')
-    body_low = hexc('#3c3d52')
-    body_base = hexc('#4e4c65')
-    body_mid = hexc('#615c78')
-    body_hi = hexc('#756d8b')
-    body_edge = hexc('#897f9e')
-
-    brass_seam = hexc('#7a3b27')
-    brass_low = hexc('#8f5233')
-    brass_base = hexc('#a36c41')
-    brass_mid = hexc('#b78552')
-    brass_hi = hexc('#cca066')
-    brass_hl = hexc('#e0bc7b')
+    body_deep, body_low, body_base, body_mid, body_hi, body_edge = map(hexc, tones('pipe_steel'))                 # materials.json
+    brass_seam, brass_low, brass_base, brass_mid, brass_hi, brass_hl = map(hexc, tones('brass_hoop')[1:])
 
     rng = random.Random(20261222)
     N = 64

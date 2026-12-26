@@ -47,7 +47,9 @@ public final class WildTrees {
             leaves("crimson_spruce_leaves", McSlimeBlocks.CRIMSON_SPRUCE_LEAVES),
             leaves("pb_spire_leaves", McSlimeBlocks.PB_SPIRE_LEAVES),
             leaves("pb_frost_shrub", McSlimeBlocks.PB_FROST_SHRUB),
-            leaves("aurora_pine_leaves", McSlimeBlocks.AURORA_PINE_LEAVES));
+            leaves("aurora_pine_leaves", McSlimeBlocks.AURORA_PINE_LEAVES),
+            leaves("labyrinth_cobalt_leaves", McSlimeBlocks.LABYRINTH_COBALT_LEAVES),
+            leaves("dream_canopy", McSlimeBlocks.DREAM_CANOPY));
 
     /** The logs these trees are cut into, for a tree built by hand. */
     private static final List<Supplier<? extends Block>> LOGS = List.of(McSlimeBlocks.SS_MANGROVE_WOOD, McSlimeBlocks.SS_PUFFBALL_LOG, McSlimeBlocks.RF_CYPRESS_LOG,
@@ -74,12 +76,14 @@ public final class WildTrees {
         return kinds = made;
     }
 
-    /** A flame's long leaves are only in the picture of the eight colours; without a colour it is drawn round. */
+    /** A flame's long leaves are in the picture of the eight colours and in the labyrinth's own two; other leaves are drawn round. */
     private static boolean flame(BlockState leaves) {
-        return leaves.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.FLAME && tone(leaves) > 0;
+        return leaves.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.FLAME
+                && (tone(leaves) > 0 || leaves.is(McSlimeBlocks.LABYRINTH_COBALT_LEAVES.get()) || leaves.is(McSlimeBlocks.DREAM_CANOPY.get()));
     }
 
     private static int tone(BlockState leaves) {
+        if (leaves.is(McSlimeBlocks.DREAM_CANOPY.get())) return leaves.getValue(TreeLeavesBlock.CROWN) == TreeLeavesBlock.Crown.ROUND ? LeafShape.Cells.PALE : 0;
         return leaves.hasProperty(CypressLeavesBlock.TONE) ? leaves.getValue(CypressLeavesBlock.TONE) : 0;
     }
 
@@ -136,8 +140,8 @@ public final class WildTrees {
                 continue;
             }
             for (BlockState state : l.block.get().getStateDefinition().getPossibleStates()) {
-                BakedQuad.MaterialInfo own = tone(state) > 0 ? tones : leaf;
-                if (own != null) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, own, s.canOcclude(), crowned(s) ? () -> true : WildTrees::shapedHere));
+                BakedQuad.MaterialInfo own = tone(state) > 0 && tone(state) <= LeafShape.TONES ? tones : leaf;
+                if (own != null) models.computeIfPresent(state, (s, model) -> new WildLeavesModel(model, own, s.canOcclude(), s.is(McSlimeBlocks.DREAM_CANOPY.get()), crowned(s) ? () -> true : WildTrees::shapedHere));
             }
         }
     }

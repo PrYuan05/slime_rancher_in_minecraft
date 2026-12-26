@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import sr2_building, check_building
+import ww_stones as stones
 import ww_corridor_70 as ww
 import ww_strand_70 as st
 import ww_courtyard_70 as yard
@@ -48,6 +49,8 @@ STEPS = [(10, 42, 52), (8, 52, 54), (6, 54, 56)]               # the tower's foo
 CORE = (-51, -37, 42, 138, 275, 292)
 FLOORS = [(81, 88), (105, 118)]                                # the tower's two open floors
 WAYS = [(-77, -74, 84, 92, 280, 287)]                          # door 14
+DOOR16 = (6, 115, 283)                                         # labyrinth_round_door's front middle; it looks west and is two deep, wall fills the round way about it
+PLATFORM = (-6, 5, 107, 112, 277, 290)                         # where the exit platform (ww_tower_platform_70.py) comes out of the wall: nothing of this building may be there
 
 
 def step_of(r):
@@ -97,8 +100,9 @@ def shapes():
     out += [Round('door 13', (-54, 68, 247), (0, 0, 1), 'z', 5, 247, 248, 11.25, long=1, clip=(floor(63),)),
             Round('pavilion', (-77, 77.5, 269.5), (1, 0, 0), 'x', 2.5, -77, -75, 22.5, long=1, clip=(floor(75),)),
             Round('door 15', (-16, 92, 319), (0, 0, 1), 'z', 3, 319, 321, 18, long=1, clip=(floor(84),)),
-            Round('rim', (5, 116, ZM), (1, 0, 0), 'x', 6.5, 5, 6, 8, half=False, long=1),
-            Round('door 16', (6, 116, ZM), (1, 0, 0), 'x', 4.5, 6, 13, 12, half=False, long=1, clip=(floor(111),))]
+            Round('rim', (5, 116, ZM), (1, 0, 0), 'x', 6.5, 5, 6, 8, half=False, long=1, clip=(floor(111),)),
+            Round('door 16', (6, 116, ZM), (1, 0, 0), 'x', 4.5, 8, 10, 12, half=False, long=1, clip=(floor(112),)),     # half a step up before the door
+            Round('door 16', (6, 116, ZM), (1, 0, 0), 'x', 4.5, 10, 13, 12, half=False, long=1, clip=(floor(111),))]
     # what stands in it
     for r, y0, y1 in [(10, 42, 51), (10, 51, 52)] + STEPS[1:]:     # the floor at 51 hides three quarters of the lowest
         for x, a in ((-50, -1), (-38, 1)):
@@ -158,6 +162,8 @@ def flat(p):
     a |= b(-24, -8, 84, 96, 321, 333)
     for q in WAYS:
         a |= b(*q)
+    x0, y0, z0 = DOOR16
+    a |= b(x0 - .1, x0 + 2.1, y0 - 2, y0 + 3, z0 - 2, z0 + 3)
     return a & (y > np.floor(stairs(x, z)))
 
 
@@ -286,36 +292,40 @@ def gate_middle(y0, y1):
     return y0 if y1 - y0 > 9 else y0 - 3
 
 
-GLASS, BARS = -13, -2
-
-
-def glass_from(y0, y1, r, u):
-    """the glass stands on the arc over the open quarter: from what height, at so many blocks from a"""
-    m = gate_middle(y0, y1)
-    return max(y0, m + np.sqrt(max(0, r * r - u * u))) if r else y0
+GLASS, BARS = -6, -2                                            # the glass stands inside the arc, which hides its edge; the depths, see low.swirl
+LOOK = {'metal': 'grey', 'both': True}
 
 
 def window(L_, a, b, y0, y1, n, r):
     a, b = np.array(a, float), np.array(b, float)
-    w = (b - a) / np.linalg.norm(b - a)
     wide = np.linalg.norm(b - a)
-    f = {'uv': [7, 7, 8, 8], 'texture': '#pane'}
-    for i in range(int(round(wide))):
-        y = int(np.floor(glass_from(y0, y1, r, i + .5) * 16))
-        while y < y1 * 16 - 1:
-            h = min(16 * (y // 16 + 1), y1 * 16) - y
-            m = a * 16 + w * (i * 16 + 8) + (0, y + h / 2, 0) + n * (GLASS - .5)
-            L_.box(m, np.stack([np.cross((0, 1., 0), n), (0, 1., 0), n], 1), (16, h, 1), {'north': f, 'south': f}, m)
-            y += h
+    w = (b - a) / wide
+    m = gate_middle(y0, y1)
+    low.pane_over(L_, a, w, y0, y1, wide, n, GLASS, m, r)
     if not r:
         low.swirl(L_, a, b, y0, y1, n, BARS)
         return
-    m = gate_middle(y0, y1)
     cut = lambda lo_: np.degrees(np.arcsin(min(1, max(0, (y0 - lo_)) / r)))
-    arc(L_, a + (0, m, 0), w, n, r, 9, 7, BARS, cut(m), 90 if m + r < y1 else np.degrees(np.arcsin((y1 - m) / r)))
+    arc(L_, a + (0, m, 0), w, n, r, 9, 8, BARS, cut(m), 90 if m + r < y1 else np.degrees(np.arcsin((y1 - m) / r)), **LOOK)
     for k in (4.6, 3, 1.5) if y1 - y0 > 9 else ():            # SR2's openwork in the upper corner
-        arc(L_, b + (0, y1, 0), w, n, k, 6, 5, BARS - 2, 180, 270)
-    bar(L_, a + (0, y1 - .1875, 0), b + (0, y1 - .1875, 0), n, 6, 6, BARS + 2)
+        arc(L_, b + (0, y1, 0), w, n, k, 6, 4, BARS - 2, 180, 270, **LOOK)
+    bar(L_, a + (0, y1 - .1875, 0), b + (0, y1 - .1875, 0), n, 6, 12, BARS + 2, **LOOK)
+    recess(L_, a, w, wide, y0, n, 1)
+    recess(L_, a, w, wide, y1, n, -1)
+
+
+def recess(L_, a, w, wide, y, n, way):
+    """SR2's labyWater_gateFloorRecess01: a rail on either side of the slot the gate sinks into, 12 .. 1 px behind the wall's face; way -1: the one overhead.
+    Its cells are sought before the wall, not in the opening: the gate's own blocks stand there"""
+    up = np.array((0, 1., 0))
+    k = int(np.argmax(np.abs(w)))                               # along x or z; the pieces' own axes are the world's, or a cell's limits are held against the wrong side
+    sides = ('north', 'south') if k == 0 else ('west', 'east')
+    for i in range(int(round(wide))):
+        for d0, d1, h in ((-16, -12, 3), (-1, 3, 3), (-12, -1, 1)) if way > 0 else ((-19, -14, 3), (1, 4, 3)):
+            q = a * (16, 0, 16) + w * (i * 16 + 8) + n * (d0 + d1) / 2 + up * (y * 16 + way * h / 2)
+            top, side = ('deep' if h == 1 else 'light' if way > 0 else 'deep'), ('up' if way > 0 else 'down')
+            tone = lambda t: {'uv': [4, 4, 5, 5], 'texture': '#grey_' + t}
+            L_.box(q, np.eye(3), (16, h, d1 - d0) if k == 0 else (d1 - d0, h, 16), {side: tone(top), **({v: tone('mid') for v in sides} if h > 1 else {})}, a * (16, 0, 16) + w * (i * 16 + 8) + n * 8 + up * (y * 16 + way * 8))
 
 
 def pane_cells():
@@ -327,27 +337,30 @@ def pane_cells():
             c = tuple(int(v) for v in np.array(c) + (lo[0], y0, lo[2]))
             g = np.array(c) + QUARTERS
             u = (g - a) @ w
-            hit = (np.abs((g - a) @ n - GLASS / 16 + .03) < .17) & (u > 0) & (u < np.linalg.norm(b - a))
-            if r:
-                hit &= g[:, 1] > np.array([glass_from(y0, y1, r, v) for v in np.floor(u) + .5]) - .1
+            hit = (np.abs((g - a) @ n - GLASS / 16 + .03) < .17) & (u > 0) & (u < np.linalg.norm(b - a)) & (np.hypot(u, np.maximum(0, g[:, 1] - gate_middle(y0, y1))) >= r)
             if hit.any():
                 CUT.setdefault(c, 'leg')
                 PANES[c] = sum(1 << int(j) for j in np.flatnonzero(hit))
                 ww.INSIDE.discard(c)
 
 
+def in_platform(c):
+    return all(PLATFORM[2 * i] <= c[i] < PLATFORM[2 * i + 1] for i in range(3))
+
+
 def medals():
     """each as the frame of a round that is not there; the cells before the wall that take its stones"""
     out = []
     for run, at_, way, y, q, r, half in MEDALS:
-        o = Round('medal', (at_, y, q) if run == 'x' else (q, y, at_), (1, 0, 0) if run == 'x' else (0, 0, 1), run, r, at_ - 1, at_ + 1, step_of(r), 'pale', half=half)
+        gap = (lambda X, Y, Z: (Y > PLATFORM[3]) | (np.abs(Z - ZM) > 7.6) | (Y < PLATFORM[2] - 2)) if (run, at_, r) == ('x', 5, 8) else None      # the platform comes out through this one
+        o = Round('medal', (at_, y, q) if run == 'x' else (q, y, at_), (1, 0, 0) if run == 'x' else (0, 0, 1), run, r, at_ - 1, at_ + 1, step_of(r), 'pale', half=half, when=gap)
         front = at_ if way > 0 else at_ - 1
         for a in range(int(-r) - 3, int(r) + 3):
             for h in range(0 if half else int(-r) - 3, int(r) + 3):
                 c = (front, int(np.floor(y)) + h, int(np.floor(q)) + a) if run == 'x' else (int(np.floor(q)) + a, int(np.floor(y)) + h, front)
                 p = np.array(c) + .5
                 d = np.hypot(p[1] - y, (p[2] if run == 'x' else p[0]) - q)
-                if r - .8 < d < r + 1.8 and c in ww.INSIDE and c not in G:
+                if r - .8 < d < r + 1.8 and c in ww.INSIDE and c not in G and not in_platform(c):
                     CUT.setdefault(c, 'leg')
                     ww.INSIDE.discard(c)
         out.append((o, at_, way))
@@ -676,7 +689,7 @@ def light():
     air[tuple((np.array(sorted(ww.INSIDE)) - LO).T)] = True
     far = ndimage.distance_transform_edt(air)                 # not beside a wall: that leaves spots of light on it
     for x, y, z in sorted(ww.INSIDE):
-        if (x + y // 5 % 2 * 3) % 5 == 0 and (z + y // 5 % 2 * 2) % 5 == 0 and y % 5 == 3 and y > 50 and far[x - LO[0], y - LO[1], z - LO[2]] > 1.9 and (x, y, z) not in G and (x, y, z) not in MECH:
+        if (x + y // 5 % 2 * 3) % 5 == 0 and (z + y // 5 % 2 * 2) % 5 == 0 and y % 5 == 3 and y > 50 and far[x - LO[0], y - LO[1], z - LO[2]] > 1.9 and (x, y, z) not in G and (x, y, z) not in MECH and not in_platform((x, y, z)):
             G[x, y, z] = 'minecraft:light[level=15,waterlogged=false]'
             log['unseen lights'] += 1
 
@@ -713,8 +726,19 @@ def mechanisms():
         MECH.update({p: 'minecraft:water[level=8]' for p in cells})
 
 
+def door16():
+    """the round door, shut: part of the building's file, LabyrinthRoundDoorBlock.cell's cells; and a step before and behind it"""
+    x, y, z = DOOR16
+    for part in range(50):
+        G[x + part // 25, y + 2 - part // 5 % 5, z - 2 + part % 5] = f'{L}round_door[facing=west,gate=shut,part={part}]'
+    for a in (x - 1, x + 2):
+        for b in (-1, 0, 1):
+            G[a, y - 3, z + b] = f'{L}pale_brick_slab[type=bottom,waterlogged=false]'
+
+
 def furnish():
     ww.ring(11, (5, 116, 283), 'west')                        # the bronze frame of the way out
+    door16()
     ww.INSIDE.difference_update(G)
     grounds()
     pipes()
@@ -744,11 +768,11 @@ def seen(o):
 
 def write_mechs(path, lo, size):
     entry = lambda kind, node, mod, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': list(mod) if mod else None, **more}
-    guess = '哪個按鈕開哪扇，SR2 場景檔沒寫，是照節點名稱推的。'
+    guess = '下片整片往下沉進地板，上片的弧不動，約 2 秒（錄影）。哪個按鈕開哪扇看按鈕那幾項。'
     mechs = [
-        entry('地面圓按鈕 1（下層）', 'labySwitchSimple (1)', (-46, 81, 282), block='mcslime:labyrinth_floor_button', cells='4×4，上面 2×2；mod／struct 是西北角最低那格。', opens='FirstSwitch 水閘（塔東面下層）', note=guess),
-        entry('地面圓按鈕 2（東側吊盤）', 'labySwitchSimple', (-20, 86, 282), block='mcslime:labyrinth_floor_button', opens='SecondSwitch_A、SecondSwitch_B 水閘（塔西面下層和上層）', note=guess),
-        entry('地面圓按鈕 3（塔頂，彩環）', 'ruinSwitch_Tower_C', (-46, 105, 282), block='mcslime:labyrinth_floor_button', opens='FinalSwitch 水閘（塔東面上層）、16 號門、出口平台', note='SR2 這顆有彩環，先用一樣的圓按鈕。'),
+        entry('地面圓按鈕 1（下層）', 'labySwitchSimple (1)', (-46, 81, 282), block='mcslime:labyrinth_floor_button', cells='4×4，上面 2×2；mod／struct 是西北角最低那格。', opens='SecondSwitch_A、SecondSwitch_B 水閘（塔西面下層和上層）', note='照使用者的錄影（12-20 03:32 那支）改正：332 秒按下，西面下層那扇的格柵沉進地板；SecondSwitch_B 是照同名推的。'),
+        entry('地面圓按鈕 2（東側吊盤）', 'labySwitchSimple', (-20, 86, 282), block='mcslime:labyrinth_floor_button', opens='FirstSwitch 水閘（塔東面下層）、出口平台', note='照使用者的錄影（12-20 03:32 那支）改正：311 秒按下，東面下層那扇的格柵沉進地板；出口平台在這之後才伸出來。'),
+        entry('地面圓按鈕 3（塔頂，彩環）', 'ruinSwitch_Tower_C', (-46, 105, 282), block='mcslime:labyrinth_floor_button', opens='FinalSwitch 水閘（塔東面上層）、16 號門', note='SR2 這顆有彩環，先用一樣的圓按鈕。照使用者的錄影（12-20 03:32 那支）改正：300 秒按下，東面上層的格柵和 16 號門的圓片都往下沉。'),
         *[entry(f'水閘 {n}', 'objLaby_waterGateDoor01', p, block='缺：會開的下片', state='現在四扇都做成開著（玻璃下面的四分之一圓是空的）', note=guess) for n, p in (('FirstSwitch', (-38, 81, 278)), ('SecondSwitch_A', (-51, 81, 278)), ('SecondSwitch_B', (-51, 105, 278)), ('FinalSwitch', (-38, 105, 278)))],
         entry('塔心三段 TowerSwitchA／B／C', 'TowerSwitchA/B/C', (-51, 88, 275), block='缺：會升的塔心', travel='14×17，升 6／6／8', note='還沒做，塔心固定。'),
         entry('大間歇泉（塔底）', 'labyGeyser_0 (1)', (-50, 51, 263), block='mcslime:labyrinth_geyser[patina=true]', cells='5×5×1，mod／struct 是中心格。', note='SR2 中心在 (-48.3, 51.7, 262.2)；往西移 2 格，讓開階梯。'),
@@ -756,8 +780,8 @@ def write_mechs(path, lo, size):
         entry('暗影收集器', 'objLabyShadowPlortCollector_steel-Aquarium', (-47, 105, 290), block='mcslime:shadow_plort_collector[facing=north]'),
         entry('不穩定牆 4', 'Discordant Wall', (-19, 84, 320), block='mcslime:unstable_wall', cells='6 寬 11 高的圓拱，一層：z=320。'),
         entry('寶石門 14（Batty）', 'PlortSwitch_batty', (-77, 84, 280), block='plort_door（要一種 7×8 的）', cells='洞 7×8：x -77..-75、y 84..91、z 280..286。', note='從塔那側餵。門後是上層隧道，還沒蓋。'),
-        entry('往天空大門 16', 'LabHubDoor', (6, 111, 279), block='缺，先空著；可用 labyrinth_wheel_door', cells='圓洞，中心 (y 116, z 283.5)，半徑 4.5。', opens='按鈕 3'),
-        entry('出口平台', 'EntryPlatform', (-6, 110, 279), block='缺：會伸的平台', travel='直徑 10，伸出 11 格', state='平常收著，要用噴射背包跳進 16 號門'),
+        entry('往天空大門 16', 'LabHubDoor', DOOR16, block='mcslime:labyrinth_round_door[facing=west,gate=shut]', cells='已經在 nbt 裡，關著。5×5×2：x 6..7、y 113..117、z 281..285，mod／struct 是正面中間那格（part 12）。', opens='按鈕 3', state='按塔頂按鈕後圓片往下沉'),
+        entry('出口平台', 'EntryPlatform', (PLATFORM[0], PLATFORM[2], PLATFORM[4]), block='ww_tower_platform.nbt（伸出後的樣子）', travel='往西伸 11 格', cells='牆面在 x 5：伸出後佔 x -6..4、y 107..111、z 277..289，這個範圍在這棟裡是空的。', state='平常收在牆裡，按按鈕 2 後伸出來'),
         entry('地圖裝置', 'MapHologram', (-72, 95, 277), block='map_data_node'),
         entry('稜晶不穩定場', 'StabilizingFieldSpawner', None, block='缺', note='SR2 有 4 個：(-62,91,259)、(-67,87,312)、(-62,55,288)、(-57,66,265)。'),
     ]
@@ -778,14 +802,14 @@ def write_mechs(path, lo, size):
     doc = {'building': 'ww_tower', 'sr2_cell': 'zoneLabStrandEntranceMain_B/cellWaterworksTowerMain', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_tower_70.py（要先有 ww_lower_c.nbt、strand_hub_connection.nbt）'],
-           'joins': '13 號門接 ww_lower_c（z 247）；16 號圓洞接 strand_hub_connection（x 13，地板 111）；14 號門往上層隧道、西面 y 75 的圓洞往中央涼亭，都還沒蓋。',
-           'note': '結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。',
+           'joins': '13 號門接 ww_lower_c（z 247）；16 號圓門後面的圓洞接 strand_hub_connection（x 13，地板 111）；14 號門往上層隧道、西面 y 75 的圓洞往中央涼亭，都還沒蓋。',
+           'note': '結構座標 = mod − origin。除了 16 號圓門，機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。',
            'rounds': [{'name': o.name, 'at': num(o.at), 'along': num(o.u), 'run': o.run, 'r': o.r, 't': [o.t0, o.t1], 'half': o.half, 'leg': o.leg or o.r, 'solid': o.solid, 'clip': [[num(n), round(float(c), 6)] for n, c in o.clip], 'seen': v} for o, v in rounds],
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。', 'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['屋頂：SR2 往上看不到頂（牆到 y 186），這裡在 y 138 封平', '深淵底是海（和下層隧道 B 一樣），SR2 看不到底', '塔底東北角的碎石階：SR2 沒有，讓掉進水裡的人爬得回來', '碗形水盤：一圈圈圓盤疊起來', '粗鏈：細管', '長壁燈：壁龕燈', '發光珊瑚：珊瑚扇加隱形光源'],
-           'not_built': ['會動的水閘下片、塔心三段、出口平台', '14 號門上的 Batty 像', '南側小室的斷牆']}
+           'not_built': ['會動的水閘下片、塔心三段', '14 號門上的 Batty 像', '南側小室的斷牆']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
+        json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
@@ -814,7 +838,7 @@ def main():
     P = np.array(list(G))
     lo, size = P.min(0), np.ptp(P, 0) + 1
     empty = np.zeros(size, np.int8)
-    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(d.items())}
+    local = lambda d: {tuple(int(v) for v in np.array(p) - lo): v for p, v in sorted(stones.ours(d).items())}
     sr2_building.write_structure(empty, opt.get('out', OUT), local(G), True)
     if 'dry' not in opt:
         print('linings:', lin.write(opt.get('root', '')))

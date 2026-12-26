@@ -14,6 +14,7 @@ from scipy import ndimage
 
 import check_building
 import check_pits
+import mod_trees
 import sr2_building
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +36,7 @@ SIX = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 THROUGH = ('tuft', 'ivy', 'capsule_lamp', 'pebbles', 'wisteria', 'brass_ring', 'beam_door', 'chain', 'pendant')    # one walks through these (or over them)
 
 G, LOG_, KEEP = {}, collections.Counter(), set()                    # KEEP: cells that stay free of plants and stones
+CROWNED = set()                                                     # the leaves of the trees that stand: the next one's keep off them, and write() gives them their blades
 PARTS = []
 NEAR = {}                                                           # what the buildings beside this one have here: to stand on, not to write
 
@@ -483,6 +485,13 @@ def column(mid, foot, top, state=SMOOTH):
 RING_WIDTH = (0, 0, 4, 4, 5, 6, 7, 8, 8, 9, 0, 10, 0, 11, 0, 12, 0, 14)       # BrassRingMath.RING_WIDTH
 
 
+def ring_cells(d):
+    """LabyrinthBrassRingBlock.cells: the cells (cx, cy) a ring runs through, row by row from the bottom left as one looks at it"""
+    q = lambda c, u: 2 * (c * 16 + u) + 1 - 16 * d
+    near, far_ = (2 * (8 * d - RING_WIDTH[d])) ** 2, (16 * d) ** 2
+    return [(cx, cy) for cy in range(d) for cx in range(d) if any(near <= q(cx, u) ** 2 + q(cy, v) ** 2 < far_ for u in range(16) for v in range(16))]
+
+
 def ring(d, middle, facing, keep=lambda p: True, on=FULL):
     """one of the mod's round brass frames, labyrinth_brass_ring_d<d> (d odd), its back against what is behind it; its cells run row by row from
     the bottom left as one looks at it (LabyrinthBrassRingBlock.cells). A cell that something else fills is left out. on: what it may lie on"""
@@ -499,6 +508,57 @@ def ring(d, middle, facing, keep=lambda p: True, on=FULL):
                     G[p] = f'{L}brass_ring_d{d}[cell={i},facing={facing}]'
                     LOG_['cells of brass rings'] += 1
                 i += 1
+
+
+def bows(axis, at, way, rings, bars=(), frame=0):
+    """copper that bends and meets in one plane (axis 'x' or 'z', at `at`), looking `way`: its ends run into each other instead of stopping short.
+    rings: (d, (h, y), a, b): the brass ring of d whose middle is at (h, y), h being z or x, from bearing a to b in degrees, anticlockwise from +h.
+    bars: (d, side, (h0, h1), (y0, y1)): straight pieces, the middle cell of that ring's 'left' (-h), 'right', 'top' or 'bottom' again and again.
+    A cell holds one block, so it goes to the piece that leaves the least of the whole drawing out; what is missing over copper counts little.
+    frame: so many of the rings, from the first, and the bars go round the others: they get every cell they run through, or an arc's end would stand out beyond them
+    Cells that hold something else than such a ring stay as they are"""
+    dx, dz = WAY[way]
+    turn = 1 if way in ('west', 'south') else -1                                         # does h grow to the right of one who looks at it
+    cell = lambda i, j: (at, j, i) if axis == 'x' else (i, j, at)
+    lo = [int(np.floor(min([c[k] - d / 2 for d, c, *_ in rings] + [b[2 + k][0] for b in bars]))) for k in (0, 1)]
+    hi = [int(np.ceil(max([c[k] + d / 2 for d, c, *_ in rings] + [b[2 + k][1] + 1 for b in bars]))) for k in (0, 1)]
+    n = (hi[0] - lo[0], hi[1] - lo[1])
+    H, Y = ((g + .5) / 16 + o for g, o in zip(np.indices((n[0] * 16, n[1] * 16)), lo))
+    wide = lambda cells: np.repeat(np.repeat(cells, 16, 0), 16, 1)
+    count = lambda px: px.reshape(n[0], 16, n[1], 16).sum((1, 3))
+    free, weight = np.zeros(n, bool), np.zeros(n)
+    for i in range(n[0]):
+        for j in range(n[1]):
+            p = cell(i + lo[0], j + lo[1])
+            free[i, j] = p not in G or 'brass_ring' in G[p]
+            weight[i, j] = 0 if not free[i, j] else .3 if G.get(add(p, (-dx, 0, -dz))) == COPPER else 1
+    pieces = []
+    for d, (h, y), a, b in rings:
+        r = np.hypot(H - h, Y - y)
+        px = (r < d / 2) & (r >= d / 2 - RING_WIDTH[d] / 16)
+        pieces.append((px, px & ((np.degrees(np.arctan2(Y - y, H - h)) - a) % 360 <= b - a), lambda i, j, d=d, h=h, y=y: (d, int(i - h + d / 2), int(j - y + d / 2))))
+    for d, side, (h0, h1), (y0, y1) in bars:
+        t = {'left': H % 1, 'right': 1 - H % 1, 'bottom': Y % 1, 'top': 1 - Y % 1}[side]
+        px = (t < RING_WIDTH[d] / 16) & (H >= h0) & (H < h1 + 1) & (Y >= y0) & (Y < y1 + 1)
+        c = {'left': (0, d // 2), 'right': (d - 1, d // 2), 'bottom': (d // 2, 0), 'top': (d // 2, d - 1)}[side]
+        pieces.append((px, px, lambda i, j, d=d, c=c: (d, *c)))
+    want = np.any([w for _, w, _ in pieces], 0)
+    w16 = wide(weight)
+    least, owner = count(want * w16), np.full(n, -1)
+    whole = least.copy()
+    outer = [k < frame or k >= len(rings) for k in range(len(pieces))] if frame else [False] * len(pieces)
+    taken = np.any([count(w) >= 8 for (_, w, _), f in zip(pieces, outer) if f], 0) if frame else np.zeros(n, bool)
+    for k, (px, wanted, _) in enumerate(pieces):
+        loss = whole - count((want & px) * w16) + .7 * count((px & ~want) * w16)
+        better = (count(wanted) > 0) & free & (taken & (owner < 0) | (loss < least - 1e-3)) & (outer[k] | ~taken) & (~taken | (count(wanted) >= 8))
+        least, owner = np.where(better, loss, least), np.where(better, k, owner)
+    for i, j in zip(*np.nonzero(owner >= 0)):
+        d, cx, cy = pieces[owner[i, j]][2](i + lo[0], j + lo[1])
+        cx = cx if turn > 0 else d - 1 - cx
+        G[cell(i + lo[0], j + lo[1])] = f'{L}brass_ring_d{d}[cell={ring_cells(d).index((cx, cy))},facing={way}]'
+    LOG_['cells of brass rings'] += int((owner >= 0).sum())
+    LOG_['px of bent copper left out'] += round(float(least[free].sum()))
+    return {cell(i + lo[0], j + lo[1]) for i, j in zip(*np.nonzero(owner >= 0))}
 
 
 def strand(x, y, z, chain, ends, top=40):
@@ -698,23 +758,28 @@ def crown_of(mid, r, lo, hi, colours, waves=0):
             v = (h - c) / high
             wide = (r + .3) * (1 + waves * np.sin(3 * way + h * .45) * np.cos(2 * way - h * .3))
             if (far(i, k, mid) / wide) ** 2 + (v if v > 0 else v * 1.3) ** 2 < 1:
-                leaf((i, h, k), colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1])
+                p = (i, h, k)
+                if p not in G and p not in KEEP:
+                    G[p] = colours[0] if h > c + .16 * high + .26 * high * np.sin(i * .9 + k * .7) else colours[1]
+                    CROWNED.add(p)
     LOG_['trees'] += 1
 
 
-def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE)):
+def tree(shape, foot, crown, r, lo, hi, colours=(TEAL, BLUE), waves=0, wood_at=lambda p: True, way=None):
     """one of the mod's trunks under a crown as wide and high as SR2's: teal on top and blue below, as in the recording"""
     first, wood, low, tip = SHAPES[shape]
     x, y, z = foot
     lean = lambda f: np.hypot(TURN[f][0] * tip[0] + TURN[f][1] * tip[2] + x - crown[0], TURN[f][2] * tip[0] + TURN[f][3] * tip[2] + z - crown[1])
-    way = min(TURN, key=lean)
+    way = way or min(TURN, key=lean)
     for i, (a, h, b) in enumerate(wood):
         p = (x + TURN[way][0] * a + TURN[way][1] * b, y + h, z + TURN[way][2] * a + TURN[way][3] * b)
+        if h < -90 or not wood_at(p):                               # a part this shape has no use for; a bough that is not wanted
+            continue
         if (h > 1 or not G.get(add(p, (0, -1, 0)), 'x').startswith('minecraft:')) and p not in G:
             G[p] = f"mcslime:{shape.split('/')[0]}[facing={way},part={first + i}]"
         else:
             LOG_['tree wood in the way of something'] += 1
-    crown_of(crown, r, lo, hi, colours)
+    crown_of(crown, r, lo, hi, colours, waves)
 
 
 def trunk(foot, room, wide):
@@ -761,23 +826,21 @@ def grow(p, trunks, colours=(PURPLE, VIOLET)):
     tree(shape, foot, tuple(mid.tolist()), r, lo, max(hi, top + 1, lo + 2), colours)
 
 
-def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4):
-    """FieldsTree: a teal (or blue) flame on a short stem; sharp: the tall one, that narrows all the way up; most: the widest it may get"""
-    at = spot(p, r=1)
-    if not at:
-        LOG_['no place for a cypress'] += 1
-        return
-    x, y, z = at
-    G[at] = LOG % 'y'
-    r = min(most, max(1.3, wide * .48))
-    for h in range(1, high):
-        t = (h - 1) / (high - 1)
-        w = r * (.8 if h == 1 and r > 1.5 else (1 - max(0, t - .2) / .8) ** .8 if sharp else np.sqrt(max(0, 1 - (max(0, t - .12) / .88) ** 1.5)))
-        for a in range(-3, 4):
-            for b in range(-3, 4):
-                if np.hypot(a, b) <= max(w, 0) and (h < high - 1 or not (a or b)):
-                    leaf((x + a, y + h, z + b), colour)
-    LOG_['cypresses'] += 1
+def cypress(p, high, wide, colour=TEAL, sharp=False, most=2.4, keep=()):
+    """FieldsTree: the mod's cypress as high and wide as SR2's (mod_trees.py), where that finds no room a little lower or a few steps aside.
+    keep: more cells its leaves have to leave free. (sharp, most: of the flame of leaves this once built itself)"""
+    at, wide = spot(p, r=1) or p, max(wide, 2.4)                        # narrower than that it is a bare stick
+    soil = lambda v: v in (MOSS, LILAC, PAVING, SMOOTH, ROCK)
+    aside = lambda r: sorted(((a, b) for a in (0, -r, r) for b in (0, -r, r)), key=lambda d: np.hypot(*d))
+    for less, (a, b), least in [(n, (0, 0), .6) for n in range(4)] + [(n, d, .6) for n in (0, 2) for d in aside(3)] + [(n, d, least) for least in (.6, .4) for n in (0, 2) for d in aside(5)]:
+        stood = (less == 0 or high - less >= 5) and mod_trees.plant(G, 'cypress', (at[0] + a, at[1], at[2] + b), max(5, high - less), wide=wide, leaves=colour, keep=KEEP.union(keep), trees=CROWNED, stands=soil, least=least)
+        if stood:
+            LOG_['cypresses'] += 1
+            if np.hypot(stood['foot'][0] - p[0], stood['foot'][2] - p[2]) > 2.9:
+                print('cypress', p, high, 'stands at', stood['foot'])
+            return stood
+    LOG_['no place for a cypress'] += 1
+    print('no place for a cypress', p, high)
 
 
 def wisteria(x, y, z, long):
@@ -820,8 +883,9 @@ def bush(p, wide, colour=TEAL):
     LOG_['bushes'] += 1
 
 
-def drape(kind, x, top, z, long, wide, hold=(*MASONRY, ROCK, MOSS), near=3):
+def drape(kind, x, top, z, long, wide, hold=None, near=3):
     """ivy on the nearest wall, longest in the middle"""
+    hold = hold or (*MASONRY, ROCK, MOSS)
     holds = lambda c, y: [d for d in FLAT if G.get((c[0] + d[0], y, c[1] + d[1])) in hold]
     free = lambda q: q not in G and q not in KEEP
     found = [(a * a + b * b + 3 * h * h, (x + a, z + b), top - 1 - h) for a in range(-near, near + 1) for b in range(-near, near + 1) for h in range(3)
@@ -955,23 +1019,27 @@ def stands():
         if 'petals' in v:
             assert G.get(add(p, (0, -1, 0))) in (MOSS, LILAC), ('petals grow on moss only', p)
         if 'ivy[' in v:
-            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()), ('ivy on nothing', p, v)
+            assert any(f'{s}=true' in v and G.get((p[0] + d[0], p[1], p[2] + d[1])) in FULL for s, d in WAY.items()) or 'up=true' in v and add(p, (0, 1, 0)) in G \
+                or any(f'{s}=true' in v and f'{s}=true' in G.get(add(p, (0, 1, 0)), '') and 'ivy[' in G[add(p, (0, 1, 0))] for s in WAY), ('ivy on nothing', p, v)
         if 'wisteria' in v or any(w in v for w in ('chain', 'pendant', 'hanging_lamp')):
             over = G.get(add(p, (0, 1, 0)), '')
-            assert over in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
+            assert over.split('[')[0] in (*FULL, PURPLE, VIOLET) or any(w in over for w in ('wisteria', 'chain', 'hanging_lamp')), ('hangs from nothing', p, v, over)
         if 'capsule_lamp' in v:
             d = WAY[re.search(r'facing=(\w+)', v)[1]]
             assert G.get((p[0] - d[0], p[1], p[2] - d[1])) in FULL, ('no wall for a lamp', p, v)
 
 
 def pieces(limit=40):
-    """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]"""
+    """bits of stone that are not joined to a larger one by a side: [(cells, one of them)]; a tree's crown hangs on its trunk, and what touches it on the crown"""
     P = np.array([p for p, v in G.items() if not any(w in v for w in (*THROUGH, '_tree[', 'hanging_lamp'))])
     lo = P.min(0)
     V = np.zeros(np.ptp(P, 0) + 1, bool)
     V[tuple((P - lo).T)] = True
     part, n = ndimage.label(V)
     size = np.bincount(part[V])
+    for p in P.tolist():
+        if tuple(p) in CROWNED or 'crown=' in G[tuple(p)]:
+            size[part[tuple(p - lo)]] = limit
     return [(int(size[k]), tuple((np.argwhere(part == k)[0] + lo).tolist())) for k in range(1, n + 1) if size[k] < limit]
 
 
@@ -1005,7 +1073,18 @@ def bumps(only=FULL):
 
 # --- files ---
 
+def crowns():
+    """the leaves of the trees get the state crown, which gives them their blades; not where one of a tree's two leaf blocks has no such state yet"""
+    names = {p: G[p].split('[')[0] for p in CROWNED if 'leaves' in G.get(p, '') or G.get(p) == PURPLE or 'shrub' in G.get(p, '')}
+    if set(names.values()) - {COBALT} <= mod_trees.CROWNS:
+        for p, v in names.items():
+            if v in mod_trees.CROWNS and 'crown=' not in G[p]:
+                G[p] = v + '[crown=round]'
+                LOG_['leaves of round crowns'] += 1
+
+
 def write(name, mechs):
+    crowns()
     over = [p for p in G if p[1] > 255]                          # the world ends at y 255
     for p in over:
         del G[p]

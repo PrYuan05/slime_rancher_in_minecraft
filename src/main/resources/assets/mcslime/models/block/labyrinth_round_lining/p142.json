@@ -3,28 +3,28 @@
  "render_type": "minecraft:translucent",
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "g_dark": "mcslime:block/labyrinth_brass_flat_dark",
-  "g_mid": "mcslime:block/labyrinth_brass_flat_mid",
-  "g_light": "mcslime:block/labyrinth_brass_flat_light",
-  "g_hi": "mcslime:block/labyrinth_brass_flat_hi",
-  "pane": "minecraft:block/light_blue_stained_glass"
+  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
+  "b_light": "mcslime:block/labyrinth_bronze_flat_light",
+  "b_hi": "mcslime:block/labyrinth_bronze_flat_hi",
+  "water": "mcslime:block/labyrinth_tank_water"
  },
  "elements": [
   {
    "from": [
-    1.007,
+    1.0071104,
     7.0,
     0
    ],
    "to": [
-    14.993,
+    14.9928896,
     9.0,
     16
    ],
    "rotation": {
     "origin": [
-     -1.538,
-     15.076,
+     -1.5377533,
+     15.0755065,
      8
     ],
     "axis": "z",
@@ -34,23 +34,15 @@
    "faces": {
     "down": {
      "uv": [
-      6,
-      6,
-      7,
-      7
+      14.875,
+      1.0,
+      13.125,
+      3.0
      ],
-     "texture": "#pane"
-    },
-    "up": {
-     "uv": [
-      6,
-      6,
-      7,
-      7
-     ],
-     "texture": "#pane"
+     "texture": "#water"
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [
@@ -81,7 +73,7 @@
       12,
       6
      ],
-     "texture": "#g_hi"
+     "texture": "#b_hi"
     },
     "down": {
      "uv": [
@@ -90,7 +82,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     },
     "up": {
      "uv": [
@@ -99,7 +91,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     }
    }
   },
@@ -132,7 +124,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   },
@@ -165,7 +157,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     },
     "down": {
      "uv": [
@@ -174,7 +166,7 @@
       12,
       6
      ],
-     "texture": "#g_dark"
+     "texture": "#b_dark"
     },
     "up": {
      "uv": [
@@ -183,25 +175,25 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   },
   {
    "from": [
-    1.007,
+    1.0071104,
     7.0,
     0
    ],
    "to": [
-    14.993,
+    14.9928896,
     9.0,
     16
    ],
    "rotation": {
     "origin": [
-     6.628,
-     -1.256,
+     6.6281317,
+     -1.2562634,
      8
     ],
     "axis": "z",
@@ -211,23 +203,15 @@
    "faces": {
     "down": {
      "uv": [
-      6,
-      6,
-      7,
-      7
+      2.875,
+      5.0,
+      1.125,
+      7.0
      ],
-     "texture": "#pane"
-    },
-    "up": {
-     "uv": [
-      6,
-      6,
-      7,
-      7
-     ],
-     "texture": "#pane"
+     "texture": "#water"
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [
@@ -258,7 +242,7 @@
       12,
       6
      ],
-     "texture": "#g_hi"
+     "texture": "#b_hi"
     },
     "down": {
      "uv": [
@@ -267,7 +251,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     },
     "up": {
      "uv": [
@@ -276,7 +260,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     }
    }
   },
@@ -309,7 +293,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   },
@@ -342,7 +326,7 @@
       12,
       6
      ],
-     "texture": "#g_light"
+     "texture": "#b_light"
     },
     "down": {
      "uv": [
@@ -351,7 +335,7 @@
       12,
       6
      ],
-     "texture": "#g_dark"
+     "texture": "#b_dark"
     },
     "up": {
      "uv": [
@@ -360,7 +344,7 @@
       12,
       6
      ],
-     "texture": "#g_mid"
+     "texture": "#b_mid"
     }
    }
   }

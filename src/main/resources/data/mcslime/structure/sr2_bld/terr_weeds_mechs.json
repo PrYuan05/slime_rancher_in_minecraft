@@ -1,0 +1,73 @@
+{
+ "building": "terr_weeds",
+ "origin_mod_y100": [
+  370,
+  144,
+  -137
+ ],
+ "size": [
+  45,
+  27,
+  58
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_Jungle_OvergrownPassage（東邊玻璃外的山坡和棕櫚沒做，等第 13 棟叢林遊戲間一起）",
+ "build_note": "scripts/sr2/terr_weeds_70.py。形狀照 SR2 模型檔，顏色和植物照使用者的錄影（play4/seg_009，93–138 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "東北": "接第 5 棟微縮博物館的 Hunter 圓門（斜 45 度）：x−z = 521..526、中心 (401,−123)、腳高 147。",
+  "南": "藤蔓簾子下面接第 10 棟秘密走廊：x 375..381、z −80/−79、腳高 147。",
+  "西": "不穩定牆後面接第 18 棟音樂房：z −101..−96、x 370/371、腳高 147。"
+ },
+ "mechs": [
+  {
+   "kind": "hunter_door（Hunter 圓門的門板）",
+   "sr2_node": "objLabyrinthPlortDoor",
+   "structure": "terr_hunter_door",
+   "note": "門斜 45 度，plort_door 方塊只能正著放，所以門板另存成一個建築檔：關著時放上，餵滿後拿掉。origin 看 terr_hunter_door_mechs.json。",
+   "struct": [
+    29,
+    5,
+    15
+   ],
+   "mod": [
+    399,
+    149,
+    -122
+   ]
+  },
+  {
+   "kind": "plort_statue（Hunter 雕像，在博物館那一邊）",
+   "sr2_node": "Statue",
+   "note": "SR2 中心 (400.1, 149.1, -129.9)，面向東北。",
+   "struct": [
+    30,
+    3,
+    7
+   ],
+   "mod": [
+    400,
+    147,
+    -130
+   ]
+  },
+  {
+   "kind": "unstable_wall（不穩定牆，後面是音樂房）",
+   "sr2_node": "Constructs/Discordant Wall",
+   "block": "mcslime:unstable_wall",
+   "cells": "6×6 一層：x 371、z −101..−96、y 147..152",
+   "note": "要用大鐘震破。不在主線上。",
+   "struct": [
+    1,
+    3,
+    36
+   ],
+   "mod": [
+    371,
+    147,
+    -101
+   ]
+  }
+ ]
+}

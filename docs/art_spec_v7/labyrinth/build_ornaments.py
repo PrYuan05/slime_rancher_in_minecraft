@@ -27,12 +27,13 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit as K  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import ASSETS, STEP, El, Thing, box, flicker, hexes, rot, save  # noqa: E402
 
 GREEN = hexes('#142c2c', '#1d3d3c', '#2b544e', '#3c6a5f', '#4e8171', '#639883', '#7fb098', '#a2c9b0', '#c9e2c9')
 LEAF = hexes('#123f4c', '#17505a', '#1c6266', '#217470', '#298679', '#379a87', '#4fb098', '#76c6ab', '#a6dcc2')
-BRASS = hexes('#401813', '#5e2d20', '#804930', '#a36c41', '#b58050', '#c7945a', '#d9af70', '#e6c081', '#f7e6b2')
-BRONZE = hexes('#4a211c', '#6b3325', '#87452f', '#a15a37', '#bf7a45', '#d08a4b', '#e09a50', '#f0b05e', '#fbbf6a')     # the greenhouse's
+BRASS = ramp('brass_ornament')
+BRONZE = ramp('greenhouse')     # the greenhouse's
 GLASS = hexes('#c3cbe6', '#cfd5ea', '#dbdeed', '#e6e9f3', '#f1f4fa', '#fafcff')
 TREE = hexes('#33467c', '#3e5a94', '#4a6fa3', '#4f86a0', '#4f9590', '#5ba383', '#74b37c', '#97c680')                 # SR2's greenhouse trees: blue below, green on top
 TURF = hexes('#1d4f5e', '#266069', '#317376', '#418987', '#58a096', '#7bb9a6')

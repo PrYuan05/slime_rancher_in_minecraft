@@ -1,0 +1,124 @@
+{
+ "variants": {
+  "facing=south,part=fall,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall"
+  },
+  "facing=west,part=fall,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall",
+   "y": 90
+  },
+  "facing=north,part=fall,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall",
+   "y": 180
+  },
+  "facing=east,part=fall,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall",
+   "y": 270
+  },
+  "facing=south,part=foot,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot"
+  },
+  "facing=west,part=foot,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot",
+   "y": 90
+  },
+  "facing=north,part=foot,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot",
+   "y": 180
+  },
+  "facing=east,part=foot,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot",
+   "y": 270
+  },
+  "facing=south,part=crack,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack"
+  },
+  "facing=west,part=crack,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack",
+   "y": 90
+  },
+  "facing=north,part=crack,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack",
+   "y": 180
+  },
+  "facing=east,part=crack,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack",
+   "y": 270
+  },
+  "facing=south,part=lip,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip"
+  },
+  "facing=west,part=lip,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip",
+   "y": 90
+  },
+  "facing=north,part=lip,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip",
+   "y": 180
+  },
+  "facing=east,part=lip,thin=false": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip",
+   "y": 270
+  },
+  "facing=south,part=fall,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall_thin"
+  },
+  "facing=west,part=fall,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall_thin",
+   "y": 90
+  },
+  "facing=north,part=fall,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall_thin",
+   "y": 180
+  },
+  "facing=east,part=fall,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_fall_thin",
+   "y": 270
+  },
+  "facing=south,part=foot,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot_thin"
+  },
+  "facing=west,part=foot,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot_thin",
+   "y": 90
+  },
+  "facing=north,part=foot,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot_thin",
+   "y": 180
+  },
+  "facing=east,part=foot,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_foot_thin",
+   "y": 270
+  },
+  "facing=south,part=crack,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack_thin"
+  },
+  "facing=west,part=crack,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack_thin",
+   "y": 90
+  },
+  "facing=north,part=crack,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack_thin",
+   "y": 180
+  },
+  "facing=east,part=crack,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_crack_thin",
+   "y": 270
+  },
+  "facing=south,part=lip,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip_thin"
+  },
+  "facing=west,part=lip,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip_thin",
+   "y": 90
+  },
+  "facing=north,part=lip,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip_thin",
+   "y": 180
+  },
+  "facing=east,part=lip,thin=true": {
+   "model": "mcslime:block/labyrinth_sand_stream_lip_thin",
+   "y": 270
+  }
+ }
+}

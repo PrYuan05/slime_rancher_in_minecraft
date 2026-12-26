@@ -1,0 +1,7 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/aurora_pine_tree_0", "particle": "mcslime:block/aurora_pine_log"},
+ "elements": [
+  {"from": [-2.09, -4.962, 8.952], "to": [19.91, 26.038, 8.952], "rotation": {"origin": [8.91, 10.538, 8.952], "x": 13.052, "y": -40.192, "z": -15.811}, "shade_direction_override": "up", "faces": {"south": {"uv": [0.03125, 0.04167, 0.71875, 1.33333], "texture": "#0"}}}
+ ]
+}

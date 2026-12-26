@@ -35,16 +35,15 @@ final class HandPlacement {
 
     /** The clicked cell's state if every cell is free (and no one stands in it), else null: nothing is placed. */
     static @Nullable BlockState stateIfFits(BlockPlaceContext ctx, Map<BlockPos, BlockState> cells) {
+        for (Map.Entry<BlockPos, BlockState> e : cells.entrySet()) if (!free(ctx, e.getKey(), e.getValue())) return null;
+        return LabyrinthPipeWaterBlock.placedIn(ctx.getLevel(), ctx.getClickedPos(), cells.get(ctx.getClickedPos()));
+    }
+
+    /** Whether {@code state} can go down at {@code p}: nothing stands there, and no one stands in it. */
+    static boolean free(BlockPlaceContext ctx, BlockPos p, BlockState state) {
         Level level = ctx.getLevel();
-        CollisionContext who = CollisionContext.placementContext(ctx.getPlayer());
-        for (Map.Entry<BlockPos, BlockState> e : cells.entrySet()) {
-            BlockPos p = e.getKey();
-            if (p.getY() < level.getMinY() || p.getY() > level.getMaxY() || !level.getWorldBorder().isWithinBounds(p)
-                    || !level.getBlockState(p).canBeReplaced(ctx) || !level.isUnobstructed(e.getValue(), p, who)) {
-                return null;
-            }
-        }
-        return LabyrinthPipeWaterBlock.placedIn(level, ctx.getClickedPos(), cells.get(ctx.getClickedPos()));
+        return p.getY() >= level.getMinY() && p.getY() <= level.getMaxY() && level.getWorldBorder().isWithinBounds(p) && level.getBlockState(p).canBeReplaced(ctx)
+                && level.isUnobstructed(state, p, CollisionContext.placementContext(ctx.getPlayer()));
     }
 
     /** Puts down the cells other than the clicked one, which is there already. Never replaces a solid block. */

@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {"0": "mcslime:block/core_water_stand", "particle": "mcslime:block/core_water_stand"},
+ "elements": [
+  {"from": [-4.316, -0.2, 12.173], "to": [6.684, 1.8, 16.173], "rotation": {"origin": [1.184, 0.8, 14.173], "axis": "y", "angle": 22.5}, "faces": {"south": {"uv": [13.125, 0.875, 14.5, 1.125], "texture": "#0"}, "up": {"uv": [1.75, 0.125, 3.125, 0.625], "texture": "#0"}}},
+  {"from": [8.673, -0.2, -0.816], "to": [19.673, 1.8, 3.184], "rotation": {"origin": [14.173, 0.8, 1.184], "axis": "y", "angle": 67.5}, "faces": {"south": {"uv": [13.125, 1.375, 14.5, 1.625], "texture": "#0"}, "up": {"uv": [5, 0.125, 6.375, 0.625], "texture": "#0"}}}
+ ]
+}

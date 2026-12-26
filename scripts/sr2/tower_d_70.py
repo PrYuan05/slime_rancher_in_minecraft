@@ -227,19 +227,30 @@ def door():
     empty(box((57, 69), (DOOR, 117), (20, 21)))
     empty(box((61, 65), (DOOR, 115), (18, 19)))                                          # the gem door's own cells
     empty(box((61, 65), (111, 112), (17, 17)))
-    lay('arch40', 'z', CX, 113, 17, 17, 'l')
+    line = box((57, 69), (118, 118), (19, 20))                                           # the copper line, straight over that wall, one block out: the outer
+    assert all(G.get(p, COPPER) == COPPER for p in line)                                 # quarter rounds run up into it from below, as SR2's do
+    G.update((p, COPPER) for p in line)
+    lay('arch40', 'z', CX, 113, 17, 17, 'lh')                                            # both ends: the higher one is seen while the gem door is open
     G.update((p, PAVING) for p in box((61, 65), (110, 110), (17, 19)))
 
 
+GEMS = {'twin': (60, 116, 20), 'sloomber': (63, 117, 20), 'shadow': (66, 116, 20)}      # LabyrinthTowerGemBlock.Kind.at over the door at (63, 113, 19)
+
+
 def frames():
-    """SR2's bronze about the door: an arch, a quarter round on each side of its foot, one down from the copper line to each of the outer lamps"""
+    """SR2's bronze about the door: an arch, a quarter round on each side of its foot, one down from the copper line to each of the outer lamps.
+    The three lamps join it: each outer quarter round to the arch, and the arch's top to the copper line. Without them the quarter rounds
+    end in the air (user 2026-12-25), so they stand in the nbt, dull; the door lights them"""
     upper = lambda cx, cy: cy > 2
-    brass(7, (CX, 113, 20), 'south', upper, 1)
+    brass(7, (CX, 113, 20), 'south', upper, 2)                                          # its feet stand on the main bridge's deck, which leaves them the place
     brass(7, (CX, 113, 16), 'north', upper, 2)
     brass(7, (60, 110, 20), 'south', lambda cx, cy: cx < 3 and cy > 3)
     brass(7, (66, 110, 20), 'south', lambda cx, cy: cx > 3 and cy > 3)
-    brass(7, (60, 119, 20), 'south', lambda cx, cy: cx < 3 and cy < 3)
-    brass(7, (66, 119, 20), 'south', lambda cx, cy: cx > 3 and cy < 3)
+    brass(7, (60, 119, 20), 'south', lambda cx, cy: cx < 3 and cy < 2)
+    brass(7, (66, 119, 20), 'south', lambda cx, cy: cx > 3 and cy < 2)
+    for k, p in GEMS.items():
+        assert p not in G, ('a gem lamp has no place', k, p, G[p])
+        G[p] = f'{L}tower_gem_{k}[facing=south,lit=false]'
     brass(9, (CX, 151, 2), 'south', lambda cx, cy: cy > 3, 4)                            # inside, round the way to the hallway
     brass(15, (CX, 151, -3), 'north', lambda cx, cy: cy >= 7)                            # outside: a tall ring with straight sides
     brass(15, (CX, 146, -3), 'north', lambda cx, cy: cy <= 7)
@@ -268,6 +279,9 @@ def hallway():
                 if q * way >= 0 and far(CX + a, z, C) > 9.5 and (CX + a, y + q, z) not in G:
                     G[CX + a, y + q, z] = SMOOTH if (a, q) in inside else lining.part('rim120', 'l' if z == -2 else '', 'z', a, q)
         body([(x, z) for x in span(56, 70) if far(x, z, C) > 9.5], 147, 151, over=False)
+    for x, z in [(x, z) for x in span(56, 70) for z in (0, 1)]:                          # nothing of it under the dome
+        if 'glass' not in G.get((x, 158, z), 'glass'):
+            del G[x, 158, z]
     body([(x, 1) for x in span(58, 68)], 147, 157, over=False)                           # flat behind the inner arch
     empty(box((58, 68), (147, 156), (2, 2)))
     for lo, hi in RIBS:
@@ -501,20 +515,22 @@ def write_list(lo, size):
         'building': 'tower_d', 'sr2_cell': 'zoneLabyrinthHub_C/cellHub_Tower_D', 'origin_mod_y100': lo, 'size': size, 'scale': .7,
         'scale_note': '照塔 A 的 70%：1.0 的座標 (x,y,z) 換成 (0.7x, 100+0.7(y-100), 20+0.7(z-20))。',
         'build_note': 'scripts/sr2/tower_d_70.py 直接照 SR2 的圓筒、環和拱的尺寸砌，沒有用體素轉換。圓窗、圓肋和拱的 labyrinth_round_lining 編號接在 courtyard_70.py 後面。',
-        'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。',
+        'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs；只有標 in_nbt 的已經在 nbt 裡。',
         'mechs': [
             {'kind': 'gem_door（寶石圓門，Sloomber、Shadow、Twin 三座雕像都餵過才開）', 'sr2_node': 'Main Nav/objLabyrinthPlortDoor02Small (2)', **at(63, 113, 19), 'sr2_centre_mod': [63.5, 113.0, 19.5],
-             'block': '還沒有（要材質與模型做）。預覽圖用 labyrinth_round_door 代替，遊戲裡不能用它：那是按鈕門，不看雕像。', 'facing': 'south',
-             'cells': '門洞 5×5×2：x 61–65、y 111–115、z 18–19，nbt 裡是空的；裡側 z 17 有圓拱（寬 5）。',
+             'block': 'mcslime:labyrinth_tower_gem_door[facing=south,gate=shut,part=0..49]', 'facing': 'south',
+             'cells': '門洞 5×5×2，nbt 裡是空的，放上地圖時要另外放 50 格：x = 61 + part%5、y = 115 − (part/5)%5、z = 19（part 0～24）或 18（25～49）；裡側 z 17 有圓拱（寬 5）。',
+             'block_entity': {'part': 22, 'GateId': 'labyrinth:sky_gem_door'},
              'measured': '圓盤直徑 4.67 格、厚 0.64；中間四面菱形寶石，尖到尖 1.53 格，外面的菱形框 2.2 格。左半邊兩道淺溝由下往上，到上面往左彎。',
              'rule': RULE},
-            *({'kind': f'gem_lamp_{k}（門上的指示寶石，{k} 雕像餵過才亮）', 'sr2_node': f'Constructs/{off} 和 {on}（外框 Mountains/{frame}）', **at(x, y, 20), 'sr2_centre_mod': c,
-               'block': '還沒有（要材質與模型做）。預覽圖用 light_orb 代替。', 'facing': 'south', 'part': k, 'look_off': '灰綠色玻璃球', 'look_on': look,
-               'measured': f'寶石直徑 0.88 格，銅框 {size} 格；一格放一顆，銅框的模型超出格子。'}
-              for k, x, y, c, off, on, frame, size, look in (
-                  ('twin', 60, 116, [60.6, 116.0, 21.1], 'Sphere (3)_Twin_Off', 'Sphere (3)_Twin_On', 'labyrinthAccentWindow01_gold_0', '1.9×1.8', '上面白帶淡藍、下面桃紅（錄影）'),
-                  ('sloomber', 63, 117, [63.5, 117.5, 21.3], 'Sphere_SloomberOff', 'Sphere_SloomberOn', 'labyrinthAccentWindow01_gold_0 (1)', '1.7×2.3', '粉紅，上緣淡藍紫（錄影）'),
-                  ('shadow', 66, 116, [66.4, 116.0, 21.1], 'Sphere (2)_ShadowOff', 'Sphere (2)_Shadow_On', 'labyrinthAccentWindow01_gold_0 (2)', '1.8×1.8', '沒有拍到；SR2 用的材質是 plortShadowBase，先照我們的 Shadow plort'))),
+            *({'kind': f'gem_lamp_{k}（門上的指示寶石，{k} 雕像餵過才亮）', 'sr2_node': f'Constructs/{off} 和 {on}（外框 Mountains/{frame}）', **at(*GEMS[k]), 'sr2_centre_mod': c,
+               'block': f'mcslime:labyrinth_tower_gem_{k}[facing=south,lit=false]', 'in_nbt': True, 'facing': 'south', 'part': k, 'look_off': '灰綠色玻璃球', 'look_on': look,
+               'measured': f'寶石直徑 0.88 格，銅框 {size} 格；一格放一顆，銅框的模型超出格子。',
+               'note': '已經在 nbt 裡，不用另外放：門框上方兩條弧要接到它，拱頂也靠它接到銅線。亮不亮由寶石門管。'}
+              for k, c, off, on, frame, size, look in (
+                  ('twin', [60.6, 116.0, 21.1], 'Sphere (3)_Twin_Off', 'Sphere (3)_Twin_On', 'labyrinthAccentWindow01_gold_0', '1.9×1.8', '上面白帶淡藍、下面桃紅（錄影）'),
+                  ('sloomber', [63.5, 117.5, 21.3], 'Sphere_SloomberOff', 'Sphere_SloomberOn', 'labyrinthAccentWindow01_gold_0 (1)', '1.7×2.3', '粉紅，上緣淡藍紫（錄影）'),
+                  ('shadow', [66.4, 116.0, 21.1], 'Sphere (2)_ShadowOff', 'Sphere (2)_Shadow_On', 'labyrinthAccentWindow01_gold_0 (2)', '1.8×1.8', '沒有拍到；SR2 用的材質是 plortShadowBase，先照我們的 Shadow plort'))),
             {'kind': 'labyrinth_geyser（迷宮大噴泉 5×5，把人往上推）', 'sr2_node': 'Constructs/labyGeyser_0 (3)', **at(*GEYSER), 'sr2_centre_mod': [65.3, 119.5, 11.0],
              'block': 'mcslime:labyrinth_geyser[cell=12,patina=false]', 'cells': '5×5 一起放：dx、dz 各 -2..2，cell=(dz+2)*5+(dx+2)；mod／struct 是中心格（cell=12）',
              'block_entity': {'Lift': 31}, 'lift': 31, 'target_y': 147, 'clear_to_y': 163,

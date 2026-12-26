@@ -886,7 +886,8 @@ public class BaseSlimeEntity extends PathfinderMob implements SlimeHopMoveContro
     }
 
     protected boolean canEatPlort(@Nullable SlimeSpecies plortSpecies) {
-        return plortSpecies != null && SlimeSpecies.canFormLargo(getSpecies(), plortSpecies);
+        return plortSpecies != null && SlimeSpecies.canFormLargo(getSpecies(), plortSpecies)
+                && !com.pryuan.mcslime.mechanic.corefight.CoreFight.brought(this);   // the last battle's plorts are for its intakes
     }
 
     public boolean isFavoriteFoodStack(ItemStack stack) {

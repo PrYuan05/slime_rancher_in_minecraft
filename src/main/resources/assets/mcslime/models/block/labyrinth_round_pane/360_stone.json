@@ -1,0 +1,110 @@
+{
+ "textures": {
+  "particle": "mcslime:block/labyrinth_sky_smooth_ctm",
+  "labyrinth_sky_smooth_ctm": "mcslime:block/labyrinth_sky_smooth_ctm"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    10.0
+   ],
+   "to": [
+    16.0,
+    1.0,
+    12.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      15.25,
+      7.875,
+      15.5,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      7.875,
+      2.75,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "to": [
+    16.0,
+    3.0,
+    14.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      15.5,
+      7.625,
+      15.75,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      2.25,
+      7.625,
+      2.5,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "east"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    14.0
+   ],
+   "to": [
+    16.0,
+    5.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      15.75,
+      7.375,
+      16.0,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    },
+    "east": {
+     "uv": [
+      2.0,
+      7.375,
+      2.25,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "east"
+    }
+   }
+  }
+ ]
+}

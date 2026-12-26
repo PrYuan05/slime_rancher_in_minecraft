@@ -1,0 +1,181 @@
+{
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "particle": "mcslime:block/labyrinth_dome_glass",
+  "pane": "mcslime:block/labyrinth_dome_glass"
+ },
+ "elements": [
+  {
+   "from": [
+    7.825,
+    -11.976,
+    2.904
+   ],
+   "to": [
+    8.305,
+    3.591,
+    18.617
+   ],
+   "rotation": {
+    "origin": [
+     8.065,
+     -4.193,
+     10.76
+    ],
+    "x": 5.208,
+    "y": 6.742,
+    "z": 37.827
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    }
+   }
+  },
+  {
+   "from": [
+    5.49,
+    -11.918,
+    -12.538
+   ],
+   "to": [
+    5.97,
+    3.649,
+    3.176
+   ],
+   "rotation": {
+    "origin": [
+     5.73,
+     -4.134,
+     -4.681
+    ],
+    "x": 5.663,
+    "y": 7.323,
+    "z": 37.883
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    }
+   }
+  },
+  {
+   "from": [
+    -2.156,
+    -0.284,
+    4.463
+   ],
+   "to": [
+    -1.676,
+    15.283,
+    20.046
+   ],
+   "rotation": {
+    "origin": [
+     -1.916,
+     7.499,
+     12.254
+    ],
+    "x": 5.944,
+    "y": 6.104,
+    "z": 44.397
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    }
+   }
+  },
+  {
+   "from": [
+    -4.479,
+    -0.217,
+    -10.85
+   ],
+   "to": [
+    -3.999,
+    15.35,
+    4.734
+   ],
+   "rotation": {
+    "origin": [
+     -4.239,
+     7.566,
+     -3.058
+    ],
+    "x": 6.462,
+    "y": 6.629,
+    "z": 44.455
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    }
+   }
+  }
+ ]
+}

@@ -3,7 +3,8 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
-  "s80": "mcslime:block/labyrinth_bridge_arch_shade80"
+  "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
+  "even": "mcslime:block/labyrinth_bridge_arch_even"
  },
  "elements": [
   {
@@ -30,12 +31,12 @@
    "faces": {
     "down": {
      "uv": [
-      9.5,
-      2.5,
-      14.5,
-      6.75
+      10.375,
+      8.625,
+      11.625,
+      9.6875
      ],
-     "texture": "#s80"
+     "texture": "#even"
     },
     "up": {
      "uv": [

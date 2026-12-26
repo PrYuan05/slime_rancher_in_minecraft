@@ -2,7 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -16,15 +16,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      14,
-      0,
-      16,
-      13
+      9.375,
+      8.5,
+      9.5,
+      9.3125
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -40,15 +42,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      12,
-      0,
-      14,
-      14
+      9.25,
+      8.5,
+      9.375,
+      9.375
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -64,15 +68,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      10,
-      0,
-      12,
-      15
+      9.125,
+      8.5,
+      9.25,
+      9.4375
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }
@@ -88,15 +94,17 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
+   "light_emission": 15,
    "faces": {
     "north": {
      "uv": [
-      0,
-      0,
-      10,
-      16
+      8.5,
+      8.5,
+      9.125,
+      9.5
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "north"
     }
    }

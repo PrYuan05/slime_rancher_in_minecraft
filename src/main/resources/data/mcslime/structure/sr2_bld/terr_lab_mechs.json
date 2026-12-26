@@ -1,0 +1,99 @@
+{
+ "building": "terr_lab",
+ "origin_mod_y100": [
+  391,
+  137,
+  -65
+ ],
+ "size": [
+  93,
+  60,
+  70
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_JunglePlayroom_Experiments",
+ "build_note": "scripts/sr2/terr_lab_70.py。石框、石弧、銅線逐件照 SR2 模型檔，牆的弧線從模型的橫剖面取，顏色照使用者的錄影（play4/seg_010，60–67 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "北": "第 12 棟叢林大樓的格柵門 B (418.2, −33.1)、C (440, −46)、D (449, −52)；草地腳高 142。",
+  "西南": "圓拱門 (404, −8)，腳高 155，不穩定牆擋住，後面是瞭望室（11b）。",
+  "東北": "二樓平台腳高 153，往第 15 棟冰牆 (459, −51)。"
+ },
+ "mechs": [
+  {
+   "kind": "geyser（噴泉，送上二樓）",
+   "sr2_node": "labyGeyser",
+   "note": "往上約 11 格。",
+   "struct": [
+    65,
+    5,
+    13
+   ],
+   "mod": [
+    456,
+    142,
+    -52
+   ]
+  },
+  {
+   "kind": "unstable_wall（不穩定牆）",
+   "note": "寬 5、高約 6，圓頂。",
+   "struct": [
+    13,
+    18,
+    57
+   ],
+   "mod": [
+    404,
+    155,
+    -8
+   ]
+  },
+  {
+   "kind": "floor_button（格柵門 D 的按鈕）",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "門 D 上方的圓石簷上。",
+   "struct": [
+    60,
+    16,
+    12
+   ],
+   "mod": [
+    451,
+    153,
+    -53
+   ]
+  },
+  {
+   "kind": "floor_button（格柵門 C 的按鈕）",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "岩壁上的平台。",
+   "struct": [
+    72,
+    15,
+    31
+   ],
+   "mod": [
+    463,
+    152,
+    -34
+   ]
+  },
+  {
+   "kind": "floor_button（格柵門 B 的按鈕）",
+   "block": "mcslime:labyrinth_floor_button",
+   "note": "石頭上面。",
+   "struct": [
+    56,
+    24,
+    36
+   ],
+   "mod": [
+    447,
+    161,
+    -29
+   ]
+  }
+ ]
+}

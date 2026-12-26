@@ -35,10 +35,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit as kit  # noqa: E402
-from sky_kit import AX, COPPER, PATINA, STEP, El, Thing, crystal, drop_unseen, fine, flicker, hexes, num, rot, save  # noqa: E402
+from sky_kit import AX, PATINA, ROSE, STEP, El, Thing, crystal, drop_unseen, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 NAME = 'labyrinth_big_bell'
-WORN = (np.asarray(COPPER, float) * 0.4 + np.asarray(PATINA, float) * 0.6).tolist()       # bronze with a thin green skin
+WORN = (np.asarray(ROSE, float) * 0.4 + np.asarray(PATINA, float) * 0.6).tolist()       # bronze with a thin green skin
 # colour name in the code: (the zone's light, its sign 9 x 9)
 SIGNS = {
     'gold': ('#59ff4f', ('..XXXXX..', '.X.....X.', '...XXX...', 'XX.X.X.XX', 'X.XX.XX.X', 'XX.X.X.XX', '...XXX...', '.X.....X.', '..XXXXX..')),
@@ -319,7 +319,7 @@ class Bell(Thing):
         steep = is_('shoulder', 'cap', 'neck')
         lv = lv + np.where(dark, 0, np.where(up, 0.1, np.where(steep, 0.5, 1.0)))
         steps = np.round(2 * lv).astype(int)
-        cv.paint_ramp(fine(COPPER), m, 0, steps)
+        cv.paint_ramp(fine(ROSE), m, 0, steps)
         # green where water stands: in the row under the bands, over the rope's low places, on the bosses' rings
         run, blot = self.soft((5, 40), 0.33) > 0, self.soft((4, 2), 0.24) > 0
         wet = is_('barrel') & front & (y > 73.2) & (y < 75.2) & run | is_('shoulder') & last & (self.soft((6, 40), 0.3) > 0)

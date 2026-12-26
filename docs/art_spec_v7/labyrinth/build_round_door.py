@@ -28,6 +28,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sky_kit  # noqa: E402
+from materials import ramp  # noqa: E402
 from sky_kit import STEP, T16, T8, El, Thing, fine, flicker, hexes, num, rot, save  # noqa: E402
 
 NAME = 'labyrinth_round_door'
@@ -40,7 +41,7 @@ LEAN = 0.2                                                     # degrees the str
 #                                                                exactly along the blocks, outside its own cell, like the next cell, here the dark inside of the wall
 
 COPPER = sky_kit.COPPER
-GREEN = hexes('#4c3f3b', '#5f5146', '#746552', '#887a62', '#9b8d70', '#ae9f81', '#c4b697', '#d9cdae', '#eae1c7')      # verdigris that lets the bronze show
+GREEN = ramp('patina_thin')      # verdigris that lets the bronze show
 TINGE = [tuple((a + b) / 2 for a, b in zip(u, v)) for u, v in zip(COPPER, GREEN)]
 LILAC = hexes('#5a556d', '#6d6782', '#7f7994', '#8f89a3', '#9c95ae', '#aaa3bb', '#bbb2c8', '#cfc4d6', '#e4d8e2')
 # the light, far from its lines to the lines themselves: shut, open

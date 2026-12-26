@@ -1,0 +1,12 @@
+[
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_arch01_b_0 (21)", "kind": "arch01_b", "steel": true, "at": [536.2842, 166.3588, -118.6977], "m": [[-0.0, -0.08089, 0.31072], [0.29507, 0.0, 0.0], [0.0, 0.35435, 0.07093]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_arch01_b_0 (22)", "kind": "arch01_b", "steel": true, "at": [536.2843, 166.3588, -118.6978], "m": [[-0.31072, -0.08089, 0.0], [0.0, -0.0, 0.29507], [-0.07093, 0.35435, 0.0]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_arch01_b_0 (31)", "kind": "arch01_b", "steel": true, "at": [534.8865, 166.3588, -112.5751], "m": [[-0.0, -0.08089, 0.31072], [0.29507, 0.0, 0.0], [0.0, 0.35435, 0.07093]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_arch01_b_0 (32)", "kind": "arch01_b", "steel": true, "at": [534.8868, 166.3588, -112.5751], "m": [[-0.31072, -0.08089, 0.0], [0.0, -0.0, 0.29507], [-0.07093, 0.35435, 0.0]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_archCurved01_b (4)", "kind": "archCurved01_b", "steel": true, "at": [535.1348, 165.6538, -115.5522], "m": [[-0.34867, -0.1529, -0.08691], [-0.15683, 0.35764, 0.0], [-0.0796, -0.0349, 0.38072]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_archCurved01_b (5)", "kind": "archCurved01_b", "steel": true, "at": [535.1377, 165.6538, -115.5642], "m": [[-0.34867, -0.1529, 0.08691], [-0.15683, 0.35764, -0.0], [-0.0796, -0.0349, -0.38072]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_archCurved01_b (6)", "kind": "archCurved01_b", "steel": true, "at": [535.7795, 165.6538, -115.405], "m": [[0.34867, 0.1529, 0.08691], [-0.15683, 0.35764, 0.0], [0.0796, 0.0349, -0.38072]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_archCurved01_b (7)", "kind": "archCurved01_b", "steel": true, "at": [535.7822, 165.6538, -115.417], "m": [[0.34867, 0.1529, -0.08691], [-0.15683, 0.35764, -0.0], [0.0796, 0.0349, 0.38072]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_box01_b_0 (12)", "kind": "box01_b", "steel": true, "at": [534.4096, 168.8387, -115.5184], "m": [[0.14258, 0.0, -0.06978], [0.0, 0.29485, 0.0], [0.03473, 0.0, 0.28647]]},
+{"path": "Sector/Solid Filler/ceiling_arch/labyTrim_box01_b_0 (13)", "kind": "box01_b", "steel": true, "at": [532.143, 166.6943, -112.5189], "m": [[0.12914, 0.0, 0.53016], [0.0, 0.54566, 0.0], [-0.53016, 0.0, 0.12914]]}
+]

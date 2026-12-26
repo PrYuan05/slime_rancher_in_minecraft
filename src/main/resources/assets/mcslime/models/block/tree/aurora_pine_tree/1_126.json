@@ -1,0 +1,8 @@
+{
+ "ambientocclusion": false,
+ "textures": {"0": "mcslime:block/tree/aurora_pine_tree_0", "particle": "mcslime:block/aurora_pine_log"},
+ "elements": [
+  {"from": [-1.152, -8.257, 13.62], "to": [15.848, 20.743, 13.62], "rotation": {"origin": [7.348, 6.243, 13.62], "x": 128.302, "y": 72.351, "z": 176.665}, "shade_direction_override": "up", "faces": {"south": {"uv": [7.96875, 1.375, 8.5, 2.58333], "texture": "#0"}}},
+  {"from": [-2.769, 1.926, 1.574], "to": [9.231, 23.926, 1.574], "rotation": {"origin": [3.231, 12.926, 1.574], "x": -45.346, "y": 14.48, "z": -10.588}, "shade_direction_override": "up", "faces": {"south": {"uv": [5.0625, 7.08333, 5.4375, 8.0], "texture": "#0"}}}
+ ]
+}

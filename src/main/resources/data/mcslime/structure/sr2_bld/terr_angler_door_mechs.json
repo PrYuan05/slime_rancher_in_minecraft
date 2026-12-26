@@ -1,0 +1,18 @@
+{
+ "building": "terr_angler_door",
+ "origin_mod_y100": [
+  535,
+  158,
+  -122
+ ],
+ "size": [
+  4,
+  4,
+  1
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "objLabyrinthPlortDoor_door_mesh",
+ "build_note": "scripts/sr2/terr_ice_hall_70.py 的 leaf()。",
+ "note": "Angler 圓門關著時的門板，放在第 17 棟和第 7 棟之間的圓洞裡；餵滿後拿掉。"
+}

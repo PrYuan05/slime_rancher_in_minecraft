@@ -10,16 +10,18 @@
   labyrinth_pipe_fitting        本體圓盤、柵條、管夾銅帶
   labyrinth_pipe_fitting_dark   內凹的階面、螺栓頭
   labyrinth_pipe_fitting_bright 烘焙明暗用：16 邊形朝左上（受光）的斜條"""
+import os
 import sys
+
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from materials import ints, tones  # noqa: E402
 
 # 每張的色階：d 最暗、s 暗、b 固有色、c 微差副色（固有色往亮帶的過渡）、l 亮、h 高光
 RAMPS = {   # 2026-12-18 第二版：使用者「反光加強」——高光推到暖黃白、緊貼一條紅棕／紫棕暗帶，中間色約 45%
-    'bright': {'d': (120, 62, 44), 's': (176, 116, 64), 'b': (226, 178, 110), 'c': (236, 194, 126), 'l': (248, 220, 158), 'h': (253, 242, 206)},
-    'light': {'d': (96, 46, 38), 's': (150, 92, 52), 'b': (206, 152, 88), 'c': (220, 170, 104), 'l': (240, 206, 140), 'h': (252, 238, 196)},
-    'base': {'d': (78, 36, 34), 's': (128, 70, 44), 'b': (182, 126, 70), 'c': (198, 144, 84), 'l': (230, 188, 118), 'h': (250, 230, 180)},
-    'dark': {'d': (58, 26, 30), 's': (96, 50, 36), 'b': (140, 88, 52), 'c': (156, 102, 62), 'l': (196, 146, 86), 'h': (228, 196, 138)},
-}
+    k: dict(zip('dsbclh', ints(tones(name)))) for k, name in (('bright', 'brass_fitting_bright'), ('light', 'brass_fitting_light'), ('base', 'brass_fitting'), ('dark', 'brass_fitting_dark'))
+}   # 色碼在 materials.json
 
 # 16 列，每列 (色 長度) 游程合計 16。第四版（協調 session 看圖：「一條條等寬亮帶貼暗帶，像木紋或年輪」）：
 # 亮線只有 1 px 高、長短不一（3~10 px，斷續錯開），上下兩列都是固有色；暗線也是 1 px、短（3~6 px），不貼著亮線；

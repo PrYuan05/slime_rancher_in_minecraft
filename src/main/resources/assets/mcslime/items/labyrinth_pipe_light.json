@@ -1,0 +1,48 @@
+{
+ "model": {
+  "type": "minecraft:select",
+  "property": "minecraft:block_state",
+  "block_state_property": "color",
+  "cases": [
+   {
+    "when": "gold",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mcslime:block/labyrinth_pipe_light_gold_on"
+    }
+   },
+   {
+    "when": "blue",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mcslime:block/labyrinth_pipe_light_blue_on"
+    }
+   },
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mcslime:block/labyrinth_pipe_light_red_on"
+    }
+   },
+   {
+    "when": "violet",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mcslime:block/labyrinth_pipe_light_violet_on"
+    }
+   },
+   {
+    "when": "emerald",
+    "model": {
+     "type": "minecraft:model",
+     "model": "mcslime:block/labyrinth_pipe_light_emerald_on"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "mcslime:block/labyrinth_pipe_light_gold_on"
+  }
+ }
+}

@@ -29,7 +29,7 @@
     -104.3
    ],
    "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=2]",
-   "cells": "4 寬 4 高，part = 欄 + 4 × 高，欄從 z -104 往北數；最上面一排的兩端是銅框。",
+   "cells": "4 寬 4 高，part = 欄 + 4 × 高，欄從 z -104 往北數；最上面一排的兩端（part 12、15）也要放，圓弧石磚由門自己畫。",
    "opens_with": "兩顆受光球都亮（推論：兩根柱子上各有一個受光燈，正好在門的兩邊）",
    "struct": [
     25,

@@ -1,0 +1,88 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "mcslime:block/labyrinth_bridge_arch",
+  "sunk": "mcslime:block/labyrinth_tank_stone"
+ },
+ "elements": [
+  {
+   "from": [
+    -12.0,
+    -2.4,
+    -6.4
+   ],
+   "to": [
+    21.6,
+    13.6,
+    16.0
+   ],
+   "shade_direction_override": "up",
+   "rotation": {
+    "origin": [
+     4.8,
+     5.6,
+     4.8
+    ],
+    "x": -150.0,
+    "y": -67.0,
+    "z": 166.0
+   },
+   "faces": {
+    "east": {
+     "uv": [
+      8.4375,
+      9.375,
+      9.8375,
+      10.375
+     ],
+     "texture": "#sunk"
+    },
+    "west": {
+     "uv": [
+      9.25,
+      9.8125,
+      10.65,
+      10.8125
+     ],
+     "texture": "#sunk"
+    },
+    "up": {
+     "uv": [
+      12.375,
+      8.125,
+      14.475,
+      9.525
+     ],
+     "texture": "#sunk"
+    },
+    "down": {
+     "uv": [
+      1.1875,
+      8.5625,
+      3.2875,
+      9.9625
+     ],
+     "texture": "#sunk"
+    },
+    "south": {
+     "uv": [
+      4.125,
+      8.125,
+      6.225,
+      9.125
+     ],
+     "texture": "#sunk"
+    },
+    "north": {
+     "uv": [
+      4.9375,
+      8.5625,
+      7.0375,
+      9.5625
+     ],
+     "texture": "#sunk"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "particle": "mcslime:block/labyrinth_dome_glass",
+  "pane": "mcslime:block/labyrinth_dome_glass"
+ },
+ "elements": [
+  {
+   "from": [
+    -1.398,
+    10.899,
+    -2.461
+   ],
+   "to": [
+    14.169,
+    11.379,
+    12.817
+   ],
+   "rotation": {
+    "origin": [
+     6.385,
+     11.139,
+     5.178
+    ],
+    "x": -20.259,
+    "y": 28.249,
+    "z": -37.948
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#pane"
+    }
+   }
+  }
+ ]
+}

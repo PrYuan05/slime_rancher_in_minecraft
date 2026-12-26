@@ -1,0 +1,32 @@
+{
+ "textures": {
+  "particle": "mcslime:block/labyrinth_sky_copper_band_ctm",
+  "labyrinth_sky_copper_band_ctm": "mcslime:block/labyrinth_sky_copper_band_ctm"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    1.0,
+    2.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      8.0,
+      3.875,
+      8.25,
+      4.0
+     ],
+     "texture": "#labyrinth_sky_copper_band_ctm",
+     "cullface": "west"
+    }
+   }
+  }
+ ]
+}

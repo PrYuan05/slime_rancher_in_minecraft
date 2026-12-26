@@ -1,0 +1,19 @@
+{
+  "about": "Where the last battle's things stand, in blocks, seen from the middle of the Prisma Core hall: +x is the way in, +z Gigi's room, -x the pipe wall. y is the free block over the floor: 2 the battle floor, 7 the round platform, 12 the platform over the way in. From SR2's zoneLabyrinthCoreBase at 70%.",
+  "hall": {"radius": 44, "bottom": 0, "top": 47},
+  "barrier": {"x": 0, "z": 0, "radius": 13, "bottom": 1, "top": 27},
+  "growths": [
+    [-25, 7, 0], [10, 7, 24], [12, 7, -25], [-12, 2, 14], [-11, 2, -14], [9, 2, -14], [9, 2, 13],
+    [29, 12, -1], [16, 2, 1], [0, 7, 16], [0, 7, -16], [-14, 7, 24], [-15, 7, -24]
+  ],
+  "water_stands": [
+    [-17, 2, 9], [-23, 7, -19], [-17, 2, -8], [15, 7, 19], [15, 7, -19], [27, 12, 5], [-23, 7, 19], [28, 2, 7]
+  ],
+  "intakes": [
+    {"at": [-27, 7, 14], "facing": "east"},
+    {"at": [16, 2, -12], "facing": "south"}
+  ],
+  "sprinkler": [0, 43, 0],
+  "exit": {"from": [28, 2, -3], "to": [28, 8, 3]},
+  "slimes": {"y": 2, "from": 15, "to": 21}
+}

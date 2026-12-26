@@ -1,0 +1,54 @@
+{
+ "building": "terr_glacier",
+ "origin_mod_y100": [
+  465,
+  147,
+  -72
+ ],
+ "size": [
+  32,
+  52,
+  41
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_GlacierWall",
+ "build_note": "scripts/sr2/terr_glacier_70.py。圓拱的石塊和銅線逐件照 SR2 模型檔，冰塊取自模型，顏色照使用者的錄影（play4/seg_010，62、66–68 秒）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。機關不放進 nbt，由 LabyrinthLayout 加進 mechs。",
+ "joints": {
+  "西": "實驗室二樓平台，腳高 153，階梯底 (465, −53)。",
+  "東": "隧道出口 (481, 156, −53)，接第 16 棟冰河展區，腳高 156。"
+ },
+ "mechs": [
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (10)",
+   "note": "圓拱後面上方的圓石台，要用噴射背包。",
+   "struct": [
+    12,
+    22,
+    18
+   ],
+   "mod": [
+    477,
+    169,
+    -54
+   ]
+  },
+  {
+   "kind": "crate（箱子）",
+   "sr2_node": "nodeCrate (13)",
+   "note": "同上。",
+   "struct": [
+    14,
+    22,
+    19
+   ],
+   "mod": [
+    479,
+    169,
+    -53
+   ]
+  }
+ ]
+}

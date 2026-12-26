@@ -72,7 +72,8 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.HARMONIZER_BLUE.get(),
                     McSlimeBlocks.HARMONIZER_RED.get(),
                     McSlimeBlocks.HARMONIZER_VIOLET.get(),
-                    McSlimeBlocks.HARMONIZER_EMERALD.get()
+                    McSlimeBlocks.HARMONIZER_EMERALD.get(),
+                    McSlimeBlocks.LABYRINTH_BELL_LAMP.get()
             ));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PrismaCoreTrophyBlockEntity>> PRISMA_CORE_TROPHY =
@@ -286,8 +287,18 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.LABYRINTH_COPPER_GATE.get()
             ));
 
+    /** The Waterworks' steel gates' first cell: when the gate began to sink (WaterworksGateRenderer draws the leaf). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.WaterworksGateBlockEntity>> WATERWORKS_GATE =
+            BLOCK_ENTITIES.register("waterworks_gate", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.WaterworksGateBlockEntity::new,
+                    McSlimeBlocks.WATERWORKS_GATE.get(), McSlimeBlocks.WATERWORKS_GATE_SMALL.get()
+            ));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity>> LABYRINTH_BIG_BELL =
             BLOCK_ENTITIES.register("labyrinth_big_bell", () -> new BlockEntityType<>(com.pryuan.mcslime.block.LabyrinthBigBellBlockEntity::new, McSlimeBlocks.LABYRINTH_BIG_BELL.get()));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.BellProgressBlockEntity>> BELL_PROGRESS =
+            BLOCK_ENTITIES.register("bell_progress", () -> new BlockEntityType<>(com.pryuan.mcslime.block.BellProgressBlockEntity::new, McSlimeBlocks.LABYRINTH_PIPE_LIGHT.get()));
 
     /** A water gate's leaf in the Waterworks' tower: when it began to sink (LabyrinthTowerGateRenderer draws it). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.LabyrinthTowerGateBlockEntity>> LABYRINTH_TOWER_GATE =
@@ -304,6 +315,13 @@ public final class McSlimeBlockEntities {
             BLOCK_ENTITIES.register("labyrinth_tower_gem_door", () -> new BlockEntityType<>(
                     com.pryuan.mcslime.block.LabyrinthTowerGemDoorBlockEntity::new,
                     McSlimeBlocks.LABYRINTH_TOWER_GEM_DOOR.get()
+            ));
+
+    /** What of the last battle in the Prisma Core hall moves (CoreFightRenderer): the growths, the balls of water, the sprinkler and the barrier. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.CoreFightPropBlockEntity>> CORE_FIGHT_PROP =
+            BLOCK_ENTITIES.register("core_fight_prop", () -> new BlockEntityType<>(
+                    com.pryuan.mcslime.block.CoreFightPropBlockEntity::new,
+                    McSlimeBlocks.CORE_TARR_GROWTH.get(), McSlimeBlocks.CORE_WATER_STAND.get(), McSlimeBlocks.CORE_SPRINKLER.get()
             ));
 
     private McSlimeBlockEntities() {}

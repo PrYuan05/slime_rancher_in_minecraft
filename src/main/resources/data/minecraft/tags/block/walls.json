@@ -15,6 +15,13 @@
     "mcslime:labyrinth_sky_coursing_wall",
     "mcslime:labyrinth_sky_smooth_wall",
     "mcslime:labyrinth_lilac_brick_wall",
-    "mcslime:labyrinth_ember_brick_wall"
+    "mcslime:labyrinth_ember_brick_wall",
+    "mcslime:waterworks_pale_stone_wall",
+    "mcslime:waterworks_lilac_stone_wall",
+    "mcslime:waterworks_grey_stone_wall",
+    "mcslime:waterworks_indigo_stone_wall",
+    "mcslime:waterworks_dusk_stone_wall",
+    "mcslime:waterworks_wine_stone_wall",
+    "mcslime:waterworks_blush_stone_wall"
   ]
 }

@@ -38,12 +38,12 @@ KINDS = {
     'ss_umbrella_tree': ('ss_mangrove_wood', 'strand', ['umbrella_1', 'umbrella_2', 'umbrella_3']),
     'crimson_spruce_tree': ('crimson_spruce_log', 'ice', ['spruce_1', 'spruce_2', 'spruce_3', 'spruce_4']),
     'rf_cypress_tree': ('rf_cypress_log', 'cypress', ['cypress_1', 'cypress_2', 'cypress_3',
-                                                     'straight_1', 'straight_2']),    # the last two: only the labyrinth's (mod_trees.py)
+                                                     'straight_1', 'straight_2', 'laby_1', 'laby_2']),    # the last four: only the labyrinth's (mod_trees.py)
     'ev_amber_tree': ('ev_amber_log', 'amber', ['cypress_1', 'cypress_2', 'cypress_3']),
     'ev_palm_tree': ('ev_palm_log', 'palm', ['palm_1', 'palm_2']),
     'magma_palm_tree': ('magma_palm_log', 'palm', ['palm_3', 'palm_4', 'dwarf_1']),
     'redwood_tree': ('redwood_log', 'redwood', ['spire_1', 'spire_2', 'round_1', 'round_2']),
-    'aurora_pine_tree': ('aurora_pine_log', 'aurora', ['aurora_1']),
+    'aurora_pine_tree': ('aurora_pine_log', 'aurora', ['aurora_1', 'laby_3']),                    # the last one: the dream's great round tree
     'ss_great_tree': ('ss_mangrove_wood', 'hero', ['great_1']),        # these three: big.py
     'ss_midday_tree': ('ss_mangrove_wood', 'strand', ['midday_1', 'midday_2']),
     'ss_mangrove_tree': ('ss_mangrove_wood', 'strand', ['mangrove_1', 'mangrove_2', 'mangrove_3']),
@@ -398,7 +398,27 @@ def still(els, name):
     raise SystemExit(f'{name}: {len(bad)} faces flicker')
 
 
-def place(e):
+def floor(e):
+    """The same for a tree on a floor: never a cell of the ground."""
+    c = hung(e)
+    return c[0], max(0, c[1]), c[2]
+
+
+def grounded(els):
+    """A tree's plates without what is under the ground, and cut in two where one reaches too far down for the cell on the ground to hold it."""
+    todo, out = els[::-1], []
+    while todo:
+        e = todo.pop()
+        if reach(e)[1][1] < 0.5:
+            continue
+        if fits(e.json(floor(e))):
+            out.append(e)
+        else:
+            todo += halves(e)
+    return out
+
+
+def hung(e):
     """The cell a plate hangs on."""
     return tuple(int(v) for v in np.floor((e.c - e.m[:, 2] * (0 if e.skin[8] == 4 else 0.5)) / 16))
 
@@ -409,7 +429,7 @@ def fits(j):
 
 def home(e, cells):
     """The cell among these that a plate can hang on: its own or the nearest; None if it reaches too far from all of them."""
-    c = place(e)
+    c = hung(e)
     if c in cells and fits(e.json(c)):
         return c
     x, y, z = c
@@ -446,9 +466,14 @@ def halves(e):
 def one_big(job):
     """A big tree (big.py): plates round it, solid wood inside, and what blocks the way between the two."""
     kind, log, bark, name, first = job
-    lines, crown, _ = big.SHAPES[name]()
-    els, runs = big.plates(lines, curve, crown)
+    lines, crown, own = big.SHAPES[name]()
+    laby = name.startswith('laby_')                                 # stands on a floor: nothing under it, nothing that holds water
+    bark = own if laby else bark
+    els, runs = big.plates(lines, curve, [] if laby else crown, **({'even': True, 'thin': 9, 'least': 8, 'twist': 0.011} if laby else {}))
+    if laby:
+        els = grounded(els)
     els = still(els, name)
+    place = floor if laby else hung
     out = {}
     for e in els:
         c = place(e)
@@ -485,12 +510,14 @@ def one_big(job):
         out[c][0].append(j)
     pts = np.concatenate(runs)
     lo, hi = np.floor((pts[:, :3] - pts[:, 3:]).min(0) / 16).astype(int), np.ceil((pts[:, :3] + pts[:, 3:]).max(0) / 16).astype(int)
-    lo[1] = max(lo[1], -4)
+    lo[1] = 0 if laby else max(lo[1], -4)
     grid = np.stack(np.meshgrid(*[np.arange(a, b) for a, b in zip(lo, hi)], indexing='ij'), -1).reshape(-1, 3)
     far = np.concatenate([big.inside(q * 16. + 8, runs) for q in np.array_split(grid, max(1, len(grid) // 2000))])
     deep = {tuple(map(int, c)): float(d) for c, d in zip(grid, far)}
     core = sorted(c for c, d in deep.items() if d < -14.5 and c not in out)
     fill = sorted(c for c, d in deep.items() if -14.5 <= d < -1 and c not in out)
+    if laby:                                                        # hollow: nobody ever cuts one open
+        core, fill = [], sorted(core + fill)
     if name in big.BARK:                                            # the solid wood must not look out of the other bark
         ends = np.array([[(x + a, y + b, z + c) for a in (0, 1) for b in (0, 1) for c in (0, 1)] for x, y, z in core if y >= 0]).reshape(-1, 3) * 16.
         out_ = big.inside(ends, skins).max()

@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"mcslime:block/waterworks_pale_stone","lilac_80":"mcslime:block/waterworks_lilac_stone_shade80"},"elements":[{"from":[-16.0,8.0,4.0],"to":[16.0,11.0,20.0],"rotation":{"origin":[0.0,9.286,12.462],"axis":"x","angle":99.0},"shade_direction_override":"up","faces":{"up":{"uv":[7.125,12.0,11.125,14.0],"texture":"#lilac_80"}}}]}

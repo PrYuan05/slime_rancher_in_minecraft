@@ -145,6 +145,8 @@ public final class McSlimeEvents {
             com.pryuan.mcslime.world.SunSapHandler.tick(sl);
             com.pryuan.mcslime.mechanic.disruption.PrismaDisruptionManager.tickServer(sl);
             com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tick(sl);
+            com.pryuan.mcslime.mechanic.corefight.CoreFight.tick(sl);
+            com.pryuan.mcslime.block.StabilizingGateBlock.tick(sl);
         }
     }
 
@@ -183,6 +185,10 @@ public final class McSlimeEvents {
         if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity ie
                 && com.pryuan.mcslime.vacpack.VacHotbar.isLocked(ie.getItem())) {
             com.pryuan.mcslime.vacpack.VacHotbar.release(sl, ie.position(), ie.getItem());
+            event.setCanceled(true);
+            return;
+        }
+        if (com.pryuan.mcslime.mechanic.corefight.CoreFight.refuses(sl, event.getEntity())) {
             event.setCanceled(true);
             return;
         }
@@ -353,7 +359,8 @@ public final class McSlimeEvents {
         player.removeAllEffects();
         player.fallDistance = 0.0F;
 
-        int lost = player.getData(McSlimeAttachments.VACPACK_DATA).clearVacSlots();
+        // the last battle takes nothing from who loses it (user 2026-12-24)
+        int lost = com.pryuan.mcslime.mechanic.corefight.CoreFight.keepsPack(player) ? 0 : player.getData(McSlimeAttachments.VACPACK_DATA).clearVacSlots();
         player.syncData(McSlimeAttachments.VACPACK_DATA);
 
         net.minecraft.world.level.portal.TeleportTransition respawn =
@@ -665,5 +672,27 @@ public final class McSlimeEvents {
     @SubscribeEvent
     public void onLogoutForgetGigi(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) com.pryuan.mcslime.mechanic.nullifier.GigiTalk.forget(player);
+    }
+
+    // --- the last battle in SR2's form (mechanic/corefight)
+
+    @SubscribeEvent
+    public void onAnswerToGigiInHall(net.neoforged.neoforge.event.entity.player.CustomClickActionEvent event) {
+        if (event.getPlayer() != null && com.pryuan.mcslime.mechanic.corefight.CoreFightTalk.onClick(event.getPlayer(), event.getIdentifier())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onLogoutForgetGigiInHall(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) com.pryuan.mcslime.mechanic.corefight.CoreFightTalk.forget(player);
+    }
+
+    @SubscribeEvent
+    public void onServerStoppedForgetCoreFight(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        com.pryuan.mcslime.mechanic.corefight.CoreFight.forgetAll();
+    }
+
+    @SubscribeEvent
+    public void onRegisterCoreFightCommand(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("mcslime").then(com.pryuan.mcslime.mechanic.corefight.CoreFightGround.command()));
     }
 }

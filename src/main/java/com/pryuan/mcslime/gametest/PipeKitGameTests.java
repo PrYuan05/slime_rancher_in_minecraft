@@ -341,6 +341,7 @@ final class PipeKitGameTests {
         for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 13) >> 4; cx++)
             for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 7) >> 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new ChunkPos(cx, cz));
+        PrismaPlortGameTests.makeAround(level, forced);
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(13, 0, 7))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(13, 30, 7))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
         String[] names = {"small geyser", "large geyser", "gordo geyser", "no geyser"};
@@ -402,6 +403,7 @@ final class PipeKitGameTests {
         for (int cx = (floor.getX() - 3) >> 4; cx <= (floor.getX() + 13) >> 4; cx++)
             for (int cz = (floor.getZ() - 3) >> 4; cz <= (floor.getZ() + 3) >> 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new ChunkPos(cx, cz));
+        PrismaPlortGameTests.makeAround(level, forced);
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(13, 0, 3))) level.setBlock(p, Blocks.STONE.defaultBlockState(), 3);
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-3, 1, -3), floor.offset(13, 36, 3))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
         String[] names = {"a large geyser as ever", "a large one set to 31", "a small one set to 12"};

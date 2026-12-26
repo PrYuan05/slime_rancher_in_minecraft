@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mcslime:block/labyrinth_terrarium_bronze_band",
+    "end": "mcslime:block/labyrinth_terrarium_bronze_band_top"
+  }
+}

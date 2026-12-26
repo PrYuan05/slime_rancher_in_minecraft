@@ -12,8 +12,12 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from materials import tones  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ASSETS = REPO_ROOT / "src/main/resources/assets/mcslime"
@@ -34,16 +38,8 @@ def rgba(h: str, a: int = 255):
     return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16), a)
 
 
-# Same rose-copper + bronze ramp as paint_sky_copper_grate.py
-PAL = {
-    "H": rgba("#ebd5c7"),  # specular highlight
-    "L": rgba("#d9b7ab"),  # lit bevel
-    "B": rgba("#c39a92"),  # base copper
-    "M": rgba("#b68885"),  # mid-low step
-    "S": rgba("#a17074"),  # shaded bevel
-    "D": rgba("#8c5f67"),  # deep copper shadow
-    "K": rgba("#4e3436"),  # dark bronze groove anchor
-}
+# materials.json's bronze, as in paint_sky_copper_grate.py: K groove, D deep, S dark, M low, (warm), B mid, L light, H shine
+PAL = {k: rgba(c) for k, c in zip("KDSM-BLH", tones("bronze"))}
 
 
 def write_json_crlf(path: Path, data: dict):

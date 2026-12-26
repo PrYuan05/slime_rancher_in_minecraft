@@ -102,11 +102,11 @@ public final class PurificationBattleManager {
         return true;
     }
 
-    private static void completePurification(ServerLevel level, ServerPlayer actor, ProgressionSavedData data) {
+    /** The labyrinth is stable from now on. Also the end of the last battle in a new core hall ({@code CoreFight}); only ever for the first win. */
+    public static void completePurification(ServerLevel level, ServerPlayer actor, ProgressionSavedData data) {
         data.setPurificationState(false, TARGET_CLEARS);
         data.setLabyrinthStabilized(true);
-        ServerLevel lab = level.getServer().getLevel(LabyrinthDimension.LEVEL);
-        if (lab != null) com.pryuan.mcslime.block.StabilizingGateBlock.openAll(lab);   // the gate vaults open (user 2026-12-19)
+        // the gate vaults open too (user 2026-12-19): StabilizingGateBlock.tick
         if (!data.isManualReplayDisruption()) {
             data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, 12000);
             SyncDisruptionPayload.broadcastToLabyrinth(level);
