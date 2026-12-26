@@ -61,7 +61,7 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-21: Tower B's wall copper gear ring
             "block/labyrinth_wall_gear_ring", "item/labyrinth_wall_gear_ring",
             // textures/models 2026-12-21: Sky Copper Grate connected border
-            "block/labyrinth_sky_copper_grate", "item/labyrinth_sky_copper_grate",
+            "block/labyrinth_sky_copper_grate", "item/labyrinth_sky_copper_grate", "block/waterworks_grey_steel_grate", "item/waterworks_grey_steel_grate",
             // round-pipes-3d 2026-12-21: true 3D round pipes (thin 1x1, med 3x3 & large 5x5 shell)
             "block/labyrinth_pipe_thin", "item/labyrinth_pipe_thin",
             "block/labyrinth_pipe_med", "item/labyrinth_pipe_med",

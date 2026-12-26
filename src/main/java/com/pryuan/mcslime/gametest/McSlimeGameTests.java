@@ -1479,6 +1479,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_hitbox_largo_reach", FN_SLIME_HITBOX_LARGO_REACH.key());
         register(event, env, emptyStructure, "waterworks_tube_walk", FN_WATERWORKS_TUBE_WALK.key());
         register(event, env, emptyStructure, "waterworks_streams", FN_WATERWORKS_STREAMS.key());
+        register(event, env, emptyStructure, "waterworks_gate_by_hand", FN_WATERWORKS_GATE_BY_HAND.key());
+        register(event, env, emptyStructure, "waterworks_gate_opens", FN_WATERWORKS_GATE_OPENS.key());
         register(event, env, emptyStructure, "gordo_snare_shows_its_bait", FN_GORDO_SNARE_SHOWS_ITS_BAIT.key());
     }
 
@@ -4637,6 +4639,12 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_STREAMS =
             TEST_FUNCTIONS.register("waterworks_streams", () -> WaterworksLiningGameTests::streams);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_GATE_BY_HAND =
+            TEST_FUNCTIONS.register("waterworks_gate_by_hand", () -> WaterworksGateGameTests::byHand);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_WATERWORKS_GATE_OPENS =
+            TEST_FUNCTIONS.register("waterworks_gate_opens", () -> WaterworksGateGameTests::opens);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PLORT_STATUE_BODY =
             TEST_FUNCTIONS.register("plort_statue_body", () -> PlortStatueBodyGameTest::run);

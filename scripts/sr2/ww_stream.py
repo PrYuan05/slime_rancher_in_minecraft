@@ -1,7 +1,7 @@
 """The Waterworks' thin streams (SR2 "Sand Stream", "Waterfall_Thin_Long"): one bent sheet, 1.3 blocks wide, falling from a crack or a pipe's mouth.
 Writes the pictures, models, block states and items of mcslime:labyrinth_sand_stream and mcslime:labyrinth_water_stream. Run from the root of the repo: python -I scripts/sr2/ww_stream.py [--root=<folder>]
 
-  part   fall: a cell of the sheet; foot: the lowest, going on below its cell (sand 14 px, for steps half a block high; water 2 px, to the pool); crack: the same going on for 14 px above its cell, into the round vault over it; lip: the top, coming over from a mouth
+  part   fall: a cell of the sheet; foot: the lowest, going on below its cell (sand 16 px, for steps a block high; water 2 px, to the pool); crack: the same going on for 16 px above its cell, into the round vault over it; lip: the top, coming over from a mouth
          1.3 blocks behind
   facing where the sheet's bow points, away from the mouth
   thin   0.7 blocks wide, not 1.3
@@ -14,7 +14,8 @@ from PIL import Image
 A = 'src/main/resources/assets/mcslime/'
 W, FRAMES, STEP = 32, 8, 2                     # px across; a frame a tick, 2 px down: the pattern repeats every 16 px, so every cell is the same
 SANDS = [(176, 148, 126), (188, 160, 139), (201, 178, 155), (210, 194, 168), (219, 207, 181), (229, 222, 196)]       # sr2_sand's own colours, and one darker
-WATERS = [(74, 150, 176), (92, 172, 192), (116, 192, 205), (150, 212, 218), (190, 232, 232), (222, 246, 242)]
+# the pool's own hue, a little lighter than it looks in the game, (42, 141, 140): the biome's water_color #2DD4BF on the game's water; the last is the foam's
+WATERS = [(26, 118, 115), (34, 136, 132), (44, 152, 147), (56, 166, 160), (80, 184, 177), (198, 236, 230)]
 SIDE, BEND, X0, Z = 8, 35, 4, 11               # the wide sheet: three strips of 8 px, the outer two turned back by 35 degrees; where its picture begins; its front
 THIN, LEAN = 6, 20                             # the thin one: two strips of 6 px, turned back by 20
 
@@ -29,9 +30,9 @@ def water():
         for i in range(n):
             slow[(y0 + i) % 16, x] += rnd.choice((-1, 1)) if i == 0 else 0
             slow[(y0 + i) % 16, x] = slow[(y0 + i - 1) % 16, x] if i else slow[y0, x]
-    for _ in range(15):                        # what falls faster: foam
+    for k in range(15):                        # what falls faster: foam, a little of it (only the first 8 are drawn; the edges' numbers come after)
         x, y0, n = rnd.randrange(X0, W - X0), rnd.randrange(16), rnd.randrange(2, 6)
-        for i in range(n):
+        for i in range(n if k < 8 else 0):
             fast[(y0 + i) % 16, x] = True
     ragged = {x: (rnd.randrange(16), rnd.randrange(*((9, 13) if d == 0 else (5, 8) if d == 1 else (2, 4)))) for d in range(3) for x in (X0 + d, W - 1 - X0 - d)}
     out = np.zeros((W * FRAMES, W, 4), np.uint8)
@@ -135,7 +136,7 @@ def main():
     dump = lambda p, v: (os.makedirs(os.path.dirname(root + A + p), exist_ok=True), open(root + A + p, 'w', encoding='utf-8', newline='\r\n').write(json.dumps(v, indent=1) + '\n'))
     for d in ('block', 'item'):
         os.makedirs(f'{root}{A}textures/{d}', exist_ok=True)
-    parts = {(part, thin): els(thin) for thin in (False, True) for part, els in (('fall', lambda t: sheet(0, 16, t)), ('foot', lambda t: sheet(0, 16, t)), ('crack', lambda t: sheet(0, 16, t) + sheet(16, 30, t)), ('lip', lip))}
+    parts = {(part, thin): els(thin) for thin in (False, True) for part, els in (('fall', lambda t: sheet(0, 16, t)), ('foot', lambda t: sheet(0, 16, t)), ('crack', lambda t: sheet(0, 16, t) + sheet(16, 32, t)), ('lip', lip))}
     for kind in ('sand', 'water'):
         name, states, p = f'labyrinth_{kind}_stream', {}, sand() if kind == 'sand' else water()
         t = f'mcslime:block/{name}'
@@ -143,7 +144,7 @@ def main():
         dump(f'textures/block/{name}.png.mcmeta', {'animation': {'width': W, 'height': W, 'frametime': 1}})
         for (part, thin), els in parts.items():
             m = f'{name}_{part}' + '_thin' * thin
-            els = els + (sheet(-14, 0, thin) if kind == 'sand' else sheet(-2, 0, thin)) if part == 'foot' else els
+            els = els + (sheet(-16, 0, thin) if kind == 'sand' else sheet(-2, 0, thin)) if part == 'foot' else els
             if kind == 'sand':  # as light as the sand it falls on: a side in the game's own shade is half as dark again
                 els = [e | {'shade_direction_override': 'up'} for e in els]
             dump(f'models/block/{m}.json', {'render_type': 'minecraft:translucent' if kind == 'water' else 'minecraft:cutout', 'ambientocclusion': False,
