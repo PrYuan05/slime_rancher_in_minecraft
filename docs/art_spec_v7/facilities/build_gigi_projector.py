@@ -13,7 +13,7 @@ Step 0:
 
 SR2 shows her as a flat picture, 0.93 m x 2.48 m, that always turns to the player: 28 px high at 70%, as here. It is drawn anew, on 16 px a block, so her head
 is larger than SR2's, as on every figure in Minecraft; nothing is copied. GigiRenderer lays the picture down row by row, which makes the lines and the
-flicker; the last two cells of the picture hold the glow behind her and the white of the dashes.
+build-up; the last two cells of the picture hold the light behind her and the white of the dashes.
 
 Shapes and painting of the lamp come from round_kit.py: 16 texels a block, nothing scaled, round things of plates that meet edge to edge.
 Run from the repository's root: python -X utf8 docs/art_spec_v7/facilities/build_gigi_projector.py [names] [--check] [--to assets]
@@ -166,15 +166,17 @@ LEGS = ('BBBBBBB.',
         'XXx..XXx',
         'XXx..XXx',
         'XXXz.XXXz')
+OUT = tuple(('.' + row)[:len(row)] for row in UP[:5]) + UP[5:]     # the same arm, its hand swung out
 CELL, HIGH = 32, 30                                            # px of one picture, of her
-POSES = {'still': {}, 'breath': {'breath': 1}, 'wave': {'wave': True}, 'wink': {'wave': True, 'wink': True}}
+#: her pictures, in the order GigiRenderer knows them by
+POSES = ({}, {'breath': 1}, {'arm': UP}, {'arm': OUT}, {'arm': UP, 'shut': True}, {'arm': OUT, 'shut': True})
 
 
-def figure(wave=False, breath=0, wink=False):
-    """32 x 32: she stands on the lowest row, the middle between her feet is the picture's. breath: how far her upper half has sunk."""
+def figure(arm=DOWN, breath=0, shut=False):
+    """32 x 32: she stands on the lowest row, the middle between her feet is the picture's. breath: how far her upper half has sunk; shut: her eyes."""
     im, x, y = np.zeros((CELL, CELL, 4), np.uint8), 11, CELL - HIGH
-    head = [WINK.get(k, row) if wink else row for k, row in enumerate(HEAD)]
-    for part, i, j in ((LEGS, 1, 19), (UP if wave else DOWN, 9, (7 if wave else 13) + breath), (BODY, 0, 12 + breath), (head, 0, breath), (BIG, -2, 15 + breath)):
+    head = [WINK.get(k, row) if shut else row for k, row in enumerate(HEAD)]
+    for part, i, j in ((LEGS, 1, 19), (arm, 9, (13 if arm is DOWN else 7) + breath), (BODY, 0, 12 + breath), (head, 0, breath), (BIG, -2, 15 + breath)):
         for b, row in enumerate(part):
             for a, c in enumerate(row):
                 if c != '.':
@@ -195,14 +197,13 @@ def glow():
 
 
 def picture():
-    """128 x 128, 16 cells: her four poses; the same as white shapes, for the line round her; the glow, and a white cell for what has no pattern."""
+    """128 x 128, 4 x 4 cells: her six pictures; the same as white shapes, for the line round her; the light behind her; a white cell for what has no pattern."""
+    her = [figure(**how) for how in POSES]
+    white = [np.where(im[..., 3:] > 0, np.uint8(255), np.uint8(0)).repeat(4, 2) for im in her]
+    cells = her + white + [glow(), np.full((CELL, CELL, 4), 255, np.uint8)]
     out = np.zeros((4 * CELL, 4 * CELL, 4), np.uint8)
-    for k, how in enumerate(POSES.values()):
-        im = figure(**how)
-        out[:CELL, k * CELL:(k + 1) * CELL] = im
-        out[CELL:2 * CELL, k * CELL:(k + 1) * CELL][im[..., 3] > 0] = 255
-    out[2 * CELL:3 * CELL, :CELL] = glow()
-    out[2 * CELL:3 * CELL, CELL:2 * CELL] = 255
+    for k, im in enumerate(cells):
+        out[k // 4 * CELL:(k // 4 + 1) * CELL, k % 4 * CELL:(k % 4 + 1) * CELL] = im
     return out
 
 
