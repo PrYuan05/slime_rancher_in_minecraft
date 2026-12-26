@@ -95,6 +95,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "door_arch".equals(CAPTURE_STAGE) /* the stone over the round-topped doors, and the things of pale bronze */
                     || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
@@ -106,6 +107,7 @@ public final class StageCaptureHelper {
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
+                    || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -246,6 +248,7 @@ public final class StageCaptureHelper {
                     || "beacon_marker".equals(CAPTURE_STAGE) /* the floating beacon marker */
                     || "small_gadgets".equals(CAPTURE_STAGE) /* the snares, the turret, the baits and the teleporters */
                     || "field_devices".equals(CAPTURE_STAGE) /* treasure pods, map data nodes, the guide beacon */
+                    || "door_arch".equals(CAPTURE_STAGE) /* the stone over the round-topped doors, and the things of pale bronze */
                     || "snare_baits".equals(CAPTURE_STAGE) /* every food on a Gordo snare's plate */
                     || "key_icons".equals(CAPTURE_STAGE) /* key pictures on the message card */
                     || "floor_button".equals(CAPTURE_STAGE) /* the round button in the floor */
@@ -256,7 +259,9 @@ public final class StageCaptureHelper {
                     || "tower_d_door".equals(CAPTURE_STAGE) /* Tower D's doorway: the gems' bronze mounts, the arcs, the gem door */
                     || "portal_switch".equals(CAPTURE_STAGE) /* the portal switches that rise and sink */
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
+                    || "core_fight".equals(CAPTURE_STAGE) /* the last battle, played through */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
+                    || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -771,6 +776,12 @@ public final class StageCaptureHelper {
             MessagePopupStage.tick(mc, server, t);   // the message card at the top of the screen (MCSLIME_CAPTURE_STAGE=message_popup)
         } else if ("floor_button".equals(CAPTURE_STAGE)) {
             FloorButtonStage.tick(mc, server, t);   // the round button in the floor (MCSLIME_CAPTURE_STAGE=floor_button)
+        } else if ("core_looks".equals(CAPTURE_STAGE)) {
+            CoreLooksStage.tick(mc, server, t);   // the last battle's things, each by itself (MCSLIME_CAPTURE_STAGE=core_looks)
+        } else if ("core_fight".equals(CAPTURE_STAGE)) {
+            CoreFightStage.tick(mc, server, t);   // the last battle, lost, won and fought again (MCSLIME_CAPTURE_STAGE=core_fight)
+        } else if ("door_arch".equals(CAPTURE_STAGE)) {
+            DoorArchStage.tick(mc, server, t);   // the stone over the round-topped doors, and the things of pale bronze (MCSLIME_CAPTURE_STAGE=door_arch)
         } else if ("tarr_look".equals(CAPTURE_STAGE)) {
             TarrStage.tick(mc, server, t);   // the Tarr from all sides, biting, hit by water, by night, far off (MCSLIME_CAPTURE_STAGE=tarr_look)
         } else if ("crystal_rock".equals(CAPTURE_STAGE)) {

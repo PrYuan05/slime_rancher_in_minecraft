@@ -134,6 +134,10 @@
   - 天空區門的第 21～25 格也單獨當柵窗用（`LabyrinthBronzeGrilleBlock`），那五格的零件不能超出自己的格子。產生器會檢查。
   - 碰撞在方塊類別裡，跟模型無關。神殿門和寶石門還是 2 px 厚的平圖（`paint_shadow_door_styles.py`）。
   - 拍照：`MCSLIME_SHOT_SETS=vault_doors_3d`。
+- 銅柵拱門和兩種暗影金庫門頂上的圓弧石磚，畫在門自己的格子裡，舊存檔的門也有。形狀在 `DoorArch`（貼著門框外緣，每 22.5° 一段直邊），`DoorArchModel` 在模型載入後包住門的模型，blockstate 不用改。石頭抄門洞左右兩邊同一排的牆（`GemDoorWall`），所以洞外要先有牆。
+  - 門沉下去或打開後，石磚留在牆上，也照樣擋人。斜放的銅柵門沒有石磚。
+  - 門洞左上、右上兩格，地圖上可以放牆的石頭、`LabyrinthArchCornerBlock` 或門自己的格子（銅柵門的 part 12、15；大金庫門 1、5；小金庫門 1、4）。放了拱角方塊的那一側，門就不畫石磚；空著的話，由旁邊那格代畫。
+  - 拍照場地是 `DoorArchStage`（`MCSLIME_CAPTURE_STAGE=door_arch`），後半段是迷宮裡用淡青銅的東西。
 - 圓門佔 5×5×2 共 50 格（四個角也是它的），洞外要有 9×9 的平牆。`facing` 是有光圈的那一面，門的位置是前排正中央那格。`open(level, 任一格)` 開一扇，`openNear(level, 按鈕位置)` 開 24 格內的，紅石也能開；開了就不再關。門板在洞的下緣切掉，所以下面不用留空間。
   - 門下沉時由 `LabyrinthRoundDoorRenderer` 畫，切面的畫法和銅柵拱門共用（`LabyrinthCopperGateRenderer.above`）。拍照場地是 `RoundDoorStage`（`MCSLIME_CAPTURE_STAGE=round_door`）。
 - 青銅門的格子、狀態、打開的方式都和圓門一樣（同一個方塊實體，`LabyrinthRoundDoorBlock.open`、`openNear` 也開得了它）。拱框蓋不到的地方由 `DoorInWallModel` 抄門洞**左右兩邊**牆的石頭（blockstate `"type": "mcslime:door_in_wall"`），所以洞外要先有牆。左半抄左邊那面牆的同一排，右半抄右邊；上面那排不算，只有左右都沒有石頭時才用。規則在 `GemDoorWall`，寶石門的洞邊也用它。門檻往牆的兩面各伸出 8 px，那裡要留空。拍照場地是 `BronzeDoorStage`（`MCSLIME_CAPTURE_STAGE=bronze_door`）。
@@ -214,7 +218,10 @@
   - 大鐘（`LabyrinthBigBellBlock`＋`LabyrinthBigBellPartBlock`，3×6×3 共 54 格）和小共鳴器共用同一個進度。放的那一邊要把 `LabyrinthBigBellBlock.cells()` 逐格寫好；地圖生成不會呼叫 `onPlace`。真空槍射出的東西由 `ShotImpact` 追蹤，`LabyrinthBells` 記住已載入的鐘，附近沒有鐘就不查。外觀由 `docs/art_spec_v7/labyrinth/build_big_bell.py` 產生（零件太大，放在 `part_models/`，用 `PartModel.large` 讀），搖的算式在 `BellSwing`。敲過才會畫標誌，五個顏色各有自己的零件 `labyrinth_big_bell_sign_<顏色>`。
     - 大鐘被敲時，`mechanic/CameraShake` 讓 32 格內的玩家畫面震動（`client/CameraShakeView` 轉鏡頭，跟著原版「受傷晃動」選項）。別的地方要震也呼叫 `CameraShake.add`。
     - 顯示某區的鐘敲過沒：`BellProgressBlock`，自己不能敲。`labyrinth_bell_lamp` 是通往鐘房路上的提示燈（樣子暫用小共鳴器），`labyrinth_pipe_light` 是核心大廳五根水管的端點。放下、區塊載入、同色的鐘響時（`LabyrinthBells`）會去看進度。
-  - 核心淨化戰是跟核心大廳的琪琪說話開始的（`GigiTalk`，用原版對話視窗，字是我們自己寫的）：敲完五座共鳴器不會自動開戰；還沒敲完會列出差哪幾座；選「開始淨化戰」才開戰，伺服器收到回答時會再檢查一次；戰鬥中只顯示進度。放在別處的琪琪不能開戰。控制台（`PrismaCoreConsoleBlock`）淨化前只提示去找琪琪，淨化後管重播干擾和再次挑戰。共鳴器響了才點亮自己那條管線（`ConduitLines`），只在敲響、載入、放下或拿走時算，不會每 tick 掃描。
+  - 核心淨化戰是跟核心大廳的琪琪說話開始的（`GigiTalk`，用原版對話視窗，字是我們自己寫的）：敲完五座共鳴器不會自動開戰；還沒敲完會列出差哪幾座；選「開始淨化戰」才開戰，伺服器收到回答時會再檢查一次；戰鬥中只顯示進度。放在別處的琪琪不能開戰，也不給消融器藍圖：要先在核心和琪琪說過一次話（`flag:gigi_met`），之後在核心交 3 顆稜鏡結晶才給（`GigiEntity`；使用者 2026-12-25「核心才給」），已經有藍圖的舊存檔照舊。控制台（`PrismaCoreConsoleBlock`）淨化前只提示去找琪琪，淨化後管重播干擾和再次挑戰。共鳴器響了才點亮自己那條管線（`ConduitLines`），只在敲響、載入、放下或拿走時算，不會每 tick 掃描。
+  - 核心最後一戰的 SR2 版（`mechanic/corefight/`）：規則寫好了，**還沒接上地圖**，現在的迷宮照舊打 18 叢。數字全在 `CoreFightRules`，位置在 `data/mcslime/labyrinth/core_fight.json`（核心大廳自己的座標，y 是站的那一格：2 戰場、7 環形平台、12 進門高台），`CoreFightScore` 算兩段血條，`CoreFight` 管世界裡的東西。第二段要投螢幕上指定的那一種結晶（`CoreFightScore.want`，每次換一種、不連續重複），投滿 6 顆花灑噴水；要的那種史萊姆場上一定有，會自己掉結晶。存檔記哪些大廳能打，和打到一半的那一戰（`CoreFightArenas` 的 `battles`）；關掉遊戲重開後，等有玩家在大廳裡就接著打，資料壞掉或對不上大廳時才清場，不會把人關在裡面。多格方塊的編號：Tarr 團 3×2×3（主格 `part=4`）、出水台 3×3（主格 `part=4`）、投入口 2×4、右邊的數量表 `core_plort_gauge` 1×4。樣子：不動的（投入口、數量表、出水台的盤）是每格一個模型；會動的（Tarr 團、出水台的水球、花灑和水柱、屏障）由 `client/render/CoreFightRenderer` 從主格畫（`CoreFightPropBlockEntity` 不存東西，全看方塊狀態）。屏障掛在花灑那一格：`barrier` 有沒有、`powered` 噴水時變紅，畫在花灑下面 29 格（`CoreSprinklerBlock.CORE`，測試會和位置檔對）。模型和貼圖全由 `docs/art_spec_v7/labyrinth/build_core_fight.py` 產生（有 `--check`）。要換掉舊打法時，用 `CoreFightArenas.add` 登記新大廳（中心、轉向、`practice=false`），那裡的琪琪就會改問新的這一戰。測試場地：`/mcslime corefight build`（蓋在空中 y 200）、`start`、`stop`、`remove`，在那裡打贏不算進度。大廳生的史萊姆和結晶帶 `core_fight` 標記，結束時收掉；被吸進真空槍再射出來的會照數量補回標記，玩家自己帶來的不收。
+    - 實機打一場：`MCSLIME_CAPTURE_STAGE=core_fight`（`CoreFightStage`），自己輸一場、贏兩場，每一關在紀錄寫 `[CORE FIGHT] PASS`／`FAIL`，遊戲停頓超過 1.5 秒也算 FAIL。
+    - 淨化後的穩定門由 `StabilizingGateBlock.tick` 每秒打開玩家附近的。不要在打贏的當下一次全開：要載入每扇門的區塊，遊戲會卡 25 秒。
   - 不穩定標記是物品的資料元件；把物品放進 Vacpack 要用帶 `expiry` 的 `VacHotbar.tryInsert`，不然標記會掉。
   - 擾動時，區內地上的食物（每 tick 最多 16 個）和活著的成雞（`SRChickenEntity.checkUnstable`）也會變不穩定；到期時間跟著雞進出 Vacpack 和存檔。
   - 帶著不穩定的東西時，每 20～40 秒跳出一個（`popByItself`），也不能傳送。新增會傳送玩家的東西，要先問 `PrismaDisruptionManager.blocksTravel`；站著等的傳送台用 `PortalNetwork.step`，已經包含。

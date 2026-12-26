@@ -152,6 +152,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(MessagePopup::onBossBar);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);
         NeoForge.EVENT_BUS.addListener(VacpackHandAnimator::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.CoreFightRenderer::onOutline);   // no frame on the last battle's props
         com.pryuan.mcslime.McSlimeClientBridge.install(
                 DervishCycloneSound::playFor,
                 VacpackHandAnimator::triggerShoot);
@@ -204,6 +205,8 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.grass.GrassBladeRenderer::onClientTick);
+        // the stone over the copper gate's and the vault doors' round top, like the wall beside them
+        modEventBus.addListener(com.pryuan.mcslime.client.model.DoorArchModel::onModifyBakingResult);
         modEventBus.addListener(com.pryuan.mcslime.client.render.GlowRenderTypes::onRegisterPipelines);
         // the unstable walls' film, one sheet over a whole wall (same stages)
         modEventBus.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onRegisterPipelines);
@@ -448,6 +451,10 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.LABYRINTH_BIG_BELL.get(),
                 com.pryuan.mcslime.client.render.LabyrinthBigBellRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.CORE_FIGHT_PROP.get(),
+                com.pryuan.mcslime.client.render.CoreFightRenderer::new
         );
         // the unstable portal's ball of golden light
         event.registerBlockEntityRenderer(
