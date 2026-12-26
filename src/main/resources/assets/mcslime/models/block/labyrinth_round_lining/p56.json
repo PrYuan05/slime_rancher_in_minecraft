@@ -4,7 +4,8 @@
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
   "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "even": "mcslime:block/labyrinth_bridge_arch_even",
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -31,12 +32,12 @@
    "faces": {
     "down": {
      "uv": [
-      0.0,
-      0.0,
-      3.5,
-      4.25
+      12.0,
+      4.0,
+      12.875,
+      5.0625
      ],
-     "texture": "#s60"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -100,12 +101,12 @@
    "faces": {
     "down": {
      "uv": [
-      0.75,
-      4.25,
-      4.25,
-      8.75
+      0.1875,
+      9.0625,
+      1.0625,
+      10.1875
      ],
-     "texture": "#s60"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -156,15 +157,16 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      7,
-      0,
-      16,
-      16
+      0.875,
+      10.0,
+      2.0,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }

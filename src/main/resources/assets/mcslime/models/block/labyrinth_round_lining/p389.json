@@ -3,8 +3,7 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
-  "s90": "mcslime:block/labyrinth_bridge_arch_shade90",
-  "s100": "mcslime:block/labyrinth_bridge_arch"
+  "even": "mcslime:block/labyrinth_bridge_arch_even"
  },
  "elements": [
   {
@@ -31,12 +30,12 @@
    "faces": {
     "down": {
      "uv": [
-      7.5,
-      5.5,
-      12.5,
-      9.75
+      9.875,
+      13.375,
+      11.125,
+      14.4375
      ],
-     "texture": "#s100"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -100,12 +99,12 @@
    "faces": {
     "down": {
      "uv": [
-      10.75,
-      7.25,
-      15.75,
-      11.75
+      6.6875,
+      13.8125,
+      7.9375,
+      14.9375
      ],
-     "texture": "#s90"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -140,6 +139,90 @@
       9.25,
       15.75,
       11.25
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    2.795,
+    6.0,
+    -2.4
+   ],
+   "to": [
+    13.206,
+    10.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     4.747,
+     5.272,
+     8
+    ],
+    "axis": "z",
+    "angle": 197
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      12.0,
+      12,
+      12.6507,
+      13.15
+     ],
+     "texture": "#even"
+    },
+    "north": {
+     "uv": [
+      2.0,
+      2.0,
+      4.6028,
+      3.0
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.084,
+    6.0,
+    -2.1999999999999997
+   ],
+   "to": [
+    17.084,
+    10.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     -1.544,
+     4.233,
+     8
+    ],
+    "axis": "z",
+    "angle": 188
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      13.5,
+      12,
+      14.6354,
+      13.1375
+     ],
+     "texture": "#even"
+    },
+    "north": {
+     "uv": [
+      7.0,
+      2.0,
+      11.5418,
+      3.0
      ],
      "texture": "#s60"
     }

@@ -2,7 +2,7 @@
  "ambientocclusion": false,
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -16,15 +16,16 @@
     16,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      0,
-      0,
-      6,
-      16
+      6.0,
+      10.0,
+      6.75,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -40,15 +41,16 @@
     15,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      6,
-      1,
-      8,
-      16
+      6.75,
+      10.125,
+      7.0,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -64,15 +66,16 @@
     13,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      8,
-      3,
-      10,
-      16
+      7.0,
+      10.375,
+      7.25,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -88,15 +91,16 @@
     11,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      10,
-      5,
-      12,
-      16
+      7.25,
+      10.625,
+      7.5,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -112,15 +116,16 @@
     9,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      12,
-      7,
-      14,
-      16
+      7.5,
+      10.875,
+      7.75,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -136,15 +141,16 @@
     7,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      14,
-      9,
-      16,
-      16
+      7.75,
+      11.125,
+      8.0,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }

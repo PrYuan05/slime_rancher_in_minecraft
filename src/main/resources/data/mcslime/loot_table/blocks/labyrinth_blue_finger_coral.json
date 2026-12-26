@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:labyrinth_blue_finger_coral"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mcslime:blocks/labyrinth_blue_finger_coral"
+}

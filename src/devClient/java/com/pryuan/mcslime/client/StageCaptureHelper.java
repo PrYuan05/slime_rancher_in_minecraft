@@ -109,6 +109,7 @@ public final class StageCaptureHelper {
                     || "crystal_rock".equals(CAPTURE_STAGE) /* the long road's crystal rock, six steps */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
+                    || "sea_plants".equals(CAPTURE_STAGE) /* the Waterworks' seaweeds and finger corals */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -264,6 +265,7 @@ public final class StageCaptureHelper {
                     || "core_fight".equals(CAPTURE_STAGE) /* the last battle, played through */
                     || "tarr_look".equals(CAPTURE_STAGE) /* the Tarr: looks, bite, water, night, far */
                     || "core_looks".equals(CAPTURE_STAGE) /* the last battle's things, each by itself */
+                    || "sea_plants".equals(CAPTURE_STAGE) /* the Waterworks' seaweeds and finger corals */
                     || "wall_gear_ring".equals(CAPTURE_STAGE) /* Tower B's wall copper gear ring, straight and 45-degree */
                     || "sky_copper_grate".equals(CAPTURE_STAGE) /* sky copper grate 5x5 round window */
                     || "round_pipes_3d".equals(CAPTURE_STAGE) /* true 3D round pipes: thin/med/large + 2x2 ref + 45-deg */
@@ -802,6 +804,8 @@ public final class StageCaptureHelper {
             PortalSwitchStage.tick(mc, server, t);   // the portal switches that rise and sink (MCSLIME_CAPTURE_STAGE=portal_switch)
         } else if ("round_door".equals(CAPTURE_STAGE)) {
             RoundDoorStage.tick(mc, server, t);   // the round door that sinks, shut and open (MCSLIME_CAPTURE_STAGE=round_door)
+        } else if ("sea_plants".equals(CAPTURE_STAGE)) {
+            SeaPlantStage.tick(mc, server, t);   // the Waterworks' seaweeds and finger corals (MCSLIME_CAPTURE_STAGE=sea_plants)
         } else if ("wall_gear_ring".equals(CAPTURE_STAGE)) {
             tickStageWallGearRing(mc, server, t);   // Tower B's wall copper gear ring (MCSLIME_CAPTURE_STAGE=wall_gear_ring)
         } else if ("sky_copper_grate".equals(CAPTURE_STAGE)) {

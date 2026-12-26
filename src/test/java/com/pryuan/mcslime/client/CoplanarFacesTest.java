@@ -134,7 +134,13 @@ public class CoplanarFacesTest {
             // Waterworks 2026-12-24: the sloping tube, vaults, arches, bent glass and round beds
             "block/labyrinth_waterworks_lining/",
             // textures/models 2026-12-25: the portal switches that rise and sink (what moves: largePartsHaveNone)
-            "block/portal_switch/", "item/portal_switch", "item/labyrinth_portal_switch"
+            "block/portal_switch/", "item/portal_switch", "item/labyrinth_portal_switch",
+
+            // textures/models 2026-12-23: the Waterworks' sea plants
+            "block/labyrinth_broad_seaweed", "block/labyrinth_bubble_seaweed", "block/labyrinth_tall_bubble_seaweed",
+            "block/labyrinth_blue_finger_coral", "block/labyrinth_pink_finger_coral", "block/labyrinth_yellow_finger_coral",
+            "item/labyrinth_broad_seaweed", "item/labyrinth_bubble_seaweed", "item/labyrinth_tall_bubble_seaweed",
+            "item/labyrinth_blue_finger_coral", "item/labyrinth_pink_finger_coral", "item/labyrinth_yellow_finger_coral"
             // next area: one string per line here
     );
 

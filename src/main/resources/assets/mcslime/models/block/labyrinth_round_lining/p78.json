@@ -3,9 +3,9 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
-  "s70": "mcslime:block/labyrinth_bridge_arch_shade70",
   "s80": "mcslime:block/labyrinth_bridge_arch_shade80",
-  "rock": "mcslime:block/labyrinth_violet_rock"
+  "even": "mcslime:block/labyrinth_bridge_arch_even",
+  "tank": "mcslime:block/labyrinth_tank_rock"
  },
  "elements": [
   {
@@ -32,12 +32,12 @@
    "faces": {
     "down": {
      "uv": [
-      8.5,
-      1.5,
-      12.0,
-      5.75
+      14.125,
+      8.375,
+      15.0,
+      9.4375
      ],
-     "texture": "#s70"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -101,12 +101,12 @@
    "faces": {
     "down": {
      "uv": [
-      11.75,
-      3.25,
-      15.25,
-      7.75
+      2.9375,
+      12.8125,
+      3.8125,
+      13.9375
      ],
-     "texture": "#s80"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -157,15 +157,16 @@
     2,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      0,
-      14,
-      6,
-      16
+      4.0,
+      11.75,
+      4.75,
+      12.0
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -181,15 +182,16 @@
     4,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      0,
-      12,
-      4,
-      14
+      4.0,
+      11.5,
+      4.5,
+      11.75
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -205,15 +207,16 @@
     6,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      0,
-      10,
-      3,
-      12
+      4.0,
+      11.25,
+      4.375,
+      11.5
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }
@@ -229,15 +232,16 @@
     8,
     16
    ],
+   "shade_direction_override": "up",
    "faces": {
     "south": {
      "uv": [
-      0,
-      8,
-      1,
-      10
+      4.0,
+      11.0,
+      4.125,
+      11.25
      ],
-     "texture": "#rock",
+     "texture": "#tank",
      "cullface": "south"
     }
    }

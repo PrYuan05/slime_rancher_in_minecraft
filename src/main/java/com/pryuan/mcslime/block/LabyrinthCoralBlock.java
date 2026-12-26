@@ -59,6 +59,6 @@ public class LabyrinthCoralBlock extends Block implements SimpleWaterloggedBlock
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape;
+        return shape.move(state.getOffset(pos));
     }
 }

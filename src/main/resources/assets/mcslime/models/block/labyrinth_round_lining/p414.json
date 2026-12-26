@@ -3,8 +3,7 @@
  "textures": {
   "particle": "mcslime:block/labyrinth_bridge_arch",
   "s60": "mcslime:block/labyrinth_bridge_arch_shade60",
-  "s90": "mcslime:block/labyrinth_bridge_arch_shade90",
-  "s100": "mcslime:block/labyrinth_bridge_arch"
+  "even": "mcslime:block/labyrinth_bridge_arch_even"
  },
  "elements": [
   {
@@ -31,12 +30,12 @@
    "faces": {
     "down": {
      "uv": [
-      10.0,
-      5.0,
-      15.0,
-      9.25
+      6.5,
+      13.25,
+      7.75,
+      14.3125
      ],
-     "texture": "#s90"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -100,12 +99,12 @@
    "faces": {
     "down": {
      "uv": [
-      2.25,
-      6.75,
-      7.25,
-      11.25
+      8.5625,
+      13.6875,
+      9.8125,
+      14.8125
      ],
-     "texture": "#s100"
+     "texture": "#even"
     },
     "up": {
      "uv": [
@@ -140,6 +139,90 @@
       8.75,
       7.25,
       10.75
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    2.795,
+    6.0,
+    -2.4
+   ],
+   "to": [
+    13.206,
+    10.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     11.253,
+     5.272,
+     8
+    ],
+    "axis": "z",
+    "angle": 163
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      12.0,
+      12,
+      12.6507,
+      13.15
+     ],
+     "texture": "#even"
+    },
+    "north": {
+     "uv": [
+      2.0,
+      2.0,
+      4.6028,
+      3.0
+     ],
+     "texture": "#s60"
+    }
+   }
+  },
+  {
+   "from": [
+    -1.084,
+    6.0,
+    -2.1999999999999997
+   ],
+   "to": [
+    17.084,
+    10.0,
+    16
+   ],
+   "rotation": {
+    "origin": [
+     17.544,
+     4.233,
+     8
+    ],
+    "axis": "z",
+    "angle": 172
+   },
+   "shade_direction_override": "up",
+   "faces": {
+    "down": {
+     "uv": [
+      13.5,
+      12,
+      14.6354,
+      13.1375
+     ],
+     "texture": "#even"
+    },
+    "north": {
+     "uv": [
+      7.0,
+      2.0,
+      11.5418,
+      3.0
      ],
      "texture": "#s60"
     }
