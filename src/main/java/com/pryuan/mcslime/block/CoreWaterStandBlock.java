@@ -3,8 +3,10 @@ package com.pryuan.mcslime.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -12,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -20,7 +23,7 @@ import java.util.Map;
  * A round stand of 3 x 3 blocks with a ball of water over it, in the Prisma Core hall: the Vacpack fills its tank there as from a water source
  * ({@code VacpackItem}). It is low enough to walk onto, and the ball is in nobody's way. {@link #PART} counts x, then z; {@link #MAIN} is the middle.
  */
-public class CoreWaterStandBlock extends Block {
+public class CoreWaterStandBlock extends Block implements EntityBlock {
     public static final int WIDE = 3, MAIN = 4;
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, WIDE * WIDE - 1);
     private static final VoxelShape SEAT = Block.box(0, 0, 0, 16, 8, 16);
@@ -61,6 +64,10 @@ public class CoreWaterStandBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SEAT; }
+
+    /** Its ball of water is drawn from the main block (client/render/CoreFightRenderer). */
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return state.getValue(PART) == MAIN ? new CoreFightPropBlockEntity(pos, state) : null; }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {

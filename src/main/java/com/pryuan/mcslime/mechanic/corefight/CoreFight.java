@@ -61,7 +61,7 @@ import java.util.function.Function;
  * none is left in there.
  * <p>
  * {@link CoreFightArenas} keeps how it stands in the world's file. Opened again, it waits until a player is in the hall and then goes on.
- * {@link CoreFightRules} has the numbers, {@link CoreFightPlaces} the spots. The looks are stand-ins; the barrier is only particles for now.
+ * {@link CoreFightRules} has the numbers, {@link CoreFightPlaces} the spots. client/render/CoreFightRenderer draws what moves of it.
  */
 public final class CoreFight {
     /** How a battle stands, for the world's file. Its Tarr, slimes and plorts are saved with the world itself. */
@@ -98,7 +98,7 @@ public final class CoreFight {
     private static final double SPRAY_REACH = 8.0D, SPRAY_STEP = 0.25D;
     /** A card shows for 60 ticks: sent anew every {@link #SAY_AGAIN}, Gigi's words stay for seven seconds. */
     private static final int SAY_AGAIN = 40, SAY_LONGER = 2 * SAY_AGAIN;
-    private static final int PURPLE_DUST = 0x3A0A4A, RED_DUST = 0xFF3048;
+    private static final int RED_DUST = 0xFF3048;
 
     /** By level, then by hall. */
     private static final Map<ServerLevel, Map<Arena, CoreFight>> RUNNING = new HashMap<>();
@@ -365,7 +365,7 @@ public final class CoreFight {
             opened(level, false);
             say(level, "shut", plort(score.want()));
         }
-        if (age % 4 == 0) showBarrier(level);
+        if (age % 4 == 0 && score.isOpen()) rain(level);
     }
 
     /** One more growth at a free spot, if there may be one. */
@@ -432,6 +432,7 @@ public final class CoreFight {
         Arrays.fill(left, 0);
         for (int i = 0; i < left.length; i++) removeGrowth(level, spot(i));
         nameBar();
+        runSprinkler(level, arena, places, true, false);
         intakes(level);
         say(level, "barrier", plort(score.want()));
         sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.PRISMA_BARRIER_START.get(), 2.0F, 0.7F);
@@ -495,7 +496,7 @@ public final class CoreFight {
 
     /** The sprinkler starts or stops. */
     private void opened(ServerLevel level, boolean open) {
-        runSprinkler(level, arena, places, open);
+        runSprinkler(level, arena, places, true, open);
         nameBar();
         intakes(level);
         if (open) sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.RANCH_SPRINKLER.get(), 2.0F, 0.8F);
@@ -512,10 +513,13 @@ public final class CoreFight {
             if (level.getBlockState(cell.getKey()).is(cell.getValue().getBlock())) level.setBlock(cell.getKey(), cell.getValue(), Block.UPDATE_ALL);
     }
 
-    private static void runSprinkler(ServerLevel level, Arena arena, CoreFightPlaces places, boolean on) {
+    /** Whether the barrier is there, which is drawn from the sprinkler's block, and whether the sprinkler runs. */
+    private static void runSprinkler(ServerLevel level, Arena arena, CoreFightPlaces places, boolean barrier, boolean on) {
         BlockPos at = arena.at(places.sprinkler());
         BlockState st = level.getBlockState(at);
-        if (st.is(McSlimeBlocks.CORE_SPRINKLER.get()) && st.getValue(CoreSprinklerBlock.ON) != on) level.setBlock(at, st.setValue(CoreSprinklerBlock.ON, on), Block.UPDATE_ALL);
+        if (!st.is(McSlimeBlocks.CORE_SPRINKLER.get())) return;
+        BlockState to = st.setValue(CoreSprinklerBlock.BARRIER, barrier).setValue(CoreSprinklerBlock.ON, on);
+        if (to != st) level.setBlock(at, to, Block.UPDATE_ALL);
     }
 
     private void sealExit(ServerLevel level) {
@@ -529,7 +533,7 @@ public final class CoreFight {
             if (left[i] > 0) putGrowth(level, i);
         }
         sealExit(level);
-        runSprinkler(level, arena, places, score.isOpen());
+        runSprinkler(level, arena, places, score.part() == Part.BARRIER, score.isOpen());
         intakes(level);
     }
 
@@ -648,7 +652,7 @@ public final class CoreFight {
         for (BlockPos g : places.growths()) removeGrowth(level, arena.at(g));
         for (BlockPos p : exitCells(arena, places)) removeOwn(level, p, McSlimeBlocks.CORE_EXIT_SEAL.get());
         for (CoreFightPlaces.Intake i : places.intakes()) showIntake(level, arena, i, false, null, 0);
-        runSprinkler(level, arena, places, false);
+        runSprinkler(level, arena, places, false, false);
         for (Entity e : level.getEntitiesOfClass(Entity.class, box(arena, places), e -> brought(e) || e instanceof TarrSlimeEntity))
             if (arena.holds(places.hall(), e.position())) e.discard();
     }
@@ -736,18 +740,10 @@ public final class CoreFight {
         bar.setProgress(Math.clamp(score.bar(), 0.0F, 1.0F));
     }
 
-    /** Stand-in for the barrier of Tarr: a wall of dust round the core, red while it can be hurt, and water from the sprinkler. */
-    private void showBarrier(ServerLevel level) {
+    /** Water from the sprinkler, all over the barrier. */
+    private void rain(ServerLevel level) {
         CoreFightPlaces.Barrier b = places.barrier();
-        BlockPos m = arena.at(new BlockPos(b.x(), 0, b.z()));
-        var dust = new DustParticleOptions(score.isOpen() ? RED_DUST : PURPLE_DUST, 4.0F);
         RandomSource rng = level.getRandom();
-        double middle = (b.bottom() + b.top()) / 2.0D, half = (b.top() - b.bottom()) / 2.0D;
-        for (int i = 0; i < 48; i++) {
-            double a = rng.nextDouble() * Math.PI * 2, up = rng.nextDouble() * 2 - 1, r = b.radius() * Math.sqrt(1 - up * up);
-            level.sendParticles(dust, true, false, m.getX() + 0.5D + Math.cos(a) * r, m.getY() + middle + up * half, m.getZ() + 0.5D + Math.sin(a) * r, 1, 0.3, 0.3, 0.3, 0.0);
-        }
-        if (!score.isOpen()) return;
         BlockPos nozzle = arena.at(places.sprinkler()).below(CoreSprinklerBlock.NOZZLE);
         for (int i = 0; i < 24; i++) {
             double a = rng.nextDouble() * Math.PI * 2, r = rng.nextDouble() * b.radius();
