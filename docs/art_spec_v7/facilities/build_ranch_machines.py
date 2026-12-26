@@ -1,17 +1,25 @@
-"""The ranch's machines in SR2's own shapes: round where SR2's are round, out of straight bars at 22.5 and 45 degrees instead of steps.
+"""The ranch's machines after SR2's own models: each of them one scale, nothing stretched, round out of straight bars at 22.5 and 45 degrees.
 
 Step 0:
-  what      feeder, plort collector, music box, plort intake, garden dome, harvester, price sign, the two links, and the refinery's parts before it is
-            put together: one family of enamelled ranch machines
+  what      feeder, plort collector (round a corner, side by side), music box, plort intake, garden dome, harvester, price sign, the two links, the silo,
+            the refinery before and after it is put together: one family of enamelled ranch machines
   made of   enamel and hard plastic: smooth, soft light, no grain; rubber and steel in mauve greys; lamps lime and yellow
   real      a petrol pump's or a vending machine's enamelled casing
   vanilla   white_concrete / iron_block (few soft tones), blue_concrete
-  SR2       Environment/Ranch/patchCorral.glb, patchSilo.glb, Mesh/refinery.glb with mask_ranchtech.png read through the second set of texture
-            coordinates (black = white body, red = blue, green = grey, blue = navy); references/machines/fandom_SR2*.jpg
+  SR2       Environment/Ranch/patchCorral.glb, patchSilo.glb, patchGarden.glb, Mesh/refinery.glb, gadgetRefineryLink, gadgetMarketLink, with
+            mask_ranchtech.png read through the second set of texture coordinates (black = white body, red = blue, green = grey, blue = navy);
+            references/machines/fandom_SR2*.jpg for the lit discs, which are dark with green patterns
 
-What the user asked for in December stays (build_ranch_towers.py): the mouth is a slime's, sunk in, with a lip that stands out a little and two green
-eyes that blink; the collector is an L round the corral's corner, one kind of plort to a mouth, and its lamp post shows the level; the harvester shows
-on its back what it holds, its screen's corners round.
+The body all of them share is SR2's techDepositor: 1.74 m wide, 2.10 m high, a slanting plane cuts the opening out of drum and dome, no frame round it
+("the round frames stand out too much"), the lit disc deep inside. Px a metre: feeder, collector, music box 10.3; plort intake 9.2; garden dome 8.6;
+harvester 8.05; refinery link 6.3; market link 6; refinery 5; silo 3.76. Harvester, price sign, the pair side by side and what stands in one cell do not
+exist in SR2: the same body and slab.
+
+What the user asked for in December stays: two green eyes that blink; the collector is an L round the corral's corner, one kind of plort to a mouth, its
+lamp post shows the level; the harvester shows on its back what it holds, the screen's corners round. Cells, levels, directions and screens are as before.
+
+What the renderers draw on them has to follow the models: DynamicZoneDeviceRenderer (screens, speakers, the harvester's cells), GardenDomeRenderer (the
+plant in the hoop, the count on the visor), SiloRenderer with SiloBlock (panels, buttons, eyes), animateTick of each block (sparkles at the eyes).
 
 16 texels a block everywhere, nothing scaled. Ground at y = 0, the front to +z, in px from the low corner of the machine's own block.
 Run from the repository's root: python -X utf8 docs/art_spec_v7/facilities/build_ranch_machines.py [names] [--check] [--to assets]
@@ -22,302 +30,264 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / 'labyrinth'), str(Path(__file__).resolve().parents[1])]
-import sky_kit as K  # noqa: E402
-from hand_painted import locked  # noqa: E402
-from sky_kit import El, Thing, box, flicker, hexes, rot, save, slant, within  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import round_kit as R  # noqa: E402
+from round_kit import El, Group, K, Machine, MEET, RAMPS, STEP, box, hexes, knob, lathe, poses, rot, slant, turned  # noqa: E402
 
-STEP = K.STEP
-MEET = 0.002                                                   # px that plates reach over the edge they share, so that no hair stays open; more shows as a thin line or as teeth where two colours meet
-ASSETS = Path(__file__).resolve().parents[3] / 'src/main/resources/assets/mcslime'
-RAMPS = {   # name: (dark to light, tones up)
-    'white': (hexes('#6d7199', '#878bb0', '#a2a6c5', '#bbbfd7', '#d0d3e5', '#e0e2ee', '#ebecf4', '#f3f4f9', '#fafafd'), 1.5),
-    'blue': (hexes('#12305f', '#1a4582', '#235ea6', '#2f74bf', '#3f8ad3', '#5a9fe0', '#7fb9ec', '#a8d1f4', '#d0e6fa'), -0.2),
-    'grey': (hexes('#35304a', '#463f5c', '#585069', '#6b627b', '#7f768d', '#958c9f', '#aba3b2', '#c2bcc7', '#d9d5dc'), 0.3),
+RAMPS |= {
     'recess': (hexes('#2c2640', '#372f4b', '#433957', '#504563', '#5f5370', '#70637e'), -1.6),
-    'navy': (hexes('#0f1229', '#171b3a', '#20264d', '#2b3361', '#394377', '#4b578f', '#6271a8', '#8392c2', '#a9b6d9'), -0.9),
-    'cream': (hexes('#6d6377', '#8d8290', '#aa9fa6', '#c3b9b9', '#d7cec8', '#e6dfd5', '#f1ece2', '#f8f5ed'), 0.4),
+    'bowl': (hexes('#3a3250', '#473d5b', '#554a67', '#655974', '#776a83', '#8b7e94', '#a095a6'), -0.9),
     'card': (hexes('#b9a878', '#cdbd8e', '#ddcfa3', '#eadfb8', '#f3ebcc'), -1.2),
     'dark': (hexes('#0c0f22', '#121630', '#1a1f3e', '#242a4e', '#30375f'), -2.6),
     'icon': (hexes('#3a4060', '#474e70', '#555d80', '#646c90'), -2.4),
-    'lime': (hexes('#6fc21e', '#93dd2c', '#b3ec3a', '#cdf765', '#e6ffa0'), -2.0),
     'slot': (hexes('#5d6a5c', '#6f7d6b', '#83917c', '#97a48e'), -2.6),
+    'groove': (hexes('#9c9cb2', '#abacc0', '#b9bacd', '#c6c8d9', '#d2d4e2'), 0.0),
     'yellow': (hexes('#d5a91f', '#ecc92f', '#f8e14a', '#fdf07a', '#fffabc'), -2.0),
-    'green': (hexes('#1f8f2e', '#36b83c', '#5bdc4c', '#8df274', '#c4ffa8'), -2.0),
+    'citrus': (hexes('#9fb51f', '#bccf2b', '#d6e63a', '#e9f459', '#f5fb95'), -2.0),
     'leaf': (hexes('#1d6a34', '#2b8a3a', '#43ab42', '#68c950', '#97e06a', '#c4f093'), -1.0),
 }
-LIT = ('lime', 'yellow', 'green')
-
-
-class Group:
-    """Elements that are painted in one frame, wherever they are put. stuff(Q, M, tags, mat): the ramp each texel takes, in that frame."""
-
-    def __init__(self, els, stuff=None, eyes=()):
-        self.els, self.eyes, self.stuff, self.r, self.t = list(els), list(eyes), stuff, np.eye(3), np.zeros(3)
-
-    def put(self, x=0.0, y=0.0, z=0.0, yaw=0.0, at=(0, 0)):
-        """Turned round the upright line at (x, z) = at, then moved."""
-        r, p, by = rot(y=yaw), np.array([at[0], 0.0, at[1]]), np.array([x, y, z], float)
-        for e in self.els + self.eyes:
-            e.c, e.m = r @ (e.c - p) + p + by, r @ e.m
-            if getattr(e, 'top', None) is not None:
-                e.top = r @ e.top
-        self.r, self.t = r @ self.r, r @ (self.t - p) + p + by
-        return self
-
-
-class Machine(Thing):
-    """Groups, painted as enamel. The eyes blink in a texture of their own."""
-
-    def __init__(self, name, groups, seed=3):
-        self.groups = groups
-        for k, g in enumerate(groups):
-            for e in g.els:
-                e.group = k
-        els = K.drop_unseen([e for g in groups for e in g.els], 6.0)   # finely: some faces close a step of 0.2 px
-        for e in els:
-            e.keep = True
-        super().__init__(name, els, seed=seed)
-        self.eyes = [e for g in groups for e in g.eyes]
-
-    def paint(self):
-        cv, P, N, m = self.cv, self.cv.pos, self.cv.nrm, self.cv.mask
-        get = lambda f, none, t=None: np.array([f(e) for e in self.els] + [none], t)[cv.owner]
-        mat, tags, grp = get(lambda e: e.mat, '', object), get(lambda e: e.tag, '', object), get(lambda e: e.group, -1)
-        for r in self.rects:
-            e = self.els[r.cube.idx]
-            if getattr(e, 'top', None) is not None:            # a top's plates: all lit like the one face they make
-                N[r.py:r.py + r.ph, r.px:r.px + r.pw] = e.top
-        for k, g in enumerate(self.groups):
-            w = m & (grp == k)
-            if g.stuff and w.any():
-                mat[w] = g.stuff((P[w] - g.t) @ g.r, N[w] @ g.r, tags[w], mat[w].copy())
-        row, col, fh, fw = cv.face_rc()
-        side = np.abs(N[..., 1]) < 0.75
-        lv = 3.6 + 1.5 * N[..., 1] + 0.45 * N[..., 2] - 0.55 * np.abs(N[..., 0]) + 0.35 * self.soft((7, 4), 0.16)
-        lv = lv + np.where(side & (row == 0) & (fh >= 4), 0.55, 0) - np.where(side & (row == fh - 1) & (fh >= 6), 0.55, 0)
-        for name, (ramp, up) in RAMPS.items():
-            w = m & (mat == name)
-            if w.any():
-                cv.paint_ramp(K.fine(ramp), w, 0, np.round(2 * (lv + up)).astype(int))
-        left = sorted({v for v in np.unique(mat[m].astype(str)) if v not in RAMPS})
-        if left:
-            raise SystemExit(f'{self.name}: no colours for {left}')
-        self.cut = np.zeros(m.shape, bool)
-
-    def model(self, cell=(0, 0, 0), yaw=0.0, texture=None):
-        tex = texture or self.name
-        out = []
-        for n, e in enumerate(self.els + self.eyes):
-            j = e.json(cell, yaw)
-            if not all(-16 <= v <= 32 for v in (*j['from'], *j['to'])) and (j := within(j)) is None:
-                raise SystemExit(f'{self.name}: element {n} {e.tag} {e.c} {e.h} reaches too far')
-            if n < len(self.els):
-                j['faces'] = {f: {'uv': self.uv[(n, f)], 'texture': '#0'} for f in e.faces}
-            else:
-                w, h, d = (K.num(2 * v) for v in e.h)
-                j['faces'] = {f: {'uv': [0, 0, *{'n': (w, h), 's': (w, h), 'e': (d, h), 'w': (d, h), 'u': (w, d), 'd': (w, d)}[f[0]]], 'texture': '#eye'} for f in e.faces}
-            if e.mat in LIT:
-                j['light_emission'] = 15
-            out.append(j)
-        names = {'0': f'mcslime:block/{tex}', 'particle': f'mcslime:block/{tex}', **({'eye': 'mcslime:block/ranch_led_eye'} if self.eyes else {})}
-        return {'parent': 'minecraft:block/block', 'ambientocclusion': False, 'textures': names, 'elements': out}
-
-
-# ------------------------------------------------------------------------------------------------ shapes, round x = z = 0
-
-def lathe(line, n, mat, span=180.0, tag=''):
-    """What a turner makes: plates from each point (radius, height) of line to the next, n sides round x = z = 0, seen from the left of the way: up the
-    outside, inwards over the top, down the inside. Neighbours meet edge to edge and no two lie in one plane, so nothing is open between them and nothing
-    flickers; that is why a top has to fall outwards a little. mat: one colour, or one for each ring."""
-    out, turn = [], 360.0 / n
-    k0 = int((span + 1e-6) // turn)
-    for (r0, y0), (r1, y1), col in zip(line, line[1:], [mat] * (len(line) - 1) if isinstance(mat, str) else mat):
-        y0 = y0 or MEET                                        # what stands on the ground does not reach into it
-        if abs(y1 - y0) < 0.1 * abs(r1 - r0):
-            raise SystemExit(f'{tag}: {(r0, y0)} to {(r1, y1)} is level, its plates would lie in one plane')
-        for k in range(-k0, k0 + 1) if span < 180 else range(n):
-            q = rot(y=k * turn)
-            m = q @ rot(x=math.degrees(math.atan2(r1 - r0, y1 - y0)))
-            size = 2 * max(r0, r1) * math.tan(math.pi / n) + 2 * MEET, math.hypot(r1 - r0, y1 - y0) + 2 * MEET, 0.2
-            out.append(El(q @ np.array([0, (y0 + y1) / 2, (r0 + r1) / 2]) - m @ np.array([0, 0, 0.1]), size, m, col, 'south', tag=tag))
-            out[-1].true = True
-            if abs(y1 - y0) < 0.3 * abs(r1 - r0):
-                out[-1].top = np.array([0, math.copysign(1.0, r0 - r1), 0])
-    return out
-
-
-def turned(els, m, at=(0, 0, 0)):
-    for e in els:
-        e.c, e.m = m @ e.c + np.array(at, float), m @ e.m
-        if getattr(e, 'top', None) is not None:
-            e.top = m @ e.top
-    return els
+R.LIT = LIT = ('lime', 'yellow', 'green', 'citrus')
+#: what is lit in the mouth's disc, by how many px it is wide: as many as the body's size leaves room for
+SHOWN = {
+    'sun': {7: ('...#...', '.#...#.', '...#...', '#.###.#', '...#...', '.#...#.', '...#...'), 6: ('..##..', '.#..#.', '#.##.#', '#.##.#', '.#..#.', '..##..'),
+            5: ('.#.#.', '#...#', '..#..', '#...#', '.#.#.'), 4: ('.##.', '#..#', '#..#', '.##.'), 3: ('.#.', '#.#', '.#.')},
+    'leaf': {7: ('.#...#.', '.##.##.', '.......', '##...##', '.......', '.##.##.', '.#...#.'), 5: ('.#.#.', '.#.#.', '#...#', '.#.#.', '.#.#.')},
+    'hoop': {6: ('..##..', '.#..#.', '#....#', '#....#', '.#..#.', '..##..'), 5: ('.###.', '#...#', '#...#', '#...#', '.###.')},       # the plant's shape is drawn into it
+}
+N = 16
+HALF, OUT = math.tan(math.pi / N), 1 / math.cos(math.pi / N)    # half a plate's width and its corner's radius, for a radius of 1
+#: the dome of SR2's body (techDepositor) over its drum of radius 9: how far each ring leans in, how long it is
+RINGS = ((12, 3.0), (31, 2.6), (47, 3.4), (68, 1.8))
 
 
 def plate(w, y0, y1, z0, z1, mat='white', low=0.0, high=0.0, faces='south', ends='up', tag=''):
-    """An upright board, w px from its middle to its sides, its lower and upper corners cut off at 45 degrees, so many px in. The corners lie a hair's
-    breadth deeper than the board; the faces beside them close that step."""
-    out = [box(-w, w, y0 + low, y1 - high, z0, z1, mat, f'{faces} east west' + (' up' if high or 'up' in ends else '') + (' down' if low or 'down' in ends else ''), tag=tag)]
-    for cut, y, s, f in ((high, y1, 1, 'up'), (low, y0, -1, 'down')):
-        if cut:
-            out.append(box(cut - w, w - cut, min(y, y - s * cut), max(y, y - s * cut), z0, z1, mat, f'{faces} east west' + (f' {f}' if f in ends else ''), tag=tag))
-            t = math.ceil(cut / math.sqrt(2) + 0.3)
-            for x in (-1, 1):
-                c = np.array([x * (w - cut / 2), y - s * cut / 2, (z0 + z1) / 2]) - np.array([x, s, 0]) * t / 2 / math.sqrt(2)
-                out.append(El(c, (slant(cut), t, z1 - z0 - STEP * (3 + x)), rot(z=-45 * s * x), mat, f'{faces} {f}', tag=tag))
-                out[-1].true = True
+    """round_kit's board, its cut corners exactly as long as the cut, so no end sticks out."""
+    out = R.plate(w, y0, y1, z0, z1, mat, low, high, faces, ends, tag)
+    for e in out:
+        if abs(abs(e.m[0, 0]) - math.sqrt(0.5)) < 1e-6:
+            up, cut = (1, high) if e.c[1] > (y0 + y1) / 2 else (-1, low)
+            t = min(2 * e.h[1], (w - cut) * math.sqrt(2) - 0.05)   # the bars right and left do not reach each other, so both may lie equally deep
+            e.c = e.c + np.array([math.copysign(1, e.c[0]), up, 0]) / math.sqrt(2) * (e.h[1] - t / 2)
+            e.h[:] = cut / math.sqrt(2) + 0.03, t / 2, (z1 - z0) / 2 - STEP
     return out
 
 
-def disc(r, z0, z1, mat, y=0.0, x=0.0, faces='south', tag=''):
-    """A flat round plate facing the front, eight-sided: an upright cross at one level, a slanting one a hair's breadth behind it."""
-    w, zc, d = 2 * r * math.tan(math.pi / 8), (z0 + z1) / 2, z1 - z0
-    half, out = r - w / 2, []
-    for a, back in ((0, 0.0), (45, STEP)):
-        m = rot(z=a)
-        out.append(El((x, y, zc - back), (2 * r, w, d), m, mat, f'{faces} east west' + ('' if a else ' up down'), tag=tag))
-        for s in (1, -1):
-            out.append(El(m @ np.array([0, s * (w / 2 + half / 2), 0]) + np.array([x, y, zc - back]), (w, half, d), m, mat, f'{faces} ' + ('up' if s > 0 else 'down') + ('' if a else ' east west'), tag=tag))
+def arrow_up(r, tip, foot=2.0):
+    """SR2's stout arrow on the front of a drum of radius r: two bars at 45 degrees make its head, a post its shaft, an eave on either side closes the head
+    below. It stands 0.4 px proud of the front plate, for the plates beside it bend away; as wide as SR2's, 31 % of the body it was measured on."""
+    q = (tip - foot) / 5.45
+    a, t, w = 2.7 * q, 1.05 * q, 1.45 * q                      # half the head's width, how thick its bars are, half the shaft's width
+    d, out = t / math.sqrt(2), []
+    long = a * math.sqrt(2)
+    for s in (-1, 1):                                          # the right bar runs up to the tip, the left one up to the right one
+        m, l = rot(z=-45 * s), long - (t if s < 0 else 0)
+        c = np.array([s * a, tip - a]) + np.array([-s, 1]) * l / 2 / math.sqrt(2) + np.array([-s, -1]) * d / 2
+        out.append(El((*c, r + 0.4 - 0.45), (l, t, 0.9), m, 'navy', 'south up ' + ('east' if s > 0 else 'west'), tag='arrow'))
+        x0, x1, y0, y1 = w, a - d, tip - a - d, tip - 2 * d - w + 0.02
+        out.append(box(*sorted((s * x0, s * x1)), y0, y1, r - 0.4, r + STEP, 'navy', 'south down', tag='arrow'))
+    out.append(box(-w, w, foot, tip - 2 * d + 0.01, r - 0.2, r + STEP, 'navy', 'south down east west', tag='arrow'))
     for e in out:
         e.true = True
     return out
 
 
-def knob(y0, y1, r, mat, tag, lean=0.0, at=(0, 0, 0)):
-    """A short round button: its side, and a top that rises a little to its middle."""
-    return turned(lathe([(r, y0), (r, y1 - 0.06 * r), (0, y1 + 0.06 * r)], 8, mat, tag=tag), rot(x=lean), at)
+# ------------------------------------------------------------------------------------------------ SR2's round body
 
+def pod(r=9.0, lamp='sun', cap='blue', eyes=True, side='grey', belt=8, foot=0.0, ring=True, low=None, drum=None, arrow=True, hide=99, wall=False):
+    """SR2's techDepositor, 1.74 m wide and 2.10 m high, round x = z = 0 on y = 0, its front to +z. A slanting plane cuts the opening out of drum and
+    dome, 64 % as wide as the body; no frame round it, only the shell's own edge. The lit disc lies a third of the radius before the axis, in a grey ring.
+    foot: where the drum begins (the links' bodies are round below). hide: the plates from this one round to the back are inside something else;
+    wall: a slab stands through the dome."""
+    k, out = r / 9.0, []
+    lamp = SHOWN[lamp][max(n for n in SHOWN[lamp] if n <= 7.2 * k + 0.05)]
+    low, drum = low or round(9 * k), drum or round(13 * k)
+    w, inner = r * HALF, 0.62 * r * HALF
+    climb = min(3.55 * k, drum - low - 0.3 * k)
 
-SUN = ('..##..', '......', '#.##.#', '#.##.#', '......', '..##..')
-LEAVES = ('..##..', '##..##', '......', '......', '##..##', '..##..')
-HOOP = ('..##..', '.#..#.', '#....#', '#....#', '.#..#.', '..##..')         # the garden's: the plant's shape is drawn into it
+    def leaf(m, o, u0, u1, v0, v1, tag='drum', back=0.0, thick=0.2, faces='south', turn=0.0, down=0.0):
+        v0 -= down                                             # how far it reaches down behind the piece below
+        e = El(o + m @ np.array([(u0 + u1) / 2, (v0 + v1) / 2, -back - thick / 2]), (u1 - u0 + 2 * MEET, v1 - v0 + (2 * MEET if v0 else 0), thick), m @ rot(z=turn) if turn else m, 'white', faces, tag=tag)
+        e.true = True
+        out.append(e)
+        return e
 
+    def sided(s, a, b):                                        # from a to b towards the body's side, on the right or the left
+        return (a, b) if s > 0 else (-b, -a)
 
-def dome(r, y, rings, n=16, mat='white', span=90.0, tag='dome'):
-    """Rings of plates that lean in, from radius r at height y: (plates, the radius and the height they end at). rings: (degrees, px)."""
-    line = [(r, y)]
-    for lean, ln in rings:
-        line.append((line[-1][0] - ln * math.sin(math.radians(lean)), line[-1][1] + ln * math.cos(math.radians(lean))))
-    return lathe(line, n, mat, span, tag), *line[-1]
-
-
-def pod(r=6.5, y0=0.0, top=14, my=11, foot=6, span=90.0, rings=((20, 4), (52, 3)), cap='blue', guard=14, hole=3, eyes=True, sill=True, lamp=SUN, shield='grey', look=42):
-    """The round body with its mouth's middle at height my; the lip's front stands at r + 1. span < 180: something stands behind it."""
-    lip, out = r + 1, []
-    if sill:
-        out += lathe([(r + 0.7, y0 + 0.2), (r, y0 + 1.2)], 16, 'white', span, 'sill')
-    for e in lathe([(r, y0 + sill), (r, top)], 16, 'white', span, 'body'):
-        if e.m[2, 2] > 0.9:                                    # the mouth's place: as much as its ring covers
-            gone = hole + (1 if e.m[2, 2] > 0.99 else 0.3)
-            for a, b in ((y0 + sill, my - gone), (my + gone, top)):
-                if b - a > 0.3:
-                    out.append(El((e.c[0], (a + b) / 2, e.c[2]), (2 * e.h[0], b - a, 2 * e.h[2]), e.m, e.mat, 'south', tag='body'))
-                    out[-1].true = True
+    for n in range(N):
+        s = n if n <= N // 2 else n - N
+        m, a = rot(y=360 / N * s), abs(s)
+        if a >= hide:
+            continue
+        o = m @ np.array([0, 0, r])
+        if a == 0:
+            leaf(m, o, -w, w, foot, low, thick=0.6, faces='south up')
+        elif a == 1:                                           # the opening's lower edge climbs across this plate
+            leaf(m, o, -w, w, foot, *((low - STEP, 'drum', 0.0, 0.6, 'south up') if low - foot > 1 else (low,)))
+            end = ' west' if s > 0 else ' east'                # the steps' own ends: without them one looks past them, from the side, between them and the bar behind
+            for i in (1, 2, 3, 4):
+                u, v = (w * (i / 2 - 1), i / 4) if i < 4 else (w - 0.15, 1 - 0.075 / w)
+                leaf(m, o, *sided(s, u + 0.08, w + 0.47 * (i % 2)), low + climb * (i - 1) / 4, low + climb * v, 'lip', STEP * (i % 2), 0.7, 'south up' + end + ' down' * (1 - i % 2), down=0.5 * k * (i % 2))
+            t = math.atan2(climb, 2 * w)
+            h, long = w / 2 * math.sin(t) + 0.25, math.hypot(climb, 2 * w) + 0.7
+            c = np.array([s * math.sin(t), -math.cos(t)]) * h / 2 + (0, low + climb / 2)
+            e = leaf(m, o, c[0] - long / 2, c[0] + long / 2, c[1] - h / 2, c[1] + h / 2, 'lip', 2 * STEP, 1.8 * k, 'south up', math.degrees(t) * s)
+            e.h[:2] = long / 2, h / 2
+        elif a == 2:
+            leaf(m, o, -w, w, foot, low + climb, thick=0.6, faces='south up')
+            leaf(m, o, *sided(s, -inner, w + 0.47), low + climb, drum + 0.5 * k, 'lip', STEP, 0.65 * k, 'south ' + ('west' if s > 0 else 'east'), down=0.3 * k)
         else:
-            out.append(e)
-    plates, rr, y = dome(r, top, rings, span=180)              # all round: what stands behind it hides the rest
-    out += plates
-    lean, ln = rings[0]
-    for e in plates:                                           # the first ring's three front plates end behind the mouth's wall
-        ahead = (e.m @ np.array([0, 0, 1.0]))[2] / math.cos(math.radians(lean))
-        over = my + hole + (1.2 if ahead > 0.99 else 0.2) - top
-        if e.c[1] < top + ln and ahead > 0.9 and over > 0:
-            cut = (over + math.sin(math.radians(lean))) / math.cos(math.radians(lean))
-            e.c, e.h[1] = e.c + e.m @ np.array([0, cut / 2, 0]), e.h[1] - cut / 2
-    first = lean, r - ln / 2 * math.sin(math.radians(lean)), top + ln / 2 * math.cos(math.radians(lean))
-    wide = max(2 * e.h[0] for e in plates[-3:])
-    if cap:
-        out += knob(y - 0.8, y + 0.6, math.ceil(math.hypot(rr, wide / 2) - 0.1), cap, 'cap')
-    else:
-        out += lathe([(rr, y), (0, y + 0.13 * rr)], 16, 'white', tag='dome')
-    ring = lathe([(hole + 2, lip - 4), (hole + 2, lip - 0.15), (hole + 1, lip), (hole, lip - 1)], 16, ('white', 'white', 'grey'), tag='lip')
-    out += turned(ring + lathe([(hole, lip - 0.95), (hole, lip - 4.6)], 8, 'grey', tag='wall'), rot(x=90), (0, my, 0))
-    out.append(box(-hole - 1, hole + 1, my - hole - 1, my + hole + 1, lip - 5, lip - 4.2, 'lime', 'south', tag='lamp'))
-    ends = (3, -5) if span >= 180 else (3,)                    # the guards reach into the body at both their edges, or into what stands behind it
-    into = min((r - z * math.cos(a)) / math.sin(a) for z in ends for a in np.radians([45, 67.5, 90, 112.5, 135]))
-    for s in (-1, 1) if guard else ():
-        out += Group(plate(4, y0, y0 + guard, r + 1.5 - math.ceil(r + 1.55 - into), r + 1.5, shield, high=2, tag='guard')).put(0, 0, -1, 90 * s).els
+            leaf(m, o, -w, w, foot, drum)
+    line = [(r, float(drum))]
+    for lean, long in RINGS:
+        line.append((line[-1][0] - k * long * math.sin(math.radians(lean)), line[-1][1] + k * long * math.cos(math.radians(lean))))
+    for i, ((r0, y0), (r1, y1)) in enumerate(zip(line, line[1:])):
+        for n in range(N):
+            s = n if n <= N // 2 else n - N
+            q, a, u = rot(y=360 / N * s), abs(s), r0 * HALF
+            m, o, long = q @ rot(x=-RINGS[i][0]), q @ np.array([0, y0, r0]), RINGS[i][1] * k
+            if i < 2 and a < 2 or a >= hide or wall and i > 1 and a > 3:
+                continue                                       # the opening, and what stands inside something else
+            if i < 2 and a == 2:
+                leaf(m, o, *sided(s, -inner - max(0.2 * k, STEP) - 0.25 * k * i, u), 0, long, 'ring', thick=(0.65, 1.0)[i] * k, faces='south ' + ('west' if s > 0 else 'east'))
+            elif i == 2 and a < 2:                             # the visor
+                leaf(m, o, -u, u, 0, long, 'ring', thick=0.5 * k, faces='south down')
+            else:
+                leaf(m, o, -u, u, 0, long, 'ring')
+    rr, y = line[-1]
+    out += lathe([(rr + 0.1 * k, y - 0.08 * k), (0, y + 0.3 * k)], N if k > 0.7 else 8, cap, 101.25 if wall else 360, 'cap')
+    # inside: the floor, the walls beside it and the ceiling run straight back to a dark board
+    r1, y1, r2, y2 = *line[1], *line[2]
+    at = lambda rad: ((rad - inner) * math.sqrt(0.5), (rad + inner) * math.sqrt(0.5))      # the opening's side on the plates at 45 degrees
+    corner = [(w, low, r)]
+    x, z = at(r)
+    corner += [(x - 0.05 * k, low + climb + 0.45 * k, z), (at(r1)[0], y1, at(r1)[1]), (at(r2)[0] - 0.35 * k, y2 + 0.1 * k, at(r2)[1] - 0.5 * k)]
+    disc = 3.4 * k
+    corner[3:] = [tuple(np.array(corner[2]) + (np.array(corner[3]) - corner[2]) * i / 3 + (0.1 * (i < 3), 0, 0)) for i in (1, 2, 3)]      # a hair of a bulge, so no two boards lie in one plane
+    for (xa, ya, za), (xb, yb, zb) in zip(corner, corner[1:]):
+        for s in (-1, 1):
+            d, t = math.hypot(xb - xa, yb - ya), math.degrees(math.atan2(yb - ya, xb - xa))
+            front, back = min(za, zb) - 0.12, disc - 0.2          # its back end stands behind the dark board's face
+            m = rot(z=t if s > 0 else 180 - t)                 # its x along the edge, its face to the opening's middle
+            c = np.array([s * (xa + xb) / 2, (ya + yb) / 2, (front + back) / 2]) - (m @ np.array([0, 0.1 * s, 0]))
+            out.append(El(c, (d + 0.1 * k, 0.2, front - back), m, 'bowl', 'up' if s > 0 else 'down', tag='bowl'))
+            out[-1].true = True
+    out.append(box(-w, w, low - 0.2, low, disc, r - 0.6, 'bowl', 'up', tag='bowl'))
+    out[-1].true = True
+    out += lathe([(disc * 0.7, y2 + 0.08 * k + (r2 - 0.25 * k - disc * 0.7) * 0.11), (r2 - 0.25 * k, y2 + 0.08 * k)], N, 'bowl', 46, 'bowl')
+    yc = low + 5.0 * k
+    for half, a, b in ((5.7, low - 0.2, y2 - 0.2 * k), (4.3, y2 - 0.2 * k, y2 + 0.9 * k)):
+        out.append(box(-half * k, half * k, a, b, disc - 0.4, disc, 'recess', 'south', tag='board'))
+        out[-1].true = True
+    if ring:
+        out += turned(lathe([(4.9 * k, disc - 0.1), (4.2 * k, disc + 0.9 * k), (3.4 * k, disc + 0.25 * k)], 12, 'grey', tag='torus'), rot(x=90), (0, yc, 0))
+    size = len(lamp) / 2
+    out.append(box(-size, size, yc - size, yc + size, disc, disc + 0.3, 'lime', 'south', tag='lamp'))
+    if arrow:
+        out += arrow_up(r, min(belt, low) - 0.55)
     see = []
     for s in (-1, 1) if eyes else ():
-        lean, er, ey = first
-        m = rot(y=look * s) @ rot(x=-lean)
-        see.append(El(rot(y=look * s) @ np.array([0, ey, er]) + m @ np.array([0, 0, 0.1]), (2, 2, 1), m, 'green', 'south up down east west'))
+        q = rot(y=45 * s)
+        m, p = q @ rot(x=-RINGS[2][0]), line[2]
+        d = 2 if k > 0.7 else 1
+        see.append(El(q @ np.array([0, p[1], p[0]]) + m @ np.array([-0.5 * s * k, 0.55 * d, 0.0]), (d, d, 0.8), m, 'green', 'south up down east west'))
 
     def stuff(Q, M, tags, mat):
         x, y, z = Q.T
-        low = (tags == 'body') & (y < y0 + foot)
-        mat[low] = 'blue'
-        turn = np.round(np.arctan2(M[:, 0], M[:, 2]) / (math.pi / 8))                                         # which plate, and which px round the body
-        t, h, k = turn * math.pi / 8, np.floor(y - y0 + 1e-3), round(2 * r * math.tan(math.pi / 16))
-        u = np.clip(np.floor(x * np.cos(t) - z * np.sin(t) + k / 2 + 1e-3), 0, k - 1)
-        c = np.abs(k * turn + u + 0.5 - k / 2)
-        mat[low & (h == foot - 1) & np.isin(turn, (2, -3, 5, -6)) & (u == 0)] = 'white'                      # worn
-        if foot > 4:                                           # the arrow
-            mat[low & (((h < foot - 3) & (c < 1.25)) | ((h >= foot - 3) & (c < foot - h - 0.25)))] = 'navy'
+        d = (tags == 'drum') & (np.abs(M[:, 1]) < 0.5)
+        turn = np.round(np.arctan2(M[:, 0], M[:, 2]) / (2 * math.pi / N))
+        t, n = turn * 2 * math.pi / N, max(round(2 * w), 1)
+        u = np.clip(np.floor(x * np.cos(t) - z * np.sin(t) + n / 2 + 1e-3), 0, n - 1)
+        c, h = np.abs(n * turn + u + 0.5 - n / 2), np.floor(y + 1e-3)
+        mat[d & (h >= 1) & (h < belt)] = 'blue'
+        for at_, at_u, high in ((2, 0, 1), (2, 1, 1), (-1, 2, 1), (5, 1, 2), (-6, 2, 1), (-3, 0, 1), (7, 3, 1)):   # worn at the upper edge
+            mat[d & (h >= belt - high) & (h < belt) & (turn == at_) & (u == at_u)] = 'white'
+        t1 = np.sign(x) * 2 * math.pi / N
+        mat[(tags == 'lip') & (M[:, 1] > 0.5) & (r - x * np.sin(t1) - z * np.cos(t1) > 1.15)] = 'bowl'
+        shell = np.isin(tags, ('drum', 'ring')) & (np.abs(turn) >= N // 4 - 1) & (np.abs(turn) <= N // 4 + 1)
+        arch = 5.1 * k
+        mat[shell & (y >= 1) & (np.abs(z) < arch) & (y < 10.4 * k + np.sqrt(np.maximum(arch ** 2 - z ** 2, 0)))] = side
+        b = tags == 'board'
+        mat[b & (np.hypot(x, y - yc) < 3.6 * k)] = 'dark'
         L = tags == 'lamp'
         if L.any():
-            i, j = np.clip(np.floor(x[L] + 3).astype(int), 0, 5), np.clip(np.floor(my + 3 - y[L]).astype(int), 0, 5)
-            mat[L] = np.where((np.array([list(s) for s in lamp])[j, i] == '#') & (np.maximum(np.abs(x[L]), np.abs(y[L] - my)) < 3), 'lime', 'dark')
+            wide = len(lamp)
+            i, j = np.clip(np.floor(x[L] + size).astype(int), 0, wide - 1), np.clip(np.floor(yc + size - y[L]).astype(int), 0, wide - 1)
+            mat[L] = np.where(np.array([list(q) for q in lamp])[j, i] == '#', 'lime', 'dark')
         return mat
     return Group(out, stuff, see)
 
 
-def tower(z=7, y1=38, y0=4, w=7, deep=5, glass=(19, 34), bars=None, card=20):
-    """The slab with the screen: its front at z, the glass 1 px behind it. card: where the cream card begins; the renderer lays its 6 px square over the
-    dark one, 5 px higher. bars: the feeder's speed (0..3 lit)."""
+# ------------------------------------------------------------------------------------------------ the slab with the screen, and what stands behind it
+
+def slab(z=1.5, y0=3, y1=40, w=8, deep=5, glass=(22, 35), card=23, bars=None):
+    """SR2's techDisplay1x1, 1.50 m wide and 3.58 m high: two studs under its round upper corners, the screen sunk 1 px in, its lower corners round."""
     a, out = w - 2, []
-    for s, f in ((-1, 'west east'), (1, 'east west')):
-        out.append(box(*sorted((s * w, s * a)), y0, y1 - 2, z - deep, z, 'white', 'south north up ' + f, tag='slab'))
+    for s, f in ((-1, 'west'), (1, 'east')):
+        i = 'east' if s < 0 else 'west'
+        out += [box(*sorted((s * w, s * a)), y0, glass[0], z - deep, z, 'white', f'south north {f}', tag='slab'),
+                box(*sorted((s * w, s * a)), glass[0], y1 - 2, z - deep, z, 'white', f'south north {f} {i}', tag='slab')]
+        c = np.array([s * a, glass[0], z - 0.6 - STEP / 2])    # the screen's round lower corner
+        n = np.array([-s, 1, 0]) / math.sqrt(2)
+        out.append(El(c + n * (2.5 / math.sqrt(2) - 1.1), (slant(2.5), 2.2, 1.2 - STEP), rot(z=45 * s), 'white', 'south up', tag='slab'))
+        out[-1].true = True
+        out.append(box(*sorted((s * 4, s * 6)), y1 - 5, y1 - 3, z, z + 0.6, 'white', 'south up down east west', tag='stud'))
     out += [e for e in plate(w, y0, y1, z - deep, z, high=2, faces='south north', tag='slab') if abs(e.m[0, 0]) < 0.99]
-    out += [box(-a, a, glass[1], y1, z - deep, z, 'white', 'south north up down east west', tag='slab'), box(-a, a, glass[0], glass[1], z - 2, z - 1, 'recess', 'south', tag='glass'), box(-a, a, y0, glass[0], z - 2, z, 'white', 'south up', tag='slab'),
+    out += [box(-a, a, glass[1], y1, z - deep, z, 'white', 'south north up down', tag='slab'), box(-a + 1, a - 1, glass[1] - 1, glass[1], z - 1, z, 'white', 'south down east west', tag='slab'),
+            box(-a, a, glass[0], glass[1], z - 2, z - 1, 'recess', 'south', tag='glass'), box(-a, a, y0, glass[0], z - 2, z, 'white', 'south up', tag='slab'),
             box(-a, a, y0, glass[1], z - deep, z - deep + 1, 'white', 'north', tag='slab')]
-    if y0 > 2:                                                 # down to the ground, where one could look into the pod from behind
-        out.append(box(-w, w, 0, y0, z - deep, z - deep + 1, 'white', 'north', tag='slab'))
 
     def stuff(Q, M, tags, mat):
         x, y = np.floor(Q[:, 0] + 1e-4), np.floor(Q[:, 1] + 1e-4)
         ax = np.where(x < 0, -x - 1, x)                        # 0 1 2 .. from the middle outwards
-        mat[(tags == 'slab') & (M[:, 2] > 0.9) & (ax >= w - 4) & (ax <= w - 3) & (y >= y1 - 3) & (y <= y1 - 2)] = 'grey'
+        up = y - (y1 - 6)                                      # 0 .. 3: the groove round a stud
+        mat[(tags == 'slab') & (M[:, 2] > 0.9) & (ax >= 3) & (ax <= 6) & (up >= 0) & (up <= 3) & ~(((ax == 3) | (ax == 6)) & ((up == 0) | (up == 3)))] = 'groove'
         g = tags == 'glass'
         if card:
-            h = y - card
-            on = g & (ax <= 3) & (h >= 0) & (h <= 11) & ~((ax == 3) & ((h == 0) | (h == 11)))
+            h, top = y - card, 10 if bars is None else 9
+            on = g & (ax <= 3) & (h >= 0) & (h <= top) & ~((ax == 3) & ((h == 0) | (h == top)))
             mat[on] = 'card'
-            mat[on & (ax <= 2) & (h >= 5) & (h <= 10) & ~((ax == 2) & ((h == 5) | (h == 10)))] = 'icon'
+            mat[on & (ax <= 2) & (h >= top - 6) & (h < top) & ~((ax == 2) & ((h == top - 6) | (h == top - 1)))] = 'icon'
             if bars is not None:
-                p = on & (h == 1) & (ax <= 2)
+                p = g & (h == -1) & (ax <= 2)
                 mat[p] = np.where(x[p] < -3 + 2 * bars, 'yellow', 'slot')
         return mat
     return Group(out, stuff)
 
 
-def tank(z=0.4, y1=32, r=4.8):
-    """What stands behind a slab: a round tank, seen from behind."""
-    out = lathe([(r, 0), (r, y1 - 0.8), (0, y1)], 8, 'grey', 112.5, 'tank')
+def hump(z=-3.5, w=5.5, y1=37):
+    """What thickens the slab's back downwards."""
+    out = [box(-w, w, 0, 18, z - 1.7, z, 'grey', 'east west', tag='hump'), box(-w, w, 18, y1, z - 1.7, z, 'grey', 'east west up', tag='hump'), box(-w, w, 0, 29, z - 4.3, z - 1.7, 'grey', 'east west', tag='hump'), box(-w, w, 0, 18, z - 6.5, z - 4.3, 'grey', 'east west north', tag='hump')]
+    for q, ((ya, za), (yb, zb)) in enumerate((((18, z - 6.5), (29, z - 4.3)), ((29, z - 4.3), (y1, z - 1.7)))):
+        t, long = math.degrees(math.atan2(zb - za, yb - ya)), math.hypot(zb - za, yb - ya)
+        m = rot(x=t)
+        out.append(El(np.array([0, (ya + yb) / 2, (za + zb) / 2]) + m @ np.array([0, 0, 1.3]), (2 * w - 2 * STEP * (1 + q), long, 2.6), m, 'grey', 'north east west', tag='hump'))
+        out[-1].true = True
+    return Group(out)
 
-    def stuff(Q, M, tags, mat):
-        mat[(Q[:, 1] > 9) & (Q[:, 1] < 27)] = 'navy'
-        return mat
-    return Group(out, stuff).put(z=z, yaw=180)
+
+def tank(z=-7.4, r=4.4, y1=35):
+    """The feeder's tank behind its slab."""
+    out = lathe([(r, 0), (r, 10)], 8, 'grey', 112.5, 'tank') + lathe([(r - 0.3, 10), (r - 0.3, 29)], 8, 'navy', 112.5, 'tank') + lathe([(r, 29), (r, y1 - 0.8), (0, y1)], 8, 'grey', 112.5, 'tank')
+    return Group(out).put(z=z, yaw=180)
 
 
-def clamp(z, reach=None):
-    """The ring that holds the corral's post at z, with an arm forward to reach where no tank touches it."""
-    return Group([box(-4, 4, 24, 27, z - 4, z + 4, 'white', tag='clamp')] + ([box(-3, 3, 21, 30, z + 4, reach, 'grey', 'up down east west north', tag='clamp')] if reach else []))
+def clamp(z, reach=None, y=24):
+    """The ring that holds the corral's post at z, with an arm forward to reach."""
+    return Group([box(-4, 4, y, y + 3, z - 4, z + 4, 'white', tag='clamp')] + ([box(-3, 3, y - 2, y + 5, z + 4, reach, 'grey', 'up down east west', tag='clamp')] if reach else []))
 
 
 def lamp_post(tier):
-    """The collector's lamp post: blue foot, three bars that show the level, white neck, blue ring, yellow button."""
-    out = lathe([(3.1, 0), (2.7, 5)], 8, 'blue', tag='post') + lathe([(2.7, 5), (2.7, 14)], 8, 'lime', tag='bars')
-    out += lathe([(2.7, 13.9), (3.5, 14.1), (3.5, 19.8), (1.8, 20.2)], 8, 'white', tag='post') + knob(19.6, 21, 2, 'yellow', 'button')
+    """SR2's techActivator01, 0.55 m wide and 1.58 m high: blue foot, three bars that show the level, white neck, blue ring, yellow button."""
+    out = lathe([(2.85, 0), (2.85, 2)], 8, 'blue', tag='post') + lathe([(2.75, 2), (2.75, 8)], 8, 'citrus', tag='bars')
+    out += lathe([(2.75, 7.9), (2.95, 8.1), (2.95, 11.6)], 8, 'white', tag='post') + lathe([(2.95, 11.5), (3.3, 12), (3.3, 14), (2, 14.6)], 8, 'blue', tag='post') + knob(14, 16.2, 2.1, 'citrus', 'button')
 
     def stuff(Q, M, tags, mat):
         y, b = np.floor(Q[:, 1] + 1e-3), tags == 'bars'
         mat[b] = 'navy'
         for i in range(3):
-            mat[b & (y >= 6 + 3 * i) & (y < 8 + 3 * i)] = 'lime' if i < tier else 'slot'
-        mat[(tags == 'post') & (y >= 18)] = 'blue'
+            mat[b & (y == 2 + 2 * i)] = 'citrus' if i < tier else 'slot'
+        mat[(tags == 'post') & (y < 1)] = 'white'
         return mat
     return Group(out, stuff)
 
@@ -328,251 +298,374 @@ def name_of(base, tier):
     return base + ('' if tier == 1 else f'_lv{tier}')
 
 
-def button(y, z, lean=48):
-    return knob(-1.6, 1.6, 3, 'blue', 'ring', lean, (0, y, z)) + knob(1.2, 2.8, 2, 'yellow', 'button', lean, (0, y, z))
+def button(y, z, lean=42, r=2.9):
+    k = r / 2.9
+    return knob(-1.6 * k, 1.1 * k, r, 'blue', 'ring', lean, (0, y, z)) + knob(0.8 * k, 2.1 * k, 2.1 * k, 'yellow', 'button', lean, (0, y, z))
 
 
 def feeder(tier=1):
-    # the pipe from the tank round the slab down to the mouth's side
-    pipe = [box(8, 11, 14, 27, -1, 2, 'grey', tag='pipe'), box(7.6, 11.4, 15.6, 17.6, -1.4, 2.4, 'white', tag='collar'), box(7.6, 11.4, 24, 26, -1.4, 2.4, 'white', tag='collar')]
-    for y, s in ((28.2, 1), (12.8, -1)):
-        pipe += [El((8.9, y, 0.5), (3, 4, 3 - 2 * STEP), rot(z=45 * s), 'grey', 'south north east west', tag='pipe'), box(3.9, 7.9, y + s * 1.1 - 1.5, y + s * 1.1 + 1.5, -1, 2, 'grey', 'south north up down east', tag='pipe')]
-        pipe[-2].true = True
+    # the pipe beside the slab, from its shoulder down to the body's side
+    x, z = 9.7, -3.0
+    pipe = [box(x - 1.2, x + 1.2, 17.5, 28.5, z - 1.2, z + 1.2, 'grey', 'north south east west', tag='pipe')]
+    for a, b in ((16.2, 18), (18, 19.5), (26.5, 28), (28, 29.8)):
+        g = 1.9 if a in (16.2, 28) else 1.6
+        pipe.append(box(x - g, x + g, a, b, z - g, z + g, 'white', tag='collar'))
+    pipe.append(box(7.9, x + 1.5, 22, 23, z - 1.5, z + 1.5, 'white', 'up down north south east', tag='collar'))
+    for y0, s in ((29.8, 1), (16.2, -1)):                      # quarter bends towards the slab above and the body below
+        for a, d in ((22.5, 0.0), (67.5, STEP)):
+            t = math.radians(a)
+            c = np.array([x - 2.4 * (1 - math.cos(t)), y0 + s * 2.4 * math.sin(t), z])
+            pipe.append(El(c, (2.4 - 2 * d, 2.9, 2.4 - 2 * d), rot(z=a * s), 'grey', 'south north east west', tag='pipe'))
+    for e in pipe:
+        e.true = True
 
     def bands(Q, M, tags, mat):
         y = np.floor(Q[:, 1])
-        mat[(tags == 'pipe') & (y >= 18) & (y < 25) & (np.floor(y / 2) % 2 == 0)] = 'navy'
+        mat[(tags == 'pipe') & (((y >= 19) & (y < 27)) | (y >= 31) | (y < 15))] = 'navy'
         return mat
-    g = [pod(cap=None, lamp=LEAVES).put(z=8.5), tower(bars=tier, card=21), tank(), clamp(-8), Group(pipe, bands), Group(button(17.6, 13.4))]
-    return Machine(name_of('auto_feeder_tower', tier), [q.put(8) for q in g])
+    g = [pod(lamp='leaf', hide=8, wall=True), slab(bars=tier, card=24), tank(), clamp(-15), Group(pipe, bands), Group(button(20.3, 4.6))]
+    return Machine(name_of('auto_feeder_tower', tier), [q.put(8, 0, 7) for q in g])
 
 
 def collector(tier=1, twin=False):
-    def one():
-        return [pod().put(z=8.5), tower(), tank()]
+    one = lambda: [pod(hide=7, wall=True), slab(), hump()]
     if twin:
-        g = [q.put(-1) for q in one()] + [q.put(17) for q in one()]
-        g += [lamp_post(tier).put(8, 0, 12.4), clamp(-8, -2).put(8), Group([box(1, 15, 21, 30, -2, 1, 'grey', 'up down north south', tag='clamp')])]
+        g = [q.put(-1, 0, 7) for q in one()] + [q.put(17, 0, 7) for q in one()]
+        g += [lamp_post(tier).put(8, 0, 13), clamp(-8, -1).put(8), Group([box(0, 16, 22.2, 28.8, -2.6, 1.4, 'grey', 'up down north south', tag='clamp')]).put()]
     else:
-        g = [q.put(8) for q in one()] + [q.put(8, yaw=90, at=(0, -8)) for q in one()]
-        g += [lamp_post(tier).put(20, 0, 4), clamp(-8).put(8)]
+        g = [q.put(8, 0, 7) for q in one()] + [q.put(0, 0, 7).put(8, yaw=90, at=(0, -8)) for q in one()]
+        g += [lamp_post(tier).put(19, 0, 3), clamp(-8).put(8)]
+        m = rot(y=45)                                          # closes the corner between the two slabs
+        g.append(Group([El(np.array([17.6, y, 1.7]), (5, h, 5), m, 'grey', f, tag='spine') for y, h, f in ((10, 20, 'south'), (28.5, 17, 'south up'))]).put())
     return Machine(name_of('plort_collector_twin_tower' if twin else 'plort_collector_tower', tier), g)
 
 
-def speaker(y, z, r, hole):
-    """A speaker: a dark ring with its hole's front at z, where the renderer draws the cone."""
+def speaker(y, z, r, cone):
+    """A speaker: a dark ring round a painted cone whose front is at z; the renderer lets the cone beat."""
+    w, n = 2 * r * math.tan(math.pi / 8), len(cone)
+    out = [El((0, y, z - 1.0 - 0.2 * i), (w, 2 * r, 1.6), rot(z=a), 'navy', 'south up down', tag='ring') for i, a in enumerate((0, 90, 45, 135))]
+    out.append(box(-n / 2, n / 2, y - n / 2, y + n / 2, z - 0.4, z, 'cream', 'south up down east west', tag='cone'))
+    for e in out:
+        e.true = True
+
     def stuff(Q, M, tags, mat):
-        d = np.hypot(np.floor(Q[:, 0] + 1e-3) + 0.5, np.floor(Q[:, 1] - y + 1e-3) + 0.5)
-        mat[(M[:, 2] > 0.9) & (d < hole + 0.3)] = 'dark'
+        c = (tags == 'cone') & (M[:, 2] > 0.9)
+        if c.any():
+            i, j = np.clip(np.floor(Q[c, 0] + n / 2 + 1e-3).astype(int), 0, n - 1), np.clip(np.floor(y + n / 2 - Q[c, 1] + 1e-3).astype(int), 0, n - 1)
+            mat[c] = np.array([{'.': 'navy', 'c': 'cream', 'd': 'recess', 'D': 'dark'}[q] for q in ''.join(cone)], object)[j * n + i]
         return mat
-    return Group(disc(r, z - 1.6, z, 'navy', y, tag='ring'), stuff)
+    return Group(out, stuff)
 
 
 def music(tier=1):
-    out = plate(7, 23, 44, 3, 9, low=5.5, high=2, faces='south north', ends='up down', tag='shield')
-    out += plate(4, 44, 47, 4, 8, high=2, faces='south north', tag='shield')
-    out += [box(-5.5, 5.5, 31.5, 42.5, 8, 10, 'blue', 'south up down east west', tag='board')]
+    y, w = 26, 5.0                                             # the middle of its round lower half
+    out = plate(w, y - 5, 37, 3, 7, low=2.93, high=2, faces='south north', ends='up down', tag='shield')
+    out += turned(knob(36.8, 38.4, 1.8, 'white', 'dome'), np.eye(3), (0, 0, 5))
+    out.append(box(-4, 4, 27, 35, 7, 7.6, 'blue', 'south up down east west', tag='board'))
 
     def rivets(Q, M, tags, mat):
         b = (tags == 'board') & (M[:, 2] > 0.9)
-        mat[b & (np.abs(Q[:, 0]) > 4.5 - 1e-3) & (np.abs(Q[:, 1] - 37) > 4.5 - 1e-3)] = 'white'
+        mat[b & (np.abs(Q[:, 0]) > 3 - 1e-3) & (np.abs(Q[:, 1] - 31) > 3 - 1e-3)] = 'white'
         return mat
-    g = [Group(out, rivets), speaker(37, 11, 4, 3), speaker(27, 10, 3, 2)]
-    for s in (-1, 1):                                          # the two strips, a little splayed: a third of their light for each level
-        lights = [box(-3, 3, 3 + 8 * k, 11 + 8 * k, 1, 1.9, 'lime' if k < tier else 'cream', 'south east west' + (' down' if k == 0 else '') + (' up' if k == 2 else ''), tag='light') for k in range(3)]
-        e = plate(5, 0.4, 32, -1.5, 1.5, high=3.5, faces='south north', tag='strip') + [*lights]
-        g.append(Group(e).put(s * 4.6, 0, 2, 70 * s))
+    g = [Group(out, rivets), speaker(31, 9, 3.6, ('.ccc.', 'cdddc', 'cdDdc', 'cdddc', '.ccc.')), speaker(24.4, 8.6, 2.4, ('ccc', 'cDc', 'ccc'))]
+    for s in (-1, 1):                                          # SR2's two light strips, stadium-shaped, each turned to its own side: a third of their light for each level
+        lights = [box(-1.5, 1.5, 3.5 + 9 * k, 12.5 + 9 * k, 1.5, 1.7, 'citrus' if k < tier else 'cream', 'south', tag='light') for k in range(3)]
+        e = plate(3, 0.6, 33.6, -1.5, 1.5, low=1.75, high=1.75, faces='south north', ends='up down', tag='strip') + lights
+        g.append(Group(e).put(s * 4.4, 0, -0.6, 45 * s))
 
     def rings(Q, M, tags, mat):
         y = np.floor(Q[:, 1])
-        mat[(y >= 3) & (y < 9)] = 'navy'
-        mat[((y >= 13) & (y < 15)) | ((y >= 19) & (y < 21))] = 'navy'
-        mat[((y >= 9) & (y < 11)) | ((y >= 16) & (y < 18))] = 'cream'
+        mat[(y < 3) | ((y >= 9) & (y < 11)) | ((y >= 13) & (y < 15))] = 'navy'
+        mat[((y >= 4) & (y < 6)) | ((y >= 17) & (y < 19))] = 'cream'
         return mat
-    g += [Group(lathe([(3, 0), (3, 25.7), (0, 26.2)], 8, 'grey', 100, 'post'), rings), Group([box(-3, 3, 28, 31, -4, 3, 'grey', 'up down east west', tag='clamp'), box(-4, 4, 28, 31, -12, -4, 'white', tag='clamp')])]
-    return Machine(name_of('slime_music_box_tower', tier), [q.put(8) for q in g])
+    g += [Group(lathe([(3.4, 0), (2.5, 3), (2.5, 27)], 8, 'grey', tag='post'), rings).put(z=-2.5), Group([box(-3, 3, 28, 31, -6, 3, 'grey', 'up down east west', tag='clamp'), box(-4, 4, 28, 31, -14, -6, 'white', tag='clamp')])]
+    return Machine(name_of('slime_music_box_tower', tier), [q.put(8, 0, 2) for q in g])
 
+
+# ------------------------------------------------------------------------------------------------ one body in one cell
 
 def intake():
-    return Machine('plort_intake', [pod(6, 0, 16, 12, 6, 180, guard=15).put(8, 0, 8)])
+    return Machine('plort_intake', [pod(8).put(8, 0, 8)])
 
 
 def garden():
-    p = pod(5.8, 5, 21, 15, 5, 180, ((24, 4), (56, 2)), guard=13, lamp=HOOP, look=62)
-    p.els += lathe([(5.5, 0), (5.5, 4.2), (6.5, 5.3)], 16, 'grey', tag='plinth')
-    p.els += plate(4, 20.5, 24.5, 2, 6, high=1, tag='brow')      # where the renderer writes how many beds are planted
-    return Machine('garden_dome', [p.put(8, 0, 8)])
+    p = pod(7.5, 'hoop')
+    m, k = rot(x=-RINGS[2][0]), 7.5 / 9                        # on the visor, between the lamps, the renderer writes how many beds are planted
+    y, z = 13 * k + k * (3 * math.cos(math.radians(12)) + 2.6 * math.cos(math.radians(31))), 7.5 - k * (3 * math.sin(math.radians(12)) + 2.6 * math.sin(math.radians(31)))
+    p.els.append(El(np.array([0, y, z]) + m @ np.array([0, 1.75, 0]), (5, 2.6, 0.6), m, 'dark', 'south up east west', tag='label'))
+    p.els[-1].true = True
+    return Machine('garden_dome', [p.put(8, 5, 8), Group(lathe([(5.5, 0), (5.5, 4), (7.2, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)])
 
 
 def harvester():
-    p = pod(5.8, 0, 13, 10, 4, 180, ((30, 3), (62, 2)), guard=0, cap='navy')
-
     def cells(Q, M, tags, mat):
         x, y = np.floor(Q[:, 0] + 1e-3) + 0.5, np.floor(Q[:, 1] + 1e-3) + 0.5 - 9
-        f = M[:, 2] > 0.9
-        ax, ay = np.abs(x), np.abs(y)
+        f, ax, ay = M[:, 2] > 0.9, np.abs(x), np.abs(y)
         mat[f & (ax < 5) & (ay < 5) & (ax + ay < 8.5)] = 'recess'
         near = np.abs(Q[:, 0]) + np.abs(Q[:, 1] - 9) < 7.1      # not on the board's slanted corners
         mat[f & (ax > 1) & (ax < 4) & (ay > 1) & (ay < 4) & near] = 'card'
         return mat
-    back = Group(plate(6, 3, 15, 2, 6, low=2, high=2, faces='south north', ends='up down', tag='back'), cells).put(yaw=180)
-    leaves = [box(-0.5, 0.5, 17, 20, -0.5, 0.5, 'leaf', 'north south east west')]
-    leaves += [El((s * 2.2, 20.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
-    return Machine('harvester', [q.put(8, 0, 8) for q in (p, back, Group(leaves))])
+    back = Group(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south', ends='up down', tag='back'), cells).put(yaw=180)
+    leaves = [box(-0.5, 0.5, 16, 19, -0.5, 0.5, 'leaf', 'north south east west')]
+    leaves += [El((s * 2.2, 19.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
+    return Machine('harvester', [q.put(8, 0, 8) for q in (pod(7, cap='navy'), back, Group(leaves))])
 
 
 def price_sign():
-    e = [q for q in plate(8, 0, 16, 0, 3, low=2, high=2, faces='south north', ends='up down', tag='frame') if abs(q.m[0, 0]) < 0.99]
-    e += [box(*sorted((s * 8, s * 6)), 2, 14, 0, 3, 'white', f'south north up down {f}', tag='frame') for s, f in ((-1, 'west east'), (1, 'east west'))]
-    e += [box(-6, 6, 14, 16, 0, 3, 'white', tag='frame'), box(-6, 6, 0, 2, 0, 3, 'white', tag='foot'),
-          box(-6, 6, 2, 14, 1, 2, 'dark', 'south', tag='glass'), box(-6, 6, 2, 14, 0, 1, 'white', 'north', tag='frame')]
+    """The slab's upper part alone."""
+    a, out = 6, []
+    for s, f in ((-1, 'west east'), (1, 'east west')):
+        out += [box(*sorted((s * 8, s * a)), 2, 14, 0, 3, 'white', f'south north {f}', tag='slab')]
+        c, n = np.array([s * a, 2, 1.9]), np.array([-s, 1, 0]) / math.sqrt(2)
+        out.append(El(c + n * (2.5 / math.sqrt(2) - 1.1), (slant(2.5), 2.2, 1.0), rot(z=45 * s), 'white', 'south up', tag='slab'))
+        out[-1].true = True
+    out += [e for e in plate(8, 0, 16, 0, 3, low=2, high=2, faces='south north', ends='up down', tag='slab') if abs(e.m[0, 0]) < 0.99]
+    out += [box(-a, a, 14, 16, 0, 3, 'white', 'south north up down', tag='slab'), box(-a, a, 0, 2, 0, 3, 'white', 'south north up down', tag='foot'),
+            box(-a, a, 2, 14, 1, 2, 'recess', 'south', tag='glass'), box(-a, a, 2, 14, 0, 1, 'white', 'north', tag='slab')]
 
     def stuff(Q, M, tags, mat):
-        f, ax, y = M[:, 2] > 0.9, np.abs(Q[:, 0]), Q[:, 1]
-        mat[f & (tags == 'foot') & (ax < 5)] = 'blue'
-        mat[f & (tags == 'frame') & (y > 14) & (ax > 3) & (ax < 5)] = 'grey'
+        mat[(M[:, 2] > 0.9) & (tags == 'foot') & (np.abs(Q[:, 0]) < 5)] = 'blue'
+        mat[(M[:, 2] > 0.9) & (Q[:, 1] > 14) & (np.abs(np.abs(Q[:, 0]) - 5) < 1)] = 'groove'       # SR2's two studs
         return mat
-    return Machine('plort_price_sign', [Group(e, stuff).put(8)])
-
-
-def base(r=7.5, rim=1.2):
-    return Group(lathe([(r, 0), (r, 0.9), (r - rim, 1.1), (r - rim, 1.9), (0, 2.8)], 16, ('white', 'white', 'blue', 'blue'), tag='base'))
-
-
-def chimney(y, z, lean, yaw, r=1, long=3, cap=2):
-    """A small chimney on a round shoulder: navy neck, grey cap."""
-    m, out = rot(y=yaw) @ rot(x=lean), []
-    for a, b, w, mat in ((-2, long, 2 * r, 'navy'), (long - STEP, long + cap - STEP, 2 * r + 1, 'grey')):
-        out.append(El(rot(y=yaw) @ np.array([0, y, z]) + m @ np.array([0, (a + b) / 2, 0]), (w, b - a, w), m, mat, tag='chimney'))
-    return out
-
-
-def refinery_link():
-    p = pod(5.5, 2, 11, 8, 5, 180, ((30, 2), (58, 2)), guard=9, shield='navy', eyes=False, sill=False)
-    return Machine('refinery_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in (base(rim=0.8), p, Group(chimney(12, 3.6, 38, 70) + chimney(12, 3.6, 38, -70) + chimney(12, 3.6, 38, 180)))])
-
-
-def market_link():
-    p = pod(4.5, 2, 8, 6, 2, 90, ((35, 2), (66, 2)), guard=6, hole=2, eyes=False, sill=False).put(z=1.6)
-    t = tower(0, 16, 1, 5, 4, (10, 14), card=None)
-    look = t.stuff
-
-    def prices(Q, M, tags, mat):
-        mat, x, y = look(Q, M, tags, mat), np.floor(Q[:, 0] + 1e-4), np.floor(Q[:, 1] + 1e-4)
-        g = tags == 'glass'
-        for k, h in enumerate((1, 2, 3)):
-            mat[g & (x == 2 * k - 2) & (y >= 11) & (y < 10 + h)] = 'lime'
-        mat[g & (x == -3) & (y == 12)] = 'yellow'
-        return mat
-    t.stuff = prices
-    return Machine('market_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in (base(), p, t)])
+    return Machine('plort_price_sign', [Group(out, stuff).put(8)])
 
 
 def small(name):
-    """What stands where there is no room above: the pod alone."""
+    """What stands where there is no room above: the body alone, as high as the cell."""
     if name == 'slime_music_box':
-        out = plate(7, 0, 16, 3, 9, low=2, high=2, faces='south north', ends='up', tag='shield') + [box(-5.5, 5.5, 2.5, 13.5, 8, 10, 'blue', 'south up down east west', tag='board')]
-        return Machine(name, [q.put(8) for q in (Group(out), speaker(8, 11, 4, 3))])
-    p = pod(6.5, 0, 11, 8, 3, 180, ((42, 4), (72, 1)), guard=9, lamp=LEAVES if name == 'auto_feeder' else SUN, cap='yellow' if name == 'auto_feeder' else 'blue', eyes=name != 'auto_feeder')
-    return Machine(name, [p.put(8, 0, 8)])
+        out = plate(5, 0, 16, 3, 7, low=2.93, high=2, faces='south north', ends='up down', tag='shield') + [box(-4, 4, 6, 14, 7, 7.6, 'blue', 'south up down east west', tag='board')]
+        return Machine(name, [q.put(8) for q in (Group(out), speaker(10, 9, 3.6, ('.ccc.', 'cdddc', 'cdDdc', 'cdddc', '.ccc.')), speaker(3.4, 8.6, 2.4, ('ccc', 'cDc', 'ccc')))])
+    return Machine(name, [pod(6.7, 'leaf' if name == 'auto_feeder' else 'sun', cap='yellow' if name == 'auto_feeder' else 'blue').put(8, 0, 8)])
 
 
-SILO_TOP = {1: 16, 2: 19, 3: 22, 4: 25}                         # where the dome begins
+# ------------------------------------------------------------------------------------------------ the two links
 
+def egg(r, **more):
+    """The refinery's body: SR2 rounds it off below, too. Its lowest point is at y = 0."""
+    p = pod(r, foot=1.07 * r, low=1.12 * r, drum=1.62 * r, belt=0, arrow=False, side='white', **more)
+    p.els += lathe([(0.42 * r, 0), (0.79 * r, 0.36 * r), (0.96 * r, 0.76 * r), (r, 1.07 * r)], N, 'blue', tag='bowl_')
+    for s in (-1, 1):                                          # the dark oval shield on each side
+        p.els += Group(plate(0.53 * r, 0.42 * r, 2.12 * r, 0.8 * r, 1.03 * r, 'navy', 0.32 * r, 0.32 * r, ends='up down', tag='shield')).put(yaw=90 * s).els
+    return p
+
+
+def chimney(y, r, lean, yaw):
+    """A short chimney on the shoulder: a grey collar, a navy neck, a grey lid."""
+    out = [box(-1.6, 1.6, -1, 0.9, -1.6, 1.6, 'grey', 'up north south east west', tag='collar'), box(-1.1, 1.1, 0.8, 2.6, -1.1, 1.1, 'navy', 'north south east west', tag='neck')]
+    out += [El((0, 3.2 - d / 2, 0), (2.6 - d, 1.4 - d, 2.6 - d), rot(y=a), 'grey', 'up north south east west', tag='lid') for a, d in ((0, 0), (45, STEP))]
+    for e in out:
+        e.true = True
+    return turned(out, rot(y=yaw) @ rot(x=lean), rot(y=yaw) @ np.array([0, y, r]))
+
+
+def cord(r, y, thick, n, front, lean, up=0.0):
+    """A cable round the back, open in front of z = front, tipped up at the back; a plug on each end."""
+    h = thick * 0.6
+    out = [e for e in lathe([(r, y - h), (r + h, y), (r, y + h), (r - h, y), (r, y - h)], n, 'navy', tag='cable') if e.c[2] < front]
+    a = max(abs(math.degrees(math.atan2(e.c[0], -e.c[2]))) for e in out) + 180 / n
+    for s in (-1, 1):
+        q = rot(y=(180 - a) * s)
+        out.append(El(q @ np.array([0, y, r]), (thick * 1.2, thick * 1.7, thick * 1.7), q, 'navy', tag='plug'))
+        out[-1].true = True
+    return turned(out, rot(x=lean), (0, up, 0))
+
+
+def refinery_link():
+    """gadgetRefineryLink, 2.53 m wide and 3.13 m high."""
+    out = lathe([(8, 0), (7.9, 1), (6.5, 2.4), (4.1, 2.75)], N, ('white', 'blue', 'blue'), tag='base')
+    out += lathe([(4.4, 2.5), (4.2, 3.5), (2.2, 5.2)], N, ('navy', 'grey'), tag='stem')
+    out += cord(6.4, 4.4, 1, N, 3, 16)
+    g = [Group(out), egg(5.35).put(0, 4.9), Group(chimney(16, 3.4, 24, 145) + chimney(16, 3.4, 24, -145))]
+    return Machine('refinery_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in g])
+
+
+def bud(r, z=0.0, button=None):
+    """The same body where it is only 8 px wide: eight sides, two rings to the dome, the opening as wide as the front side. Its back leans on something."""
+    k, w, out = r / 9.0, r * math.tan(math.pi / 8), []
+    low, drum, inside = round(9 * k), round(13 * k), r - 2.0
+
+    def leaf(m, o, half, v0, v1, tag, faces='south', thick=0.2):
+        out.append(El(o + m @ np.array([0, (v0 + v1) / 2, -thick / 2]), (2 * half + 2 * MEET, v1 - v0, thick), m, 'white', faces, tag=tag))
+        out[-1].true = True
+    line = [(r, drum), (r - 5.2 * k * math.sin(math.radians(24)), drum + 5.2 * k * math.cos(math.radians(24)))]
+    line.append((line[1][0] - 5 * k * math.sin(math.radians(56)), line[1][1] + 5 * k * math.cos(math.radians(56))))
+    for s in range(-2, 3):
+        q = rot(y=45 * s)
+        leaf(q, q @ np.array([0, 0, r]), w, 0, drum if s else low, 'drum', 'south' if s else 'south up', 0.2 if s else r - inside)
+        for i, ((r0, y0), (r1, y1)) in enumerate(zip(line, line[1:])):
+            if s or i:
+                leaf(q @ rot(x=-(24, 56)[i]), q @ np.array([0, y0, r0]), r0 * math.tan(math.pi / 8), 0, (5.2, 5)[i] * k, 'ring', 'south' if s else 'south down', 0.2 if s else 0.6)
+    rr, y = line[2]
+    rr -= 0.1
+    out.append(box(-rr, rr, y - 0.5, y + 0.2, -rr, rr, 'blue', 'up south east west', tag='cap'))
+    top = line[1][1]
+    out += [box(-w, w, low - 0.2, top + 0.6, inside - 0.6, inside, 'recess', 'south', tag='board'), box(-1.5, 1.5, low + 0.4, low + 3.4, inside, inside + 0.3, 'lime', 'south', tag='lamp')]
+    out += [box(*sorted((s * w, s * (w + 0.4))), low - 0.2, top, inside, r - 0.05 - 0.4, 'bowl', 'west' if s > 0 else 'east', tag='bowl') for s in (-1, 1)]
+    for e in out:
+        e.true = True
+    see = []
+    for s in (-1, 1):
+        q = rot(y=45 * s)
+        m = q @ rot(x=-56)
+        see.append(El(q @ np.array([0, line[1][1], line[1][0]]) + m @ np.array([0, 0.55 * k * 2, 0]), (1, 1, 0.4), m, 'green', 'south up down east west'))
+    pattern = SHOWN['sun'][3]
+
+    def stuff(Q, M, tags, mat):
+        x, y = Q[:, 0], np.floor(Q[:, 1] + 1e-3)
+        side = np.abs(np.degrees(np.arctan2(M[:, 0], M[:, 2])))
+        d = tags == 'drum'
+        mat[d & (np.abs(M[:, 1]) < 0.5) & (y >= 1) & (y < round(8 * k))] = 'blue'
+        mat[(d | (tags == 'ring')) & (side > 70) & (y >= 1) & (y < drum + 1)] = 'grey'
+        L = tags == 'lamp'
+        i, j = np.clip(np.floor(x[L] + 1.5 + 1e-3).astype(int), 0, 2), np.clip(np.floor(low + 3.4 - Q[L, 1] + 1e-3).astype(int), 0, 2)
+        mat[L] = np.where(np.array([list(q) for q in pattern])[j, i] == '#', 'lime', 'dark')
+        return mat
+    if button:
+        out += turned([box(-1.5, 1.5, -0.6, 0.8, -1.5, 1.5, 'blue', 'up north south east west', tag='ring_'), box(-1, 1, 0.8, 1.4, -1, 1, button, 'up north south east west', tag='button')], rot(x=40), (0, top + 1.6, line[1][0] - 0.6))
+    return Group(out, stuff, see).put(z=z)
+
+
+def market_link():
+    """gadgetMarketLink, 2.67 m wide and 3.75 m high."""
+    out = lathe([(8, 0), (7.9, 1), (6.9, 2)], N, ('white', 'blue'), tag='base')
+    out += lathe([(7.1, 1.9), (7.1, 3.5), (5.6, 3.7)], N, ('white', 'navy'), tag='step') + lathe([(5.8, 3.6), (5.8, 6), (0, 6.7)], N, ('white', 'navy'), tag='drum_')
+
+    def prints(Q, M, tags, mat):
+        ang = np.degrees(np.arctan2(Q[:, 0], Q[:, 2]))
+        s = np.isin(tags, ('step', 'drum_')) & (np.abs(M[:, 1]) < 0.5)
+        y = np.where(tags == 'step', Q[:, 1] - 1.9, Q[:, 1] - 3.6)
+        mat[s & (y > 1) & (y < 2) & (np.abs(ang % 90 - 45) < 17)] = 'blue'
+        mat[s & (y < 0.6) & (tags == 'step')] = 'navy'
+        return mat
+
+    def prices(Q, M, tags, mat):
+        x, y = np.round(Q[:, 0]), np.floor(Q[:, 1] + 1e-4)
+        f, ax = M[:, 2] > 0.9, np.abs(x)
+        g = f & (ax <= 3) & (y >= 13) & (y < 19) & ~((ax == 3) & ((y == 13) | (y == 18)))
+        mat[g] = 'recess'
+        for i, h in enumerate((1, 2, 3)):
+            mat[g & (x == i) & (y >= 14) & (y < 14 + h)] = 'lime'
+        mat[g & (x == -2) & (y == 16)] = 'yellow'
+        mat[f & (ax == 3) & (y == 20)] = 'groove'
+        return mat
+    back = [box(-3.2, 3.2, 5, 12, -5.4, -2.9, 'grey', 'north east west', tag='hump'), El((0, 15.6, -3.2), (6, 8.4, 2.4), rot(x=17), 'grey', 'north east west', tag='hump')]
+    back[1].true = True
+    t = Group(plate(4.5, 5, 22, -2.9, 0.1, high=1.3, faces='south north', tag='slab') + back, prices)
+    return Machine('market_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in (Group(out, prints), bud(4.0).put(0, 3), t)])
+
+
+# ------------------------------------------------------------------------------------------------ the silo and the refinery
 
 def silo(ports):
-    top = SILO_TOP[ports]
-    out = lathe([(7.5, 0), (7.5, 2), (5.2, 2.3)], 16, 'grey', tag='base') + lathe([(5.7, 2), (5.7, 9)], 8, 'navy', tag='core')
-    for k in range(8):                                         # the cage below, as wide as the tank
-        m = rot(y=45 * k + 22.5)
-        out.append(El(m @ np.array([0, 5.5, 5.5]), (2, 7.4, 2), m, 'grey', 'south east west', tag='strut'))
-    out += lathe([(5.5, 4.7), (6.1, 5.5), (5.5, 6.3)], 16, 'white', tag='hoop')
-    out += lathe([(5.5, 8.8), (6.8, 9), (6.8, 14), (6.3, 14.2)], 16, 'white', tag='belt')
-    if top > 14:
-        out += lathe([(6.4, 14), (6.4, top)], 16, 'white', tag='wall')
-    plates, r, y = dome(6.4, top, ((30, 4), (62, 2)), mat='navy', span=180)
-    out += plates + knob(y - 0.8, y + 0.7, 3, 'grey', 'cap')
+    """patchSilo at 3.76 px a metre: eight pillars, a white waist, a big dome; one landing more, 2.25 px more."""
+    up = 2.25 * (ports - 1)
+    out = lathe([(7.5, 0), (7.5, 1.4), (0, 2.3)], N, 'grey', tag='base') + lathe([(1.8, 1.8), (1.8, 6.4), (6, 11.1)], 8, ('navy', 'grey'), tag='core')
+    for i in range(8):
+        m = rot(y=45 * i + 22.5)
+        out.append(El(m @ np.array([0, 6.3, 6.2]), (1.8, 9.8, 1.8), m, 'grey', 'south east west north', tag='strut'))
+    out += lathe([(7.4, 4), (7.4, 5.5)], N, 'white', tag='hoop') + lathe([(7.7, 11), (7.7, 13.6)], N, 'white', tag='waist') + lathe([(8, 13.5), (7.9, 14.4), (7.3, 14.7)], N, ('navy', 'white'), tag='rim')
+    line = [(7.4, 14.6), (7.4, 15.4 + up)]
+    for lean, long in ((17, 3.0), (39, 3.0), (60, 3.0)):
+        line.append((line[-1][0] - long * math.sin(math.radians(lean)), line[-1][1] + long * math.cos(math.radians(lean))))
+    out += lathe(line, N, ('white', *['navy'] * 3), tag='dome')
+    r, y = line[-1]
+    out += lathe([(r + 0.5, y - 0.4), (r, y + 0.7), (0, y + 1.1)], 8, 'grey', tag='cap')
     m = rot(y=45)                                              # the little chimney with its lamp
-    out.append(El(m @ np.array([0, y - 0.6, 4.4]), (1, 3, 1), m, 'grey', 'north south east west', tag='pole'))
-    see = [El(m @ np.array([0, y + 1.5, 4.4]), (2, 2, 2), m, 'green')]
+    out.append(El(m @ np.array([0, y - 0.4, 4.6]), (1.4, 3.6, 1.4), m, 'navy', 'north south east west', tag='pole'))
+    out[-1].true = True
+    see = [El(m @ np.array([0, y + 1.9, 4.6]), (2, 1, 2), m, 'green')]
+    top = 15.4 + up
 
     def stuff(Q, M, tags, mat):
         x, y, z = Q.T
-        b = tags == 'belt'
-        ang = np.degrees(np.arctan2(x, z)) % 90 - 45           # blue print between the outlets
-        mat[b & ((y < 10) | (y > 13))] = 'navy'
-        mat[b & (((y > 11) & (y < 12) & (np.abs(ang) < 22)) | ((y > 10) & (y < 11) & (np.abs(ang + 6) < 13))) & (np.floor(ang / 5) % 4 != 0)] = 'blue'
-        w, up = tags == 'wall', top - y
-        mat[w & (up < 1)] = 'navy'
-        if top > 16:
-            mat[w & (up > 1) & (up < 4)] = 'blue'
-            mat[w & (up > 2) & (up < 3) & (np.floor(ang / 6) % 3 > 0) & (np.abs(ang) < 26)] = 'white'
-            mat[w & (up > 4) & (np.floor(up - 4) % 3 == 0)] = 'navy'
+        ang = np.degrees(np.arctan2(x, z)) % 90 - 45           # blue print between the landings
+        w = (tags == 'waist') & (np.abs(M[:, 1]) < 0.3)
+        mat[w & (y < 12)] = 'blue'
+        mat[w & (y > 12) & (y < 13) & (np.abs(ang) < 17) & (np.floor(ang / 5) % 4 != 0)] = 'blue'
+        d = (tags == 'dome') & (np.abs(M[:, 1]) < 0.05)
+        if up:
+            h = top - y
+            mat[d & (h > 0.4) & (h < 1.4)] = 'navy'
+            mat[d & (h > 1.4) & (h < 3.4) & (ports > 2)] = 'blue'
+            mat[d & (h > 1.4) & (h < 2.4) & (ports > 2) & (np.abs(ang) < 20) & (np.floor(ang / 6) % 3 > 0)] = 'cream'
+            mat[d & (h > 5.4) & (h < 6.4)] = 'navy'
         return mat
 
     def screen(Q, M, tags, mat):
         x, y = np.floor(Q[:, 0] + 1e-4) + 0.5, np.floor(Q[:, 1] + 1e-4) + 0.5
         f, ax = M[:, 2] > 0.9, np.abs(x)
-        mat[f & (ax < 4) & (y > 5) & (y < 18) & ~((ax > 3) & ((y < 6) | (y > 17)))] = 'recess'
-        for low in (6, 10, 14):
-            mat[f & (ax < 4) & (y > low) & (y < low + 3)] = 'icon'
-        mat[f & (x > -2) & (x < 4) & (y > 2.6) & (y < 5)] = 'dark'
+        mat[f & (ax < 3) & (y > 8) & (y < 18) & ~((ax > 2) & ((y < 9) | (y > 17)))] = 'recess'
+        for low in (9, 12, 15):
+            mat[f & (ax < 3) & (y > low) & (y < low + 2) & ~((ax > 2) & (y < 10))] = 'icon'
+        p = tags == 'pipe'
+        mat[p & (np.floor(Q[:, 1] / 2) % 3 == 0)] = 'navy'
         return mat
     g = [Group(out, stuff, see)]
-    for k in range(ports):
-        g.append(Group(plate(5, 2, 19, 3, 8, high=2, tag='panel'), screen, [El((-2.9, 3.5, 8.1), (2, 2, 1), None, 'green', 'south up down east west')]).put(y=-STEP * (k % 2), yaw=180 - 90 * k))
+    for i in range(ports):
+        e = plate(4, 0, 20, 4.8, 8.5, high=2, faces='south', tag='slab') + [box(4.3, 5.5, 2.6, 17.4, 5.6, 6.8, 'white', 'up south east west north', tag='pipe')]
+        # one pipe from the dome's shoulder down beside the slab and round it into the little body
+        e += [El((4.0, 16.7, 5.1), (1.0, 1.0, 3.2), rot(y=38), 'white', 'up down east west', tag='bend'), El((4.1, 3.3, 7.6), (1.0, 1.0, 3.6), rot(y=-28), 'white', 'up south east west', tag='bend')]
+        for q in e[-3:]:
+            q.true = True
+        land = Group(e, screen)
+        for q in (land, bud(3.75, 8.4, 'lime')):
+            g.append(q.put(y=-STEP * (i % 2), yaw=180 - 90 * i))
     return Machine(f'silo_p{ports}', [q.put(8, 0, 8) for q in g])
 
 
 def refinery_body():
+    """refinery at 4.98 px a metre: a ball 30 px wide in a dish 46 px wide."""
     n = 24
-    out = lathe([(21, 0), (21, 1.9), (17.4, 2.4), (17.4, 1.2), (6.4, 2.4)], n, ('blue', 'blue', 'grey', 'grey'), tag='foot')
-    out += lathe([(8, 1.9), (6.4, 4), (8.3, 7.2), (14.9, 11.7), (18, 18)], n, 'navy', tag='bowl')
-    out += lathe([(18, 18), (18.5, 23)], n, 'white', tag='belt') + lathe([(18.4, 22.8), (19.1, 24), (17.8, 25.1)], n, 'navy', tag='hoop')
-    plates, r, y = dome(18, 25, ((20, 6), (48, 7), (74, 7)), n, 'navy', 180)
-    out += plates + knob(y - 0.7, y + 0.8, 5, 'grey', 'cap')
-    cable = [e for e in lathe([(21.1, 6.7), (22, 7.7), (21.1, 8.7), (20.2, 7.7), (21.1, 6.7)], n, 'navy', tag='cable') if e.c[2] < 12]
-    for s in (-1, 1):                                          # the cable round its back, down to the foot in front
-        a = math.degrees(math.acos(12 / 21.1)) + 2
-        cable.append(El(rot(y=a * s) @ np.array([0, 4.8, 21.1]), (1.6, 6.4, 1.6), rot(y=a * s), 'navy', 'south north east west', tag='cable'))
-        cable[-1].true = True
-    out += cable
-    for a in (45, 135, 225, 315):                              # the legs, from the belt out to the foot
-        m = rot(y=a) @ rot(x=-5)
-        out.append(El(rot(y=a) @ np.array([0, 11.4, 19.2]), (3, 21, 3), m, 'grey', 'north south east west up', tag='leg'))
+    out = lathe([(22.6, 0), (23, 0.9), (21.8, 2.4), (20.4, 2.6), (19.9, 1.0), (0, 3.2)], n, ('white', 'blue', 'blue', 'white', 'grey'), tag='dish')
+    ball = lambda a: (15 * math.cos(math.radians(a)), 17.5 + 15 * math.sin(math.radians(a)))
+    out += lathe([ball(a) for a in (-64, -42, -22, -8)], n, 'navy', tag='ball') + lathe([(15.8, 14.6), (15.8, 18)], n, 'white', tag='belt')
+    out += lathe([(15.6, 17.9), (16.4, 18.6), (16.2, 19.4), (14.6, 20.2)], n, ('navy', 'navy', 'white'), tag='hoop')
+    out += lathe([(14.8, 20.1), ball(30), ball(50), ball(68), ball(80)], n, 'navy', tag='ball') + knob(32, 33.4, 2.9, 'grey', 'cap')
+    for a in (0, 52, 104, 156, 208, 260, 312):                 # the round feet in the dish
+        part = lathe([(4.2, 1.2), (3.9, 2.8), (2.2, 4.6), (0, 5)], 8, 'grey', tag='foot')
+        out += Group(part).put(z=14.4 if a else 16.0).put(yaw=a).els
+    out += cord(19.8, 7.8, 1.2, n, 14.6, 16.5)
+    for s in (-1, 1):                                          # the two legs in front, from the belt out to the dish
+        q = rot(y=43 * s)
+        out.append(El(q @ np.array([0, 10.4, 17.2]), (2, 16, 2), q @ rot(x=-11), 'grey', 'north south east west up', tag='leg'))
+        out.append(El(q @ np.array([0, 2.9, 18.8]), (3, 2, 3), q, 'navy', 'north south east west up', tag='shoe'))
 
     def stuff(Q, M, tags, mat):
         x, y, z = Q.T
-        d, ang = np.hypot(x, z), np.degrees(np.arctan2(x, z))
-        mat[(tags == 'foot') & (M[:, 1] > 0.9) & (d < 18.2)] = 'white'
+        ang = np.degrees(np.arctan2(x, z))
         b = tags == 'belt'
-        mat[b & (((y > 20) & (y < 21)) | ((y > 21) & (y < 22) & (np.floor(ang / 3) % 3 > 0))) & (np.abs(np.abs(ang % 120 - 60) - 25) < 11)] = 'blue'
-        mat[(tags == 'leg') & (y > 15)] = 'white'
-        mat[(tags == 'leg') & (y > 13) & (y < 15)] = 'navy'
+        mat[b & (((y > 15) & (y < 16)) | ((y > 16) & (y < 17) & (np.floor(ang / 3) % 3 > 0))) & (np.abs(np.abs(ang) - 27) < 5)] = 'blue'
+        mat[(tags == 'leg') & (y > 13)] = 'white'
+        mat[(tags == 'foot') & (y > 2.7) & (y < 3.7)] = 'navy'
         return mat
-    port = pod(5.6, 9, 19, 16, 5, 90, ((26, 3), (58, 3)), guard=0).put(z=16.4)
-    return Machine('refinery_formed_body', [q.put(8, 0, 8) for q in (Group(out, stuff), port)])
+    port = egg(4.35)
+    m = rot(x=14)                                              # it leans out at the top
+    for e in port.els + port.eyes:
+        e.c, e.m = m @ e.c, m @ e.m
+        if getattr(e, 'top', None) is not None:
+            e.top = m @ e.top
+    look = port.stuff
+    port.stuff = lambda Q, M, tags, mat: look(Q @ m, M @ m, tags, mat)
+    return Machine('refinery_formed_body', [q.put(8, 0, 8) for q in (Group(out, stuff), port.put(0, 5.4, 11.6))])
 
 
 def refinery_chimneys():
-    out = []
+    """The three chimneys, in the cell above."""
+    out, places = [], []
     for yaw in (0, 120, 240):
-        m, at = rot(y=yaw) @ rot(x=36), rot(y=yaw) @ np.array([0, 0.6, 11.0])
-        part = lathe([(3.5, -3), (3.5, 0.8), (2.5, 1.1)], 8, 'grey', tag='collar') + lathe([(2.6, 1), (2.6, 6)], 8, 'navy', tag='neck')
-        part += lathe([(2.5, 5.9), (3.6, 6.1), (3.6, 8.7), (0, 9.2)], 8, 'grey', tag='lid')
-        for e in part:
-            e.level = e.c[1]
+        m, at = rot(y=yaw) @ rot(x=25), rot(y=yaw) @ np.array([0, -3.4, 9.0])
+        part = lathe([(3.8, -2), (3.4, 0.9), (2.6, 1.3)], 8, 'grey', tag='collar') + lathe([(2.6, 1.2), (2.6, 4.3)], 8, 'navy', tag='neck')
+        part += lathe([(2.6, 4.2), (3, 4.6), (3, 7.2), (0, 7.8)], 8, 'grey', tag='lid')
         out += turned(part, m, at)
+        places.append((m, at))
 
     def stuff(Q, M, tags, mat):
-        n = tags == 'neck'
         up = np.full(len(Q), 99.0)
-        for yaw in (0, 120, 240):
-            m, at = rot(y=yaw) @ rot(x=36), rot(y=yaw) @ np.array([0, 0.6, 11.0])
+        for m, at in places:
             L = (Q - at) @ m
             near = np.hypot(L[:, 0], L[:, 2]) < 4.2
             up[near] = L[near, 1]
-        mat[n & (up > 3) & (up < 5)] = 'lime'
+        mat[(tags == 'neck') & (up > 2) & (up < 3.4)] = 'lime'
         return mat
     return Machine('refinery_formed_chimneys', [Group(out, stuff).put(8, 0, 8)])
 
@@ -659,7 +752,8 @@ def cubes():
     return files
 
 
-MIDDLE = (0, 1, 0)                                             # the towers are drawn by their middle block
+MIDDLE = (0, 1, 0)                                             # the towers and the refinery are drawn by the block in their middle
+#: name: (what makes it, which of its blocks draws it, how many levels it has, whether it also stands turned by 45 degrees)
 BUILD = {'auto_feeder_tower': (feeder, MIDDLE, 3, True), 'plort_collector_tower': (collector, MIDDLE, 3, False), 'plort_collector_twin_tower': (lambda t=1: collector(t, True), MIDDLE, 3, False),
          'slime_music_box_tower': (music, MIDDLE, 3, True), 'plort_intake': (intake,), 'garden_dome': (garden,), 'harvester': (harvester,), 'plort_price_sign': (price_sign,),
          'refinery_link_shell': (refinery_link,), 'market_link_shell': (market_link,),
@@ -673,20 +767,6 @@ ITEMS = {'auto_feeder_tower': ('block/auto_feeder_item', 0, 0.25), 'plort_collec
          'silo_p1': (None, 180, 0.35), 'market_link_shell': (None, 180, 0.4), 'refinery_link_shell': (None, 180, 0.4)}
 
 
-def poses(P, front, hand):
-    """An item's display. P: the model's corners, in px from the middle of its block; front: how many degrees its front is turned from the south. In the
-    inventory the front is on the left, where that light comes from, and the machine fills the slot; everywhere it is held by its middle."""
-    def pose(tilt, turn, scale, at=(0, 0, 0), size=None):
-        Q = P @ (rot(x=tilt) @ rot(y=turn)).T
-        lo, hi = Q.min(0), Q.max(0)
-        s = round(min(scale, size / (hi - lo)[:2].max()) if size else scale, 3)
-        t = np.array(at) - s * (lo + hi) / 2 * ((1, 1, 0) if size else (1, 1, 1))
-        return {'rotation': [tilt, turn % 360, 0], 'translation': [K.num(v, 2) for v in t], 'scale': [s] * 3}
-    held = pose(0, 315 - front, hand)
-    return {'gui': pose(30, 315 - front, 0.625, size=15.0), 'fixed': pose(0, 180 - front, 0.5, size=14.0), 'ground': pose(0, 0, 0.7 * hand, (0, 3, 0)),
-            'thirdperson_righthand': pose(75, 225 - front, 0.9 * hand, (0, 2.5, 0)), 'firstperson_righthand': held, 'firstperson_lefthand': held}
-
-
 def build(n):
     """{file: what it holds} of one machine, and a line about it."""
     if n == 'refinery_blocks':
@@ -694,7 +774,7 @@ def build(n):
         return files, f'{n:28s} {len(files)} files'
     make, cell, tiers, diag = (*BUILD[n], (0, 0, 0), 1, False)[:4] if len(BUILD[n]) == 1 else BUILD[n]
     files, t = {}, make().bake()
-    bad, (els, faces) = flicker(t.els), t.counts()
+    bad, (els, faces) = K.flicker(t.els), t.counts()
     P = np.concatenate([e.c + (e.m @ (e.h * np.array(np.meshgrid(*[(-1, 1)] * 3)).T.reshape(-1, 3)).T).T for e in t.els + t.eyes])
     line = f'{n:28s} {els:4d} elements {faces + sum(len(e.faces) for e in t.eyes):4d} faces  {t.tw} x {t.th}  px {np.round(P.min(0), 1)} .. {np.round(P.max(0), 1)}  eyes {[list(np.round(e.c, 1)) for e in t.eyes]}  too near {len(bad)}'
     for q in sorted({(t.els[i].tag, f, t.els[j].tag, g, float(p)) for i, f, j, g, p, a in bad}):
@@ -722,17 +802,5 @@ def build(n):
     return files, line
 
 
-def main():
-    from concurrent.futures import ProcessPoolExecutor
-    names = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] != '--to'] or list(BUILD)
-    to = Path(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else ASSETS
-    files = {}
-    with ProcessPoolExecutor(5) as pool:
-        for f, line in pool.map(build, names):
-            print(line)
-            files |= f
-    return save({f: d for f, d in files.items() if not (f.endswith('.png') and locked(to / f))}, to)
-
-
 if __name__ == '__main__':
-    raise SystemExit(1 if main() and '--check' in sys.argv else 0)
+    raise SystemExit(1 if R.main(build, list(BUILD)) and '--check' in sys.argv else 0)
