@@ -109,6 +109,11 @@ def leaf_side(size):
     return 2 ** math.ceil(math.log2(3.62 * 16 * size + 6))
 
 
+def edge_rows(size):
+    """how many rows at the bottom of the picture are the leaf's edge: the largest leaf is thicker than four pixels"""
+    return 4 if size < 2 else 6
+
+
 def leaf_picture(size, under):
     """ribs from the stalk between the lobes, thin veins off them, a rim round each hole, blue towards the edge"""
     n, k = leaf_side(size), 16 * size
@@ -143,8 +148,9 @@ def leaf_picture(size, under):
     c = np.clip(np.round((3.6 if under else 6) + tone * (.8 if under else 1)), 0, len(GREEN) - 1).astype(int)
     edge = np.minimum(rim, hole * 1.7) + clumps(n, n, 33, 4, 4) * .09
     out = np.where((edge < .24)[..., None], BLUE[c], np.where((edge < .4)[..., None], (BLUE[c] + GREEN[c]) / 2, GREEN[c]))
-    tones = np.clip(np.round((3.4, 5.4, 6.4, 4.4)[::1] + clumps(n, 4, 40, 2, 3)), 0, len(BLUE) - 1).astype(int)       # the edge between the two sheets, light above
-    out[n - 4:] = BLUE[tones].transpose(1, 0, 2)
+    rows = edge_rows(size)
+    tones = np.clip(np.round(np.interp(np.linspace(0, 3, rows), range(4), (3.4, 5.4, 6.4, 4.4)) + clumps(n, rows, 40, 2, 3)), 0, len(BLUE) - 1).astype(int)       # the edge between the two sheets, light above
+    out[n - rows:] = BLUE[tones].transpose(1, 0, 2)
     return out
 
 
@@ -208,8 +214,9 @@ def leaf(place, size, put, name):
             w = np.linalg.norm(top[a] - top[b]) * 16
             if s + w > n - 1:
                 s = 0.0
-            h = min(3.5, np.linalg.norm(top[a] - low[a]) * 16)
-            put([top[b], top[a], low[a], low[b]], [(s + w, n - 4), (s, n - 4), (s, n - 4 + h), (s + w, n - 4 + h)], f'leaf{name}', n, None)
+            r = edge_rows(size)
+            h = min(r - .5, np.linalg.norm(top[a] - low[a]) * 16)
+            put([top[b], top[a], low[a], low[b]], [(s + w, n - r), (s, n - r), (s, n - r + h), (s + w, n - r + h)], f'leaf{name}', n, None)
             s += w
 
 

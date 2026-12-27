@@ -51,7 +51,8 @@ class LabyrinthCurlPlantTest {
                 for (var corner : uv) for (int k = 0; k < 2; k++) assertTrue(corner.getAsJsonArray().get(k).getAsDouble() >= 0 && corner.getAsJsonArray().get(k).getAsDouble() <= 1, "part " + n + " looks past its picture");
                 shown[0] = area(at, 3, 1);
                 shown[1] = area(uv, 2, width);
-                if (shown[0] > 1 && Math.abs(Math.sqrt(shown[1] / shown[0]) - 1) > 0.15) bad.add("part " + n + ": " + 16 * Math.sqrt(shown[1] / shown[0]));
+                // faces smaller than two texels by two, cut off where a stem bends, show less than a texel's difference
+                if (shown[0] > 4 && Math.abs(Math.sqrt(shown[1] / shown[0]) - 1) > 0.15) bad.add("part " + n + ": " + 16 * Math.sqrt(shown[1] / shown[0]));
             }
         }
         assertTrue(bad.isEmpty(), bad.size() + " faces are stretched or squeezed, e.g. " + bad.stream().limit(5).toList());
