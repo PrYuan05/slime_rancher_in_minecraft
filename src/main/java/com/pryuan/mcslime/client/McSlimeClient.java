@@ -48,6 +48,8 @@ public class McSlimeClient {
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.map.RegionMapClient.reset());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.dimension.RadiantBeamClient.reset());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.exploration.GigiMark.reset());
         modEventBus.addListener(this::onRegisterLayers);
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);

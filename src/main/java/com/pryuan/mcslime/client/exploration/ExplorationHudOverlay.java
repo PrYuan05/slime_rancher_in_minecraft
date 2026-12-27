@@ -19,6 +19,7 @@ import java.util.Set;
 /**
  * The next beacon as a half transparent marker floating where it is, with its distance; at the picture's edge, with an
  * arrow, when it is out of view (user 2026-12-24, instead of the panel at the left). How many nodes are done is on the map.
+ * Outside the overworld, where no beacon is, the same marker shows where the Gigi over a projector sends one ({@link GigiMark}).
  */
 public final class ExplorationHudOverlay {
     private static final float OPACITY = 0.62F, TEXT_OPACITY = 0.9F;
@@ -60,8 +61,7 @@ public final class ExplorationHudOverlay {
     public static void render(GuiGraphicsExtractor gui, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         alpha = 0.0F;
-        // the beacons are all in the overworld: a direction from another dimension would be wrong
-        if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null || mc.level.dimension() != Level.OVERWORLD) {
+        if (mc.player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) {
             fade = 0.0F;
             return;
         }
@@ -123,10 +123,13 @@ public final class ExplorationHudOverlay {
         boolean entered = BeaconTargets.entered(mc.level);
         BlockPos now = mc.player.blockPosition();
         Set<String> unlocked = ExplorationClientState.getUnlockedFlags();
-        if (entered || !now.equals(from) || unlocked != flags) {
+        // the beacons are all in the overworld: a direction from another dimension would be wrong
+        boolean beacons = mc.level.dimension() == Level.OVERWORLD;
+        NodeSpec gigis = beacons ? null : GigiMark.in(mc.level.dimension());
+        if (entered || !now.equals(from) || unlocked != flags || !beacons && wanted != gigis) {
             from = now;
             flags = unlocked;
-            wanted = BeaconTargets.nearest(now, unlocked);
+            wanted = beacons ? BeaconTargets.nearest(now, unlocked) : gigis;
             measure(mc);
         }
         if (entered || wanted != node && (node == null || fade <= 0.0F)) {
@@ -142,7 +145,7 @@ public final class ExplorationHudOverlay {
         sinceLook += passed;
         if (sinceLook >= LOOK_EVERY) {
             sinceLook = 0.0F;
-            BeaconTargets.look(mc.level, node);
+            if (beacons) BeaconTargets.look(mc.level, node);
             BlockPos place = BeaconTargets.place(node);
             if (!place.equals(target)) {
                 target = place;
