@@ -1,0 +1,281 @@
+{
+ "building": "lava_plort_hall",
+ "origin_mod_y100": [
+  271,
+  93,
+  83
+ ],
+ "size": [
+  33,
+  11,
+  19
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "notes": [
+  "本棟為熔岩區第 3 棟樣本 v5（依 r3 獨立驗證報告逐條精修）：Plort 門走廊 cellPlortDoorHallway（SR2 zoneLabValleyEntrance.glb，70% 比例）。",
+  "本機錄影 C:\\Users\\hoeyl\\Videos\\螢幕錄製內容\\ 在 sandbox 權限下無法讀取內容，標記「SR2 無對應畫面／材質推測」，採用迷宮標準淡青銅色票（materials.json bronze）。",
+  "所有斜／弧形石框、壁柱線腳、半圓石雕噴泉盆皆使用 copper_trim 的標準迷宮石 wall60..100，完全不使用溫室偏橘 mat=copper。",
+  "copper_trim 新增編號範圍：52865..52956（本棟實際引用 92 個新 part；BASE_TRIM_COUNT=52865）（依實際 NBT 掃描產生，重跑決定性不變）。",
+  "吊飾 labyHanging06B：兩組皆為 y=97..99 對稱等高，對齊 SR2 實測（y=97.02..99.74）。",
+  "兩扇 Plort 門框：方塊淨寬 4（z=85..88），雙層圓拱石框視覺內徑由實物 AABB 計算：y=95 為 3.02、y=96 為 3.02、y=97.5 為 2.588 格。",
+  "Rock 雕像 (267.51, 103.88, 86.50) 與暗影收集器 (263.95, 109.81, 86.55) 實屬第 4 棟 cellLavaPrismaMainRoom，本棟不重疊放置。",
+  "東端門 objLabyrinthPlortDoor01Small (2) (303.10, 95.25, 86.86) 實屬第 2 棟 cellMainEntranceCorridor，本棟僅建齊平接口門洞（腳高 95，z=85..88 淨寬 4）。",
+  "地圖裝置 model_journalDevice：本 cell GLB 實物 mesh 位於 [282.48, 95.16, 94.03]，目前保留低矮石圈基座並記於 needs_models，屬推測／不確定。",
+  "尚未放進地圖（ON_THE_MAP 保持空的）。"
+ ],
+ "copper_trim_appended": {
+  "base_count": 52865,
+  "min_id": 52865,
+  "max_id": 52956,
+  "used_new_part_count": 92,
+  "total_trim_cells": 202
+ },
+ "part_audit": [
+  {
+   "sr2": "labyPlortDoor_frame + door_mesh (中門 & FinalDoor)",
+   "sr2_count": 2,
+   "ours": "2 座雙層階梯圓拱石門框（方塊淨寬 4、視覺內徑 3.02）",
+   "diff": "門板屬機關不放 nbt；內外環 X 軸錯開 0.17 消滅 Z-fighting，西門上緣 spandrel 封實"
+  },
+  {
+   "sr2": "WallAngle_Arch_extended",
+   "sr2_count": 7,
+   "ours": "7 道凸緣石拱肋 + 連續統一圓拱頂（x=272..303）",
+   "diff": "壁柱與柱頭 Y 軸嚴格分段無共面黑底"
+  },
+  {
+   "sr2": "WallAngle_Arch_half",
+   "sr2_count": 1,
+   "ours": "1 座南壁龕入口圓拱（sky_arch r1 + 弧形 trim 線腳）",
+   "diff": "相符"
+  },
+  {
+   "sr2": "labyBlock_Arch_B_03",
+   "sr2_count": 2,
+   "ours": "連續雙層圓拱石窗框 + 全長放射肋（接橫檻交點與外拱框）+ spandrel 封角",
+   "diff": "零斷頭、零黑縫"
+  },
+  {
+   "sr2": "labyLamp01b（壁燈）",
+   "sr2_count": 8,
+   "ours": "8 盞 labyrinth_capsule_lamp",
+   "diff": "相符"
+  },
+  {
+   "sr2": "labyLamp01c（地上燈）",
+   "sr2_count": 1,
+   "ours": "1 盞 labyrinth_capsule_lamp 置於 6 面封閉階梯石燈座",
+   "diff": "缺橫放地上燈模型，記 needs_models"
+  },
+  {
+   "sr2": "labyHanging06B（吊鏈+吊飾）",
+   "sr2_count": 2,
+   "ours": "2 組對稱等高 y=97..99（cap+rod+pendant_loop/ring）",
+   "diff": "完全對齊 SR2 等高實測"
+  },
+  {
+   "sr2": "laby_grateLava_ornate01（豎長 2x3 橢圓雙環銅飾）",
+   "sr2_count": 2,
+   "ours": "2 座 2x3 凹龕 + 標準 bronze brass_ring_d2 + 凸出牆面 0.08 的橢圓石框 + 同心圓背墊",
+   "diff": "移除小石牙下弧與矩形燈座，零黑破線"
+  },
+  {
+   "sr2": "laby_grateLava01 + envLabGlass（南熔岩大窗）",
+   "sr2_count": 1,
+   "ours": "連續圓拱石框 + 3 根 y=95..100 連續直銅桿 + y=95..101 單層 dome_glass + 封死熔岩井",
+   "diff": "補接 y=95 直桿落地窗台，零懸空"
+  },
+  {
+   "sr2": "labyrinthFountain01C_LOD0 + lavaVolumeCylinder (4)",
+   "sr2_count": 1,
+   "ours": "厚實 3 層半圓石雕噴泉盆（端頭 6 面封死嵌進窗柱）+ y=94 靜止熔岩池",
+   "diff": "消除鏤空鋸齒端面，沉 1 格防漏且可直接跳出"
+  },
+  {
+   "sr2": "model_journalDevice（地圖裝置）",
+   "sr2_count": 1,
+   "ours": "0（地面 coursing + 細石環基座）",
+   "diff": "屬機關且缺模型，標推測／不確定"
+  },
+  {
+   "sr2": "decoFieldsRock04/05/06/07",
+   "sr2_count": 5,
+   "ours": "5 處 labyrinth_violet_pebbles",
+   "diff": "避開門檻/盆緣微調 1 格"
+  },
+  {
+   "sr2": "StabilizingFieldSpawner / nodeSlimeSHADOW",
+   "sr2_count": 4,
+   "ours": "0",
+   "diff": "非建築物／特效，已過濾"
+  }
+ ],
+ "interfaces": [
+  {
+   "to": "cellMainEntranceCorridor (2)",
+   "at": [
+    303,
+    95,
+    87
+   ],
+   "width": 4,
+   "foot_y": 95,
+   "note": "東端門屬第 2 棟，本棟保持 x=303 z=85..88 敞開"
+  },
+  {
+   "to": "cellLavaPrismaMainRoom (4)",
+   "at": [
+    272,
+    95,
+    87
+   ],
+   "width": 4,
+   "visual_inner_width": 3.02,
+   "foot_y": 95,
+   "note": "FinalDoor 方塊淨寬 4（z=85..88），雙層圓拱石框視覺內徑實測 3.02，x=271 留齊平門檻並封實頂部 spandrel"
+  }
+ ],
+ "mechs": [
+  {
+   "id": "lava_plort_door_mid",
+   "kind": "plort_door_small",
+   "facing": "east_west",
+   "width": 4,
+   "visual_inner_width": 3.02,
+   "sr2_name": "objLabyrinthPlortDoor01Small (1)",
+   "sr2_frame_at": [
+    285.34,
+    95.16,
+    86.85
+   ],
+   "opens_with": "不確定（推測為廊道另一側或鄰棟 Plort 雕像開關；SR2 無對應畫面）",
+   "source": "zoneLabValleyEntrance.glb / cellPlortDoorHallway",
+   "struct": [
+    14,
+    2,
+    4
+   ],
+   "mod": [
+    285,
+    95,
+    87
+   ]
+  },
+  {
+   "id": "lava_plort_door_final",
+   "kind": "plort_door_small",
+   "facing": "east_west",
+   "width": 4,
+   "visual_inner_width": 3.02,
+   "sr2_name": "objLabyrinthPlortDoor01Small_FinalDoor",
+   "sr2_frame_at": [
+    272.16,
+    95.16,
+    86.86
+   ],
+   "opens_with": "第 4 棟 cellLavaPrismaMainRoom 的 Rock Plort 雕像 [267.51, 103.88, 86.50]（推測依命名 PlortSwitch_rock_FinalDoor）",
+   "source": "zoneLabValleyEntrance.glb / cellPlortDoorHallway & cellLavaPrismaMainRoom",
+   "struct": [
+    1,
+    2,
+    4
+   ],
+   "mod": [
+    272,
+    95,
+    87
+   ]
+  },
+  {
+   "id": "lava_journal_device",
+   "kind": "map_journal_device",
+   "facing": "look=[-0.87, 0.0, 0.49]",
+   "sr2_name": "nodeMapEntry_LavaDepths / model_journalDevice",
+   "sr2_pos": [
+    282.48,
+    95.16,
+    94.03
+   ],
+   "opens_with": "玩家互動解鎖熔岩區地圖資訊（推測）",
+   "source": "zoneLabValleyEntrance.glb / cellPlortDoorHallway（實物 mesh 位置，標記「推測／不確定」）",
+   "struct": [
+    11,
+    2,
+    11
+   ],
+   "mod": [
+    282,
+    95,
+    94
+   ]
+  },
+  {
+   "id": "external_ref_east_door",
+   "kind": "external_mechanism_ref",
+   "sr2_name": "objLabyrinthPlortDoor01Small (2)",
+   "owner": "cellMainEntranceCorridor (building 2)",
+   "source": "跨界備註：不屬本棟，僅供對齊接口",
+   "struct": [
+    32,
+    2,
+    4
+   ],
+   "mod": [
+    303,
+    95,
+    87
+   ]
+  },
+  {
+   "id": "external_ref_rock_statue",
+   "kind": "external_mechanism_ref",
+   "sr2_name": "PlortSwitch_rock_FinalDoor",
+   "sr2_pos": [
+    267.51,
+    103.88,
+    86.5
+   ],
+   "owner": "cellLavaPrismaMainRoom (building 4)",
+   "source": "跨界備註：不屬本棟，開啟本棟西端 FinalDoor（推測）",
+   "struct": [
+    -3,
+    11,
+    3
+   ],
+   "mod": [
+    268,
+    104,
+    86
+   ]
+  },
+  {
+   "id": "external_ref_shadow_collector",
+   "kind": "external_mechanism_ref",
+   "sr2_name": "objLabyShadowPlortCollector_bronze-LavaFountain",
+   "sr2_pos": [
+    263.95,
+    109.81,
+    86.55
+   ],
+   "owner": "cellLavaPrismaMainRoom (building 4)",
+   "source": "跨界備註：不屬本棟，第 4 棟放置",
+   "struct": [
+    -7,
+    17,
+    4
+   ],
+   "mod": [
+    264,
+    110,
+    87
+   ]
+  }
+ ],
+ "needs_models": [
+  "model_journalDevice（地圖／日誌裝置方塊模型，目前保留低矮石圈基座）",
+  "labyLamp01c（橫放地上迷宮燈，目前以 labyrinth_capsule_lamp 置於石燈座替代）",
+  "laby_grateLava_ornate01（雕花熔岩青銅豎長雙環，目前以 brass_ring_d2 + 橢圓石框替代）",
+  "labyrinthFountain01C_LOD0（半圓石雕熔岩噴泉盆緣，目前以 copper_trim 半圓石盆替代）"
+ ]
+}
