@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -217,6 +218,12 @@ public class LabyrinthStabilizingGateBlock extends Block implements EntityBlock 
 
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return false;
+    }
+
+    /** No bucket is emptied into a cell of the way through: it holds nothing one could bump into, so it would give way, and the ring would miss it. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, Fluid fluid) {
         return false;
     }
 
