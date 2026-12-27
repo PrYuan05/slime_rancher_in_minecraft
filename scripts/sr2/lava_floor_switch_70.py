@@ -19,12 +19,13 @@ import copper_trim as trim
 import dream_kit as kit
 import lava_flow
 import lava_kit as lk
+import sr2_building
 from dream_kit import G, L, SMOOTH, COURSING, PAVING, FULL, disc, span
 
 NAME = 'lava_floor_switch'
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
-RED, CAVE, COLD = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'mcslime:ember_boulder_rock_dark'
-DARK, CLEAR, ROUND, STAIRS = L + 'dark_brick', L + 'dome_glass', L + 'sky_round_corner', L + 'sky_smooth_stairs'
+RED, CAVE, COLD = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'minecraft:gray_terracotta'
+DARK, CLEAR, ROUND, STAIRS = L + 'dark_brick', L + 'ash_glass', L + 'sky_round_corner', L + 'sky_smooth_stairs'
 FULL.update({SMOOTH, COURSING, PAVING, RED, CAVE, COLD, DARK})
 rocks = np.load(os.path.join(kit.HERE, 'lava_floor_switch_rocks.npz'))
 LO, K = rocks['lo'], rocks['K']
@@ -33,8 +34,11 @@ X, Y, Z = np.meshgrid(*(np.arange(a, b) + .5 for a, b in zip(LO, HI)), indexing=
 FEET, LOW, HIGH = 92, 84, 101                                                  # the hall, the cave under it, the tower's top with the bronze door
 HATCH = (320.5, 53.5)
 PILLARS = ((308.5, 51.5), (308.5, 59.5), (315.5, 64.5), (323.5, 64.5), (331.5, 51.5), (331.5, 59.5))
-WEST, EAST = (307.5, 55.5), (333.5, 55.5)                                      # the two round towers
-FALLS = ((323, 41, 108, 94), (327, 42, 101, 94), (331, 40, 99, 93))            # x, z, where the lava comes out, the pool it falls into
+WEST, EAST = (307.5, 55.0), (333.5, 55.5)                                      # the two round towers
+FALLS = ((320, 41, 108, 94), (327, 41, 101, 94))            # x, z, where the lava comes out, the pool it falls into
+# the cooled lava in round heaps, ring on ring (magmaClump): middle, foot, how far each ring reaches
+HEAPS = (((324.5, 43.5), FEET, (2.5, 2.7, 2.4, 2.0, 2.3, 2.1, 1.7, 1.8, 1.6, 1.2, .8)), ((320.5, 45.5), FEET, (2.5, 2.2, 1.4)),
+         ((331.5, 43.5), FEET, (2.4, 2.6, 2.1, 1.7, 1.0)), ((330.5, 50.5), FEET, (1.9, 2.1, 1.6, 1.8, 1.4, .8)), ((317.5, 42.5), FEET, (1.9, 2.0, 1.8, 1.5, 1.0)))
 KEEP, SPRINGS = set(), set()
 far = lambda c: np.hypot(X - c[0], Z - c[1])
 at = lambda p: tuple(np.array(p) - LO)
@@ -75,10 +79,15 @@ def masonry(hall):
         fill(side & (Z > 59.5) & (r > 1) & (r < 1.22) & (Y > 90) & (Y < 113), SMOOTH)
         fill(side & (Z > 59.5) & (r > 1) & (r < 1.22) & ((Y > 90) & (Y < 93) | (Y > 104) & (Y < 106)), COURSING)
     fill((X > 316) & (X < 324) & (Z > 66) & (Z < 68) & (Y > 90) & (Y < 113), SMOOTH)
-    for c in PILLARS:
-        for y0, y1, r in ((FEET, 94, 2.3), (94, 103, 1.5), (103, 106, 2.3)):
-            for y in range(y0, y1):
-                kit.rounded(disc(c, r), y, COURSING if r > 1.8 else SMOOTH, ROUND)
+    for x, z in PILLARS:                                                       # the mod's round pillar, narrower towards the top, as high as SR2's
+        for layer in range(13):
+            for (a, b), cell in sr2_building.PILLAR_CELLS.items():
+                p = (int(x) + a, FEET + layer, int(z) + b)
+                G[p] = f'{L}pillar_tapered[cell={cell},layer={layer}]'
+                KEEP.add(p)
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                G[int(x) + a, FEET + 13, int(z) + b] = COURSING
     for c in (WEST, EAST):
         for y in range(FEET, HIGH):
             kit.rounded(disc(c, 3.3), y, COURSING if y == HIGH - 1 else SMOOTH, ROUND)
@@ -116,25 +125,43 @@ def bronze():
             lk.arc_nc(np.array([c[0], y, c[1]]), X_AX * 9.0, Z_AX * 6.5, UP, a0, a1, .5, .62, 'bronze', step=1.0)
 
 
-    for x, z in PILLARS:
-        for y in (94.23, 102.77):
-            lk.arc_nc(np.array([x, y, z]), X_AX * 1.62, Z_AX * 1.62, UP, 0, 360, .26, .27, 'bronze', step=.8)
-
-
 def door():
     """the bronze door on the west tower, shut, and the switch outside it"""
     for y in span(HIGH - 1, 107):
         for z in span(52, 58):
             for x in (305, 306):
                 G[x, y, z] = COURSING if y in (HIGH - 1, 107) else SMOOTH
-    for part in range(50):
-        right, up, back = part % 5 - 2, 2 - part // 5 % 5, part // 25
-        p = (306 - back, 103 + up, 55 - right)
-        G[p] = f'{L}round_door[facing=east,gate=shut,part={part}]'
-        KEEP.add(p)
-    lk.arc_nc(np.array([307.2, 103.5, 55.5]), Z_AX * 2.95, UP * 2.95, X_AX, -56, 236, .62, .36, 'bronze', step=1.0)
+    for y in span(HIGH, HIGH + 3):
+        for z in span(53, 56):
+            G.pop((305, y, z), None)
+            G[306, y, z] = f'{L}copper_gate[gate=shut,part={(56 - z) + 4 * (y - HIGH)},turn=2]'
+            KEEP.add((306, y, z))
+    m = np.array([307.16, 103.6, 55.0])                                          # the arch round it, and the ring with the sign over it
+    lk.arc_nc(m, Z_AX * 2.42, UP * 2.6, X_AX, 0, 180, .62, .42, 'wall80', n_seg=12, jitter=.01)
+    for k in (-1, 1):
+        lk.bar_nc((307.16, 101.02, 55 + k * 2.42), (307.16, 103.58, 55 + k * 2.42), X_AX, .60, .40, 'wall80')
+    lk.arc_nc(np.array([307.42, 105.7, 55.0]), Z_AX * .98, UP * .98, X_AX, 0, 360, .36, .40, 'wall90', n_seg=16, jitter=.01)
+    for k, turn in enumerate((0, 22.5, 45, 67.5)):
+        a = np.radians(turn)
+        lk.box_nc((307.32 + k * .02, 105.7, 55.0), Z_AX * np.cos(a) + UP * np.sin(a), UP * np.cos(a) - Z_AX * np.sin(a), X_AX, (.80, .34, .12), 'ember', faces=(1, 1, 1, 1, 0, 1))
     G[300, HIGH, 55] = f'{L}portal_switch[active=false,facing=west,lift=up]'
     KEEP.add((300, HIGH, 55))
+
+
+def heaps():
+    for h, ((x, z), foot, rows) in enumerate(HEAPS):                            # each heap a hair higher or lower than the next: no two tops in one plane
+        for n, r in enumerate(rows):
+            y = foot + n
+            for a, b in disc((x, z), r):
+                if max(np.hypot(a + i - x, b + k - z) for i in (0, 1) for k in (0, 1)) < r - .12 and n < len(rows) - 1:
+                    G[a, y, b] = COLD
+            mid = np.array([x, y + .5 + (h - 2) * .005, z])
+            if r > 1.85:
+                lk.arc_nc(mid, X_AX * (r - .45), Z_AX * (r - .45), UP, 0, 360, .9, .97, 'cold', n_seg=16, jitter=.0125)
+            else:                                                              # four bars across each other: round enough, and closed on top
+                for k in range(4):
+                    a = np.radians(45 * k + 22.5 * (n % 2))
+                    lk.box_nc(mid - UP * .035 * k, X_AX * np.cos(a) + Z_AX * np.sin(a), Z_AX * np.cos(a) - X_AX * np.sin(a), UP, (r * .96, r * .40, .485), 'cold')
 
 
 def falls(air):
@@ -205,11 +232,13 @@ def main():
     solid = ruin & (rock | (K == 4) & ~below)
     solid &= ~((X > 317.5) & (X < 323.5) & (Z > 50) & (Y < 88))                      # one can walk through the cave below
     way = np.zeros_like(air)                                                      # through SR2's cave door, and on to the slimes
-    for (x0, z0), (x1, z1), foot in (((327, 50), (338, 42.5), FEET), ((338, 42), (349, 33), 91)):
+    for (x0, z0), (x1, z1), foot in (((325, 48.4), (338, 43), FEET), ((338, 42), (349, 33), 91)):
         t = (((X - x0) * (x1 - x0) + (Z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)).clip(0, 1)
-        way |= (np.hypot(X - x0 - t * (x1 - x0), Z - z0 - t * (z1 - z0)) < 2.3) & (Y > foot) & (Y < foot + 4.6)
+        way |= (np.hypot(X - x0 - t * (x1 - x0), Z - z0 - t * (z1 - z0)) < (1.5 if foot == FEET else 2.3)) & (Y > foot) & (Y < foot + 4.6)
     for x, z, top, pool in FALLS:                                                # nothing stands before a fall
         way |= (X > x - 1) & (X < x + 3) & (Z > z) & (Z < 48) & (Y > pool + 1) & (Y < top + 1)
+    for (x, z), foot, rows in HEAPS:
+        way |= (far((x, z)) < rows[0] + .2) & (Y > foot) & (Y < foot + len(rows) + 1)
     air |= way
     solid &= ~way
     open_ = air & ~solid
@@ -234,6 +263,7 @@ def main():
     bronze()
     door()
     falls(main_air)
+    heaps()
     for p in [p for p in G if p[2] > 65 and p[1] < 99 and 316 <= p[0] <= 323 and p[1] > 89]:   # the small hall's own passage begins here
         del G[p]
     others = set()
@@ -265,7 +295,7 @@ def main():
                        {'to': '下層岩洞 cellLowerCaveMaze_B', 'at': [298, 101, 55], 'foot_y': 101, 'note': '西邊銅門外，暫時封住'},
                        {'to': '下層往南 WindowSwitch_A', 'at': [320, 84, 70], 'foot_y': 84, 'note': '暫時封住'}],
         'mechs': [{'kind': 'floor_door（玻璃地板門）', 'at': [320, 91, 53], 'radius': 4.1, 'sr2_node': 'Floor Door', 'opened_by': [300, 101, 55]},
-                  {'kind': 'round_door（銅門，SR2 是 labyDoorRunes_bronze，先用圓形大銅門代替）', 'at': [306, 103, 55], 'facing': 'east'},
+                  {'kind': 'copper_gate（符號銅門 labyDoorRunes_bronze，用迷宮銅柵門加石環和符號牌）', 'at': [306, 101, 53], 'facing': 'east', 'block': 'mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=2]'},
                   {'kind': 'portal_switch（迷宮開關）', 'at': [300, 101, 55], 'sr2_node': 'labySwitchRunes'},
                   {'kind': 'unstable_wall（不穩定牆）', 'at': [344, 91, 36], 'sr2_node': 'Discordant Wall', 'note': '擋在三座石像前'},
                   *({'kind': 'ruin_slime_statue（石像）', 'at': p} for p in ([349, 92, 28], [351, 94, 30], [353, 91, 34]))]})

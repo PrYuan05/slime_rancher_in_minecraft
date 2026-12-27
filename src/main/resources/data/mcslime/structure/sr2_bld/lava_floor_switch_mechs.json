@@ -77,17 +77,18 @@
    ]
   },
   {
-   "kind": "round_door（銅門，SR2 是 labyDoorRunes_bronze，先用圓形大銅門代替）",
+   "kind": "copper_gate（符號銅門 labyDoorRunes_bronze，用迷宮銅柵門加石環和符號牌）",
    "facing": "east",
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=2]",
    "struct": [
     10,
-    21,
-    28
+    19,
+    26
    ],
    "mod": [
     306,
-    103,
-    55
+    101,
+    53
    ]
   },
   {
