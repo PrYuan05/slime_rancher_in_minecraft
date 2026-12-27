@@ -77,11 +77,13 @@ public final class StageCaptureHelper {
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "puzzle_tower".equals(CAPTURE_STAGE) /* the sky's beam puzzle tower, solved */
+                    || "gigi_talk".equals(CAPTURE_STAGE) /* the talk with the Gigi over a projector */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
+                    || "core_body".equals(CAPTURE_STAGE) /* the Prisma Core itself, before and after */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -235,11 +237,13 @@ public final class StageCaptureHelper {
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "puzzle_tower".equals(CAPTURE_STAGE) /* the sky's beam puzzle tower, solved */
+                    || "gigi_talk".equals(CAPTURE_STAGE) /* the talk with the Gigi over a projector */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
+                    || "core_body".equals(CAPTURE_STAGE) /* the Prisma Core itself, before and after */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
                     || TreeLeavesStage.STAGE.equals(CAPTURE_STAGE) /* trees, leaves, wood and small plants */
@@ -738,6 +742,8 @@ public final class StageCaptureHelper {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("core_hall".equals(CAPTURE_STAGE)) {
             CoreHallStage.tick(mc, server, t);   // the core's hall, Gigi's window near by (MCSLIME_CAPTURE_STAGE=core_hall)
+        } else if ("core_body".equals(CAPTURE_STAGE)) {
+            CoreBodyStage.tick(mc, server, t);   // the Prisma Core before and after, and what it costs (MCSLIME_CAPTURE_STAGE=core_body)
         } else if ("slime_face".equals(CAPTURE_STAGE)) {
             SlimeFaceStage.tick(mc, server, t);   // the plate over the gate's door (MCSLIME_CAPTURE_STAGE=slime_face)
         } else if ("gem_doors".equals(CAPTURE_STAGE)) {
@@ -946,6 +952,8 @@ public final class StageCaptureHelper {
             AimedBeamStage.tick(mc, server, t);   // told where to shine, 71 and 125 blocks, with 5 chunks loaded round the player: aimed_beam_*.png
         } else if ("puzzle_tower".equals(CAPTURE_STAGE)) {
             PuzzleTowerStage.tick(mc, server, t);   // the column comes down, the door opens, the light goes out to the first pillar: puzzle_tower_*.png
+        } else if ("gigi_talk".equals(CAPTURE_STAGE)) {
+            GigiTalkStage.tick(mc, server, t);   // her window, each answer, the marker and the next thing to do: gigi_talk_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {

@@ -327,5 +327,8 @@ public final class McSlimeBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GigiProjectorBlockEntity>> GIGI_PROJECTOR =
             BLOCK_ENTITIES.register("gigi_projector", () -> new BlockEntityType<>(com.pryuan.mcslime.block.GigiProjectorBlockEntity::new, McSlimeBlocks.GIGI_PROJECTOR.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.PrismaCoreBlockEntity>> PRISMA_CORE =
+            BLOCK_ENTITIES.register("prisma_core", () -> new BlockEntityType<>(com.pryuan.mcslime.block.PrismaCoreBlockEntity::new, McSlimeBlocks.PRISMA_CORE.get()));
+
     private McSlimeBlockEntities() {}
 }

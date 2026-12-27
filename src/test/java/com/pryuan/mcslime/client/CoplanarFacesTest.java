@@ -240,6 +240,25 @@ public class CoplanarFacesTest {
         assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
     }
 
+    /** The curled plants' parts stand in their blockstate file too. */
+    @Test
+    void curledPlantsHaveNone() throws IOException {
+        JsonObject root = JsonParser.parseString(Files.readString(ASSETS.resolve("blockstates/labyrinth_curl_plant.json"))).getAsJsonObject();
+        JsonArray parts = root.getAsJsonArray("parts");
+        List<String> bad = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+            JsonObject m = new JsonObject();
+            m.addProperty("ambientocclusion", false);
+            m.add("textures", root.get("textures"));
+            m.add("elements", JsonParser.parseString(parts.get(i).getAsString()));
+            String name = "block/labyrinth_curl_plant/p" + i;
+            READ.put(name, m);
+            bad.addAll(find(name));
+            READ.remove(name);
+        }
+        assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
+    }
+
     /** Textures that lie on the world (LaidQuad): where two faces of one plane overlap both show the same, as with one colour. */
     private static final java.util.Set<String> LAID = new java.util.HashSet<>();
 
@@ -334,21 +353,22 @@ public class CoplanarFacesTest {
         if (els == null) return out;
         for (int e = 0; e < els.size(); e++) {
             JsonObject el = els.get(e).getAsJsonObject();
-            if (el.has("corners")) {                                       // a triangle, see PartsBlockDefinition
-                double[][] p = new double[3][];
-                for (int i = 0; i < 3; i++) {
+            if (el.has("corners")) {                                       // a triangle, or a face of 3 or 4 corners with its own uv, see PartsBlockDefinition
+                double[][] p = new double[el.getAsJsonArray("corners").size()][];
+                for (int i = 0; i < p.length; i++) {
                     p[i] = vec(el.getAsJsonArray("corners").get(i).getAsJsonArray());
                     for (int k = 0; k < 3; k++) p[i][k] /= 16.0;
                 }
-                double[] a = sub(p[1], p[0]), b = sub(p[2], p[0]);
+                double[] a = p.length == 4 ? sub(p[2], p[0]) : sub(p[1], p[0]), b = p.length == 4 ? sub(p[3], p[1]) : sub(p[2], p[0]);
                 double[] n = {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
                 double l = Math.sqrt(dot(n, n));
                 assertTrue(l > 0, "a triangle without a surface in " + model);
                 n = new double[]{n[0] / l, n[1] / l, n[2] / l};
-                String tex = resolve(model, el.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString());
-                assertTrue(oneColour(tex) || LAID.contains(tex), "a triangle's texture is of one colour: " + tex);
+                boolean uv = el.has("uv");
+                String tex = resolve(model, (uv ? el : el.getAsJsonObject("faces").getAsJsonObject("up")).get("texture").getAsString());
+                assertTrue(uv || oneColour(tex) || LAID.contains(tex), "a triangle's texture is of one colour: " + tex);
                 boolean glass = clearModel || partAlpha(tex);
-                out.add(new Face(model, e, "triangle", p, n, dot(n, p[0]), tex, true, glass, noAo, false, !glass && opaque(tex)));
+                out.add(new Face(model, e, "triangle", p, n, dot(n, p[0]), tex, oneColour(tex) || LAID.contains(tex), glass, noAo, false, !glass && opaque(tex)));
                 continue;
             }
             double[] f = vec(el.getAsJsonArray("from")), t = vec(el.getAsJsonArray("to"));

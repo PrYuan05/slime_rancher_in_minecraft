@@ -48,6 +48,8 @@ public class McSlimeClient {
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.map.RegionMapClient.reset());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.dimension.RadiantBeamClient.reset());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> com.pryuan.mcslime.client.exploration.GigiMark.reset());
         modEventBus.addListener(this::onRegisterLayers);
         modEventBus.addListener(this::onRegisterRenderers);
         modEventBus.addListener(this::onRegisterKeys);
@@ -221,6 +223,12 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onAfterOpaqueBlocks);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onChunkUnload);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.UnstableFilm::onLevelUnload);
+        // the Prisma Core's body, one draw from the graphics card's own memory (same stages)
+        modEventBus.addListener(com.pryuan.mcslime.client.render.PrismaCoreRenderer::onRegisterPipelines);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.PrismaCoreRenderer::onPrepareRenderBuffers);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.PrismaCoreRenderer::onAfterOpaqueBlocks);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.PrismaCoreRenderer::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.PrismaCoreRenderer::onOutline);
         // the walls of rainbow flames; which burn is told to RainbowFlames.burn
         modEventBus.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onRegisterPipelines);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.render.RainbowFlames::onClientTick);
@@ -461,6 +469,10 @@ public class McSlimeClient {
         event.registerBlockEntityRenderer(
                 com.pryuan.mcslime.registry.McSlimeBlockEntities.CORE_FIGHT_PROP.get(),
                 com.pryuan.mcslime.client.render.CoreFightRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+                com.pryuan.mcslime.registry.McSlimeBlockEntities.PRISMA_CORE.get(),
+                com.pryuan.mcslime.client.render.PrismaCoreRenderer::new
         );
         // the unstable portal's ball of golden light
         event.registerBlockEntityRenderer(

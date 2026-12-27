@@ -6,6 +6,8 @@ mcslime 是在 Minecraft 26.3（NeoForge 26.3.0.118、Java 25、Gradle 9.2.1）�
 - [docs/collab/ARCHITECTURE.md](docs/collab/ARCHITECTURE.md)：程式碼地圖，說明各區負責的檔案與關鍵類別。
 - [docs/collab/WORKFLOW.md](docs/collab/WORKFLOW.md)：一步一步的做法，包括分支、測試、拍照、對照圖、PR，以及踩過的坑。
 
+照 SR2 蓋建築、做雕像和裝飾，或審這類 PR：先用技能 `mcslime-sr2-rebuild`（[.claude/skills/mcslime-sr2-rebuild/SKILL.md](.claude/skills/mcslime-sr2-rebuild/SKILL.md)）。
+
 另外兩份：
 - 待辦和待確認事項：[docs/collab/OPEN_ITEMS.md](docs/collab/OPEN_ITEMS.md)。
 - 灰色迷宮的規格：[docs/collab/grey_labyrinth/GREY_LABYRINTH_SPEC.md](docs/collab/grey_labyrinth/GREY_LABYRINTH_SPEC.md)。

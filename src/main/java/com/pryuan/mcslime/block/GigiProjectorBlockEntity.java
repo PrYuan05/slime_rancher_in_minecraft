@@ -8,6 +8,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -21,9 +23,30 @@ public class GigiProjectorBlockEntity extends BlockEntity {
     private static final int LOOK_EVERY = 10;
 
     private @Nullable GigiEntity gigi;
+    private String place = "";
 
     public GigiProjectorBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.GIGI_PROJECTOR.get(), pos, state);
+    }
+
+    /** Which of {@link com.pryuan.mcslime.mechanic.gigi.GigiPlaces} it stands in, by which she knows what to say; empty for none. */
+    public String place() { return place; }
+
+    public void setPlace(String place) {
+        this.place = place;
+        setChanged();
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        if (!place.isEmpty()) out.putString("place", place);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput in) {
+        super.loadAdditional(in);
+        place = in.getStringOr("place", "");
     }
 
     void tick(ServerLevel level) {

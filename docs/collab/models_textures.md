@@ -640,6 +640,7 @@
 - `prisma_core_trophy`：四根爪子的內側離中心要留 4.3 px 以上，不然會碰到轉動的寶石（`PrismaCoreTrophyRenderer`）。
 - 拍照：`MCSLIME_CAPTURE_STAGE=labyrinth_ornaments`。
 - 現在沒有人用、但留著的舊圖：`item/labyrinth_capsule_lamp.png`、`item/labyrinth_swirl_medallion.png`、`block/giant_lily_pad_under.png`、`block/terrarium_display_glass.png`。
+- 稜鏡核心本體（2026-12-27，圖 138）：圓滑的大模型，不是方塊模型也沒有貼圖。外形量 SR2 的 `zoneLabyrinthCoreBase`（濺開的）和淨化後浮著的圓核心，縮到 70%，再重做成我們自己的網格（18,050／3,647 個頂點，每塊三角形約 0.35 格）；產生器 `scripts/sr2/prisma_core_body.py`。顏色在著色器裡照世界座標算，一樣是 16 texel／格，遠到一個 texel 比螢幕像素小時就不分格，免得閃。SR2 淨化後的圓核心多大，檔案裡只有動畫的起點（0），所以照原尺寸 1 倍做，不確定。
 
 ## 迷宮的金屬色票（2026-12-26，使用者：「該套用統一的材質色票要用對喔」）
 
