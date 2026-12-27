@@ -9,13 +9,16 @@ The shapes were measured from SR2's models: SPINES (x, y, z, radius) along the m
 A stem is a tube of flat sides whose rings are shared by the pieces above and below, a leaf two bent sheets and the edge between them: no two faces lie in one
 plane. Every face has 16 texels to a block, whatever the plant's size. The light is painted on (nine shades), for the game would darken a round stem in steps.
 
-A plant is cut up into the cells it passes: labyrinth_curl_plant[part=n], a few hundred in all. New parts come at the end only.
+Every plant stands where SR2 has it, as large and turned the same way (curl_plant_places.json, at 70 %). They are cut up into the cells they pass:
+labyrinth_curl_plant[part=n]. New buildings come at the end only.
 """
 import json
 import math
 import os
+import re
 
 import numpy as np
+import copper_trim as trim
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +36,9 @@ SHOOT = [(.0, -.25, .02, .17), (.06, .1, .0, .2), (.05, .5, -.12, .19), (.0, .9,
 SIDE = [(.05, 2.1, -.12, .15), (.1, 2.6, -.2, .17), (.22, 3.05, -.32, .16), (.42, 3.4, -.5, .16), (.64, 3.7, -.74, .15), (.8, 3.98, -1.0, .145), (.82, 4.05, -1.28, .135),
         (.76, 4.18, -1.52, .125), (.66, 4.42, -1.62, .11), (.6, 4.66, -1.52, .09), (.6, 4.78, -1.32, .06), (.62, 4.76, -1.16, .03), (.625, 4.75, -1.12, 0)]
 LEAF = json.load(open(os.path.join(HERE, 'curl_plant_leaf.json'), encoding='utf-8'))
+SHAPES = {'tree01': {'stems': [TREE, SIDE], 'leaves': [{'middle': LEAF['middle'], 'turn': np.eye(3).tolist(), 'size': 1}]}, 'shoot01': {'stems': [SHOOT], 'leaves': []}}
+SHAPES |= json.load(open(os.path.join(HERE, 'curl_plant_shapes.json'), encoding='utf-8'))    # the others, measured the same way; every leaf is the first one's, turned
+PLACES = json.load(open(os.path.join(HERE, 'curl_plant_places.json'), encoding='utf-8'))      # {building: [[shape, where its origin stands, size, turn]]}, from SR2's scene
 unit = lambda v: v / np.linalg.norm(v)
 
 
@@ -186,7 +192,7 @@ def shade(n):
     return int(np.clip(round((SHADES - 1) * (.5 + .56 * float(n @ LIGHT))), 0, SHADES - 1))
 
 
-def leaf(place, size, put):
+def leaf(place, size, put, name):
     """two bent sheets and the edge between them. place: the leaf's own measure (along, across, high) to the world"""
     n, k = leaf_side(size), 16 * size
     P, T = np.array(LEAF['points']), LEAF['triangles']
@@ -194,8 +200,8 @@ def leaf(place, size, put):
     top, low = ([place((x, y, h + z * t)) for x, y, h, t in P] for z in (.5, -.5))
     up = unit(place((0, 0, 1)) - place((0, 0, 0)))
     for a, b, c in T:
-        put([top[a], top[b], top[c]], [uv[a], uv[b], uv[c]], f'leaf{n}', n, up)
-        put([low[a], low[b], low[c]], [uv[a], uv[b], uv[c]], f'under{n}', n, -up)
+        put([top[a], top[b], top[c]], [uv[a], uv[b], uv[c]], f'leaf{name}', n, up)
+        put([low[a], low[b], low[c]], [uv[a], uv[b], uv[c]], f'under{name}', n, -up)
     for ring in LEAF['rings']:
         s = 0.0
         for a, b in zip(ring, ring[1:] + ring[:1]):
@@ -203,13 +209,20 @@ def leaf(place, size, put):
             if s + w > n - 1:
                 s = 0.0
             h = min(3.5, np.linalg.norm(top[a] - low[a]) * 16)
-            put([top[b], top[a], low[a], low[b]], [(s + w, n - 4), (s, n - 4), (s, n - 4 + h), (s + w, n - 4 + h)], f'leaf{n}', n, None)
+            put([top[b], top[a], low[a], low[b]], [(s + w, n - 4), (s, n - 4), (s, n - 4 + h), (s + w, n - 4 + h)], f'leaf{name}', n, None)
             s += w
 
 
-def plant(kind, foot, size, turn=np.eye(3)):
-    """{cell: (its faces, what of its 4 x 4 x 4 small cubes is solid)} of one plant. foot: where the model's origin stands; turn: its directions"""
-    cells, solid = {}, {}
+def leaf_size(size, v):
+    """tenths of a block to SR2's one: leaves of about one size share a picture"""
+    return round(size * v['size'], 1)
+
+
+def plant(kind, foot, size, turn=np.eye(3), cells=None, solid=None):
+    """{cell: (its faces, what of its 4 x 4 x 4 small cubes is solid)} of one plant, or with those of the plants before it.
+    foot: where the model's origin stands; turn: its directions"""
+    cells, solid = {} if cells is None else cells, {} if solid is None else solid
+    turn = np.asarray(turn, float)
     to = lambda q: np.asarray(foot, float) + turn @ np.asarray(q, float) * size
 
     def put(corners, uv, picture, side, out):
@@ -220,7 +233,7 @@ def plant(kind, foot, size, turn=np.eye(3)):
         if out is not None and n @ out < 0:
             corners, uv = corners[::-1], uv[::-1]
         c = tuple(int(v) for v in np.floor(sum(corners) / len(corners)))
-        cells.setdefault(c, []).append({'corners': [[round(float(v), 3) for v in (q - c) * 16] for q in corners], 'uv': [[round(float(a / side), 5), round(float(b / side), 5)] for a, b in uv],
+        cells.setdefault(c, []).append({'corners': [[round(float(v), 2) for v in (q - c) * 16] for q in corners], 'uv': [[round(float(a / side), 4), round(float(b / side), 4)] for a, b in uv],
                                         'texture': '#' + picture})
 
     def fill(points):
@@ -238,34 +251,96 @@ def plant(kind, foot, size, turn=np.eye(3)):
             b = b[np.linalg.norm(b, axis=1) <= max(q[3] * .92, .05)]
             if len(b) and q[3] > .1:
                 fill(q[:3] + b)
-    if kind == 'tree':
-        stem(TREE, 10)
-        stem(SIDE, 6, step=.35)
-        o, a, b, n = (np.array(LEAF[k]) for k in ('middle', 'along', 'across', 'normal'))
-        place = lambda q: to(o + a * q[0] + b * q[1] + n * q[2])
-        leaf(place, size, put)
+    for S in SHAPES[kind]['stems']:
+        thick = max(q[3] for q in S[2:]) * size
+        stem(S, 10 if thick > .42 else 8 if thick > .23 else 6, step=.5 if thick > .42 else .35)
+    a, b, n = (np.array(LEAF[k]) for k in ('along', 'across', 'normal'))
+    for v in SHAPES[kind]['leaves']:
+        big = leaf_size(size, v)
+        o, M = np.array(v['middle']), np.array(v['turn'])
+        place = lambda q: to(o + M @ (a * q[0] + b * q[1] + n * q[2]) * big / size)
+        leaf(place, big, put, round(big * 10))
         P = np.array(LEAF['points'])
         w = np.array([(i, j, 8 - i - j) for i in range(9) for j in range(9 - i)]) / 8
         fill(np.array([place(q) for t in LEAF['triangles'] for q in w @ P[t][:, :3]]))
-    else:
-        stem(SHOOT, 8 if size > 1 else 6, step=.35)
     return {c: (cells.get(c, []), solid.get(c, 0)) for c in sorted(set(cells) | set(solid))}
 
 
 # ---------------------------------------------------------------- the block
-# every plant there is, in the order of its parts: name, kind, size, where in its cell the model's origin stands. New ones come at the end only.
-PLANTS = [('tree01_large', 'tree', 1.6, (.5, .8, .5)), ('shoot01', 'shoot', 1.2, (.5, .2, .5))]
-
-
 def parts():
-    """[(faces, solid)], {name: {cell: part}}"""
+    """[(faces, solid)], {building: {cell: part}}. The plants of one building are cut up together: two that pass one cell share it."""
     out, where = [], {}
-    for name, kind, size, foot in PLANTS:
+    for name, all_ in PLACES.items():
+        cells, solid = {}, {}
+        for kind, foot, size, turn in all_:
+            both = plant(kind, foot, size, turn, cells, solid)
         where[name] = {}
-        for c, v in plant(kind, foot, size).items():
+        for c, v in both.items():
             where[name][c] = len(out)
             out.append(v)
     return out, where
+
+
+_where = {}
+
+
+def cells(building):
+    """{cell: block state} of a building's plants, in the world's places"""
+    if not _where:
+        _where.update(json.load(open(os.path.join(HERE, 'curl_plants_parts.json'), encoding='utf-8')))
+    return {(x, y, z): f'mcslime:{NAME}[part={n}]' for x, y, z, n in _where[building]}
+
+
+SOFT = re.compile(r'light\[|tuft|ivy|poppy|pebbles|petal|bush|cypress_leaves|lily')            # what gives way to a plant
+_full = {}
+MEETS = os.path.join(HERE, 'curl_plant_meets.json')     # {building: [[x, y, z, the trim or slab in a plant's cell]]}, written by the buildings' scripts
+
+
+def full(state):
+    """a whole cube, which hides what of a plant is inside it"""
+    name = state.split('[')[0].split(':')[-1]
+    if name not in _full:
+        f = os.path.join(RES, 'blockstates', name + '.json')
+        _full[name] = not re.search('trim|pane|glass|stair|slab|lamp|pot|chain|water|ring|door|tree|vine|log|collector|head', name) and os.path.exists(f)
+    return _full[name]
+
+
+def grow(G, building, keep=(), inside=lambda p: True):
+    """the building's plants into G, last of all: stone hides what is in it, small things give way, bars and panes stay. What was in the way"""
+    met, both = {}, {}
+    for q, state in cells(building).items():
+        was = G.get(q)
+        name = (was or '').split('[')[0].split(':')[-1]
+        if q in keep or not inside(q):
+            met.setdefault('kept free', []).append(q)
+        elif was is None or SOFT.search(was):
+            G[q] = state
+        elif 'water[' in was:
+            G[q] = state[:-1] + ',waterlogged=true]'
+        elif name == 'labyrinth_copper_trim' or name.endswith('_slab') and 'double' not in was:
+            both[q] = was
+            G[q] = state
+        else:
+            met.setdefault('stone' if full(was) else name, []).append(q)
+    old = json.load(open(MEETS, encoding='utf-8')) if os.path.exists(MEETS) else {}
+    old[building] = [[*q, v] for q, v in sorted(both.items())]
+    with open(MEETS, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('{\n' + ',\n'.join(f'"{b}": ' + json.dumps(v, separators=(',', ':')) for b, v in sorted(old.items())) + '\n}\n')
+    return met
+
+
+def beside(state, book, trims):
+    """what already stands in a plant's cell, drawn by the plant's part: (elements, {slot: texture}, the slots that lie on the world)"""
+    if 'copper_trim' in state:
+        els = json.loads(book[int(re.search(r'part=(\d+)', state)[1])].replace("'", '"'))
+        used = {e['texture'][1:] for e in els if 'uv' in e} | {f['texture'][1:] for e in els for f in e.get('faces', {}).values()}
+        return els, {k: trims['textures'][k] for k in used}, used & set(trims.get('laid', ()))
+    name = state.split('[')[0].split(':')[-1]
+    picture = json.load(open(os.path.join(RES, 'models/block', name + '.json'), encoding='utf-8'))['textures']['side']
+    y = 8 if 'type=top' in state else 0
+    at = {'texture': '#' + name}
+    box = {'from': [0, y, 0], 'to': [16, y + 8, 16], 'faces': {k: at | {'uv': [0, 0, 16, 16] if k in ('up', 'down') else [0, 8 - y, 16, 16 - y]} for k in ('up', 'down', 'north', 'south', 'east', 'west')}}
+    return [box], {name: picture}, set()
 
 
 def write():
@@ -274,18 +349,28 @@ def write():
     tex = {}
     for k in range(SHADES):
         tex[f'stem{k}'] = stem_picture(k)
-    for size in sorted({s for _, k, s, _ in PLANTS if k == 'tree'}):
-        n = leaf_side(size)
-        assert f'leaf{n}' not in tex, 'two sizes of leaf need two pictures of their own'
-        tex[f'leaf{n}'], tex[f'under{n}'] = leaf_picture(size, False), leaf_picture(size, True)
+    for size in sorted({leaf_size(q[2], v) for all_ in PLACES.values() for q in all_ for v in SHAPES[q[0]]['leaves']}):
+        tex[f'leaf{round(size * 10)}'], tex[f'under{round(size * 10)}'] = leaf_picture(size, False), leaf_picture(size, True)
     for k, a in tex.items():
         a = np.clip(np.round(a), 0, 255).astype('u1')
         Image.fromarray(a).save(os.path.join(folder, f'{NAME}_{k}.png'))
     names = {k: f'mcslime:block/{NAME}_{k}' for k in tex}
+    laid = set()
+    if os.path.exists(MEETS):                                                    # run this again after a building's script has written its list
+        trims = json.load(open(os.path.join(RES, 'blockstates/labyrinth_copper_trim.json'), encoding='utf-8'))
+        for b, rows in json.load(open(MEETS, encoding='utf-8')).items():
+            for x, y, z, state in rows:
+                n = where[b].get((x, y, z))
+                if n is None:                                                    # the plant has been moved since: run the building's script
+                    continue
+                els, more, on = beside(state, trim.book(), trims)
+                P[n] = P[n][0] + els, P[n][1] | trim.mask(els)
+                names |= more
+                laid |= on
     text = [json.dumps(f, separators=(',', ':')).replace('"', "'") for f, _ in P]
     with open(os.path.join(RES, 'blockstates', NAME + '.json'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps({'particle': names['stem4']} | names)
-                + ',\n"parts": [\n' + ',\n'.join(f'"{t}"' for t in text) + '\n]}\n')
+                + (',\n"laid": ' + json.dumps(sorted(laid)) if laid else '') + ',\n"parts": [\n' + ',\n'.join(f'"{t}"' for t in text) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for _, m in P[i:i + 6]) for i in range(0, len(P), 6)]
     java = ['package com.pryuan.mcslime.block;', '', '/** Written by scripts/sr2/curl_plants.py: what each part of {@link LabyrinthCurlPlantBlock} fills. */', 'final class LabyrinthCurlPlantData {',
             '    /** 16 hex digits a part: a bit for each of its 4 x 4 x 4 small cubes, x fastest, then z, then y. */', '    static final String SOLID = ""']

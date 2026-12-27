@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import ndimage
 import copper_trim as trim
+import curl_plants
 import dream_kit as kit
 import terr_foyer_70 as foyer
 import terr_gate_70 as gate
@@ -678,59 +679,10 @@ def niche(x, y, z, deg):
         log['niche lamps'] += 1
 
 
-def curls():
-    """labyTerrariumTree: thick green stems that wind up, thin side shoots that roll in at the tip, and flat round heads with holes in them"""
-    for p in parts(r'labyTerrariumTree0\d.*', lambda p: 'branch' not in p['mesh']):
-        lo, hi = np.array(p['lo']), np.array(p['hi'])
-        m = (lo + hi) / 2
-        low = max(lo[1], TOP.get((int(m[0] // 1), int(m[2] // 1)), (0,))[0] if lo[1] < 160 else 0)
-        foot = np.array([m[0], low - .3, m[2]])
-        tall = hi[1] - foot[1]
-        wide = min(3.2, (hi[0] - lo[0] + hi[2] - lo[2]) / 4)
-        d = trim.unit(np.array([C[0] - m[0], 0, C[1] - m[2]]))
-        if abs(m[0] - C[0]) > 4 and log['curled plants'] % 2:
-            d = np.cross(UP, d)
-        side = np.cross(UP, d)
-        path = lambda q, k=1: foot + UP * tall * .9 * q + d * wide * k * .6 * np.sin(q * np.pi * 1.7)
-        fat = np.clip(.062 * tall, .42, .95)
-        for a, b, w in ((0, .36, 1), (.33, .68, .8), (.65, 1, .62)):
-            stem([path(q) for q in np.linspace(a, b, max(4, round(tall * .36 / .9)))], side, fat * w)
-        head(path(1), d, wide * (.62 if tall > 9 else .55))
-        for q0, s, r, up in ((.45, 1, .5, .32), (.62, -1, .42, .2)) if tall > 9 else ((.5, 1, .42, .25),):
-            a = path(q0)
-            u = trim.unit(side * s + d * .35)
-            n = np.cross(u, UP)
-            f = np.linspace(0, 1, 7)
-            pts = [a + u * wide * .85 * np.sin(v * np.pi / 2) + UP * tall * up * (1 - np.cos(v * np.pi / 2)) for v in f]
-            stem(pts, n, fat * .5)
-            head(pts[-1], u, wide * r)
-        a = path(.24)                                                                        # and one that only rolls in
-        u = trim.unit(side * -1 + d * .3)
-        n = np.cross(u, UP)
-        r = wide * .28
-        stem([a + u * r * 1.6 * v + UP * r * .9 * v * v for v in np.linspace(0, 1, 5)], n, fat * .42)
-        c = a + u * r * 1.6 + UP * (r * .9 + r * .62)
-        trim.arc(c, -UP * r * .62, u * r * .62, n, 0, 265, fat * .38, fat * .38, 'stem', step=.5)
-        log['curled plants'] += 1
-
-
 def stem(pts, side, fat):
     pts = np.array(pts)
     way = np.gradient(pts, axis=0)
     trim.line(list(pts), [side] * len(pts), [trim.unit(np.cross(w, side)) for w in way], fat, fat, 'stem')
-
-
-def head(m, d, r):
-    """a flat head: five rounds with a hole in each about the middle, tilted towards d"""
-    up = trim.unit(UP + d * .3)
-    a = trim.unit(np.cross(up, d))
-    b = np.cross(up, a)
-    k = r * .36
-    for i in range(5):
-        v = np.radians(72 * i)
-        c = m + (a * np.cos(v) + b * np.sin(v)) * r * .62 + up * .012 * i
-        trim.arc(c, a * k * .8, b * k * .8, up, 0, 360, k * .62, .28, 'stem', step=.8)
-    trim.box(m + up * .1, a, b, up, (r * .3, r * .3, .2), 'stem')
 
 
 def plants():
@@ -836,7 +788,6 @@ def build():
     foyer.lay_trims([t for t in TRIMS if not re.search('Vista|glassCubby|BuildSites', t['path'])], [(153.6, 154.7, 154), (154.7, 155.4, 155), (155.4, 156.1, DRUM)], under)
     windows()
     lamps()
-    curls()
     for p in parts(r'(rockFields0\d|rockFieldsGrp0\d|mtnRock05B?).*', lambda p: 'Vista' not in p['path'] and p['size'][0] > 1.5 and p['mid'][0] < 551):
         rock(p)
     for p in [p for p in G if p in built]:
@@ -871,9 +822,17 @@ def build():
             G.pop((x, p[1] + 1, z), None) if 'tuft' in G.get((x, p[1] + 1, z), '') else None
             G[p] = MOSS if G.get((x, p[1] - 1, z)) == MOSS else SMOOTH
             log['slits filled'] += 1
-
     for p in [p for p in G if p in built]:
         del G[p]
+
+
+def curled():
+    """last of all, when every tree has its place"""
+    print('curled plants meet', {k: (len(v), v[:6]) for k, v in curl_plants.grow(G, NAME, hall.built('terr_foyer')).items()})
+    while holes := [p for p in walk()[1] if G.get((p[0], int(p[1]), p[2]), 'tuft').count('tuft')]:
+        for x, y, z in holes:
+            G[x, int(y), z] = SMOOTH
+            log['slits filled'] += 1
 
 
 def walk():
@@ -924,6 +883,7 @@ def check():
 def main():
     build()
     trees.swap(NAME, lists()['mechs'])
+    curled()
     print(dict(log))
     check()
     kit.write(NAME, lists())
