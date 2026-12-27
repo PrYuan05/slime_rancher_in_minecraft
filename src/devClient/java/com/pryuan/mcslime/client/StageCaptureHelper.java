@@ -77,6 +77,7 @@ public final class StageCaptureHelper {
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "puzzle_tower".equals(CAPTURE_STAGE) /* the sky's beam puzzle tower, solved */
+                    || "gigi_talk".equals(CAPTURE_STAGE) /* the talk with the Gigi over a projector */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
@@ -233,6 +234,7 @@ public final class StageCaptureHelper {
                     || "tower_gates".equals(CAPTURE_STAGE) /* the water gates of the Waterworks' tower */
                     || "sinking_dream".equals(CAPTURE_STAGE) /* the Dreamland's pillar and bridge that sink */
                     || "puzzle_tower".equals(CAPTURE_STAGE) /* the sky's beam puzzle tower, solved */
+                    || "gigi_talk".equals(CAPTURE_STAGE) /* the talk with the Gigi over a projector */
                     || "stabilizing_gate".equals(CAPTURE_STAGE) /* the walk-through stabilizing gate */
                     || "pipe_parts".equals(CAPTURE_STAGE) /* the round pipes' T joints, window, torn end and wide and thin bends */
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
@@ -938,6 +940,8 @@ public final class StageCaptureHelper {
             AimedBeamStage.tick(mc, server, t);   // told where to shine, 71 and 125 blocks, with 5 chunks loaded round the player: aimed_beam_*.png
         } else if ("puzzle_tower".equals(CAPTURE_STAGE)) {
             PuzzleTowerStage.tick(mc, server, t);   // the column comes down, the door opens, the light goes out to the first pillar: puzzle_tower_*.png
+        } else if ("gigi_talk".equals(CAPTURE_STAGE)) {
+            GigiTalkStage.tick(mc, server, t);   // her window, each answer, the marker and the next thing to do: gigi_talk_*.png
         } else if ("creative_placement".equals(CAPTURE_STAGE)) {
             CreativePlacementStage.tick(mc, server, t);   // every block item placed in creative, results in run/creative_placement/
         } else {

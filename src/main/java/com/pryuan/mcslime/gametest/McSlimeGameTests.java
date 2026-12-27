@@ -1514,6 +1514,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gates_keep_out_water", FN_GATES_KEEP_OUT_WATER.key());
         event.registerTest(McSlimeMod.id("puzzle_tower_solved"), new FunctionGameTestInstance(FN_PUZZLE_TOWER_SOLVED.key(),   // the column comes down, twice
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 1600, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        // The talk with the Gigi over a projector (mechanic/gigi, 2026-12-27)
+        register(event, env, emptyStructure, "gigi_shows_the_way", FN_GIGI_SHOWS_THE_WAY.key());
+        register(event, env, emptyStructure, "gigi_knows_her_places", FN_GIGI_KNOWS_HER_PLACES.key());
+        register(event, env, emptyStructure, "gigi_place_is_saved", FN_GIGI_PLACE_IS_SAVED.key());
     }
 
     /**
@@ -4791,4 +4795,10 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("aimed_beam_from_end_to_end", () -> AimedBeamGameTests::fromEndToEnd);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PUZZLE_TOWER_SOLVED =
             TEST_FUNCTIONS.register("puzzle_tower_solved", () -> PuzzleTowerGameTests::solved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_SHOWS_THE_WAY =
+            TEST_FUNCTIONS.register("gigi_shows_the_way", () -> GigiGuideGameTests::showsTheWay);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_KNOWS_HER_PLACES =
+            TEST_FUNCTIONS.register("gigi_knows_her_places", () -> GigiGuideGameTests::knowsHerPlaces);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_PLACE_IS_SAVED =
+            TEST_FUNCTIONS.register("gigi_place_is_saved", () -> GigiGuideGameTests::placeIsSaved);
 }

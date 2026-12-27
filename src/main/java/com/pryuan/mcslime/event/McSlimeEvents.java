@@ -695,4 +695,25 @@ public final class McSlimeEvents {
     public void onRegisterCoreFightCommand(net.neoforged.neoforge.event.RegisterCommandsEvent event) {
         event.getDispatcher().register(net.minecraft.commands.Commands.literal("mcslime").then(com.pryuan.mcslime.mechanic.corefight.CoreFightGround.command()));
     }
+
+    /** An answer to the Gigi over a projector (mechanic/gigi). */
+    @SubscribeEvent
+    public void onAnswerToGigiOverProjector(net.neoforged.neoforge.event.entity.player.CustomClickActionEvent event) {
+        if (event.getPlayer() != null && com.pryuan.mcslime.mechanic.gigi.GigiProjectorTalk.onClick(event.getPlayer(), event.getIdentifier())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onServerTickGigiShowsTheWay(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        com.pryuan.mcslime.mechanic.gigi.GigiProjectorTalk.tick(event.getServer());
+    }
+
+    @SubscribeEvent
+    public void onLogoutForgetGigiOverProjector(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) com.pryuan.mcslime.mechanic.gigi.GigiProjectorTalk.forget(player);
+    }
+
+    @SubscribeEvent
+    public void onServerStoppedForgetGigiOverProjector(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        com.pryuan.mcslime.mechanic.gigi.GigiProjectorTalk.forgetAll();
+    }
 }

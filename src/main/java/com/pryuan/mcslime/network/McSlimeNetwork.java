@@ -470,6 +470,8 @@ public final class McSlimeNetwork {
                 (payload, ctx) -> ctx.enqueueWork(() -> com.pryuan.mcslime.client.PortalTravelFx.handle(payload)));
         registrar.playToClient(SyncBeamsPayload.TYPE, SyncBeamsPayload.STREAM_CODEC,   // radiant beams, per level
                 (payload, ctx) -> ctx.enqueueWork(() -> com.pryuan.mcslime.client.dimension.RadiantBeamClient.apply(payload)));
+        registrar.playToClient(GigiPointPayload.TYPE, GigiPointPayload.STREAM_CODEC,   // where the Gigi over a projector sends the player
+                (payload, ctx) -> ctx.enqueueWork(() -> com.pryuan.mcslime.client.exploration.GigiMark.handle(payload)));
         RegionMapPayloads.register(registrar);                                     // the region map (M): raster on request
         com.pryuan.mcslime.block.MapDataNodeBlock.ON_PROGRESSION_CHANGED = SyncProgressionPayload::syncToAll;
     }
