@@ -12,7 +12,7 @@ to the structure file; --origin gives it for a file that has none.
   6-conn      pieces that touch by faces; more than one = something floats (small ones are listed with their blocks)
 
 Run: python -I check_building.py <name or .nbt> [--dir=<sr2_bld dir>] [--origin=x,y,z] [--against=a,b,...]
-     [--allow-overlap] [--max-pieces=1]
+     [--allow-overlap] [--max-pieces=1] [--all-pieces]      (without it only the 20 largest loose pieces are listed)
 Exit code 1 when something needs a look: water open, duplicates, too many pieces, or an overlap without --allow-overlap.
 """
 import sys, os, json, gzip, struct, collections
@@ -234,10 +234,13 @@ def main():
     of = lab[I[:, 0], I[:, 1], I[:, 2]]
     sizes = np.bincount(of, minlength=n + 1)
     print(f'6-conn pieces: {n}')
-    for k in np.argsort(-sizes, kind='stable')[1:21]:
+    whole = 'all-pieces' in flags
+    order = np.argsort(of, kind='stable')
+    first = np.searchsorted(of[order], np.arange(n + 2))
+    for k in np.argsort(-sizes, kind='stable')[1:None if whole else 21]:
         if sizes[k]:
-            at = of == k
-            kinds = collections.Counter(ids[c].split(':')[1] for c in C[at].tolist()).most_common(3)
+            at = order[first[k]:first[k + 1]]
+            kinds = collections.Counter(ids[c].split(':')[1] for c in C[at].tolist()).most_common(None if whole else 3)
             print(f'   {sizes[k]:6d}  mod {box(M[at])}  {kinds}')
     if n > int(opt.get('max-pieces', 1)):
         bad.append(f'{n} separate pieces')
