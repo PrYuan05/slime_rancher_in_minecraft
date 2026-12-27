@@ -3887,6 +3887,9 @@ public final class McSlimeGameTests {
         be.setTilt(35.0F);
         var tag = be.saveWithoutMetadata(level.registryAccess());
         if (tag.getFloatOr("Scale", 0) != 5.1F || tag.getFloatOr("Tilt", 0) != 35.0F) { helper.fail("size and tilt not saved: " + tag); return; }
+        if (be.isGold() || tag.contains("Gold")) { helper.fail("a statue is grey stone unless told otherwise: " + tag); return; }
+        be.setGold(true);
+        if (!be.saveWithoutMetadata(level.registryAccess()).getBooleanOr("Gold", false)) { helper.fail("the gold colour is not saved"); return; }
         // set by the face clicked: a floor, a ceiling, each wall (looking out of it)
         var setter = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestStatue"));
         for (var side : net.minecraft.core.Direction.values()) {

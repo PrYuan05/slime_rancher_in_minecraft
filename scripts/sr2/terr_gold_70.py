@@ -173,7 +173,7 @@ STEPS = np.array([383.5, 0, 1.6]), ((4.4, FEET), (2.4, FEET + 1))               
 
 
 def south():
-    """the great round frame in the south; before it two round steps of stone with SR2's grey slime statues, whole ones only (the startled one is cracked too), each on its own flat place"""
+    """the great round frame in the south; before it two round steps of stone with SR2's golden slime statues, whole ones only (the startled one is cracked too), each on its own flat place"""
     m = np.array([383.6, 146.8, 1.55])
     rings(m, .1, 5.2, .16, 'copper', wide=1.3, gap=-.03, out=-Z, x=X, y=UP)
     for x in range(378, 390):                                                                # no daylight through its seams
@@ -195,7 +195,7 @@ def south():
     trim.arc(mid + UP * (FEET + 1.032), X * 2.6, Z * 2.6, UP, 180, 360, 1.3, .03, 'copper', step=.9)          # thin plates inside the rims, a hair lower, and clear of the upper rim's underside
     trim.box(mid + UP * (FEET + 2.015) - Z * .62, X, Z, UP, (1.35, .62, .015), 'copper', (1, 1, 1, 1, 0, 1))
     for p, face, turn, wide in STATUES:
-        G[p] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{wide},Tilt:0}}'
+        G[p] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{wide},Tilt:0,Gold:1}}'
         log['slime statues'] += 1
 
 
