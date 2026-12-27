@@ -1342,6 +1342,11 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "leaf_door_by_the_beam", FN_LEAF_DOOR_BY_THE_BEAM.key());
         registerLive(event, env, emptyStructure, "lift_gold_pillar", FN_LIFT_GOLD_PILLAR.key());
         registerLive(event, env, emptyStructure, "lift_four_pillars", FN_LIFT_FOUR_PILLARS.key());
+        register(event, env, emptyStructure, "aimed_beam", FN_AIMED_BEAM.key());
+        register(event, env, emptyStructure, "aimed_beam_leaves_the_others", FN_AIMED_BEAM_OTHERS.key());
+        register(event, env, emptyStructure, "aimed_beam_saved", FN_AIMED_BEAM_SAVED.key());
+        event.registerTest(McSlimeMod.id("aimed_beam_from_end_to_end"), new FunctionGameTestInstance(FN_AIMED_BEAM_FAR.key(),   // chunks come and go twice
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 1600, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -4771,4 +4776,12 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("gigi_projector_only_shows", () -> GigiProjectorGameTests::onlyShows);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GATES_KEEP_OUT_WATER =
             TEST_FUNCTIONS.register("gates_keep_out_water", () -> GateWaterGameTests::bucketsTakeNothingAway);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM =
+            TEST_FUNCTIONS.register("aimed_beam", () -> AimedBeamGameTests::shinesAtItsAim);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_OTHERS =
+            TEST_FUNCTIONS.register("aimed_beam_leaves_the_others", () -> AimedBeamGameTests::theOthersAsBefore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_SAVED =
+            TEST_FUNCTIONS.register("aimed_beam_saved", () -> AimedBeamGameTests::aimIsSaved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_FAR =
+            TEST_FUNCTIONS.register("aimed_beam_from_end_to_end", () -> AimedBeamGameTests::fromEndToEnd);
 }
