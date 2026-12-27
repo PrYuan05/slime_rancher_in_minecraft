@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
  * burn to Ash, which piles up on the floor around it as ash layers (extra pops out on top).
  * Plorts thrown in just burn away. Right-click with food to burn it from your hand.
  */
-public class IncineratorBlock extends Block implements EntityBlock {
+public class IncineratorBlock extends Block implements EntityBlock, SneakClickBlock {
     /** The SR2 column: legs + core in this block, the flame tube and cap rise ~2 blocks above it (drawn by IncineratorRenderer). */
     private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 2, 15), Block.box(3, 2, 3, 13, 16, 13));
 
@@ -42,6 +42,11 @@ public class IncineratorBlock extends Block implements EntityBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return SHAPE;
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return IncineratorBlockEntity.ashFor(stack) > 0;
     }
 
     @Override

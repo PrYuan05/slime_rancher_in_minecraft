@@ -103,7 +103,7 @@ public final class CoreFightTalk {
         };
     }
 
-    static MultiActionDialog question(Talk t) {
+    public static MultiActionDialog question(Talk t) {
         String text = "dialogue.mcslime.gigi.core_fight." + (t == Talk.READY_AGAIN ? "ready_again" : "ready");
         return new MultiActionDialog(new CommonDialogData(Component.translatable("dialogue.mcslime.gigi.name"), Optional.empty(), true, false, DialogAction.CLOSE,
                 List.of(new PlainMessage(Component.translatable(text), 260)), List.of()),

@@ -13,17 +13,36 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * SR2 Refinery Link gadget: remotely deposits plorts directly into the global {@link RefinerySavedData}.
  */
-public class RefineryLinkBlock extends Block {
+public class RefineryLinkBlock extends Block implements SneakClickBlock {
     public RefineryLinkBlock(Properties properties) {
         super(properties.strength(2.0F).lightLevel(s -> 6).noOcclusion());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return RanchShapes.REFINERY_LINK;
+    }
+
+    /** Lets daylight through: the machine is much smaller than its outline. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return isRefineryResource(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     @Override
@@ -56,6 +75,7 @@ public class RefineryLinkBlock extends Block {
             return false;
         }
         int count = depositAll ? stack.getCount() : 1;
+        Component name = stack.getHoverName();   // a stack that is used up has none
         int total = RefinerySavedData.get(sl).deposit(key.toString(), count);
 
         if (!player.getAbilities().instabuild) {
@@ -65,7 +85,7 @@ public class RefineryLinkBlock extends Block {
                 10, 0.25, 0.25, 0.25, 0.05);
         sl.playSound(null, pos, McSlimeSounds.REFINERY_CRAFT.get(), SoundSource.BLOCKS, 0.65F, 1.3F);
         player.sendOverlayMessage(Component.translatable("message.mcslime.refinery_link.deposited",
-                count, stack.getHoverName(), total));
+                count, name, total));
         return true;
     }
 }

@@ -153,6 +153,9 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScroll);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onInteractionKey);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onRenderGuiLayer);
+        NeoForge.EVENT_BUS.addListener(SiloHeldClick::onMouse);
+        NeoForge.EVENT_BUS.addListener(SiloHeldClick::onKey);
+        NeoForge.EVENT_BUS.addListener(SiloHeldClick::onUse);
         NeoForge.EVENT_BUS.addListener(MessagePopup::onRenderGuiLayer);
         NeoForge.EVENT_BUS.addListener(MessagePopup::onBossBar);
         NeoForge.EVENT_BUS.addListener(VacpackEquipClient::onScreenRender);

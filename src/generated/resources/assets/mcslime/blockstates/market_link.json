@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "half=lower": {
+      "model": "mcslime:block/market_link_lower"
+    },
+    "half=small": {
       "model": "mcslime:block/market_link"
+    },
+    "half=upper": {
+      "model": "mcslime:block/market_link_tall"
     }
   }
 }

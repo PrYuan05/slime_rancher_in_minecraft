@@ -76,6 +76,9 @@ public final class McSlimeBlocks {
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY)));
     public static final DeferredBlock<com.pryuan.mcslime.block.SiloBlock> SILO =
             BLOCKS.registerBlock("silo", com.pryuan.mcslime.block.SiloBlock::new);
+    /** Every cell of a full-size silo besides its middle column; there is no item for it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.SiloPartBlock> SILO_PART =
+            BLOCKS.registerBlock("silo_part", com.pryuan.mcslime.block.SiloPartBlock::new);
     public static final DeferredBlock<com.pryuan.mcslime.block.GordoSnareBlock> NOVICE_GORDO_SNARE =
             BLOCKS.registerBlock("novice_gordo_snare", p -> new com.pryuan.mcslime.block.GordoSnareBlock(p, 0));
     public static final DeferredBlock<com.pryuan.mcslime.block.GordoSnareBlock> ADVANCED_GORDO_SNARE =
