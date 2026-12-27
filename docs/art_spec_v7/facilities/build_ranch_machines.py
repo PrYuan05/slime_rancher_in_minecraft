@@ -547,36 +547,6 @@ def bud(r, z=0.0, button=None):
     return Group(out, stuff, see).put(z=z)
 
 
-def market_link():
-    """gadgetMarketLink, 2.67 m wide and 3.75 m high."""
-    out = lathe([(8, 0), (7.9, 1), (6.9, 2)], N, ('white', 'blue'), tag='base')
-    out += lathe([(7.1, 1.9), (7.1, 3.5), (5.6, 3.7)], N, ('white', 'navy'), tag='step') + lathe([(5.8, 3.6), (5.8, 6), (0, 6.7)], N, ('white', 'navy'), tag='drum_')
-
-    def prints(Q, M, tags, mat):
-        ang = np.degrees(np.arctan2(Q[:, 0], Q[:, 2]))
-        s = np.isin(tags, ('step', 'drum_')) & (np.abs(M[:, 1]) < 0.5)
-        y = np.where(tags == 'step', Q[:, 1] - 1.9, Q[:, 1] - 3.6)
-        mat[s & (y > 1) & (y < 2) & (np.abs(ang % 90 - 45) < 17)] = 'blue'
-        mat[s & (y < 0.6) & (tags == 'step')] = 'navy'
-        return mat
-
-    def prices(Q, M, tags, mat):
-        x, y = np.round(Q[:, 0]), np.floor(Q[:, 1] + 1e-4)
-        f, ax = M[:, 2] > 0.9, np.abs(x)
-        g = f & (ax <= 3) & (y >= 13) & (y < 19) & ~((ax == 3) & ((y == 13) | (y == 18)))
-        mat[g] = 'recess'
-        for i, h in enumerate((1, 2, 3)):
-            mat[g & (x == i) & (y >= 14) & (y < 14 + h)] = 'lime'
-        mat[g & (x == -2) & (y == 16)] = 'yellow'
-        mat[f & (ax == 3) & (y == 20)] = 'groove'
-        return mat
-    # the hump behind the board: it stands on the step just behind the drum, from the knee on it leans in until its upper edge is inside the board
-    back = [box(-3.2, 3.2, 3.4, 12, -6, -2.9, 'grey', 'north east west up', tag='hump'), El((0, 15.25, -3.04), (6, 8.4, 2.9), rot(x=22), 'grey', 'north east west', tag='hump')]
-    back[1].true = True
-    t = Group(plate(4.5, 5, 22, -2.9, 0.1, high=1.3, faces='south north', tag='slab') + back, prices)
-    return Machine('market_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in (Group(out, prints), bud(4.0).put(0, 3), t)])
-
-
 # ------------------------------------------------------------------------------------------------ the silo and the refinery
 
 def silo(ports):
@@ -803,7 +773,7 @@ MIDDLE = (0, 1, 0)                                             # the towers and 
 #: name: (what makes it, which of its blocks draws it, how many levels it has, whether it also stands turned by 45 degrees)
 BUILD = {'auto_feeder_tower': (feeder, MIDDLE, 3, True), 'plort_collector_tower': (collector, MIDDLE, 3, False), 'plort_collector_twin_tower': (lambda t=1: collector(t, True), MIDDLE, 3, False),
          'slime_music_box_tower': (music, MIDDLE, 3, True), 'plort_intake': (intake,), 'garden_dome': (garden,), 'harvester': (harvester,), 'plort_price_sign': (price_sign,),
-         'refinery_link_shell': (refinery_link,), 'market_link_shell': (market_link,),
+         'refinery_link_shell': (refinery_link,),
          **{f'silo_p{k}': (lambda k=k: silo(k),) for k in (1, 2, 3, 4)}, 'refinery_formed_body': (refinery_body, MIDDLE, 1, False), 'refinery_formed_chimneys': (refinery_chimneys,),
          **{n: (lambda n=n: small(n),) for n in ('auto_feeder', 'plort_collector', 'slime_music_box')}, 'refinery_blocks': (cubes,), 'drawn': (drawn,)}
 
@@ -811,7 +781,7 @@ BUILD = {'auto_feeder_tower': (feeder, MIDDLE, 3, True), 'plort_collector_tower'
 # what shows a machine as an item: (the model that only poses it, or None: its own; how far round its front is from the south; how large it is in the hand)
 ITEMS = {'auto_feeder_tower': ('block/auto_feeder_item', 0, 0.25), 'plort_collector_tower': ('block/plort_collector_item', 0, 0.25), 'slime_music_box_tower': ('block/slime_music_box_item', 0, 0.25),
          'plort_intake': (None, 0, 0.4), 'garden_dome': ('item/garden_dome', 0, 0.4), 'harvester': (None, 0, 0.4), 'plort_price_sign': ('item/plort_price_sign', 0, 0.4),
-         'silo_p1': (None, 180, 0.35), 'market_link_shell': (None, 180, 0.4), 'refinery_link_shell': (None, 180, 0.4)}
+         'silo_p1': (None, 180, 0.35), 'refinery_link_shell': (None, 180, 0.4)}
 
 
 def baked(t):

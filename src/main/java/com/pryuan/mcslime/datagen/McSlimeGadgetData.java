@@ -163,6 +163,13 @@ public final class McSlimeGadgetData {
                         if (i > 0) v.addProperty("y", 90 * i);
                         variants.add("facing=" + dirs[i], v);
                     }
+                } else if ("market_link".equals(id)) {   // 上面空著時是兩格高的大台，由上半畫；不然是一格的小台（build_silo.py）
+                    String[][] halves = {{"small", "market_link"}, {"lower", "market_link_lower"}, {"upper", "market_link_tall"}};
+                    for (String[] half : halves) {
+                        JsonObject v = new JsonObject();
+                        v.addProperty("model", McSlimeMod.MODID + ":block/" + half[1]);
+                        variants.add("half=" + half[0], v);
+                    }
                 } else {
                     JsonObject v = new JsonObject();
                     v.addProperty("model", blockModelRef);
@@ -177,7 +184,8 @@ public final class McSlimeGadgetData {
                 // 3. models/item/<id>.json (inherits 3D block model in hand/inventory)
                 JsonObject im = new JsonObject();
                 // 傳送器的物品多一圈圓環；放下後的圓環由 PlayerTeleporterRenderer 畫
-                im.addProperty("parent", "teleporter".equals(id) ? McSlimeMod.MODID + ":block/teleporter_item" : blockModelRef);
+                im.addProperty("parent", "teleporter".equals(id) ? McSlimeMod.MODID + ":block/teleporter_item"
+                        : "market_link".equals(id) ? McSlimeMod.MODID + ":block/market_link_tall" : blockModelRef);
                 futures.add(DataProvider.saveStable(cache, im, itemModels.json(res)));
 
                 // 4. items/<id>.json (MC 26.3 Client Items)

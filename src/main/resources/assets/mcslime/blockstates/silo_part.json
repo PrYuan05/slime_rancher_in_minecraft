@@ -1,5 +1,3 @@
 {
-  "variants": {
-    "": { "model": "mcslime:block/silo_upper" }
-  }
+ "multipart": [{"when": {"x": "2", "y": "1", "z": "0"}, "apply": {"model": "mcslime:block/silo_dock"}}, {"when": {"x": "2", "y": "2", "z": "0"}, "apply": {"model": "mcslime:block/silo_dock_high"}}, {"when": {"x": "4", "y": "1", "z": "2"}, "apply": {"model": "mcslime:block/silo_dock", "y": 90}}, {"when": {"x": "4", "y": "2", "z": "2"}, "apply": {"model": "mcslime:block/silo_dock_high", "y": 90}}, {"when": {"x": "2", "y": "1", "z": "4"}, "apply": {"model": "mcslime:block/silo_dock", "y": 180}}, {"when": {"x": "2", "y": "2", "z": "4"}, "apply": {"model": "mcslime:block/silo_dock_high", "y": 180}}, {"when": {"x": "0", "y": "1", "z": "2"}, "apply": {"model": "mcslime:block/silo_dock", "y": 270}}, {"when": {"x": "0", "y": "2", "z": "2"}, "apply": {"model": "mcslime:block/silo_dock_high", "y": 270}}]
 }

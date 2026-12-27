@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.pryuan.mcslime.block.SiloBlock;
 import com.pryuan.mcslime.block.SiloBlockEntity;
 import net.minecraft.client.gui.Font;
@@ -31,9 +32,15 @@ import org.joml.Matrix4f;
  * Silo port panels (SR2 style, see SiloBlock): each row of a port's screen shows the item of one of its 3 slots and how many,
  * like an inventory slot. The bright green frame (textures/misc/silo_select.png, a half-pixel line in the gaps between the rows) stays round the
  * middle row, where the port's chosen slot is; choosing another one moves the rows.
+ * The full-size silo's screens (docs/art_spec_v7/facilities/build_silo.py) have three white cards one above the other, the frame round the middle one is a
+ * part of the model: here only the icon and, under it, the count is drawn on each.
  */
 public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRenderer.RenderState> {
     private static final Identifier SELECT = Identifier.fromNamespaceAndPath("mcslime", "textures/misc/silo_select.png");
+    /** The full-size silo's cards from the top, in px: the middle of the icon and of the count over the floor, the icon's size; and how large the count is written. */
+    private static final float[][] CARDS = {{42.5F, 40.25F, 3.0F, 1.0F / 80.0F}, {33.5F, 30.1F, 4.8F, 1.0F / 64.0F}, {25.5F, 23.25F, 3.0F, 1.0F / 80.0F}};
+    /** How far the glass of its screens is from the silo's axis, in px. */
+    private static final float GLASS = 30.0F;
     private final Font font;
     private final ItemModelResolver itemModelResolver;
 
@@ -51,6 +58,7 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
     public static class RenderState extends BlockEntityRenderState {
         public Direction facing = Direction.NORTH;
         public int ports = 1;
+        public boolean big;
         /** What the rows show, three for each port, from the top. */
         public final Slot[] slot = new Slot[SiloBlockEntity.MAX_PORTS * SiloBlockEntity.SLOTS_PER_PORT];
         { for (int i = 0; i < slot.length; i++) slot[i] = new Slot(); }
@@ -65,7 +73,8 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumbling);
         var bs = be.getBlockState();
         state.facing = bs.hasProperty(SiloBlock.FACING) ? bs.getValue(SiloBlock.FACING) : Direction.NORTH;
-        state.ports = SiloBlock.big(bs) ? 0 : be.ports();   // the full-size silo's screens are drawn once its models are in
+        state.ports = be.ports();
+        state.big = SiloBlock.big(bs);
         for (int i = 0; i < state.slot.length; i++) {
             Slot sl = state.slot[i];
             int from = be.slotInRow(i / SiloBlockEntity.SLOTS_PER_PORT, i % SiloBlockEntity.SLOTS_PER_PORT);
@@ -79,12 +88,16 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
     @Override
     public AABB getRenderBoundingBox(SiloBlockEntity be) {
         BlockPos p = be.getBlockPos();
+        if (SiloBlock.big(be.getBlockState())) return new AABB(p).inflate(2, 0, 2).expandTowards(0, 2, 0);
         return new AABB(p.getX() - 0.1, p.getY(), p.getZ() - 0.1, p.getX() + 1.1, p.getY() + 2.0, p.getZ() + 1.1);
     }
 
     @Override
     public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        int light = state.lightCoords;
+        if (state.big) {
+            submitBig(state, poseStack, collector);
+            return;
+        }
         Direction face = state.facing;
         for (int p = 0; p < state.ports; p++, face = face.getClockWise()) {
             poseStack.pushPose();
@@ -126,6 +139,35 @@ public class SiloRenderer implements BlockEntityRenderer<SiloBlockEntity, SiloRe
                 FormattedCharSequence seq = Component.literal(String.valueOf(sl.count)).getVisualOrderText();
                 collector.submitText(poseStack, -font.width(seq), 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET,
                         0xF000F0, chosen ? 0xFFE4FFB0 : 0xFFE8F4FF, 0, 0);
+                poseStack.popPose();
+            }
+            poseStack.popPose();
+        }
+    }
+
+    private void submitBig(RenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
+        Direction face = state.facing;
+        for (int p = 0; p < state.ports; p++, face = face.getClockWise()) {
+            poseStack.pushPose();
+            poseStack.translate(0.5, 0.0, 0.5);
+            poseStack.rotateDegrees(Axis.YP, -face.toYRot());
+            poseStack.translate(0.0, 0.0, GLASS / 16.0F);
+            for (int row = 0; row < CARDS.length; row++) {
+                float[] card = CARDS[row];
+                Slot sl = state.slot[p * SiloBlockEntity.SLOTS_PER_PORT + row];
+                if (sl.hasItem) {
+                    poseStack.pushPose();
+                    poseStack.translate(0.0F, card[0] / 16.0F, 0.004);
+                    poseStack.scale(card[2] / 16.0F, card[2] / 16.0F, 0.02F);
+                    DynamicZoneDeviceRenderer.faceUp(poseStack);
+                    sl.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);   // the screen is lit
+                    poseStack.popPose();
+                }
+                FormattedCharSequence seq = Component.literal("x" + (sl.hasItem ? sl.count : 0)).getVisualOrderText();
+                poseStack.pushPose();   // the digits are 7 of the font's 9 px high: their middle lies on the given height
+                poseStack.translate(0.0F, card[1] / 16.0F + 3.5F * card[3], 0.006);
+                poseStack.scale(card[3], -card[3], card[3]);
+                collector.submitText(poseStack, -font.width(seq) / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFF2B2E40, 0, 0);
                 poseStack.popPose();
             }
             poseStack.popPose();

@@ -54,7 +54,10 @@ final class RanchSpeedStage {
 
     private interface Kind { void put(ServerLevel level, BlockPos at); }
 
-    private record Scene(String name, int count, List<Kind> kinds) {}
+    /** {@code step}: so many blocks from one to the next. */
+    private record Scene(String name, int count, List<Kind> kinds, int step) {
+        Scene(String name, int count, List<Kind> kinds) { this(name, count, kinds, STEP); }
+    }
 
     private static final List<Kind> TOWERS = List.of(RanchSpeedStage::feeder, RanchSpeedStage::collector, RanchSpeedStage::music);
     private static final List<Kind> LINKS = List.of((level, at) -> level.setBlock(at, McSlimeBlocks.MARKET_LINK.get().defaultBlockState(), 3),
@@ -64,9 +67,9 @@ final class RanchSpeedStage {
 
     /** All rounds one after the other, the empty lawn first in each, so that a slow moment of the computer shows. */
     private static final List<Scene> SCENES = List.of(new Scene("empty", 0, ALL), new Scene("ranch", 66, ALL), new Scene("many", 225, ALL), new Scene("towers", 100, TOWERS),
-            new Scene("links", 100, LINKS), new Scene("small", 100, SMALL), new Scene("silos", 100, List.of(RanchSpeedStage::silo)), new Scene("refineries", 100, List.of(RanchSpeedStage::refinery)),
+            new Scene("links", 100, LINKS), new Scene("small", 100, SMALL), new Scene("silos", 100, List.of(RanchSpeedStage::silo)), new Scene("six_silos", 6, List.of(RanchSpeedStage::silo), 8), new Scene("refineries", 100, List.of(RanchSpeedStage::refinery)),
             new Scene("empty", 0, ALL), new Scene("ranch", 66, ALL), new Scene("many", 225, ALL), new Scene("towers", 100, TOWERS),
-            new Scene("links", 100, LINKS), new Scene("small", 100, SMALL), new Scene("silos", 100, List.of(RanchSpeedStage::silo)), new Scene("refineries", 100, List.of(RanchSpeedStage::refinery)));
+            new Scene("links", 100, LINKS), new Scene("small", 100, SMALL), new Scene("silos", 100, List.of(RanchSpeedStage::silo)), new Scene("six_silos", 6, List.of(RanchSpeedStage::silo), 8), new Scene("refineries", 100, List.of(RanchSpeedStage::refinery)));
 
     private static final List<Long> FRAMES = new ArrayList<>();
     private static long lastFrame;
@@ -159,12 +162,12 @@ final class RanchSpeedStage {
     }
 
     private static void build(ServerLevel level, Scene scene) {
-        for (int x = -HALF; x <= HALF; x++) for (int z = -HALF; z <= HALF; z++) for (int y = G; y < G + 6; y++) {
+        for (int x = -HALF; x <= HALF; x++) for (int z = -HALF; z <= HALF; z++) for (int y = G; y < G + 9; y++) {
             BlockPos p = new BlockPos(x, y, z);
             if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS);
         }
         List<BlockPos> places = new ArrayList<>();
-        for (int x = -HALF + 2; x <= HALF - 2; x += STEP) for (int z = -HALF + 2; z <= HALF - 2; z += STEP) places.add(new BlockPos(x, G, z));
+        for (int x = -HALF + 2; x <= HALF - 2; x += scene.step) for (int z = -HALF + 2; z <= HALF - 2; z += scene.step) places.add(new BlockPos(x, G, z));
         places.sort(Comparator.comparingInt((BlockPos p) -> p.getX() * p.getX() + p.getZ() * p.getZ()).thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ));
         for (int i = 0; i < scene.count; i++) scene.kinds.get(i % scene.kinds.size()).put(level, places.get(i));
     }

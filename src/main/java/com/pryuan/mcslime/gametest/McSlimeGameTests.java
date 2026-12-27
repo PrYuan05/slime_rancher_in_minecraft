@@ -1521,6 +1521,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "silo_every_cell_answers", FN_SILO_EVERY_CELL.key());
         register(event, env, emptyStructure, "silo_across_chunks", FN_SILO_ACROSS_CHUNKS.key());
         register(event, env, emptyStructure, "silo_mends_itself", FN_SILO_MENDS.key());
+        event.registerTest(McSlimeMod.id("market_link_grows_once_there_is_room"), new FunctionGameTestInstance(FN_MARKET_LINK_GROWS.key(),   // it looks every 40 ticks
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 260, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
+        register(event, env, emptyStructure, "market_link_goes_as_one", FN_MARKET_LINK_GOES.key());
+        register(event, env, emptyStructure, "market_link_is_put_down_and_sells", FN_MARKET_LINK_SELLS.key());
 
         // Gigi's projector (textures/models, 2026-12-27)
         register(event, env, emptyStructure, "gigi_projector_shines", FN_GIGI_PROJECTOR_SHINES.key());
@@ -4805,6 +4809,12 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("silo_across_chunks", () -> SiloCellsGameTests::acrossChunks);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SILO_MENDS =
             TEST_FUNCTIONS.register("silo_mends_itself", () -> SiloCellsGameTests::mendsItself);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MARKET_LINK_GROWS =
+            TEST_FUNCTIONS.register("market_link_grows_once_there_is_room", () -> MarketLinkGameTests::growsOnceThereIsRoom);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MARKET_LINK_GOES =
+            TEST_FUNCTIONS.register("market_link_goes_as_one", () -> MarketLinkGameTests::goesAsOne);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_MARKET_LINK_SELLS =
+            TEST_FUNCTIONS.register("market_link_is_put_down_and_sells", () -> MarketLinkGameTests::isPutDownAndSells);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_SWITCH_RISES =
             TEST_FUNCTIONS.register("portal_switch_rises", () -> PortalSwitchGameTests::rises);

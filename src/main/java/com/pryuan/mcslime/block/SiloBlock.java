@@ -216,7 +216,7 @@ public class SiloBlock extends Block implements EntityBlock, SneakClickBlock {
     }
 
     /** Whoever could be shut in or knocked off by a silo that comes to stand where they are. */
-    private static boolean minds(Entity e) {
+    static boolean minds(Entity e) {
         return !e.isSpectator() && !(e instanceof ItemEntity || e instanceof ExperienceOrb || e instanceof Projectile || e instanceof Display);
     }
 

@@ -10,6 +10,7 @@ import com.pryuan.mcslime.block.DynamicZoneBlockEntity;
 import com.pryuan.mcslime.block.DynamicZoneBlockEntity.DeviceKind;
 import com.pryuan.mcslime.block.GardenDomeBlock;
 import com.pryuan.mcslime.block.GardenDomeBlockEntity;
+import com.pryuan.mcslime.block.MarketLinkBlock;
 import com.pryuan.mcslime.block.PlortIntakeBlock;
 import com.pryuan.mcslime.block.PlortMarketBoardBlock;
 import com.pryuan.mcslime.block.PlortMarketDisplayBlockEntity;
@@ -96,15 +97,27 @@ final class RanchMachinesStage {
             near("17_intake_front", "intake", 0, 1.1, 2.0, 0, 0.75, 0),
             near("18_market", "market", 1.5, 1.9, 4.0, 0, 1.4, 0),
             near("19_price_sign", "sign", 0.9, 1.3, 1.9, 0, 0.6, 0),
-            near("20_links", "market_link", -1.5, 1.7, 3.2, -1.5, 0.55, 0),
-            near("21_links_behind", "market_link", -1.5, 1.7, -3.2, -1.5, 0.55, 0),
+            near("20_links", "market_link", -2.6, 2.2, 5.0, -2.6, 1.0, 0),
+            near("21_links_behind", "market_link", -2.6, 2.2, -5.0, -2.6, 1.0, 0),
+            near("21b_market_link", "market_link", 1.7, 2.3, 2.9, 0, 1.1, 0),
+            near("21c_market_link_front", "market_link", 0, 1.62, 2.6, 0, 1.3, 0),
+            near("21d_market_link_dish", "market_link", 0.9, 1.9, 1.7, 0, 0.2, 0.3),
+            near("21e_market_link_small", "market_link_old", 1.4, 1.62, 2.2, 0, 0.6, 0),
             near("22_one_block_high", "feeder0", 2.0, 1.8, 3.4, 2.0, 0.55, 0),
-            near("23_silos", "silo1", 6.0, 3.0, 7.6, 6.0, 1.1, 0),
-            near("24_silo_1", "silo1", 1.9, 2.3, 3.0, 0, 1.15, 0),
-            near("24b_silo_1_front", "silo1", 0, 1.62, 2.4, 0, 0.95, 0),     // as a player sees it who chooses a slot
-            near("25_silo_4", "silo4", 2.2, 2.3, 2.9, 0, 1.15, 0),
-            near("25b_silo_4_second_side", "silo4", 2.3, 1.62, 0, 0, 0.95, 0),     // three digits
-            near("26_silo_1_behind", "silo1", -1.9, 2.4, -3.0, 0, 1.15, 0),
+            near("23_silos", "silo1", 10.5, 5.0, 16.0, 10.5, 3.2, 0),
+            near("24_silo_1", "silo1", 3.6, 3.4, 6.2, 0, 2.0, 0),
+            near("24b_silo_1_front", "silo1", 0, 1.62, 4.3, 0, 1.9, 1.9),     // as a player sees it who chooses a slot
+            near("24c_silo_1_screen", "silo1", 0.5, 2.1, 3.2, 0, 2.05, 1.9),
+            near("24d_silo_1_button", "silo1", 0.6, 1.9, 3.5, 0, 0.9, 2.1),
+            near("24e_silo_1_top", "silo1", 2.6, 6.2, 4.2, 0, 3.6, 0.3),
+            near("24f_silo_1_foot", "silo1", 3.2, 1.2, 1.9, 0, 1.0, 0),
+            near("25_silo_4", "silo4", 6.4, 4.4, 9.4, 0, 3.7, 0),
+            near("25b_silo_4_second_side", "silo4", 4.6, 1.62, 0, 1.9, 2.0, 0),     // three digits
+            near("25c_silo_4_pipes", "silo4", 3.9, 5.2, 4.4, 0.6, 5.0, 0),
+            near("25d_silo_3", "silo3", 5.4, 4.4, 9.0, 0, 3.7, 0),
+            near("25e_silo_2_behind", "silo2", -4.4, 3.6, -7.0, 0, 2.8, 0),
+            near("26_silo_1_behind", "silo1", -3.6, 3.4, -6.0, 0, 2.0, 0),
+            near("26b_silo_small", "silo_old", 1.9, 2.3, 3.0, 0, 1.15, 0),
             near("27_refinery", "refinery", 3.3, 2.8, 4.4, 0, 0.6, -1),
             near("28_refinery_front", "refinery", 0, 1.2, 4.6, 0, 0.7, -1),
             near("29_refinery_behind", "refinery", -3.8, 3.4, -6.0, 0, 0.6, -1),
@@ -120,14 +133,17 @@ final class RanchMachinesStage {
             film("eyes_intake", 5, 2, "intake", 0.8, 1.5, 1.8, 0, 0.85, 0),
             film("eyes_dome", 5, 2, "dome", 0.8, 1.9, 1.9, 0, 1.2, 0),
             film("eyes_harvester", 5, 2, "harvester", 0.8, 1.8, -1.8, 0, 1.0, 0),
-            film("eyes_silo", 5, 2, "silo1", 1.6, 2.2, 2.5, 0, 1.1, 0),
+            film("eyes_silo", 5, 2, "silo1", 1.4, 2.4, 4.6, 0, 1.4, 1.9),
+            film("eyes_silo_top", 5, 2, "silo4", 3.0, 9.4, 4.4, 0, 8.0, 0.5),
+            film("market_link_light", 8, 3, "market_link", 0.9, 1.6, 1.8, 0, 0.4, 0),
             new Shot("smoke", 25, 10, 5, CameraType.FIRST_PERSON, false, s -> see(s, "refinery", 3.3, 2.8, 5.4, 0, 1.2, -1), (s, i) -> { if (i == 0) feedRefinery(s); }),
             new Shot("slide_near", 25, 24, 1, CameraType.FIRST_PERSON, false, s -> {}, (s, i) -> see(s, "feeder1", -3 + i * 0.05, 3.0, 9, 0, 1.4, 0)),
             new Shot("slide_far", 25, 24, 1, CameraType.FIRST_PERSON, false, s -> {}, (s, i) -> view(s, 14 + i * 0.05, 9, 62 - i * 0.05, 10, 1, 24)),
             Shot.late("37_night_corral", 60, s -> { run(s, "time set 18000"); view(s, -8.5, 4.6, 7.5, -13, 1.2, -2.5); }),
             near("38_night_collector", "collector1", 3.2, 2.5, 2.6, 0.5, 1.3, -0.5),
             near("39_night_market", "market", 1.5, 1.9, 4.0, 0, 1.4, 0),
-            near("40_night_silos", "silo1", 6.0, 3.0, 7.6, 6.0, 1.1, 0),
+            near("40_night_silos", "silo1", 10.5, 5.0, 16.0, 10.5, 3.2, 0),
+            near("40b_night_market_link", "market_link", 1.7, 2.3, 2.9, 0, 1.1, 0),
             near("41_night_refinery", "refinery", 3.3, 2.8, 4.4, 0, 0.6, -1),
             near("42_night_music_box", "music3", 1.7, 2.1, 3.0, 0, 1.5, 0),
             new Shot("43_in_the_hand", 60, 1, 0, CameraType.FIRST_PERSON, true, s -> {
@@ -237,6 +253,9 @@ final class RanchMachinesStage {
         put(level, "sign", new BlockPos(-5, G, ALONE), McSlimeBlocks.PLORT_PRICE_SIGN.get().defaultBlockState().setValue(PlortPriceSignBlock.FACING, south), south);
         if (level.getBlockEntity(new BlockPos(-5, G, ALONE)) instanceof PlortMarketDisplayBlockEntity be) be.setDisplaySnapshot("pink", 3, -1);
         put(level, "market_link", new BlockPos(0, G, ALONE), McSlimeBlocks.MARKET_LINK.get().defaultBlockState(), Direction.NORTH);
+        MarketLinkBlock.tend(level, new BlockPos(0, G, ALONE));
+        put(level, "market_link_old", new BlockPos(6, G, ALONE), McSlimeBlocks.MARKET_LINK.get().defaultBlockState(), Direction.NORTH);
+        level.setBlock(new BlockPos(6, G + 2, ALONE), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);   // no room under it for a tall one
         put(level, "refinery_link", new BlockPos(3, G, ALONE), McSlimeBlocks.REFINERY_LINK.get().defaultBlockState(), Direction.NORTH);
         put(level, "feeder0", new BlockPos(9, G, ALONE), McSlimeBlocks.AUTO_FEEDER.get().defaultBlockState().setValue(DynamicZoneBlock.FACING, south), south);
         put(level, "collector0", new BlockPos(11, G, ALONE), McSlimeBlocks.PLORT_COLLECTOR.get().defaultBlockState().setValue(DynamicZoneBlock.FACING, south), south);
@@ -246,14 +265,19 @@ final class RanchMachinesStage {
     private static void stores(ServerLevel level) {
         List<ItemLike> goods = List.of(McSlimeItems.PINK_PLORT.get(), McSlimeItems.POGOFRUIT.get(), McSlimeItems.FIRE_PLORT.get(), McSlimeItems.HONEY_PLORT.get(), McSlimeItems.CRYSTAL_PLORT.get());
         for (int n = 1; n <= 4; n++) {
-            BlockPos at = new BlockPos(-16 + (n - 1) * 4, G, STORES);
-            SiloBlock.placeWhole(level, at, Direction.SOUTH, n);
+            BlockPos at = new BlockPos(-23 + (n - 1) * 7, G, STORES);
+            SiloBlock.placeBig(level, at, Direction.SOUTH, n);
             if (level.getBlockEntity(at) instanceof SiloBlockEntity be) {
                 for (int slot = 0; slot < be.slotCount(); slot += 2) be.insertInto(slot, new ItemStack(goods.get((slot / 2 + n) % goods.size()), 7 + 13 * slot));
                 for (int port = 0; port < n; port++) be.select(port * SiloBlockEntity.SLOTS_PER_PORT + port % 2);   // every green frame holds something
             }
             FOUND.put("silo" + n, new Machine(at, Direction.SOUTH));
         }
+        BlockPos old = new BlockPos(-23, G, STORES + 9);   // one from an older world, with no room to grow
+        SiloBlock.placeWhole(level, old, Direction.SOUTH, 2);
+        for (int y = 0; y < 2; y++) level.setBlock(old.offset(-2, y, 0), Blocks.SPRUCE_PLANKS.defaultBlockState(), 3);
+        if (level.getBlockEntity(old) instanceof SiloBlockEntity be) be.insertInto(1, new ItemStack(goods.getFirst(), 20));
+        FOUND.put("silo_old", new Machine(old, Direction.SOUTH));
         RefineryBlock.formStructure(level, refinery(level, new BlockPos(9, G + 1, STORES - 1), "refinery"), Direction.SOUTH);
         refinery(level, new BlockPos(17, G + 1, STORES - 1), "plain");
     }
