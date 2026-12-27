@@ -56,14 +56,18 @@ class PrismaCoreBodyTest {
             assertTrue(room.contains(place(mesh, c)), "corner " + c + " at " + place(mesh, c) + " lies outside the room that the core says it takes");
             assertEquals(1, Math.sqrt(mesh.way(c, 0) * mesh.way(c, 0) + mesh.way(c, 1) * mesh.way(c, 1) + mesh.way(c, 2) * mesh.way(c, 2)), 0.02, "where corner " + c + " faces");
         }
-        // every edge belongs to two triangles, or to four where the skin touches itself: there is no hole in it
+        // every edge belongs to two triangles, or to four where the skin touches itself, and they run along it both ways: there is no hole in it, and no triangle is
+        // turned round. Only the outside is drawn, so all of them have to run counterclockwise as seen from there.
         Map<Long, Integer> edges = new HashMap<>();
+        double volume = 0;
         for (int i = 0; i < mesh.indexCount(); i++) {
             int a = mesh.index(i), b = mesh.index(i % 3 == 2 ? i - 2 : i + 1);
             assertTrue(a < mesh.cornerCount());
-            edges.merge((long) Math.min(a, b) << 32 | Math.max(a, b), 1, Integer::sum);
+            edges.merge((long) Math.min(a, b) << 32 | Math.max(a, b), a < b ? 1 : -1, Integer::sum);
+            if (i % 3 == 0) volume += place(mesh, a).dot(place(mesh, b).cross(place(mesh, mesh.index(i + 2)))) / 6;
         }
-        assertEquals(0, edges.values().stream().filter(n -> n % 2 != 0).count(), "edges with a hole beside them");
+        assertEquals(0, edges.values().stream().filter(n -> n != 0).count(), "edges with a hole beside them, or with a triangle that is turned round");
+        assertTrue(volume > 100, name + " is turned inside out: " + volume);
     }
 
     /** What stands where in a structure file: the name of the block by place, and its properties. */

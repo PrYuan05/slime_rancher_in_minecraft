@@ -6,7 +6,6 @@
 // away, a thin line of light and a film of colours at the edge. The colours wander slowly over it.
 
 #include <minecraft:fog.glsl>
-#include <minecraft:globals.glsl>
 #include <minecraft:dynamictransforms.glsl>
 
 #define MIDDLE TextureMat[0].xyz   // what it draws in to and grows out of
@@ -17,7 +16,7 @@ layout(location = 0) in float sphericalVertexDistance;
 layout(location = 1) in float cylindricalVertexDistance;
 layout(location = 2) in vec3 place;   // blocks from the middle of its heart
 layout(location = 3) in vec3 way;     // where the skin faces
-layout(location = 4) in vec2 lie;     // how hollow it lies, how thin the body is
+layout(location = 4) in vec3 lie;     // how hollow it lies, how thin the body is, and what wanders over it
 
 layout(location = 0) out vec4 fragColor;
 
@@ -63,7 +62,6 @@ float noise(vec3 p, int seed) {
 
 void main() {
     int look = LOOK > 0.5 ? 1 : 0;
-    float t = abs(GameTime - 0.5) * 1200.0;   // seconds; to and fro, so nothing jumps where GameTime starts anew
 
     // One colour a texel, 16 to a block: the place moves to the middle of its square, seen along the axis that the skin faces most, and stays on its triangle.
     // Where a texel is smaller than a pixel it stays where it is, or the skin would shimmer.
@@ -75,13 +73,11 @@ void main() {
     off = (off - along * dot(off, flat_) / (lean < 0.0 ? min(lean, -0.25) : max(lean, 0.25))) * fine;
     vec2 px = vec2(dot(cross(off, up), plane), dot(cross(right, off), plane)) / area;   // the same way in pixels, to have there what the corners hold
     vec3 s = place + off, n = normalize(way + clamp(dFdx(way) * px.x + dFdy(way) * px.y, -0.3, 0.3));
-    vec2 l = clamp(lie + dFdx(lie) * px.x + dFdy(lie) * px.y, 0.0, 1.0);
+    vec3 l = lie + dFdx(lie) * px.x + dFdy(lie) * px.y;
+    l = clamp(l, vec3(0.0, 0.0, -0.5), vec3(1.0, 1.0, 0.5));
 
     float side = 1.0 - min(abs(dot(n, normalize(MIDDLE + (s - MIDDLE) * SIZE + ModelOffset))), 1.0);   // 0 where one looks straight at the skin
-    vec3 drift = vec3(0.05, -0.11, 0.04) * t, p = s * 0.13 + drift;
-    vec3 bend = vec3(noise(p, 7), noise(p + 1.0, 8), noise(p + 2.0, 9)) - 0.5;
-    float flow = noise(s * 0.17 + bend * 2.2 + drift, 11) * 0.65 + noise(s * 0.38 + bend * 1.4 - drift * 1.3, 12) * 0.35 - 0.5;
-    float grain = (noise(s * 5.0, 21) - 0.5) * fine * fine;
+    float flow = l.z, grain = fine > 0.0 ? (noise(s * 5.0, 21) - 0.5) * fine * fine : 0.0;
 
     // What stays goes in steps, as if painted. What moves with the eye or with time glides, so no texel ever jumps.
     float warm = exp(-max(length(s - LIGHT[look].xyz) - LIGHT[look].w, 0.0) / REACH[look]);

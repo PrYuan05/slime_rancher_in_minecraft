@@ -72,7 +72,7 @@ public class PrismaCoreRenderer implements BlockEntityRenderer<PrismaCoreBlockEn
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .withColorTargetState(ColorTargetState.DEFAULT)
-            .withCull(false)
+            .withCull(true)
             .build();
 
     /** How long the one takes to become the other, in ticks. */

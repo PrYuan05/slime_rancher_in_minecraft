@@ -242,7 +242,7 @@
   - 不穩定牆（`unstable_wall`）：相連的方塊是一整面膜，由 `client/render/UnstableFilm.java`＋著色器 `unstable_film` 畫，區塊重建時才重算，每面牆每幀只畫一次。
     - 方塊自己的模型是膜底下的安靜紫色；膜畫不出來時，牆還是看得到。底色和物品圖由 `docs/art_spec_v7/labyrinth/paint_unstable_wall.py` 產生。
   - 稜鏡核心本體（`prisma_core` 是心臟，`prisma_core_skin` 是看不見、撞得到的外皮）：淨化前濺開在大廳中間，淨化後變成浮在空中的圓核心（使用者 2026-12-27，圖 138）。放一次 `sr2_bld/core_hall_core.nbt` 就有整顆。心臟（`PrismaCoreBlockEntity`）每秒看一次 `ProgressionSavedData.isLabyrinthStabilized()`：該換樣子就照 `core_hall_core_after.nbt` 換掉外皮，把卡在裡面的玩家和生物放到旁邊，站在上面的玩家緩降；外皮缺了會補。不要另外放或拆外皮，拿掉心臟整顆就消失。還沒放進地圖。
-    - 畫法：`client/render/PrismaCoreRenderer.java`＋著色器 `prisma_core`。兩個網格（`meshes/prisma_core_*.bin`）各放一次到顯示卡，每幀各一次畫完；顏色在 `materials.json` 的 `core_splashed*`、`core_calm*`，改色要兩邊一起改（有測試比對）。
+    - 畫法：`client/render/PrismaCoreRenderer.java`＋著色器 `prisma_core`。兩個網格（`meshes/prisma_core_*.bin`）各放一次到顯示卡，每幀各一次畫完；只畫朝外的面，慢慢流動的顏色在頂點算（放在像素算時，站近看每幀多 3.5 毫秒）；顏色在 `materials.json` 的 `core_splashed*`、`core_calm*`，改色要兩邊一起改（有測試比對）。
     - 網格、外皮和藏著的光都由 `scripts/sr2/prisma_core_body.py` 產生，要改外形就改它再重跑（在 `core_hall_70.py` 之後）。拍照和量畫面時間：`MCSLIME_CAPTURE_STAGE=core_body`（`CoreBodyStage`）。
   - 彩虹火焰（SR2 的 PrismaBarrier）：`client/render/RainbowFlames.java`＋著色器 `rainbow_flames`，不放方塊。客戶端呼叫 `RainbowFlames.burn(清單)`，清單裡的火焰牆（`mechanic/disruption/FlameWall.java`：位置、方向、寬、高、弧度、種子）會燒起來，其他的熄掉。
     - 約 10 格以下畫成火舌，15 格以上畫成越高越淡的火簾。燒起來分三段：火星 1 秒、0.9 秒衝到頂、再從火色變成彩虹色（照使用者的 SR2 錄影）。
