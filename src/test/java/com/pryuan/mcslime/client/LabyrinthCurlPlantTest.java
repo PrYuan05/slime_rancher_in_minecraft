@@ -43,6 +43,7 @@ class LabyrinthCurlPlantTest {
         List<String> bad = new ArrayList<>();
         for (int n = 0; n < parts.size(); n++) {
             for (var e : JsonParser.parseString(parts.get(n).getAsString()).getAsJsonArray()) {
+                if (!e.getAsJsonObject().has("uv")) continue;                         // a copper trim or a slab in the plant's cell
                 JsonArray at = e.getAsJsonObject().getAsJsonArray("corners"), uv = e.getAsJsonObject().getAsJsonArray("uv");
                 assertEquals(at.size(), uv.size());
                 int width = side.get(e.getAsJsonObject().get("texture").getAsString());
