@@ -5,24 +5,41 @@ import com.pryuan.mcslime.block.GigiProjectorBlock;
 import com.pryuan.mcslime.block.GigiProjectorBlockEntity;
 import com.pryuan.mcslime.client.exploration.ExplorationHudOverlay;
 import com.pryuan.mcslime.entity.npc.GigiEntity;
+import com.pryuan.mcslime.mechanic.corefight.CoreFightTalk;
 import com.pryuan.mcslime.mechanic.gigi.GigiPlaces;
+import com.pryuan.mcslime.mechanic.gigi.GigiProjectorTalk;
+import com.pryuan.mcslime.mechanic.gigi.GigiWindow;
+import com.pryuan.mcslime.mechanic.nullifier.GigiTalk;
 import com.pryuan.mcslime.progression.LinkNodeManager;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.narration.NarrationTrigger;
+import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.CommonButtonData;
+import net.minecraft.server.dialog.CommonDialogData;
+import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.dialog.MultiActionDialog;
+import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -34,7 +51,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * MCSLIME_CAPTURE_STAGE=gigi_talk: the talk with the Gigi over a projector, used as a player would, at the Dreamland's garden entrance, which is set
  * down in the labyrinth's dimension far off its map. Her window with each answer, the marker over the balcony, and what comes once one is up there;
- * then her window in English. Pictures gigi_talk_*.png, log lines [GTALK].
+ * then her window in English. After that her other windows and one of vanilla's as they come: chosen by the mouse and by the keys, with long answers, at
+ * interface sizes 2, 3 and 4, and the warning button. 1920x1080 at size 4. Pictures gigi_talk_*.png, log lines [GTALK].
  */
 final class GigiTalkStage {
     private GigiTalkStage() {}
@@ -43,20 +61,25 @@ final class GigiTalkStage {
     private static final BlockPos BY = new BlockPos(2400, 0, 400), LAMP = GigiPlaces.DREAM.lamp().offset(BY);
     private static final Vec3 BEFORE_HER = new Vec3(-196.4, 144.9, -195.6), HER = new Vec3(-194.4, 144.6, -199.5);
 
+    private static final Component HELLO = Component.translatable("dialogue.mcslime.gigi.projector.hello");
+
     private static int waited;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
-        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null && !(mc.gui.screen() instanceof DialogScreen<?>) || mc.gui.overlay() != null)) { waited++; return; }
+        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null && !(mc.gui.screen() instanceof DialogScreen<?>) && !(mc.gui.screen() instanceof DialogScreen.WarningScreen) || mc.gui.overlay() != null)) { waited++; return; }
         int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             StageCaptureHelper.setLanguage(mc, "zh_tw");
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(4);
             if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             server.execute(() -> build(server));
         }
         if (t == 360) server.execute(() -> look(server, BEFORE_HER, HER));
         if (t == 400) server.execute(() -> talk(server));
+        if (t == 406) point(mc, 1);
         if (t == 412) { shot(mc, "1_hello"); click(mc, "here"); }
         if (t == 424) { shot(mc, "2_here"); click(mc, "about"); }
         if (t == 436) { shot(mc, "3_about"); click(mc, "more"); }
@@ -72,7 +95,69 @@ final class GigiTalkStage {
         if (t == 740) server.execute(() -> talk(server));
         if (t == 752) click(mc, "go");
         if (t == 764) shot(mc, "9_english");
-        if (t == 780) mc.stop();
+        if (t == 770) { click(mc, "leave"); }
+        for (int i = 0; i < WINDOWS.size(); i++) {
+            if (t == 780 + i * 20) WINDOWS.get(i).open.accept(mc);
+            if (t == 795 + i * 20) { shot(mc, WINDOWS.get(i).name); tell(mc); }
+        }
+        if (t == 785 + WINDOWS.size() * 20) {
+            mc.options.guiScale().set(0);
+            mc.stop();
+        }
+    }
+
+    private record Window(String name, Consumer<Minecraft> open) {}
+
+    /** Opened on the player's own screen, as the server's packet does. */
+    private static final List<Window> WINDOWS = List.of(
+            new Window("10_nothing_chosen", mc -> open(mc, GigiProjectorTalk.window(GigiPlaces.DREAM, HELLO, 0))),
+            new Window("11_keys_down_twice", mc -> { keys(mc, 264); keys(mc, 264); }),
+            new Window("12_mouse_takes_over", mc -> point(mc, 0)),
+            new Window("13_last_battle", mc -> { open(mc, CoreFightTalk.question(CoreFightTalk.Talk.READY)); point(mc, 0); }),
+            new Window("14_at_the_core", mc -> { open(mc, GigiTalk.question()); point(mc, 1); }),
+            new Window("15_long_answers", mc -> { open(mc, longOne(Component.translatable(GigiWindow.NAME))); point(mc, 1); }),
+            new Window("16_size_3", mc -> { mc.options.guiScale().set(3); open(mc, GigiProjectorTalk.window(GigiPlaces.DREAM, HELLO, 0)); point(mc, 1); }),
+            new Window("17_size_2", mc -> { mc.options.guiScale().set(2); point(mc, 1); }),
+            new Window("18_vanilla", mc -> { mc.options.guiScale().set(4); open(mc, longOne(Component.literal("Not Gigi"))); }),
+            new Window("19_warning", mc -> { open(mc, GigiTalk.question()); buttons((ContainerEventHandler) mc.gui.screen()).stream().filter(ImageButton.class::isInstance).findFirst().orElseThrow().onPress(new KeyEvent(257, 0, 0)); }),
+            new Window("20_back_from_the_warning", mc -> mc.gui.screen().onClose()));
+
+    private static void open(Minecraft mc, MultiActionDialog window) {
+        mc.player.connection.showDialog(Holder.direct(window), null);
+    }
+
+    private static MultiActionDialog longOne(Component title) {
+        List<ActionButton> answers = new ArrayList<>();
+        for (String s : List.of("好", "如果我現在就下去找不穩定的牆，路上要先準備什麼東西比較好？",
+                "If I go down to the unstable wall right now, what should I bring with me on the way?"))
+            answers.add(new ActionButton(new CommonButtonData(Component.literal(s), 200), Optional.empty()));
+        return new MultiActionDialog(new CommonDialogData(title, Optional.empty(), true, false, DialogAction.CLOSE, List.of(new PlainMessage(HELLO, 260)), List.of()),
+                answers, Optional.empty(), 1);
+    }
+
+    private static List<Button> answers(Minecraft mc) {
+        return buttons((ContainerEventHandler) mc.gui.screen()).stream().filter(b -> !(b instanceof ImageButton)).toList();
+    }
+
+    /** Moves the mouse onto an answer, as far as her window is told. */
+    private static void point(Minecraft mc, int answer) {
+        Button b = answers(mc).get(answer);
+        mc.gui.screen().mouseMoved(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0);
+    }
+
+    private static void keys(Minecraft mc, int key) {
+        mc.setLastInputType(InputType.KEYBOARD_ARROW);
+        mc.gui.screen().keyPressed(new KeyEvent(key, 0, 0));
+    }
+
+    /** Which answer is chosen, how high each is, and what the narrator reads of the chosen one. */
+    private static void tell(Minecraft mc) {
+        for (Button b : answers(mc)) {
+            ScreenNarrationCollector voice = new ScreenNarrationCollector();
+            voice.update(b::updateNarration, NarrationTrigger.KEYBOARD);
+            McSlimeMod.LOGGER.info("[GTALK]   {} {} {}x{} at {},{}{}", b.getClass().getSimpleName(), b.getMessage().getString(), b.getWidth(), b.getHeight(), b.getX(), b.getY(),
+                    b.isFocused() ? " CHOSEN, narrator: " + voice.collectNarrationText(true).replace('\n', ' ') : "");
+        }
     }
 
     private static ServerPlayer player(IntegratedServer server) { return server.getPlayerList().getPlayers().getFirst(); }
