@@ -1599,5 +1599,21 @@ public final class McSlimeBlocks {
                     .noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.GigiProjectorBlock.LIT) ? com.pryuan.mcslime.block.GigiProjectorBlock.LIGHT : 0)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
+    // --- the Prisma Core itself (textures/models session, 2026-12-27; scripts/sr2/prisma_core_body.py, client/render/PrismaCoreRenderer)
+    private static net.minecraft.world.level.block.state.BlockBehaviour.Properties coreBody(net.minecraft.world.level.block.state.BlockBehaviour.Properties p) {
+        return p.mapColor(MapColor.COLOR_MAGENTA).strength(-1.0F, 3600000.0F).sound(SoundType.SLIME_BLOCK).noLootTable().noOcclusion().noTerrainParticles()
+                .forceSolidOn()   // no bucket of water washes it away, however low the skin is in a cell
+                .isValidSpawn((s, l, q, t) -> false).isRedstoneConductor((s, l, q) -> false).isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)
+                .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE);
+    }
+
+    /** Its heart: draws the body, and changes it once the labyrinth is purified. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PrismaCoreBlock> PRISMA_CORE = BLOCKS.registerBlock("prisma_core",
+            p -> new com.pryuan.mcslime.block.PrismaCoreBlock(coreBody(p)));
+
+    /** What one bumps into. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.PrismaCoreSkinBlock> PRISMA_CORE_SKIN = BLOCKS.registerBlock("prisma_core_skin",
+            p -> new com.pryuan.mcslime.block.PrismaCoreSkinBlock(coreBody(p).lightLevel(s -> s.getValue(com.pryuan.mcslime.block.PrismaCoreSkinBlock.LEVEL))));
+
     private McSlimeBlocks() {}
 }

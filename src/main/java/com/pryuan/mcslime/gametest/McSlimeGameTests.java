@@ -1512,6 +1512,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gigi_projector_shines", FN_GIGI_PROJECTOR_SHINES.key());
         register(event, env, emptyStructure, "gigi_projector_only_shows", FN_GIGI_PROJECTOR_ONLY_SHOWS.key());
         register(event, env, emptyStructure, "gates_keep_out_water", FN_GATES_KEEP_OUT_WATER.key());
+        register(event, env, emptyStructure, "prisma_core_follows_the_labyrinth", FN_PRISMA_CORE_FOLLOWS_THE_LABYRINTH.key());
+        register(event, env, emptyStructure, "prisma_core_lets_everyone_out", FN_PRISMA_CORE_LETS_EVERYONE_OUT.key());
+        register(event, env, emptyStructure, "prisma_core_stays_in_the_saved_world", FN_PRISMA_CORE_STAYS_IN_THE_SAVED_WORLD.key());
         event.registerTest(McSlimeMod.id("puzzle_tower_solved"), new FunctionGameTestInstance(FN_PUZZLE_TOWER_SOLVED.key(),   // the column comes down, twice
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 1600, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
@@ -4791,4 +4794,10 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("aimed_beam_from_end_to_end", () -> AimedBeamGameTests::fromEndToEnd);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PUZZLE_TOWER_SOLVED =
             TEST_FUNCTIONS.register("puzzle_tower_solved", () -> PuzzleTowerGameTests::solved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CORE_FOLLOWS_THE_LABYRINTH =
+            TEST_FUNCTIONS.register("prisma_core_follows_the_labyrinth", () -> PrismaCoreGameTests::followsTheLabyrinth);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CORE_LETS_EVERYONE_OUT =
+            TEST_FUNCTIONS.register("prisma_core_lets_everyone_out", () -> PrismaCoreGameTests::letsEveryoneOut);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CORE_STAYS_IN_THE_SAVED_WORLD =
+            TEST_FUNCTIONS.register("prisma_core_stays_in_the_saved_world", () -> PrismaCoreGameTests::staysInTheSavedWorld);
 }
