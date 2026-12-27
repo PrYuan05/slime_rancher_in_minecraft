@@ -426,7 +426,11 @@
     - 筒倉照 SR2 放大（使用者 2026-12-26：「照 SR2，5×5」）的多格結構在 `SiloCells.java`：中央一直柱是 `SiloBlock`，方塊實體在最下面那格；其餘每格是 `SiloPartBlock`，只記自己離中央多遠。佔的格子、碰撞、點擊位置都從 `SiloCells` 最上面那幾個像素尺寸算出來，模型改了就改那裡。
       - 舊存檔的筒倉還是上下兩格（`half=lower／upper`），照樣能用；四周的格子都空了才自己長大（`SiloBlock.tend`，2 秒看一次），裡面的東西不搬。旁邊或上面接著漏斗的會一直維持小的。
       - 不管拆哪一格、用什麼方法，整座一起消失，最多掉一個筒倉，裡面的東西都掉出來。測試是 `SiloCellsTest` 和 `SiloCellsGameTests`。
-      - 大筒倉的模型還沒做進遊戲（等使用者看過對照圖 136），現在長大後看不到，所以這一段不能單獨合併。
+      - 模型和貼圖由 [`build_silo.py`](../art_spec_v7/facilities/build_silo.py) 產生（2026-12-27）。整座拆成幾個零件，各掛在中央直柱的一格：罐底 `silo_tank`、白桶 `silo_white`、藍桶 `silo_blue`、圓頂 `silo_dome`（2 級和 3、4 級各高一截）、埠口 `silo_dock`（加上半截 `silo_dock_high`）、水管 `silo_pipe_1`～`4`。哪一格畫什麼寫在 `blockstates/silo.json`，也是同一支寫出；`silo_part` 什麼都不畫。
+      - 大螢幕由 `SiloRenderer` 畫，位置取自 `SiloCells.spot`；眼睛和頂燈的閃光在 `SiloBlock.animateTick`。小筒倉照舊用 `silo_p1`～`p4`。
+      - 新放的筒倉要有位置才放得下去，加買埠口也一樣，被擋住會提示、不扣錢。
+    - 市場連線器有兩種大小（`MarketLinkBlock`，2026-12-27）：上面空著、旁邊沒有東西頂到盤子，就是兩格高的 `market_link_tall`；被擋住時維持一格的 `market_link_shell`，清空後自己長高。底盤上方那圈光是會動的貼圖 `market_link_light`，不能撞。兩種都由 `build_silo.py` 產生。
+    - 投入口、菜園圓頂、採收器和餵食器用同一顆身體 `pod()`（21.5 像素高，圓頂和採收器再墊 5 像素），煉製廠連線器放大 1.18 倍。它們只佔一格，上面會超出去；`RanchShapesTest` 檢查外框和模型一樣大。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
   - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。陷阱盤子上的餌由 `GordoSnareRenderer` 畫：放什麼就畫什麼，用作物掉在地上時的立體模型（`item/<作物>_3d`）。只有灰燼沒有立體模型，用它的物品圖交叉立著。
   - 2026-12-25 起寶藏艙、地圖資料節點、嚮導晶標改由 [`build_field_devices.py`](../art_spec_v7/facilities/build_field_devices.py) 產生。寶藏艙照 SR2 圖示和實機那顆的上半部，地圖節點照 SR2 的 `model_journalDevice`，嚮導晶標是自己設計的投影台（SR2 沒有）。`build_map_node.py` 不要再執行，`build_ranch_towers.py` 也不要再拿來做寶藏艙。`guide_beacon_top`、`guide_beacon_side`、`pod_window` 三張舊圖現在沒有模型在用，先留著。
