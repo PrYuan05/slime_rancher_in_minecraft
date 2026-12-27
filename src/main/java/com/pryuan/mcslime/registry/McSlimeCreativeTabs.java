@@ -505,6 +505,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.LABYRINTH_BIG_BELL_EMERALD_ITEM.get());
                         for (var color : com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.values()) out.accept(McSlimeBlocks.LABYRINTH_BELL_LAMP.get().stack(color));
                         for (var color : com.pryuan.mcslime.block.LabyrinthBigBellBlock.BellColor.values()) out.accept(McSlimeBlocks.LABYRINTH_PIPE_LIGHT.get().stack(color));
+                        out.accept(McSlimeItems.GIGI_PROJECTOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_FLOATING_STONE_ITEM.get());
                         out.accept(McSlimeItems.EMBER_DEAD_TREE_ITEM.get());
                         out.accept(McSlimeItems.EMBER_STALACTITE_ITEM.get());

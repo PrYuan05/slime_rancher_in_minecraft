@@ -139,6 +139,8 @@ public class CoplanarFacesTest {
             // textures/models 2026-12-23: the Waterworks' sea plants
             "block/labyrinth_broad_seaweed", "block/labyrinth_bubble_seaweed", "block/labyrinth_tall_bubble_seaweed",
             "block/labyrinth_blue_finger_coral", "block/labyrinth_pink_finger_coral", "block/labyrinth_yellow_finger_coral",
+            // textures/models 2026-12-27: Gigi's projector
+            "block/gigi_projector",
             "item/labyrinth_broad_seaweed", "item/labyrinth_bubble_seaweed", "item/labyrinth_tall_bubble_seaweed",
             "item/labyrinth_blue_finger_coral", "item/labyrinth_pink_finger_coral", "item/labyrinth_yellow_finger_coral"
             // next area: one string per line here
@@ -219,6 +221,7 @@ public class CoplanarFacesTest {
     void trimPartsHaveNone() throws IOException {
         JsonObject root = JsonParser.parseString(Files.readString(ASSETS.resolve("blockstates/labyrinth_copper_trim.json"))).getAsJsonObject();
         JsonArray parts = root.getAsJsonArray("parts");
+        root.getAsJsonArray("laid").forEach(slot -> LAID.add(root.getAsJsonObject("textures").get(slot.getAsString()).getAsString()));
         List<String> bad = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) {
             JsonObject m = new JsonObject();
@@ -252,6 +255,9 @@ public class CoplanarFacesTest {
         }
         assertTrue(bad.isEmpty(), bad.size() + " overlapping faces in one plane, e.g. " + bad.stream().limit(5).toList());
     }
+
+    /** Textures that lie on the world (LaidQuad): where two faces of one plane overlap both show the same, as with one colour. */
+    private static final java.util.Set<String> LAID = new java.util.HashSet<>();
 
     private static void check(List<Face> faces, List<String> bad) {
         // group by plane: the normal up to sign, then the offset along it
@@ -357,9 +363,9 @@ public class CoplanarFacesTest {
                 n = new double[]{n[0] / l, n[1] / l, n[2] / l};
                 boolean uv = el.has("uv");
                 String tex = resolve(model, (uv ? el : el.getAsJsonObject("faces").getAsJsonObject("up")).get("texture").getAsString());
-                assertTrue(uv || oneColour(tex), "a triangle's texture is of one colour: " + tex);
+                assertTrue(uv || oneColour(tex) || LAID.contains(tex), "a triangle's texture is of one colour: " + tex);
                 boolean glass = clearModel || partAlpha(tex);
-                out.add(new Face(model, e, "triangle", p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo, false, !glass && opaque(tex)));
+                out.add(new Face(model, e, "triangle", p, n, dot(n, p[0]), tex, oneColour(tex) || LAID.contains(tex), glass, noAo, false, !glass && opaque(tex)));
                 continue;
             }
             double[] f = vec(el.getAsJsonArray("from")), t = vec(el.getAsJsonArray("to"));
@@ -387,7 +393,7 @@ public class CoplanarFacesTest {
                 JsonObject fo = fe.getValue().getAsJsonObject();
                 String tex = resolve(model, fo.has("texture") ? fo.get("texture").getAsString() : "");
                 boolean glass = clearModel || partAlpha(tex);
-                out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex), glass, noAo, fo.has("tintindex"), !glass && opaque(tex)));
+                out.add(new Face(model, e, d, p, n, dot(n, p[0]), tex, oneColour(tex) || LAID.contains(tex), glass, noAo, fo.has("tintindex"), !glass && opaque(tex)));
             }
         }
         return out;

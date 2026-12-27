@@ -42,6 +42,7 @@
    "sr2_node": "Constructs/labySwitchSimple",
    "block": "mcslime:labyrinth_floor_button",
    "note": "按下後中央圓柱沉下去。",
+   "flag": "switch:terr_gold_pillar",
    "struct": [
     16,
     44,
@@ -59,6 +60,8 @@
    "structure": "terr_gold_pillar",
    "drop": 40,
    "note": "origin 看 terr_gold_pillar_mechs.json；按鈕按下後整個往下移 40 格。",
+   "placed_by": "圓柱放在 origin 就好；按鈕按下後 RisingRoute.TERRARIUM_GOLD_PILLAR 讓它往下移。",
+   "flag": "switch:terr_gold_pillar",
    "struct": [
     16,
     44,
@@ -76,6 +79,7 @@
    "block": "mcslime:labyrinth_geyser",
    "lift": 42,
    "note": "跟著圓柱下去（停在 y 109），把玩家送回黃金房。沒有它，掉下去只能從熔岩走回來。",
+   "placed_by": "RisingRoute.TERRARIUM_GOLD_PILLAR 會自己放在圓柱頂上，沉到底過 3 秒才開始噴；放地圖的時候不用另外放。",
    "struct": [
     16,
     49,

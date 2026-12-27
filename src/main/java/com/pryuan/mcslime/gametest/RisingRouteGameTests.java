@@ -227,7 +227,7 @@ final class RisingRouteGameTests {
         helper.runAfterDelay(22, () -> {
             for (RisingRoute.Door d : doors) if (level.getBlockState(d.at()).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "a door is open before the button is pressed: " + d.at();
             if (!LabyrinthFloorButtonBlock.press(level, button)) wrong[0] = "the button could not be pressed";
-            else if (level.getBlockState(doors.getLast().at()).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SHUT) wrong[0] = "the door in the well is too far off to open as one near the button";
+            else for (RisingRoute.Door d : doors) if (level.getBlockState(d.at()).getValue(LabyrinthRoundDoorBlock.GATE) != Gate.SINKING) wrong[0] = "the button should open both doors at once: " + d.at();
         });
         helper.runAfterDelay(110, () -> {
             for (RisingRoute.Door d : doors) {
