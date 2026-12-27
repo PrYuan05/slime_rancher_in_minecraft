@@ -378,15 +378,17 @@ def check_coplanar(G, full_blocks):
                 trim_faces.append((n, float(np.dot(n, q[0])), q, tag))
                 tex_map[tag] = fv['texture']
 
+    # Collect ALL 6 faces of full blocks within 2 blocks of ANY trim cell (strictly matches verifier — never hides occluded faces!)
+    trim_cells = {(bx, by, bz) for (bx, by, bz), st in G.items() if 'labyrinth_copper_trim' in st}
     solid_faces = []
     for (bx, by, bz), st in G.items():
         if st not in full_blocks:
             continue
+        if not any((bx + dx, by + dy, bz + dz) in trim_cells for dx in range(-2, 3) for dy in range(-2, 3) for dz in range(-2, 3)):
+            continue
         base = np.array([bx, by, bz], float)
         for fname, dv in (('north', (0, 0, -1)), ('south', (0, 0, 1)), ('west', (-1, 0, 0)),
                           ('east', (1, 0, 0)), ('up', (0, 1, 0)), ('down', (0, -1, 0))):
-            if G.get((bx + dv[0], by + dv[1], bz + dv[2])) in full_blocks:
-                continue
             q = np.array(CORNERS[fname]([0, 0, 0], [16, 16, 16]), float) / 16.0 + base
             n = np.array(dv, float)
             solid_faces.append((n, float(np.dot(n, q[0])), q, ((bx, by, bz), st.split(':')[-1], fname)))
