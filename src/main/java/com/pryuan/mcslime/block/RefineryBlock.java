@@ -42,12 +42,14 @@ import org.jetbrains.annotations.Nullable;
  * - Layer 1 (y-1): 9x refinery_base
  * - Layer 2 (y  ): 7x refinery_casing + 1x refinery (front center) + AIR center hearth
  * - Layer 3 (y+1): 5x refinery_casing cross + 4x AIR corners
- * When formed, transforms into Partner's 3D SR2 spherical Refinery (156-element 16-sided sphere + 3 chimneys + hatch)!
+ * When formed, it becomes SR2's round refinery (docs/art_spec_v7/facilities/build_ranch_machines.py): stand and ball fill the 3x3x3, the chimneys end at 3.5 blocks.
  * Breaking any block cleanly restores all 22 unformed blocks while preserving Terminal storage.
  */
 public class RefineryBlock extends Block implements EntityBlock, SneakClickBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+    /** Where the chimneys end, in blocks: over the terminal's own floor, and out from the refinery's middle. */
+    static final double SMOKE_UP = 2.42, SMOKE_OUT = 1.07;
 
     public RefineryBlock(Properties properties) {
         super(properties.strength(3.5F).noOcclusion());
@@ -329,7 +331,7 @@ public class RefineryBlock extends Block implements EntityBlock, SneakClickBlock
                         for (int i = 0; i < 3; i++) {   // from each of the three slanted chimneys: one over the front, the others a third of a turn on
                             double a = front + i * 2.0 * Math.PI / 3.0;
                             sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                                    center.getX() + 0.5 - 0.77 * Math.sin(a), center.getY() + 1.27, center.getZ() + 0.5 + 0.77 * Math.cos(a), 3, 0.05, 0.05, 0.05, 0.02);
+                                    center.getX() + 0.5 - SMOKE_OUT * Math.sin(a), center.getY() + SMOKE_UP, center.getZ() + 0.5 + SMOKE_OUT * Math.cos(a), 3, 0.05, 0.05, 0.05, 0.02);
                         }
                     }
                     player.sendOverlayMessage(Component.literal(

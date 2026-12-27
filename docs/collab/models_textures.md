@@ -430,6 +430,7 @@
       - 大螢幕由 `SiloRenderer` 畫，位置取自 `SiloCells.spot`；眼睛和頂燈的閃光在 `SiloBlock.animateTick`。小筒倉照舊用 `silo_p1`～`p4`。
       - 新放的筒倉要有位置才放得下去，加買埠口也一樣，被擋住會提示、不扣錢。
     - 市場連線器有兩種大小（`MarketLinkBlock`，2026-12-27）：上面空著、旁邊沒有東西頂到盤子，就是兩格高的 `market_link_tall`；被擋住時維持一格的 `market_link_shell`，清空後自己長高。底盤上方那圈光是會動的貼圖 `market_link_light`，不能撞。兩種都由 `build_silo.py` 產生。
+    - 組好的大型精煉廠佔滿 3×3×3（2026-12-27，使用者：「精煉爐要維持原來的大小」）：身體 3.0 格高、煙囪到 3.5 格、最寬 2.9 格。比例照 SR2 的 `refinery.glb`，每公尺 6.25 像素（球、腰帶、投入口、腳、背後兩個圓蓋），只有底座和盤子收窄到 3 格以內（照比例會是 3.8 格），煙囪放大 1.15 倍。`RanchShapesTest.theRefineryFillsItsBlocks` 守著這個大小；煙的位置（`RefineryBlock.SMOKE_UP`／`SMOKE_OUT`）跟著煙囪走，改模型要一起改。
     - 投入口、菜園圓頂、採收器和餵食器用同一顆身體 `pod()`（21.5 像素高，圓頂和採收器再墊 5 像素），煉製廠連線器放大 1.18 倍。它們只佔一格，上面會超出去；`RanchShapesTest` 檢查外框和模型一樣大。
 - **水砲台、誘餌**：[`build_gadgets_c.py`](../art_spec_v7/models/build_gadgets_c.py)，照 SR2 圖示 `iconGadgetHydroTurret`、`iconGadgetBaitPogo` 重做，整數座標、零重疊 UV。
   - 2026-12-25 起水砲台、誘餌、三種 Gordo 陷阱、傳送器和回家傳送門改由 [`build_small_gadgets.py`](../art_spec_v7/facilities/build_small_gadgets.py) 產生，照 SR2 的圓形狀。貼圖檔名沿用舊的；傳送器每個頻道一張自己顏色的底座（`teleporter_shell_1`～`7`），物品另有帶圓環的 `teleporter_item`、`home_portal_item`。`build_gordo_snares.py`、`build_gadgets_c.py`、`build_gadgets_g4.py`、`paint_home_portal_pad.py` 不要再執行，會蓋掉新的模型。陷阱盤子上的餌由 `GordoSnareRenderer` 畫：放什麼就畫什麼，用作物掉在地上時的立體模型（`item/<作物>_3d`）。只有灰燼沒有立體模型，用它的物品圖交叉立著。

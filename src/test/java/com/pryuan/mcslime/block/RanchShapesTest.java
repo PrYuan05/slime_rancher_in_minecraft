@@ -151,6 +151,21 @@ class RanchShapesTest {
         same(model("harvester"), McSlimeBlocks.HARVESTER.get().defaultBlockState().setValue(DynamicZoneBlock.FACING, Direction.NORTH).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds());
     }
 
+    /**
+     * Put together, the refinery is as large as it was from the first day on: it fills its three blocks each way, never more, and its chimneys end at 3.5.
+     * (The user, 2026-12-27: it is to keep its old size.) Its smoke rises from where they end.
+     */
+    @Test
+    void theRefineryFillsItsBlocks() throws IOException {
+        AABB body = model("refinery_formed_body").move(0, 1, 0), chimneys = model("refinery_formed_chimneys").move(0, 2, 0);          // drawn by the middle block and the one over it
+        assertTrue(body.minX >= -1 && body.maxX <= 2 && body.minZ >= -1 && body.maxZ <= 2 && body.minY > -0.01, "outside its blocks: " + body);
+        assertTrue(body.getXsize() > 2.85 && body.getZsize() > 2.85, "too narrow: " + body);
+        assertEquals(3.0, body.maxY, 0.05, "the body's height");
+        assertEquals(3.5, chimneys.maxY, 0.1, "the chimneys' height");
+        assertEquals(chimneys.maxY, 1 + RefineryBlock.SMOKE_UP, 0.1, "the smoke's height");
+        assertTrue(RefineryBlock.SMOKE_OUT > 0.9 && RefineryBlock.SMOKE_OUT < chimneys.maxZ - 0.5, "the smoke's place: " + chimneys);
+    }
+
     private static void same(AABB seen, AABB felt) {
         for (Direction.Axis a : Direction.Axis.values()) {
             assertEquals(seen.min(a), felt.min(a), 1.2 / 16, "from, " + a + ": " + seen + " against " + felt);

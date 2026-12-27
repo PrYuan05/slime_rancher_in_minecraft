@@ -12,7 +12,7 @@ Step 0:
 
 The body all of them share is SR2's techDepositor: 1.74 m wide, 2.10 m high, a slanting plane cuts the opening out of drum and dome, no frame round it
 ("the round frames stand out too much"), the lit disc deep inside. Px a metre: feeder, collector, music box 10.3; plort intake 9.2; garden dome 8.6;
-harvester 8.05; refinery link 6.3; market link 6; refinery 5; silo 3.76. Harvester, price sign, the pair side by side and what stands in one cell do not
+harvester 8.05; refinery link 6.3; market link 6; refinery 6.25; silo 3.76. Harvester, price sign, the pair side by side and what stands in one cell do not
 exist in SR2: the same body and slab.
 
 What the user asked for in December stays: two green eyes that blink; the collector is an L round the corral's corner, one kind of plort to a mouth, its
@@ -610,31 +610,60 @@ def silo(ports):
 
 
 def refinery_body():
-    """refinery at 4.98 px a metre: a ball 30 px wide in a dish 46 px wide."""
+    """refinery at 6.25 px a metre, its heights as in SR2: a stand 5.9 px high, in it a dish, on five feet the ball, 38.4 px wide, its cap at 48 px. Only the
+    stand and the dish are narrower than SR2's 60 px: they end where the three blocks end. SR2's stand is round in front and square behind."""
     n = 24
-    out = lathe([(22.6, 0), (23, 0.9), (21.8, 2.4), (20.4, 2.6), (19.9, 1.0), (0, 3.2)], n, ('white', 'blue', 'blue', 'white', 'grey'), tag='dish')
-    ball = lambda a: (15 * math.cos(math.radians(a)), 17.5 + 15 * math.sin(math.radians(a)))
-    out += lathe([ball(a) for a in (-64, -42, -22, -8)], n, 'navy', tag='ball') + lathe([(14.4, 14.2), (15.8, 14.6), (15.8, 18)], n, 'white', tag='belt')
-    out += lathe([(15.6, 17.9), (16.4, 18.6), (16.2, 19.4), (14.6, 20.2)], n, ('navy', 'navy', 'white'), tag='hoop')
-    out += lathe([(14.8, 20.1), ball(30), ball(50), ball(68), ball(80)], n, 'navy', tag='ball') + knob(32, 33.4, 2.9, 'grey', 'cap')
-    for a in (0, 52, 104, 156, 208, 260, 312):                 # the round feet in the dish
-        part = lathe([(4.2, 1.2), (3.9, 2.8), (2.2, 4.6), (0, 5)], 8, 'grey', tag='foot')
-        out += Group(part).put(z=14.4 if a else 16.0).put(yaw=a).els
-    out += cord(19.8, 7.8, 1.2, n, 14.6, 16.5)
-    for s in (-1, 1):                                          # the two legs in front, from the belt out to the dish
-        q = rot(y=43 * s)
-        out.append(El(q @ np.array([0, 10.4, 17.2]), (2, 16, 2), q @ rot(x=-11), 'grey', 'north south east west up', tag='leg'))
-        out.append(El(q @ np.array([0, 2.9, 18.8]), (3, 2, 3), q, 'navy', 'north south east west up', tag='shoe'))
+    out = [e for e in lathe([(23.4, 0), (23.4, 5.9), (22.3, 6.02)], n, 'grey', tag='stand') if e.c[2] > 1]
+    z = 23.4 * math.tan(math.pi / n)                           # where the round half ends
+    out += [box(-23.4, 23.4, 0.02, 5.9, -23.6, z, 'grey', 'up north east west', tag='stand')]
+    for a in (-60, -29.4, 29.4, 60):                           # the bolts that hold it down
+        q = rot(y=a)
+        out.append(El(q @ np.array([0, 0.85, 24.1]), (5, 1.7, 2.8), q, 'grey', 'south east west up', tag='bolt'))
+        for t, h in ((0, 0.0), (45, STEP)):
+            out.append(El(q @ np.array([0, 2.75 - h / 2, 23.9]), (2.4 - h, 2.2 - h, 2.4 - h), q @ rot(y=t), 'grey', 'north south east west up', tag='bolt'))
+    out += lathe([(22.6, 5.9), (22.6, 7.4), (21.4, 8.7), (19.9, 8.9), (19.5, 6.6), (0, 8.7)], n, ('blue', 'blue', 'blue', 'white', 'grey'), tag='dish')
+    ball = lambda a: (19.2 * math.cos(math.radians(a)), 27.9 + 19.2 * math.sin(math.radians(a)))
+    out += lathe([(0, 9.7), (8.5, 10.7)], 12, 'navy', tag='ball')          # closed below, too: one may look up at it from a lower place
+    out += lathe([ball(a) for a in (-64, -43, -25, -11)], n, 'navy', tag='ball') + lathe([(18.6, 24.1), (19.9, 24.6), (19.9, 28.7)], n, 'white', tag='belt')
+    out += lathe([(19.7, 28.6), (20.6, 29.3), (20.4, 30.3), (18.7, 31.2)], n, ('navy', 'navy', 'white'), tag='hoop')
+    out += lathe([(18.9, 31.1), ball(29), ball(47), ball(64), ball(79)], n, 'navy', tag='ball') + knob(46.6, 47.7, 3.5, 'grey', 'cap')
+    for a in (0, 72, 144, 216, 288):                           # the round feet it rests on; the one in front lies lower, under the opening
+        part = lathe([(5.3, 6.6), (5.0, 10.4), (3.4, 12.8), (0, 13.9)], 8, 'grey', tag='foot')
+        out += Group(part).put(y=0 if a else -3.6, z=15.3).put(yaw=a).els
+    out += cord(22.0, 0, 1.5, n, 13.4, 16.7, 14.6)
+    for s in (-1, 1):                                          # the two legs in front, from the belt down to the dish
+        q = rot(y=45 * s)
+        out.append(El(q @ np.array([0, 18.7, 21.2]), (2.4, 19.6, 2.4), q @ rot(x=-1.6), 'grey', 'north south east west', tag='leg'))
+        out.append(El(q @ np.array([0, 9.0, 21.4]), (3.8, 3.6, 3.4), q, 'navy', 'north south east west up', tag='shoe'))
+    for lean in (21, -22):                                     # two round lids at the back
+        out += turned(lathe([(4.8, -0.8), (4.6, 0.5), (0, 1.1)], 8, 'grey', tag='lid'), rot(x=lean - 90), rot(x=-lean) @ np.array([0, 0, -19.2]) + (0, 27.9, 0))
 
     def stuff(Q, M, tags, mat):
         x, y, z = Q.T
         ang = np.degrees(np.arctan2(x, z))
-        b = tags == 'belt'
-        mat[b & (((y > 15) & (y < 16)) | ((y > 16) & (y < 17) & (np.floor(ang / 3) % 3 > 0))) & (np.abs(np.abs(ang) - 27) < 5)] = 'blue'
-        mat[(tags == 'leg') & (y > 13)] = 'white'
-        mat[(tags == 'foot') & (y > 2.7) & (y < 3.7)] = 'navy'
+        k = np.round(ang / 15)                                 # which plate, and where on it: px to its right, px over its lower edge
+        t = np.radians(15 * k)
+        u = np.floor(x * np.cos(t) - z * np.sin(t) + 2.5 + 1e-3)
+        row = np.floor(28.7 - y - 1e-3)
+        for at, print_ in ((-2, ('..#..', '.#.#.', '#####')), (2, ('.###.', '.....', '#####'))):       # a warning sign and two lines of print
+            for i, line in enumerate(print_):
+                for j, c in enumerate(line):
+                    if c == '#':
+                        mat[(tags == 'belt') & (k == at) & (u == j) & (row == i + 1)] = 'blue'
+        r = np.hypot(x, z)
+        for at, a0, a1, deep in ((-10, 1, 3, 0), (-7, 2, 4, 1), (-5, 1, 2, 0), (-3, 2, 5, 0), (-1, 0, 2, 1), (1, 3, 4, 0), (3, 1, 3, 1), (5, 0, 3, 0), (8, 2, 3, 0), (10, 1, 4, 1), (12, 2, 4, 0)):
+            rim = (r > 21.45) & (M[:, 1] > 0.2) if deep else (r <= 21.45) & (y > 8.6)
+            mat[(tags == 'dish') & (mat == 'blue') & (k == at) & (u >= a0) & (u < a1) & rim] = 'white'     # worn at the edge
+        for at, y0, rows in ((-5, 33.1, ('.##..', '#####')), (-1, 33.1, ('..#..', '.###.')), (3, 33.1, ('.....', '###..')), (6, 34.1, ('...#.', '.###.', '..###')), (10, 33.1, ('.#...', '####.')),
+                             (-9, 34.1, ('...#.', '..##.', '..#..')), (-3, 24.1, ('.###.', '..##.')), (4, 24.1, ('.##..', '###..')), (9, 24.1, ('..###', '...#.'))):
+            for i, line in enumerate(rows):                    # the paint worn off beside the belt
+                for j, c in enumerate(line):
+                    if c == '#':
+                        mat[(tags == 'ball') & (k == at) & (u == j) & (y < y0 - i) & (y >= y0 - i - 1)] = 'grey'
+        mat[(tags == 'leg') & (y > 21)] = 'white'
+        mat[(tags == 'foot') & (np.abs(M[:, 1]) < 0.3) & (np.abs(y - np.where(np.abs(ang) < 36, 6.0, 9.6)) < 0.55)] = 'navy'
         return mat
-    port = egg(4.35)
+    port = egg(5.46)
     m = rot(x=14)                                              # it leans out at the top
     for e in port.els + port.eyes:
         e.c, e.m = m @ e.c, m @ e.m
@@ -642,16 +671,16 @@ def refinery_body():
             e.top = m @ e.top
     look = port.stuff
     port.stuff = lambda Q, M, tags, mat: look(Q @ m, M @ m, tags, mat)
-    return Machine('refinery_formed_body', [q.put(8, 0, 8) for q in (Group(out, stuff), port.put(0, 5.4, 11.6))])
+    return Machine('refinery_formed_body', [q.put(8, 0, 8) for q in (Group(out, stuff), port.put(0, 12.7, 14.6))])
 
 
 def refinery_chimneys():
-    """The three chimneys, in the cell above."""
-    out, places = [], []
+    """The three chimneys, in the cell above: a little larger than SR2's, so that the refinery stays as high as it has always been, 3.5 blocks."""
+    out, places, k, more = [], [], 1.15, 2.3
     for yaw in (0, 120, 240):
-        m, at = rot(y=yaw) @ rot(x=25), rot(y=yaw) @ np.array([0, -3.4, 9.0])
-        part = lathe([(3.8, -2), (3.4, 0.9), (2.6, 1.3)], 8, 'grey', tag='collar') + lathe([(2.6, 1.2), (2.6, 4.3)], 8, 'navy', tag='neck')
-        part += lathe([(2.6, 4.2), (3, 4.6), (3, 7.2), (0, 7.8)], 8, 'grey', tag='lid')
+        m, at = rot(y=yaw) @ rot(x=25), rot(y=yaw) @ np.array([0, 9.85, 11.3])
+        part = lathe([(4.9 * k, -4), (4.4 * k, 1.3 * k), (3.3 * k, 1.45 * k)], 8, 'grey', tag='collar') + lathe([(3.4 * k, 1.35 * k), (3.4 * k, 5.6 * k + more)], 8, 'navy', tag='neck')
+        part += lathe([(3.4 * k, 5.5 * k + more), (3.9 * k, 6 * k + more), (3.9 * k, 9.4 * k + more), (0, 9.82 * k + more)], 8, 'grey', tag='lid')
         out += turned(part, m, at)
         places.append((m, at))
 
@@ -659,9 +688,9 @@ def refinery_chimneys():
         up = np.full(len(Q), 99.0)
         for m, at in places:
             L = (Q - at) @ m
-            near = np.hypot(L[:, 0], L[:, 2]) < 4.2
+            near = np.hypot(L[:, 0], L[:, 2]) < 6
             up[near] = L[near, 1]
-        mat[(tags == 'neck') & (up > 2) & (up < 3.4)] = 'lime'
+        mat[(tags == 'neck') & (up > 4.6) & (up < 6.7)] = 'lime'
         return mat
     return Machine('refinery_formed_chimneys', [Group(out, stuff).put(8, 0, 8)])
 

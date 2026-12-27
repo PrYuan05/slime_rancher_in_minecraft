@@ -119,10 +119,13 @@ final class RanchMachinesStage {
             near("25e_silo_2_behind", "silo2", -4.4, 3.6, -7.0, 0, 2.8, 0),
             near("26_silo_1_behind", "silo1", -3.6, 3.4, -6.0, 0, 2.0, 0),
             near("26b_silo_small", "silo_old", 1.9, 2.3, 3.0, 0, 1.15, 0),
-            near("27_refinery", "refinery", 3.3, 2.8, 4.4, 0, 0.6, -1),
-            near("28_refinery_front", "refinery", 0, 1.2, 4.6, 0, 0.7, -1),
-            near("29_refinery_behind", "refinery", -3.8, 3.4, -6.0, 0, 0.6, -1),
-            near("30_refinery_in_blocks", "plain", 3.3, 2.8, 4.4, 0, 0.4, -1),
+            near("27_refinery", "refinery", 3.4, 1.5, 4.4, 0.2, 0.55, -1),
+            near("28_refinery_front", "refinery", 0.5, 0.62, 5.2, 0.5, 0.6, -1),      // as a player sees it from the lawn
+            near("28b_refinery_mouth", "refinery", 0.7, 0.62, 2.4, 0, 0.35, 0),
+            near("29_refinery_behind", "refinery", -3.4, 2.2, -6.4, -0.2, 0.55, -1),
+            near("30_refinery_in_blocks", "plain", 3.4, 1.5, 4.4, 0.2, 0.55, -1),
+            near("30b_refinery_and_its_blocks", "refinery", 4, 2.2, 8.0, 4, 0.5, -1),
+            film("30c_refinery_far", 3, 5, "refinery", 5.4, 1.2, 7.0, 0, 0.6, -1),
             Shot.late("31_garden", 60, s -> view(s, 8.5, 5.0, GARDEN + 9.5, 0, 0.8, GARDEN)),
             near("32_garden_dome", "dome", 1.6, 2.0, 2.5, 0, 0.9, 0),
             near("33_garden_dome_front", "dome", 0, 1.3, 2.3, 0, 0.9, 0),
@@ -137,7 +140,7 @@ final class RanchMachinesStage {
             film("eyes_silo", 5, 2, "silo1", 1.4, 2.4, 4.6, 0, 1.4, 1.9),
             film("eyes_silo_top", 5, 2, "silo4", 3.0, 9.4, 4.4, 0, 8.0, 0.5),
             film("market_link_light", 8, 3, "market_link", 0.9, 1.6, 1.8, 0, 0.4, 0),
-            new Shot("smoke", 25, 10, 5, CameraType.FIRST_PERSON, false, s -> see(s, "refinery", 3.3, 2.8, 5.4, 0, 1.2, -1), (s, i) -> { if (i == 0) feedRefinery(s); }),
+            new Shot("smoke", 25, 10, 5, CameraType.FIRST_PERSON, false, s -> see(s, "refinery", 3.4, 1.8, 5.4, 0, 1.3, -1), (s, i) -> { if (i == 0) feedRefinery(s); }),
             new Shot("slide_near", 25, 24, 1, CameraType.FIRST_PERSON, false, s -> {}, (s, i) -> see(s, "feeder1", -3 + i * 0.05, 3.0, 9, 0, 1.4, 0)),
             new Shot("slide_far", 25, 24, 1, CameraType.FIRST_PERSON, false, s -> {}, (s, i) -> view(s, 14 + i * 0.05, 9, 62 - i * 0.05, 10, 1, 24)),
             Shot.late("37_night_corral", 60, s -> { run(s, "time set 18000"); view(s, -8.5, 4.6, 7.5, -13, 1.2, -2.5); }),
@@ -145,7 +148,7 @@ final class RanchMachinesStage {
             near("39_night_market", "market", 1.5, 1.9, 4.0, 0, 1.4, 0),
             near("40_night_silos", "silo1", 10.5, 5.0, 16.0, 10.5, 3.2, 0),
             near("40b_night_market_link", "market_link", 1.7, 2.3, 2.9, 0, 1.1, 0),
-            near("41_night_refinery", "refinery", 3.3, 2.8, 4.4, 0, 0.6, -1),
+            near("41_night_refinery", "refinery", 3.4, 1.5, 4.4, 0.2, 0.55, -1),
             near("42_night_music_box", "music3", 1.7, 2.1, 3.0, 0, 1.5, 0),
             new Shot("43_in_the_hand", 60, 1, 0, CameraType.FIRST_PERSON, true, s -> {
                 run(s, "time set 6000");
@@ -210,6 +213,7 @@ final class RanchMachinesStage {
         figure(s, "silo4", -2.3, 2.3);
         figure(s, "dome", -1.4, 0.9);
         figure(s, "harvester", -1.6, -0.9);
+        figure(s, "refinery", 2.2, -1, 0.2);                   // its terminal stands on the lowest row
         player(s).setGameMode(GameType.SPECTATOR);
         McSlimeMod.LOGGER.info("[SHOTS] built: {}", FOUND);
     }
@@ -326,10 +330,12 @@ final class RanchMachinesStage {
     }
 
     /** A mannequin beside a machine, so far to its right and out from its middle, looking the way the machine does. */
-    private static void figure(IntegratedServer s, String machine, double right, double out) {
+    private static void figure(IntegratedServer s, String machine, double right, double out) { figure(s, machine, right, 0, out); }
+
+    private static void figure(IntegratedServer s, String machine, double right, double up, double out) {
         Machine m = FOUND.get(machine);
         if (m == null) return;
-        Vec3 at = m.place(right, 0, out);
+        Vec3 at = m.place(right, up, out);
         run(s, String.format(java.util.Locale.ROOT, "summon minecraft:mannequin %.2f %.2f %.2f {immovable:1b,NoGravity:1b,hide_description:1b,Rotation:[%.1ff,0f]}",
                 at.x, at.y, at.z, Math.toDegrees(Math.atan2(-m.fx, m.fz))));
     }
