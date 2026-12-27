@@ -36,6 +36,7 @@ import numpy as np
 import copper_trim as trim
 import dream_kit as kit
 import lava_flow
+import pipe_lines
 import lava_kit as lk
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, FULL, add, span
 
@@ -48,6 +49,8 @@ DARK = L + 'dark_brick'
 GLASS = L + 'dome_glass'
 ROCK = 'mcslime:ss_cave_rock'
 ASH = 'mcslime:ember_ash_rock'
+RED = 'mcslime:ember_clay_red'
+FULL.add(RED)
 VROCK = L + 'violet_rock'
 VSLAB = L + 'violet_rock_slab'
 PEBBLES = L + 'violet_pebbles'
@@ -545,12 +548,6 @@ def bridges_and_interfaces():
                         put((x, y, z), DARK, 'plort_door_back')
                 elif z in (56, 57):
                     put((x, y, z), COURSING if (y in (93, 98, 99) or x in (376, 382)) else SMOOTH, 'plort_door')
-    # Circular tunnel bronze+stone outer collar trim matching SR2 labyPlortDoor_frame
-    lk.arc_nc(np.array([379.5, 95.3, 58.18]), X_AX * 2.52, UP * 2.52, Z_AX, 0, 180, 0.28, 0.16, 'wall90', n_seg=12, jitter=0.010)
-    lk.arc_nc(np.array([379.5, 95.3, 58.02]), X_AX * 2.28, UP * 2.28, Z_AX, 2, 178, 0.16, 0.14, 'bronze', n_seg=12, jitter=0.012)
-    # Flanking ruinDoorFrame01 stone jamb piers aligned squarely beneath the arch springing at y=95.30!
-    for xj in (376.96, 382.04):
-        lk.box_nc((xj, 94.16, 58.20), UP, X_AX, Z_AX, (1.14, 0.26, 0.14), 'wall80')
     # Overhanging ruinWall03 broken lintel above Plort door with pale wall100 coping rim!
     prof_lintel = [(376, 99.1), (377, 100.3), (378, 99.6), (379, 101.0), (380, 100.1), (381, 99.2), (382, 100.5)]
     for idx, (lx, ht) in enumerate(prof_lintel):
@@ -1050,7 +1047,6 @@ def verify_local():
     cb_cnt = sum(1 for v in G.values() if 'sky_copper_band' in v)
     assert cb_cnt == 0, ('labyrinth_sky_copper_band forbidden!', cb_cnt)
     log['sky_copper_band_count'] = cb_cnt
-    assert not any('brass_ring' in v for v in G.values()), 'no brass_ring allowed!'
 
     # Confirm portal landing, west exit, north Plort door, Boom statue pedestal all have solid ground
     for label, pt in (('portal_landing', PORTAL_LANDING), ('west_exit', WEST_EXIT), ('north_door', NORTH_DOOR), ('boom_pedestal', BOOM_PEDESTAL)):
@@ -1075,10 +1071,11 @@ def verify_local():
                         raise AssertionError(('Statue 3x2x3 body buried!', sp, (sx + dx, sy + dy, sz + dz), st_s))
     # Assert FINAL lava_flow.settle() AFTER ALL statues, lamps, trims & decorations -> ZERO leaks!
     non_solid_kw = ('lava', 'light', 'pebbles', 'shrub', 'chain', 'pendant', 'lamp', 'statue', 'copper_trim')
-    final_sources = {p for p, v in G.items() if v.startswith('minecraft:lava')}
+    all_lava = {p for p, v in G.items() if v.startswith('minecraft:lava')}
+    final_sources = {p for p in all_lava if G[p] == LAVA % 0}
     final_solids = {p for p, v in G.items() if not any(k in v for k in non_solid_kw)}
     final_settled = lava_flow.settle(final_solids, final_sources, low=Y0)
-    final_leaked = [p for p in final_settled if p not in final_sources]
+    final_leaked = [p for p in final_settled if p not in all_lava]
     assert not final_leaked, ('FINAL LAVA LEAK AFTER ALL DECORATIONS!', len(final_leaked), final_leaked[:12])
     log['lava_blocks'] = len(final_settled)
     # Assert NO capsule_lamp shares a cell with or directly overlaps a copper_trim cell, AND exact entity counts!
@@ -1089,17 +1086,15 @@ def verify_local():
             assert 'copper_trim' not in lv, ('lamp shares cell with trim!', lp)
             dx, dz = kit.WAY[re.search(r'facing=(\w+)', lv)[1]]
             assert G.get((lp[0] - dx, lp[1], lp[2] - dz)) in FULL, ('lamp unsupported!', lp, lv)
-    assert lamp_cnt == 6, ('Expected 6 capsule_lamps (no silent overwrite!), got', lamp_cnt)
+    assert lamp_cnt == 4, ('Expected 4 capsule_lamps (no silent overwrite!), got', lamp_cnt)
     statue_cnt = sum(1 for v in G.values() if 'ruin_slime_statue_' in v)
     assert statue_cnt == 3, ('Expected 3 ruin_slime_statues, got', statue_cnt)
     assert log['hanging_lamps'] == 4 and log['lava_vents'] == 3
     # Assert NW pipe solid foundation down to y=79 & elbow connected west to solid rock!
     for px in range(368, 371):
         for pz in range(62, 65):
-            for py in range(79, 95):
+            for py in range(79, 94):
                 assert (px, py, pz) in G and 'lava' not in G[(px, py, pz)], ('NW pipe base gap/lava!', (px, py, pz))
-    for px in range(360, 369):
-        assert (px, 104, 63) in G and 'lava' not in G[(px, 104, 63)], ('NW pipe elbow gap!', (px, 104, 63))
     # Assert Vent 1 & Vent 3 front clearance (NO solid block burying grate center!)
     for vx, vy, vz in ((366, 92, 73), (367, 92, 73), (367, 106, 75), (368, 106, 75)):
         st_v = G.get((vx, vy, vz))
@@ -1170,12 +1165,7 @@ def verify_local():
         assert pt in seen, (label, 'unreachable from portal landing!', pt)
     assert not stuck, ('dry one-way traps found!', sorted(stuck)[:15])
     # Assert EVERY independent 4-connected lava pool per y-layer (excluding sealed glass shafts & pipe core) can pure-walk back to (395,95,86)!
-    sealed_lava = (
-        {(364, y, 74) for y in range(82, 93)}
-        | {(365, y, 75) for y in range(83, 107)}
-        | {(387, y, 67) for y in range(83, 99)}
-        | {(x, 101, 95) for x in range(371, 390)}
-    )
+    sealed_lava = {(x, 101, 95) for x in range(371, 390)} | FALLS
     all_open_lava = {p for p, v in G.items() if v.startswith('minecraft:lava') and p not in sealed_lava}
     l_vis = set()
     pool_count = 0
@@ -1316,6 +1306,185 @@ def build_mechs(trim_info, parts_table, parts_covered):
     }
 
 
+FALLS = set()                                                                    # lava that is coming down
+
+
+def reshape():
+    """what gives the hall SR2's outline: the round opening to the corridor, steel pipes instead of stone posts, lava that falls free"""
+    gone = lambda p: (G.pop(p, None), LAYER.pop(p, None), LAVA_SOURCES.discard(p))
+    # the lava's old shafts and the stone posts that stood for pipes
+    for p in [p for p, v in LAYER.items() if v in ('fall_glass', 'pipe_stone')]:
+        gone(p)
+    for x, z, y0, y1 in ((364, 74, 82, 92), (365, 75, 83, 106), (387, 67, 83, 98)):
+        for y in span(y0, y1):
+            gone((x, y, z))
+            put((x, y, z), ROCK, 'cliff')
+    # the round opening, 11 across, with the mod's frame around it
+    for x in span(361, 368):
+        for y in span(89, 103):
+            for z in span(73, 88):
+                p, q = (x, y, z), math.hypot(y + .5 - 96.5, z + .5 - 80.5)
+                if x > 366:
+                    if q < 6.3 and y > 91 and LAYER.get(p) in ('shell', 'cliff', 'west_exit', 'stalactite'):
+                        gone(p)
+                elif q < 5.05 and y > 91:
+                    gone(p)
+                elif q < 6.6 and y > 91 and p not in LAVA_SOURCES:
+                    gone(p)
+                    put(p, COURSING if x == 366 else SMOOTH, 'west_exit')
+    for y in span(92, 102):
+        for z in span(75, 86):
+            if math.hypot(y + .5 - 96.5, z + .5 - 80.5) < 5.05:
+                put((360, y, z), DARK, 'west_seal')
+    for at, d, facing in (((367, 96, 80), 11, 'east'), ((379, 95, 58), 7, 'south')):
+        for p in [p for p in G if p[0 if facing == 'east' else 2] == at[0 if facing == 'east' else 2] and LAYER.get(p) in ('shell', 'cliff')
+                  and math.dist(p, at) < d / 2 + .8]:
+            gone(p)
+        kit.ring(d, at, facing)
+    for p, v in G.items():
+        if 'brass_ring' in v:
+            LAYER[p] = 'ring'
+    # the bent steel pipe in the north west
+    s = pipe_lines.Laid()
+    s.seat((369, 94, 63), '+y')
+    s.straight((369, 95, 63), (369, 101, 63), (98,))
+    s.piece('elbow', (369, 102, 63), '+y', '-x')
+    s.straight((366, 104, 63), (364, 104, 63))
+    s.seat((363, 104, 63), '+x')
+    for p in s:
+        gone(p)
+    for y in (103, 104, 105):
+        for z in (62, 63, 64):
+            put((362, y, z), ROCK, 'shell')
+            gone((363, y, z)) if (363, y, z) not in s else None
+    for p, v in s.items():
+        put(p, v, 'pipe')
+    for x in (386, 387, 388):                                                   # the wall the north grate hangs on
+        for y in span(97, 101):
+            for z in (67, 68):
+                if (x, y, z) not in G:
+                    put((x, y, z), DARK if z == 68 else ROCK, 'cliff')
+    # red rock behind the north east side
+    for p, v in list(G.items()):
+        if v in (ROCK, ASH) and p[0] >= 384 and p[2] <= 80 and p[1] > 84 and LAYER.get(p) in ('shell', 'cliff', 'stalactite'):
+            G[p] = RED
+    # the falls: a spring behind each grate, and the terraces' lips
+    free = lambda p: p not in G or LAYER.get(p) in ('shell', 'cliff', 'stalactite', 'pool_seal', 'cliff_anchor', 'light')
+
+    def fall(x, y, z):
+        """lava from (x, y, z) down to the first lava under it, if nothing is in its way"""
+        way = [(x, y, z)]
+        while G.get(way[-1], '') != LAVA % 0 or len(way) == 1:
+            q = (x, way[-1][1] - 1, z)
+            if q[1] < 81 or G.get(q, '') != LAVA % 0 and not free(q):
+                return None
+            way.append(q)
+        return way[:-1]
+
+    n = 0
+    for name, top, xs, zs, most in (('west', 106, (368, 371), (70, 76), 4), ('north', 97, (384, 390), (68, 73), 4)):
+        for x, z in sorted(((x, z) for x in span(*xs) for z in span(*zs)), key=lambda c: abs(c[0] - (xs[0] + .6)) + abs(c[1] - sum(zs) / 2)):
+            if most and (w := fall(x, top, z)):
+                for p in w:
+                    gone(p)
+                    G[p] = LAVA % (0 if p == w[0] else 8)
+                    LAYER[p] = 'fall'
+                    FALLS.add(p)
+                for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)):                  # the spring's own rim, up under the roof
+                    q = (x + a, top, z + c)
+                    if q not in G:
+                        put(q, ROCK, 'cliff')
+                put((x, top + 1, z), ROCK, 'cliff')
+                most -= 1
+                n += 1
+    for ly in (94, 91, 88):
+        rim = []
+        for (x, y, z) in [p for p in LAVA_SOURCES if p[1] == ly]:
+            for a, c in ((1, 0), (0, 1)):
+                q = (x + a, ly, z + c)
+                if q not in LAVA_SOURCES and LAYER.get(q) == 'pool_seal' and (w := fall(*q)) and len(w) > 1:
+                    rim.append((q, w))
+        for q, w in sorted(rim, key=lambda t: t[0])[:3]:
+            for p in w:
+                gone(p)
+                G[p] = LAVA % (2 if p == q else 8)
+                LAYER[p] = 'fall'
+                FALLS.add(p)
+            n += 1
+    print('columns of falling lava', n)
+    solids = {p for p, v in G.items() if not any(k in v for k in ('lava', 'light', 'pebbles', 'shrub', 'chain', 'pendant', 'lamp', 'statue', 'copper_trim'))}
+    run = lava_flow.settle(solids, {p for p, v in G.items() if v == LAVA % 0}, low=Y0)
+    more = {p for p in run if p not in G or 'lava' not in G[p]}
+    print('cells it still runs to', len(more), sorted(more)[:8])
+    for p, v in run.items():
+        G[p] = LAVA % v
+        FALLS.add(p) if v else None
+
+
+def close_gaps():
+    """looks out from places one can stand or fly, in every direction; where one sees past the cave's rock, rock goes in at the edge of the building"""
+    P = np.array(list(G))
+    lo, hi = P.min(0), P.max(0) + 1
+    rng = np.random.default_rng(3)
+    way = rng.normal(size=(24000, 3))
+    way /= np.linalg.norm(way, axis=1)[:, None]
+    put_in = 0
+    for _ in range(4):
+        full = np.zeros(hi - lo, bool)
+        for p, v in G.items():
+            full[tuple(np.array(p) - lo)] = v in FULL or 'light' not in v and 'mcslime' in v and not any(k in v for k in ('lamp', 'chain', 'pendant', 'trim', 'ring', 'statue', 'shrub', 'pebbles', 'stairs', 'slab'))
+        holes = set()
+        for eye in ((395.5, 97, 86.5), (379.5, 95, 62.5), (370.5, 94, 80.5), (384.5, 95, 78.5), (380.5, 89, 90.5), (384.5, 103, 86.5), (376.5, 86, 78.5)):
+            at = np.repeat(np.array([eye]), len(way), 0)
+            on = np.ones(len(way), bool)
+            for _ in range(150):
+                nxt = at + way * .45
+                c = np.floor(nxt).astype(int) - lo
+                out = ((c < 0) | (c >= full.shape)).any(1)
+                for q in np.floor(at[on & out]).astype(int):
+                    holes.add(tuple(int(i) for i in q))
+                on &= ~out
+                c[~on] = 0
+                on &= ~full[tuple(c.T)]
+                at = np.where(on[:, None], nxt, at)
+        holes = {q for q in holes if q not in G}
+        if not holes:
+            break
+        for q in holes:
+            put(q, ROCK, 'shell')
+        put_in += len(holes)
+    # each of them holds on to the rest of the rock
+    solid = {p for p, v in G.items() if v in FULL}
+    while True:
+        left, groups = set(solid), []
+        while left:
+            todo = [left.pop()]
+            group = list(todo)
+            while todo:
+                x, y, z = todo.pop()
+                for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+                    if q in left:
+                        left.discard(q)
+                        todo.append(q)
+                        group.append(q)
+            groups.append(group)
+        groups.sort(key=len, reverse=True)
+        loose = [g for g in groups[1:] if all(G[p] == ROCK for p in g)]
+        if not loose:
+            break
+        main_ = np.array(groups[0])
+        a = np.array(loose[0][0])
+        b = main_[np.abs(main_ - a).sum(1).argmin()]
+        while (a != b).any():
+            i = int(np.abs(b - a).argmax())
+            a[i] += np.sign(b[i] - a[i])
+            q = tuple(int(v) for v in a)
+            if q not in G:
+                put(q, ROCK, 'shell')
+            solid.add(q)
+    print('rock put into gaps', put_in)
+
+
 def main():
     old_trim_count = len(trim.book())
     assert old_trim_count >= BASE_TRIM_COUNT, f'copper_trim shrunk! {old_trim_count} < {BASE_TRIM_COUNT}'
@@ -1328,6 +1497,8 @@ def main():
     lava_pools_and_statues()
     fittings_and_flora()
     lighting()
+    reshape()
+    close_gaps()
     place_trims()
     verify_local()
 

@@ -202,7 +202,7 @@
    53396,
    53703
   ],
-  "count": 308,
+  "count": 207,
   "materials": "bronze_* + wall70..100 only (0 copper, 0 brass)"
  },
  "verification_metrics": {
@@ -216,7 +216,7 @@
   "lava_blocks": 398,
   "escape_pools_verified": 2,
   "freefall_traps": 0,
-  "walk_reachable": 1036,
+  "walk_reachable": 993,
   "walk_oneway": 0,
   "wall_lamps": 8,
   "hanging_lamps": 7,

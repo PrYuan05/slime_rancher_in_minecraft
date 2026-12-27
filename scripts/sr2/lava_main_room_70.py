@@ -27,6 +27,7 @@ LO, HI = np.array((203, 83, 52)), np.array((274, 151, 123))                    #
 MID = 87.5                                                                     # the room is the same on both sides of this z
 GALLERY, PIT, HALL, POOL, OUT = 96, 90, 95, 88, 101                            # where one's feet are; POOL: the top of the lava
 CORNICE = 110
+FALL = (249.5, 73.5)                                                          # where the great fall comes down in the north
 
 X, Y, Z = np.meshgrid(*(np.arange(a, b) + .5 for a, b in zip(LO, HI)), indexing='ij')
 SIDE = np.abs(Z - MID)
@@ -55,6 +56,30 @@ def clear(mask):
         G.pop((int(i + LO[0]), int(j + LO[1]), int(k + LO[2])), None)
 
 
+def facets(top):
+    """the red rocks as SR2 has them: big stones with flat slanting faces, one face to every patch of about 5 x 5"""
+    rng = np.random.default_rng(7)
+    a, b = np.meshgrid(np.arange(top.shape[0]), np.arange(top.shape[1]), indexing='ij')
+    seeds = np.array([(i + rng.uniform(0, 5), k + rng.uniform(0, 5)) for i in range(0, top.shape[0], 5) for k in range(0, top.shape[1], 5)])
+    near = np.hypot(a[..., None] - seeds[:, 0], b[..., None] - seeds[:, 1]).argmin(-1)
+    out = np.zeros(top.shape)
+    for n in range(len(seeds)):
+        here = (near == n) & (top > 0)
+        if here.sum() < 6:
+            continue
+        A = np.c_[a[here], b[here], np.ones(here.sum())]
+        face = np.linalg.lstsq(A, top[here], rcond=None)[0]
+        out[here] = np.round((A @ face).clip(*np.percentile(top[here], (10, 90))))
+    # the hollow the lava falls into, with its way out to the pool
+    x, z = a + 200.5, b + 50.5
+    d = np.hypot(x - FALL[0], z - FALL[1])
+    out[d < 4.6] = out[d < 4.6].clip(98, 100)
+    out[d < 3.2] = 96
+    way = (np.abs(x - FALL[0]) < 1.1) & (z > FALL[1]) & (d < 6)
+    out[way] = np.minimum(out[way], 96)
+    return out
+
+
 def ground(air):
     """the top of the floor in each column: gallery, pit, flights, the lava's bed and the red rocks"""
     x, z = X[:, 0, :], Z[:, 0, :]
@@ -73,10 +98,10 @@ def ground(air):
     east = (x > 239) & (r >= 12.6) & (x < 259) | (x > 247) & (x < 259) & ~way
     top[east], kind[east] = POOL, 'l'
     d = np.load(os.path.join(kit.HERE, 'lava_main_room_rocks.npz'))
-    rocks = nd.grey_opening(d['top'].astype(float), 4)[LO[0] - int(d['x0']):, LO[2] - int(d['z0']):][:x.shape[0], :x.shape[1]].astype(float)
+    rocks = facets(d['top'].astype(float))[LO[0] - int(d['x0']):, LO[2] - int(d['z0']):][:x.shape[0], :x.shape[1]].astype(float)
     red = east & (rocks > POOL) & ((side > 8) | (rocks > 90) & (side > 6))
     top[red], kind[red] = rocks[red], 'r'
-    top[rail] = np.ceil(GALLERY - (turn[rail] - 5).clip(0, 60) / 60 * (GALLERY - PIT)) + 1
+    top[rail] = np.round((GALLERY + 1 - (turn[rail] - 5).clip(0, 60) / 60 * (GALLERY - PIT)) * 2) / 2
     kind[rail] = 'w'
     ledge = east & ~rail & ~red & (side > 13.7) & (x < 248)                    # the gallery goes on beside the flights' heads
     top[ledge], kind[ledge] = GALLERY, 'p'
@@ -96,7 +121,7 @@ def floors(air, top, kind):
         for y in range(LO[1], int(math.floor(t))):
             last = y == int(math.floor(t)) - 1
             G[x, y, z] = {'r': RED, 'l': DARK, 'b': PAVING, 'w': SMOOTH}.get(what, (SMOOTH if what == 's' else PAVING) if last else COURSING)
-        if what == 's' and t % 1:
+        if what in 'sw' and t % 1:
             G[x, int(math.floor(t)), z] = SLAB + '[type=bottom]'
         if what == 'l':
             G.pop((x, POOL - 1, z))
@@ -120,13 +145,18 @@ def pillars():
             round_shaft((262.5, z + .5), 1.9, y0, y1, COURSING)
 
 
+def ends():
+    """the slender pillars the ledge ends on"""
+    round_shaft((245.5, 109.5), 1.5, GALLERY, CORNICE)                            # in the north it runs into the rocks
+
+
 def cornice(air):
     """the ledge on the great pillars, all around the gallery but for the bay at the west end"""
-    deep = np.where(X < 242.5, drum > 22.8, SIDE > 19.5) & (X < 246)
+    deep = np.where(X < 242.5, drum > 22.8, SIDE > 19.5) & (X < np.where(Z < MID, 251, 246))
     ring = air & deep & (Y > CORNICE) & (Y < 114) & ~((X < 224) & (SIDE < 8))
     fill(ring, SMOOTH)
     fill(ring & ((Y > 113) | (Y < CORNICE + 1)), COURSING)
-    face = air & np.where(X < 242.5, drum > 22, SIDE > 18.7) & (X < 246) & (Y > 113) & (Y < 114) & ~((X < 224) & (SIDE < 8))
+    face = air & np.where(X < 242.5, drum > 22, SIDE > 18.7) & (X < np.where(Z < MID, 251, 246)) & (Y > 113) & (Y < 114) & ~((X < 224) & (SIDE < 8))
     fill(face, COURSING)
     fill(air & (X > 259) & (X < 264) & (SIDE < 13.5) & (Y > 107), SMOOTH)
 
@@ -141,12 +171,12 @@ def ribs(air):
 
 def west():
     """the way out: steps, the great ring around it, the ledge the head stands on, and the lava that runs down over the ring"""
-    ring = np.hypot(Y - 103, SIDE)
+    ring = np.hypot(Y - 102.5, SIDE)
     fill((X > 211) & (X < 218) & (SIDE < 5) & (Y > 95) & (Y < OUT), PAVING)
-    fill((X > 211) & (X < 218) & (ring < 6.6) & (ring > 4.4) & (Y > OUT), SMOOTH)
-    fill((X > 211) & (X < 218) & (ring < 6.6) & (SIDE > 3.9) & (Y > 95) & (Y < OUT), SMOOTH)
-    fill((X > 217) & (X < 218) & (ring < 6.6) & (ring > 4.4) & (Y > 97), COURSING)
-    clear((X > LO[0]) & (X < 219) & (ring < 4.4) & (Y > OUT))
+    fill((X > 211) & (X < 218) & (ring < 7.1) & (Y > OUT), SMOOTH)
+    fill((X > 211) & (X < 218) & (ring < 7.1) & (SIDE > 3.9) & (Y > 95) & (Y < OUT), SMOOTH)
+    clear((X > 213) & (X < 219) & (ring < 5) & (Y > OUT))
+    clear((X > LO[0]) & (X < 214) & (SIDE < 2.6) & (Y > OUT) & (Y < OUT + 5))          # the tunnel behind is 5 wide
     for n, x in enumerate(range(222, 217, -1)):
         for z in range(85, 90):
             for y in range(GALLERY, GALLERY + n):
@@ -155,6 +185,7 @@ def west():
         for z in (84, 90):
             for y in range(GALLERY, GALLERY + n + 1):
                 G[x, y, z] = COURSING
+    kit.ring(11, (218, 102, 87), 'east')                                          # the mod's round frame makes the opening truly round
     # a basin on each side of the ring takes the lava up
     for z0, z1 in ((79, 81), (94, 96)):
         for x in range(212, 218):
@@ -181,7 +212,8 @@ def hall(air):
     clear((X > 263) & (X < 267) & (r < 9.5) & (Y > 114))
     fill((X > 263) & (X < 264) & (SIDE < 24) & (Y > 109) & (Y < 110), COURSING)
     fill((X > 262) & (X < 264) & (SIDE < 24) & (Y > 113) & (Y < 114), COURSING)
-    fill((X > 263) & (X < 264) & (r >= 9.5) & (r < 11) & (Y > 114), COURSING)
+    fill((X > 262) & (X < 264) & (r >= 9.5) & (r < 11) & (Y > 114), COURSING)
+    fill((X > 265) & (X < 267) & (r >= 7.5) & (r < 9.5) & (Y > 114), SMOOTH)
     for z in (77, 82, 87, 92, 97):                                              # the low arches over the lava
         clear((X > 259) & (X < 260) & (np.abs(Z - z - .5) < 1.6) & (Y > POOL - 1) & (Y < POOL + 3 + (np.abs(Z - z - .5) < .6)))
         fill((X > 260) & (X < 261) & (np.abs(Z - z - .5) < 1.6) & (Y > POOL - 1) & (Y < POOL + 4), DARK)
@@ -197,7 +229,7 @@ def falls(lava, top):
     """where the lava comes in: over the two ledge basins, down the north rocks, down the south rocks, and out under the head"""
     solid = lambda p: p in G
     spring = set()
-    for mid, r in (((249.5, 70.5), 2.1), ((216.5, 70.5), 1.5), ((216.5, 104.5), 1.5)):
+    for mid, r in ((FALL, 1.6), ((216.5, 70.5), 1.5), ((216.5, 104.5), 1.5)):
         for x, z in disc(mid, r):
             y = 120
             while (x, y, z) not in G and y < 150:
@@ -207,19 +239,17 @@ def falls(lava, top):
             for q in ((x, y + 1, z), (x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)):
                 if q not in G and q not in spring and (q[0] - mid[0] + .5) ** 2 + (q[2] - mid[1] + .5) ** 2 > (r - .6) ** 2:
                     G[q] = CAVE
-    for x, z in disc((249.5, 70.5), 4.2):
-        d = math.hypot(x + .5 - 249.5, z + .5 - 70.5)
-        for y in range(95, 124):
-            if y < (112 if d < 3 else 114 if (x, z) not in ((249, 74), (250, 74), (249, 73), (250, 73)) else 112):
-                G[x, y, z] = RED
-            elif G.get((x, y, z)) == RED:
-                del G[x, y, z]
-    for x in range(242, 249):
+    for x in range(238, 253):                                                   # the south rocks reach up to where the lava comes over them
+        off = max(243 - x, x - 247, 0)
         for z in range(107, 111):
-            for y in range(95, 116):
-                G[x, y, z] = RED
-        G.pop((x, 114, 107))
-        spring.add((x, 114, 107))
+            for y in range(95, 116 - 3 * off + (z - 108) - (x * 7 + z) % 3 * (off > 0)):
+                if (x, y, z) not in G:
+                    G[x, y, z] = RED
+        if not off:
+            G[x, 115, 108] = RED
+            for y in (114, 115):
+                G.pop((x, y, 107), None)
+            spring.add((x, 114, 107))
     for z in range(86, 89):
         spring.add((212, 110, z))                                              # it comes out from under the head
     # basins on the ledge
@@ -278,6 +308,7 @@ def main():
     ribs(air)
     hall(air)
     pillars()
+    ends()
     west()
     tunnels()
     # what the building beside this one already has stays its own
@@ -285,6 +316,10 @@ def main():
     for p in mine:
         del G[p]
     run = falls(lava, top)
+    kit.no_pits()
+    dry = {p for p, v in G.items() if 'minecraft:lava' not in v}
+    again = lava_flow.settle(dry, {p for p, v in run.items() if v == 0}, low=LO[1])
+    print('lava the same after the pits are filled:', again == run)
     G[212, 111, 87] = 'mcslime:ruin_slime_statue_laughing'
     walk()
     mechs = {'note': '空殼（外形）。西出口、東門、兩個北側隧道口的位置見 openings；雕像、花窗、銅邊、植物、鋼管還沒放。',
