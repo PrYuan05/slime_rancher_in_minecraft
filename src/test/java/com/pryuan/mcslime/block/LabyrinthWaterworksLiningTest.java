@@ -166,14 +166,16 @@ class LabyrinthWaterworksLiningTest {
         assertEquals(lines.size(), LabyrinthWaterworksLiningData.COUNT);
         assertEquals(lines.size(), lines.stream().distinct().count(), "a part twice in the list");
         Path assets = root().resolve("src/main/resources/assets/mcslime");
-        JsonObject variants = JsonParser.parseString(Files.readString(assets.resolve("blockstates/" + NAME + ".json"))).getAsJsonObject().getAsJsonObject("variants");
-        assertEquals(lines.size(), variants.size());
+        // 方塊狀態檔不列清單，只寫模型名字的開頭（NumberedModelsDefinition）：列一萬六千種，遊戲每次開都要多花 13 秒
+        JsonObject states = JsonParser.parseString(Files.readString(assets.resolve("blockstates/" + NAME + ".json"))).getAsJsonObject();
+        assertEquals("mcslime:numbered", states.get("neoforge:definition_type").getAsString());
+        assertEquals("part", states.get("property").getAsString());
+        assertEquals("mcslime:block/" + NAME + "/p", states.get("models").getAsString());
         for (int n = 0; n < lines.size(); n++) {
             String[] word = lines.get(n).split(" ");
             assertEquals(Long.parseUnsignedLong(word[1], 16), LabyrinthWaterworksLiningData.solid(n), "shape of part " + n);
             assertEquals(Integer.parseInt(word[2]), LabyrinthWaterworksLiningData.kind(n), "kind of part " + n);
             assertTrue(Files.exists(assets.resolve("models/block/" + NAME + "/p" + n + ".json")), "no model for part " + n);
-            assertEquals("mcslime:block/" + NAME + "/p" + n, variants.getAsJsonObject("part=" + n).get("model").getAsString());
             String model = Files.readString(assets.resolve("models/block/" + NAME + "/p" + n + ".json"));
             // 亮的面：圓燈（天花板燈，或銅圈裡的蛙明燈）和管口的藍光（浮冰）
             boolean lit = Stream.of("labyrinth_ceiling_lamp", "ochre_froglight", "waterworks_lamp", "packed_ice").anyMatch(t -> model.contains("block/" + t));
