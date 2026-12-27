@@ -166,6 +166,7 @@ final class RanchMachinesStage {
         return new Shot(name, 30, frames, ticks, CameraType.FIRST_PERSON, false, s -> see(s, machine, right, up, out, toRight, toUp, toOut), (s, i) -> {
             Machine m = FOUND.get(machine);
             Minecraft mc = Minecraft.getInstance();
+            see(s, machine, right, up, out, toRight, toUp, toOut);       // once more for each: a mouse that touches the window turns the camera
             if (m != null && i == 0) mc.execute(() -> {
                 BlockState state = mc.level.getBlockState(m.at);
                 for (int k = 0; k < 12; k++) state.getBlock().animateTick(state, mc.level, m.at, mc.level.getRandom());

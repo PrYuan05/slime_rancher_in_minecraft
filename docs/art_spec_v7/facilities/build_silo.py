@@ -311,7 +311,7 @@ def link_dish():
         r = np.hypot(Q[:, 0], Q[:, 2])
         d = (tags == 'dish') & (mat == 'blue')
         mat[d & (r < 9.6)] = 'white'                             # the bright line round the hollow
-        a = (np.degrees(np.arctan2(Q[:, 0], Q[:, 2])) // 6).astype(int)
+        a = np.floor(np.degrees(np.arctan2(Q[:, 0], Q[:, 2])) / 5.625 + 1e-3).astype(int)      # four to a side, so that none reaches round a corner
         mat[d & (r > 12.9) & (worn(a, 9) > 0)] = 'white'
         mat[(tags == 'dish') & (mat == 'grey') & (r > 6.7) & (r < 7.9)] = 'navy'
         return mat

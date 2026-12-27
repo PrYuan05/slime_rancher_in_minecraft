@@ -81,7 +81,9 @@ final class RanchSpeedStage {
 
     private static final List<Long> FRAMES = new ArrayList<>();
     private static long lastFrame;
-    private static boolean started, timing, vsync, over;
+    private static boolean started, timing, vsync, over, hidden;
+    /** A scene is measured once more if the window was minimised meanwhile: the game draws no more than ten pictures a second then. So often at most. */
+    private static int again = 40;
     private static int distance, limit, next = -1, since, quiet;
     private static InactivityFpsLimit idle;
     private static volatile boolean placed;
@@ -95,6 +97,7 @@ final class RanchSpeedStage {
         }
         if (!placed) return;
         since++;
+        hidden |= mc.getWindow().isIconified();
         if (next < 0) {                                          // the country round the lawn has to be there before anything is measured
             quiet = mc.levelRenderer.hasRenderedAllSections() ? quiet + 1 : 0;
             if (since < 300 || quiet < 60 && since < FIRST) return;
@@ -107,7 +110,8 @@ final class RanchSpeedStage {
             timing = true;
         } else if (since == SETTLE + MEASURE) {
             timing = false;
-            tell(mc, SCENES.get(next));
+            if (hidden && again-- > 0) go(server, next);
+            else tell(mc, SCENES.get(next));
         } else if (since == SETTLE + MEASURE + 5) {
             if (next + 1 < SCENES.size()) go(server, next + 1);
             else end(mc);
@@ -156,7 +160,7 @@ final class RanchSpeedStage {
     private static void go(IntegratedServer server, int scene) {
         next = scene;
         since = 0;
-        placed = false;
+        placed = hidden = false;
         server.execute(() -> {
             try {
                 build(server.overworld(), SCENES.get(scene));
@@ -184,8 +188,8 @@ final class RanchSpeedStage {
         long[] f = FRAMES.stream().mapToLong(Long::longValue).sorted().toArray();
         double sum = Arrays.stream(f).sum() / 1e6;
         int round = next / (SCENES.size() / ROUNDS) + 1;
-        McSlimeMod.LOGGER.info(String.format(Locale.ROOT, "[SPEED] round %d %s machines %d: frames %d, mean %.3f ms, middle %.3f ms, 95 of 100 under %.3f ms", round, scene.name, scene.count,
-                f.length, sum / f.length, f[f.length / 2] / 1e6, f[(int) (f.length * 0.95)] / 1e6));
+        McSlimeMod.LOGGER.info(String.format(Locale.ROOT, "[SPEED] round %d %s machines %d: frames %d, mean %.3f ms, middle %.3f ms, 95 of 100 under %.3f ms%s", round, scene.name, scene.count,
+                f.length, sum / f.length, f[f.length / 2] / 1e6, f[(int) (f.length * 0.95)] / 1e6, hidden ? " (minimised)" : ""));
         Screenshot.grab(mc.gameDirectory, "ranch_speed_" + round + "_" + scene.name + ".png", mc.gameRenderer.mainRenderTarget(), 1, msg -> { });
     }
 

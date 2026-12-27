@@ -536,11 +536,11 @@ public class SiloBlock extends Block implements EntityBlock, SneakClickBlock {
             double eye = 8 + (random.nextBoolean() ? 1 : -1) * (big ? 4.05 : 1.76), out = big ? -27.9 : -2.8;
             double[] e = turn(new double[]{eye, 0, out, eye, 0, out}, f + k);
             level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
-                    pos.getX() + e[0] / 16.0, pos.getY() + (big ? 18.9 : 7.3) / 16.0, pos.getZ() + e[2] / 16.0, 0, 0.004, 0);
+                    pos.getX() + e[0] / 16.0, pos.getY() + (big ? 19.7 : 7.3) / 16.0, pos.getZ() + e[2] / 16.0, 0, 0.004, 0);
         }
         if (random.nextFloat() < 0.35F) {
             double[] a = turn(big ? new double[]{8, 0, -4.2, 8, 0, -4.2} : new double[]{11.25, 0, 11.25, 11.25, 0, 11.25}, f);
-            double lamp = big ? 66.5 + new int[] {0, 28, 58, 58}[ports - 1] : wallTop(ports) + 9.2;   // the green lamp on the dome
+            double lamp = big ? 68.2 + new int[] {0, 28, 58, 58}[ports - 1] : wallTop(ports) + 9.2;   // just over the green lamp on the dome
             level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
                     pos.getX() + a[0] / 16.0, pos.getY() + lamp / 16.0, pos.getZ() + a[2] / 16.0, 0, 0.004, 0);
         }
