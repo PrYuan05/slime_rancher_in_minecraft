@@ -4,9 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.pryuan.mcslime.block.SiloBlock.Part;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -15,6 +24,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 /** The ranch's machines can be clicked where their models show something to click, and their shapes turn with them. */
@@ -102,20 +113,80 @@ class RanchShapesTest {
         }
     }
 
-    /** A machine's front, its screen's slab and its back turn round with FACING, and none reaches out of its own block. */
+    /** A machine's front, its screen's slab and its back turn round with FACING, and none reaches out of its own block; the harvester alone stands 2 px out of it. */
     @Test
     void theShapesTurnWithTheMachines() {
         for (var block : List.of(McSlimeBlocks.AUTO_FEEDER, McSlimeBlocks.PLORT_COLLECTOR, McSlimeBlocks.SLIME_MUSIC_BOX, McSlimeBlocks.HARVESTER)) {
+            double out = block == McSlimeBlocks.HARVESTER ? 2 / 16.0 : 1e-6;
             for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
                 VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, LOW);
                 AABB box = shape.bounds();
-                assertTrue(box.minX > -1e-6 && box.minZ > -1e-6 && box.maxX < 1 + 1e-6 && box.maxZ < 1 + 1e-6 && box.minY > -1e-6, state + ": " + box);
+                assertTrue(box.minX > -out && box.minZ > -out && box.maxX < 1 + out && box.maxZ < 1 + out && box.minY > -1e-6, state + ": " + box);
                 Direction f = state.getValue(DynamicZoneBlock.FACING);
                 AABB south = state.setValue(DynamicZoneBlock.FACING, Direction.SOUTH).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds();
                 double front = switch (f) { case SOUTH -> box.maxZ; case NORTH -> 1 - box.minZ; case EAST -> box.maxX; default -> 1 - box.minX; };
                 assertEquals(south.maxZ, front, 1e-6, state.toString());
             }
         }
+    }
+
+    /** What one bumps into and clicks on is as large as what one sees: both sizes of the market link against their models. */
+    @Test
+    void theMarketLinksAreAsLargeAsTheyLook() throws IOException {
+        BlockState link = McSlimeBlocks.MARKET_LINK.get().defaultBlockState();
+        AABB small = link.setValue(MarketLinkBlock.HALF, MarketLinkBlock.Half.SMALL).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds();
+        AABB tall = link.setValue(MarketLinkBlock.HALF, MarketLinkBlock.Half.LOWER).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds()
+                .minmax(link.setValue(MarketLinkBlock.HALF, MarketLinkBlock.Half.UPPER).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds().move(0, 1, 0));
+        same(model("market_link_shell"), small);
+        same(model("market_link_tall").move(0, 1, 0), tall);          // its upper half draws it
+        assertTrue(tall.getYsize() > 2.4 && tall.getXsize() > 1.7, "SR2's size: " + tall);
+    }
+
+    /** So are the machines of one block, which stand a little out of it since the user had them made as large as SR2's (2026-12-26). */
+    @Test
+    void theSmallMachinesAreAsLargeAsTheyLook() throws IOException {
+        for (var m : Map.of("plort_intake", McSlimeBlocks.PLORT_INTAKE, "garden_dome", McSlimeBlocks.GARDEN_DOME, "refinery_link_shell", McSlimeBlocks.REFINERY_LINK).entrySet()) {
+            same(model(m.getKey()), m.getValue().get().defaultBlockState().getShape(EmptyBlockGetter.INSTANCE, LOW).bounds());
+        }
+        same(model("harvester"), McSlimeBlocks.HARVESTER.get().defaultBlockState().setValue(DynamicZoneBlock.FACING, Direction.NORTH).getShape(EmptyBlockGetter.INSTANCE, LOW).bounds());
+    }
+
+    private static void same(AABB seen, AABB felt) {
+        for (Direction.Axis a : Direction.Axis.values()) {
+            assertEquals(seen.min(a), felt.min(a), 1.2 / 16, "from, " + a + ": " + seen + " against " + felt);
+            assertEquals(seen.max(a), felt.max(a), 1.2 / 16, "to, " + a + ": " + seen + " against " + felt);
+        }
+    }
+
+    /** The room that a model takes, in blocks. */
+    private static AABB model(String name) throws IOException {
+        AABB all = null;
+        try (Reader in = new InputStreamReader(RanchShapesTest.class.getResourceAsStream("/assets/mcslime/models/block/" + name + ".json"), StandardCharsets.UTF_8)) {
+            for (JsonElement q : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("elements")) {
+                JsonObject e = q.getAsJsonObject(), r = e.getAsJsonObject("rotation");
+                Vector3f from = vector(e, "from"), to = vector(e, "to"), about = r == null ? new Vector3f() : vector(r, "origin");
+                Matrix3f turn = new Matrix3f();
+                if (r != null && r.has("axis")) {
+                    float by = (float) Math.toRadians(r.get("angle").getAsFloat());
+                    switch (r.get("axis").getAsString()) { case "x" -> turn.rotateX(by); case "y" -> turn.rotateY(by); default -> turn.rotateZ(by); }
+                } else if (r != null) {
+                    turn.rotateZYX(angle(r, "z"), angle(r, "y"), angle(r, "x"));
+                }
+                for (int c = 0; c < 8; c++) {
+                    Vector3f p = new Vector3f((c & 1) == 0 ? from.x : to.x, (c & 2) == 0 ? from.y : to.y, (c & 4) == 0 ? from.z : to.z).sub(about).mul(turn).add(about).div(16);
+                    AABB one = new AABB(p.x, p.y, p.z, p.x, p.y, p.z);
+                    all = all == null ? one : all.minmax(one);
+                }
+            }
+        }
+        return all;
+    }
+
+    private static float angle(JsonObject r, String axis) { return r.has(axis) ? (float) Math.toRadians(r.get(axis).getAsFloat()) : 0; }
+
+    private static Vector3f vector(JsonObject e, String of) {
+        JsonArray v = e.getAsJsonArray(of);
+        return new Vector3f(v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat());
     }
 
     /** No machine takes light away from itself, whichever way it stands; the refinery's plain blocks still do. */

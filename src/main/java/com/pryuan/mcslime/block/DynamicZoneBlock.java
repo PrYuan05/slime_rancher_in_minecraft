@@ -253,14 +253,14 @@ public class DynamicZoneBlock extends Block implements EntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
         if (deviceKind == DynamicZoneBlockEntity.DeviceKind.HARVESTER) {
-            // the harvester's twin slime-eye LEDs (model px (4.97, 19.77, 11.58) and (11.03, 19.77, 11.58); model +z faces the garden,
+            // the harvester's twin slime-eye LEDs (model px (3.95, 23.91, 12.76) and (12.05, 23.91, 12.76); model +z faces the garden,
             // model +x is FACING's clockwise side)
             Direction f = state.getValue(FACING), cw = f.getClockWise(), in = f.getOpposite();
-            for (double ex : new double[]{4.97, 11.03}) {
+            for (double ex : new double[]{3.95, 12.05}) {
                 if (random.nextFloat() < 0.6F) continue;
-                double lx = (ex - 8) / 16.0, lz = (12.3 - 8) / 16.0;
+                double lx = (ex - 8) / 16.0, lz = (13.5 - 8) / 16.0;
                 level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(),
-                        pos.getX() + 0.5 + cw.getStepX() * lx + in.getStepX() * lz, pos.getY() + 20.0 / 16.0,
+                        pos.getX() + 0.5 + cw.getStepX() * lx + in.getStepX() * lz, pos.getY() + 24.2 / 16.0,
                         pos.getZ() + 0.5 + cw.getStepZ() * lx + in.getStepZ() * lz, in.getStepX() * 0.004, 0.004, in.getStepZ() * 0.004);
             }
             return;

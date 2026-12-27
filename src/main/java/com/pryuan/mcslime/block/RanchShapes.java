@@ -27,13 +27,14 @@ final class RanchShapes {
         return Block.box(16 - x1, y0, 16 - z1, 16 - x0, y1, 16 - z0);
     }
 
-    /** One drum with its dome, 19.5 px high (plort_intake). */
-    static final VoxelShape INTAKE = Shapes.or(round(8, 0, 14.5), round(6.5, 14.5, 17), Block.box(4.5, 17, 4.5, 11.5, 19.5, 11.5));
-    /** The same body, smaller, on a plinth that reaches up to the rail's raised edge (garden_dome). */
-    static final VoxelShape GARDEN_DOME = Shapes.or(round(6, 0, 5), round(7.5, 5, 18), round(6.2, 18, 20.5), Block.box(5, 20.5, 5, 11, 23, 11));
-    /** Smaller again, on the same plinth, with a sprout on top; its screen stands on the side of FACING, its mouth looks the other way (harvester). */
-    static final Map<Direction, VoxelShape> HARVESTER = Shapes.rotateHorizontal(Shapes.or(round(5.5, 0, 5), round(7, 5, 17), round(5.7, 17, 19.5),
-            Block.box(5, 19.5, 5, 11, 21.5, 11), Block.box(6, 21.5, 6, 10, 25, 10), Block.box(2, 8, 0, 14, 20, 4)));
+    /** One drum with its dome, 21.6 px high (plort_intake). */
+    static final VoxelShape INTAKE = Shapes.or(round(9, 0, 16), round(7.3, 16, 19), Block.box(4, 19, 4, 12, 21.6, 12));
+    /** The same body on a plinth that reaches up to the rail's raised edge (garden_dome). */
+    static final VoxelShape GARDEN_DOME = Shapes.or(round(7, 0, 5), round(9, 5, 21), round(7.3, 21, 24), Block.box(4, 24, 4, 12, 26.6, 12));
+    /** The same again, with a sprout on top; its screen stands on the side of FACING, its mouth looks the other way (harvester). */
+    static final Map<Direction, VoxelShape> HARVESTER = Shapes.rotateHorizontal(Shapes.or(GARDEN_DOME, Block.box(6, 26.6, 6, 10, 30, 10), Block.box(1, 9, -1.9, 15, 23, 3)));
+    /** A foot like a plate, a stem, the body like an egg and its two chimneys (refinery_link). */
+    static final VoxelShape REFINERY_LINK = Shapes.or(round(9.4, 0, 3), round(5.2, 3, 6), round(6.4, 6, 20), Block.box(3.5, 20, 3.5, 12.5, 22.9, 12.5));
 
     // The feeder and the collector: a body in the lowest block, over it, behind the body's dome, the slab with the screen. Turned by 45 degrees they
     // fill the whole block, as the lowest one always does.

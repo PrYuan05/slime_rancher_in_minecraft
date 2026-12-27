@@ -13,10 +13,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * SR2 Refinery Link gadget: remotely deposits plorts directly into the global {@link RefinerySavedData}.
@@ -24,6 +27,11 @@ import net.minecraft.world.phys.BlockHitResult;
 public class RefineryLinkBlock extends Block implements SneakClickBlock {
     public RefineryLinkBlock(Properties properties) {
         super(properties.strength(2.0F).lightLevel(s -> 6).noOcclusion());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        return RanchShapes.REFINERY_LINK;
     }
 
     /** Lets daylight through: the machine is much smaller than its outline. */

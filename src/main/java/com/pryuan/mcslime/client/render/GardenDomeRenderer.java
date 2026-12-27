@@ -94,8 +94,8 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
 
         if (state.hasIcon) {
             poseStack.pushPose();   // in the hoop's dark centre
-            poseStack.translate(0.0, 17.17 / 16.0, 3.13 / 16.0 + 0.006);
-            poseStack.scale(0.25F, 0.25F, 0.02F);
+            poseStack.translate(0.0, 19.0 / 16.0, 3.7 / 16.0 + 0.006);
+            poseStack.scale(0.3F, 0.3F, 0.02F);
             DynamicZoneDeviceRenderer.faceUp(poseStack);
             state.icon.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
@@ -103,10 +103,10 @@ public class GardenDomeRenderer implements BlockEntityRenderer<GardenDomeBlockEn
             String label = state.plantedCount + "/" + state.totalSoil;
             FormattedCharSequence seq = Component.literal(label).getVisualOrderText();
             int wide = font.width(seq) - 1;
-            poseStack.pushPose();   // on the visor's label, 5 px wide and 2.6 px high
-            poseStack.translate(0.0, 21.55 / 16.0, 4.79 / 16.0);
+            poseStack.pushPose();   // on the visor's label, 6 px wide and 3 px high
+            poseStack.translate(0.0, 24.58 / 16.0, 5.96 / 16.0);
             poseStack.rotateDegrees(Axis.XP, -47.0F);
-            float ts = Math.min(1.0F / 90.0F, 4.6F / 16.0F / wide);
+            float ts = Math.min(1.0F / 75.0F, 5.6F / 16.0F / wide);
             poseStack.translate(0.0, 3.5F * ts, 0.005);
             poseStack.scale(ts, -ts, ts);
             collector.submitText(poseStack, -wide / 2.0F, 0.0F, seq, false, Font.DisplayMode.POLYGON_OFFSET, 0xF000F0, 0xFF9BEA3C, 0, 0);

@@ -41,8 +41,8 @@ public class DynamicZoneDeviceRenderer implements BlockEntityRenderer<DynamicZon
     private static final Identifier SPEAKER_CONES = com.pryuan.mcslime.McSlimeMod.id("textures/block/music_box_speaker.png");
     /** Where the slab behind the round body has its screen, in blocks from the machine's middle: the glass, and over the ground the icon and the count. */
     private static final float SCREEN_Z = 7.5F / 16.0F - 0.5F + 0.004F, ICON_Y = 30.0F / 16.0F, FEEDER_COUNT_Y = 25.5F / 16.0F, COLLECTOR_COUNT_Y = 25.0F / 16.0F;
-    /** The same for the harvester, whose screen is on the board on its back, 7.9 px out. */
-    private static final float HARVESTER_Z = 7.9F / 16.0F + 0.004F, HARVESTER_ICON_Y = 15.0F / 16.0F, HARVESTER_COUNT_Y = 10.5F / 16.0F;
+    /** The same for the harvester, whose screen is on the board on its back, 9.9 px out. */
+    private static final float HARVESTER_Z = 9.9F / 16.0F + 0.004F, HARVESTER_ICON_Y = 17.0F / 16.0F, HARVESTER_COUNT_Y = 12.5F / 16.0F;
     private final Font font;
     private final ItemModelResolver itemModelResolver;
 

@@ -400,7 +400,7 @@ def shine(j, cell, rings=RINGS):
         for k in range(16):
             u = k * 2 * half
             uv = [round(v, 4) for v in (u / W * 16, row, (u + 2 * half) / W * 16, row + rows)]
-            j['elements'].append({'from': [round(8 - half, 4), y0 - 16 * cell[1], 8 + r - 0.01], 'to': [round(8 + half, 4), y1 - 16 * cell[1], 8 + r], 'rotation': {'origin': [8, 0, 8], 'axis': 'y', 'angle': (k * 22.5 + 180) % 360 - 180},
+            j['elements'].append({'from': [round(8 - half, 4), y0 - 16 * cell[1], 8 + r - 0.2], 'to': [round(8 + half, 4), y1 - 16 * cell[1], 8 + r], 'rotation': {'origin': [8, 0, 8], 'axis': 'y', 'angle': (k * 22.5 + 180) % 360 - 180},
                                   'shade_direction_override': 'up', 'light_emission': 15, 'faces': {'south': {'uv': uv, 'texture': '#light'}, 'north': {'uv': [uv[2], uv[1], uv[0], uv[3]], 'texture': '#light'}}})
 
 

@@ -404,30 +404,30 @@ def music(tier=1):
 # ------------------------------------------------------------------------------------------------ one body in one cell
 
 def intake():
-    return Machine('plort_intake', [pod(8).put(8, 0, 8)])
+    return Machine('plort_intake', [pod().put(8, 0, 8)])
 
 
 def garden():
-    p = pod(7.5, 'hoop')
-    m, k = rot(x=-RINGS[2][0]), 7.5 / 9                        # on the visor, between the lamps, the renderer writes how many beds are planted
-    y, z = 13 * k + k * (3 * math.cos(math.radians(12)) + 2.6 * math.cos(math.radians(31))), 7.5 - k * (3 * math.sin(math.radians(12)) + 2.6 * math.sin(math.radians(31)))
-    p.els.append(El(np.array([0, y, z]) + m @ np.array([0, 1.75, 0]), (5, 2.6, 0.6), m, 'dark', 'south up east west', tag='label'))
+    p = pod(9, 'hoop')
+    m = rot(x=-RINGS[2][0])                                    # on the visor, between the lamps, the renderer writes how many beds are planted
+    y, z = 13 + 3 * math.cos(math.radians(12)) + 2.6 * math.cos(math.radians(31)), 9 - 3 * math.sin(math.radians(12)) - 2.6 * math.sin(math.radians(31))
+    p.els.append(El(np.array([0, y, z]) + m @ np.array([0, 1.75, 0]), (6, 3, 0.6), m, 'dark', 'south up east west', tag='label'))
     p.els[-1].true = True
-    return Machine('garden_dome', [p.put(8, 5, 8), Group(lathe([(5.5, 0), (5.5, 4), (7.2, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)])
+    return Machine('garden_dome', [p.put(8, 5, 8), Group(lathe([(6.6, 0), (6.6, 4), (8.6, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)])
 
 
 def harvester():
     def shown(Q, M, tags, mat):
-        x, h = np.floor(Q[:, 0] + 1e-3), np.floor(Q[:, 1] + 1e-3) - 4
+        x, h = np.floor(Q[:, 0] + 1e-3), np.floor(Q[:, 1] + 1e-3) - 5
         f, ax = (M[:, 2] > 0.9) & (tags != 'corner'), np.where(x < 0, -x - 1, x)
-        mat[f & (ax < 5) & (h >= 0) & (h < 10) & (ax + np.abs(h - 4.5) < 8)] = 'recess'
-        card(mat, f, ax, h, 9)
+        mat[f & (ax < 6) & (h >= 0) & (h < 12) & (ax + np.abs(h - 5.5) < 10)] = 'recess'
+        card(mat, f, ax, h - 1, 9)
         return mat
-    back = Group(bare(plate(6, 3, 15, 4, 7.9, low=2, high=2, faces='south north', ends='up down', tag='back')), shown).put(yaw=180)
-    leaves = [box(-0.5, 0.5, 16, 19, -0.5, 0.5, 'leaf', 'north south east west')]
-    leaves += [El((s * 2.2, 19.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
-    plinth = Group(lathe([(5, 0), (5, 4), (6.7, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)      # the garden's rail stands 5 px into its block
-    return Machine('harvester', [q.put(8, 5, 8) for q in (pod(7, cap='navy'), back, Group(leaves))] + [plinth])
+    back = Group(bare(plate(7, 4, 18, 5.2, 9.9, low=2, high=2, faces='south north', ends='up down', tag='back')), shown).put(yaw=180)
+    leaves = [box(-0.5, 0.5, 20.8, 24, -0.5, 0.5, 'leaf', 'north south east west')]
+    leaves += [El((s * 2.2, 24.0, 0), (4, 1, 3), rot(z=24 * s), 'leaf', tag='leaf') for s in (-1, 1)]
+    plinth = Group(lathe([(6.6, 0), (6.6, 4), (8.6, 5.2)], N, 'grey', tag='plinth')).put(8, 0, 8)      # the garden's rail stands 5 px into its block
+    return Machine('harvester', [q.put(8, 5, 8) for q in (pod(cap='navy'), back, Group(leaves))] + [plinth])
 
 
 def price_sign():
@@ -491,10 +491,10 @@ def cord(r, y, thick, n, front, lean, up=0.0):
 
 def refinery_link():
     """gadgetRefineryLink, 2.53 m wide and 3.13 m high."""
-    out = lathe([(8, 0), (7.9, 1), (6.5, 2.4), (4.1, 2.75)], N, ('white', 'blue', 'blue'), tag='base')
-    out += lathe([(4.4, 2.5), (4.2, 3.5), (2.2, 5.2)], N, ('navy', 'grey'), tag='stem')
-    out += cord(6.4, 4.4, 1, N, 3, 16)
-    g = [Group(out), egg(5.35).put(0, 4.9), Group(chimney(16, 3.4, 24, 145) + chimney(16, 3.4, 24, -145))]
+    out = lathe([(9.4, 0), (9.3, 1.2), (7.6, 2.8), (4.8, 3.2)], N, ('white', 'blue', 'blue'), tag='base')
+    out += lathe([(5.2, 2.9), (4.9, 4.1), (2.6, 6.1)], N, ('navy', 'grey'), tag='stem')
+    out += cord(7.5, 5.2, 1.2, N, 3.5, 16)
+    g = [Group(out), egg(6.3).put(0, 5.8), Group(chimney(18.8, 4.0, 24, 145) + chimney(18.8, 4.0, 24, -145))]
     return Machine('refinery_link_shell', [q.put(yaw=180).put(8, 0, 8) for q in g])
 
 
