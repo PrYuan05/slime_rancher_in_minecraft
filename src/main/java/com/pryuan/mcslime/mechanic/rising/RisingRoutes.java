@@ -4,9 +4,11 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlock;
 import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
 import com.pryuan.mcslime.block.LabyrinthTowerGateBlock;
+import com.pryuan.mcslime.block.LightSourceBlock;
 import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.block.WaterworksGateBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Aim;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.All;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
@@ -224,7 +226,10 @@ public final class RisingRoutes {
         for (RisingRoute route : routes) {
             for (ServerPlayer p : level.players()) soften(route, p);
             for (Rise r : route.rises()) if (LinkNodeManager.isUnlocked(level, r.flag())) rise(level, r, look);
-            for (Sink s : route.sinks()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
+            for (Sink s : route.sinks()) {
+                Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
+                if (look && s.then() != null && Sinking.of(level, s).arrived()) LinkNodeManager.unlock(level, s.then());
+            }
             for (Slide s : route.slides()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
             for (Leaf l : route.leaves()) Sinking.of(level, l).tick(level, LinkNodeManager.isUnlocked(level, l.flag()), look);
             for (Lift l : route.lifts()) Sinking.of(level, l).tick(level, LinkNodeManager.isUnlocked(level, l.flag()), look);
@@ -233,6 +238,7 @@ public final class RisingRoutes {
             for (All a : route.all()) together(level, a);
             for (Door d : route.doors()) if (level.isLoaded(d.at()) && LinkNodeManager.isUnlocked(level, d.flag())) open(level, d);
             for (Gate g : route.gates()) if (level.isLoaded(g.at())) gate(level, g, LinkNodeManager.isUnlocked(level, g.flag()));
+            for (Aim a : route.aims()) if (level.isLoaded(a.source()) && LinkNodeManager.isUnlocked(level, a.flag())) aim(level, route, a);
         }
     }
 
@@ -253,6 +259,14 @@ public final class RisingRoutes {
         if (unlocked) LabyrinthTowerGateBlock.open(level, g.at());
         else if (level.getBlockState(g.at()).isAir()) level.setBlock(g.at(), McSlimeBlocks.LABYRINTH_TOWER_GATE.get().defaultBlockState()
                 .setValue(LabyrinthTowerGateBlock.FACING, g.facing()).setValue(LabyrinthTowerGateBlock.TALL, g.tall()), Block.UPDATE_CLIENTS);
+    }
+
+    private static void aim(ServerLevel level, RisingRoute route, Aim a) {
+        for (Door d : route.doors()) {
+            if (!d.flag().equals(a.flag())) continue;
+            if (!level.isLoaded(d.at()) || level.getBlockState(d.at()).getValueOrElse(LabyrinthCopperGateBlock.GATE, LabyrinthCopperGateBlock.Gate.OPEN) != LabyrinthCopperGateBlock.Gate.OPEN) return;
+        }
+        if (level.getBlockEntity(a.source()) instanceof LightSourceBlock.LightSourceBlockEntity source && !a.at().equals(source.aim())) source.setAim(a.at());
     }
 
     private static void show(ServerLevel level, Ball b) {

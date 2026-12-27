@@ -149,6 +149,7 @@
     - 一顆按鈕只開自己那扇門：把門寫進路線的 `doors`（`RisingRoute.Door`，門的任一格＋旗標），按鈕寫進 `switches`，兩邊填同一個旗標。寫進路線的門只聽自己的旗標，多遠都開得到，旁邊別的按鈕（`openNear` 的 24 格）開不了它；沒寫進路線的舊門照舊。要好幾個都亮才開，用 `RisingRoute.All`。例子：`TERRARIUM_JUNGLE` 五扇、`DREAM_ROTUNDA`、`DREAM_LIGHTHOUSE_GATE` 的門。測試是 `PairedGateGameTests`。
     - 斜的、切成圓的門板沒有現成的門方塊，用 `RisingRoute.Leaf`：門板是一個結構檔，路線把它放進建築開著的洞（洞裡有人就等人走開），旗標亮了就在洞裡往下沉、消失。雕像和受光球不用寫進路線，它們的 `GateId` 填同一個旗標就好。例子：`TERRARIUM_HUNTER_DOOR`、`TERRARIUM_ANGLER_DOOR`、`TERRARIUM_BEAM_DOOR`。測試是 `LeafDoorGameTests`。
     - 整根在空中上下移動的柱子用 `RisingRoute.Lift`（`by` 正的往上、負的往下）：和 `Sink` 不同，它不會切掉地面以下的部分，路上別的方塊會留著不動。柱子上的大噴泉和受光球寫在路線裡，跟著走；噴泉到了以後過 3 秒才醒，讓人來得及走開。例子：`TERRARIUM_GOLD_PILLAR`（黃金房，往下 40）、`TERRARIUM_PILLARS`（四根柱子，往上 41，旗標 `PUZZLE_TOWER` 給謎題塔的受光球當 `GateId`）。測試是 `LiftGameTests`。
+    - 圓台降到底之後才接著做的事，寫在 `Sink` 的 `then`：到底了就解鎖那個旗標。光源要改照別的地方，用 `RisingRoute.Aim`：旗標亮了、同一個旗標的門也全開了才瞄準（光會穿過關著的門，所以要等）。例子：`SKY_PUZZLE_TOWER`（受光球亮 → 光源圓柱 127 → 116 → 北邊銅門打開 → 光射到溫室第一根柱子）。測試是 `PuzzleTowerGameTests`。
   - 不能挖的地方：`mechanic/KeptPlaces`。用範圍判斷，挖、放方塊、水桶、睡蓮、斧頭剝皮、真空槍吸、爆炸、活塞、終界使者都擋，創造模式除外；模組自己改方塊（門、升起的步道）不受影響。長路的範圍是 `CORE_ROAD`，放進地圖時在 `ON_THE_MAP` 填 `moved(CORE_ROAD, 位移)`。
 - 傳送門開關佔 1×1、高 2 格（上面那格是 `PortalSwitchTopBlock`），石台寬 3 格。`lift` 有 `up`（預設，舊存檔和舊擺法都是它）、`rising`、`sinking`、`down`（藏在蓋子下面，按不到、不擋路）。
   - 要先藏著，就在結構裡放 `lift=down`。升起的方法有三種：`PortalSwitchBlock.rise(level, pos)`、紅石訊號、方塊實體的 `RiseOn`（進度旗標，例如 `link:rf_cotton_portal`，解鎖後 2 秒內升起）。
@@ -276,7 +277,7 @@
 - **星空**：`LabyrinthStars`，shader 是 `labyrinth_stars`。細星加約 3.4% 的彩色亮星。
 - **光束**（`mechanic/beam/`、`RadiantBeamClient`、`RadiantBeamRenderer`）：
   - `RadiantBeamNetwork` 在伺服器端算，先走正前方（48 格，最多反射 8 次）。正前方沒有機關時，`BeamSnap` 才吸附旁邊的：左右各 20 度、16 格內、最近的優先、不穿牆、不回頭；投射器只從背面那一側接。
-  - 單一光源可以指定照哪一格：`LightSourceBlockEntity.setAim`（存在光源的 `Aim`，記相對位置）。那時第一段走 `traceAimed`：任何方向、最遠 128 格，瞄準的格旁 2 格內的機關也接得上；其他光束和之後的反射都不變。玩家在光束 128 格內時，`keepLoaded` 會讓光源和沿路的區塊保持載入；沿路有沒載入的，光束維持原樣。還沒有光源在用，要給謎題塔（`sky_puzzle_tower` 的 `long_beam`）和博物館主光束。
+  - 單一光源可以指定照哪一格：`LightSourceBlockEntity.setAim`（存在光源的 `Aim`，記相對位置）。那時第一段走 `traceAimed`：任何方向、最遠 128 格，瞄準的格旁 2 格內的機關也接得上；其他光束和之後的反射都不變。玩家在光束 128 格內時，`keepLoaded` 會讓光源和沿路的區塊保持載入；沿路有沒載入的，光束維持原樣。謎題塔用它（`RisingRoute.SKY_PUZZLE_TOWER`），博物館主光束之後也要用。
   - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
   - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
   - 「改良半透明」關著時（預設），光束看前面擋著什麼，分三段畫：前面沒有半透明東西的，在雲海之後畫，後面的雲和玻璃才不會蓋到它；前面只有半透明方塊或雲海的，在方塊之前畫；前面有裝置、火焰牆、圍欄或暗影史萊姆黑霧的，在裝置之前畫，不然會整段看不見。先後的號碼在 `LabyrinthSkyAndFogRenderer`（`SKY_BAND` 到 `BEAM_SPOTS`）和 `RadiantBeamRenderer.LAST`，一種貼圖一個號碼，不能共用：同一個號碼裡誰先畫，每次開遊戲都不一樣。整條先後由 `RadiantBeamDrawingTest` 守著。方塊、液體和自己畫東西的方塊（用它的 `getRenderBoundingBox`）會自動算進去；不是方塊的要自己加：不會動的（像火焰牆、圍欄）加在 `RadiantBeamRenderer.devices`，會動的（像暗影史萊姆的黑霧）加在 `look`。
@@ -354,6 +355,7 @@
   - `radiant_fx`：光輝特效的短片（跳、落地、射出、撞牆、出生的光圈），遊戲停住、一刻存一張。
   - `radiant_beam`：光束的接上、打牆、射到空中，白天和晚上。
   - `aimed_beam`：指定目標的長光束（71 和 125 格），視野只開 5 個區塊，從兩端和側面看。
+  - `puzzle_tower`：光束謎題塔解開，圓柱降下、銅門打開、光射到第一根柱子。
   - `beam_devices`：發射器、投射器、接收器近看：亮和不亮、八個方向、朝上射、手持和物品欄。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**

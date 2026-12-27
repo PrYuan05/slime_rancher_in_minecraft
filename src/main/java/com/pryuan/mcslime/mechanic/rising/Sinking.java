@@ -176,6 +176,11 @@ final class Sinking {
         return RisingRoutes.chunks(box).allMatch(c -> level.hasChunk(c.x(), c.z()));
     }
 
+    /** Whether it stands where it goes to, all of it. */
+    boolean arrived() {
+        return down < 0 && RisingRoutes.chunks(box).allMatch(done::contains);
+    }
+
     void start(ServerLevel level) {
         if (!loaded(level)) return;
         down = 0;
