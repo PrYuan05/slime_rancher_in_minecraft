@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "mcslime:block/gigi_projector"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "mcslime:block/gigi_projector_on"
+      }
+    ]
+  }
+}

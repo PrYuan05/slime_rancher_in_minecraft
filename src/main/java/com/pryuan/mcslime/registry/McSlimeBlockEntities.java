@@ -324,5 +324,8 @@ public final class McSlimeBlockEntities {
                     McSlimeBlocks.CORE_TARR_GROWTH.get(), McSlimeBlocks.CORE_WATER_STAND.get(), McSlimeBlocks.CORE_SPRINKLER.get()
             ));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.pryuan.mcslime.block.GigiProjectorBlockEntity>> GIGI_PROJECTOR =
+            BLOCK_ENTITIES.register("gigi_projector", () -> new BlockEntityType<>(com.pryuan.mcslime.block.GigiProjectorBlockEntity::new, McSlimeBlocks.GIGI_PROJECTOR.get()));
+
     private McSlimeBlockEntities() {}
 }
