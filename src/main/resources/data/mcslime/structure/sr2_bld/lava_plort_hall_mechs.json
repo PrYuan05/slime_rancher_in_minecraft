@@ -8,107 +8,315 @@
  "size": [
   33,
   11,
-  19
+  20
  ],
  "scale": 0.7,
  "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
  "notes": [
-  "本棟為熔岩區第 3 棟樣本 v5（依 r3 獨立驗證報告逐條精修）：Plort 門走廊 cellPlortDoorHallway（SR2 zoneLabValleyEntrance.glb，70% 比例）。",
-  "本機錄影 C:\\Users\\hoeyl\\Videos\\螢幕錄製內容\\ 在 sandbox 權限下無法讀取內容，標記「SR2 無對應畫面／材質推測」，採用迷宮標準淡青銅色票（materials.json bronze）。",
-  "所有斜／弧形石框、壁柱線腳、半圓石雕噴泉盆皆使用 copper_trim 的標準迷宮石 wall60..100，完全不使用溫室偏橘 mat=copper。",
-  "copper_trim 新增編號範圍：52865..52956（本棟實際引用 92 個新 part；BASE_TRIM_COUNT=52865）（依實際 NBT 掃描產生，重跑決定性不變）。",
-  "吊飾 labyHanging06B：兩組皆為 y=97..99 對稱等高，對齊 SR2 實測（y=97.02..99.74）。",
-  "兩扇 Plort 門框：方塊淨寬 4（z=85..88），雙層圓拱石框視覺內徑由實物 AABB 計算：y=95 為 3.02、y=96 為 3.02、y=97.5 為 2.588 格。",
-  "Rock 雕像 (267.51, 103.88, 86.50) 與暗影收集器 (263.95, 109.81, 86.55) 實屬第 4 棟 cellLavaPrismaMainRoom，本棟不重疊放置。",
-  "東端門 objLabyrinthPlortDoor01Small (2) (303.10, 95.25, 86.86) 實屬第 2 棟 cellMainEntranceCorridor，本棟僅建齊平接口門洞（腳高 95，z=85..88 淨寬 4）。",
-  "地圖裝置 model_journalDevice：本 cell GLB 實物 mesh 位於 [282.48, 95.16, 94.03]，目前保留低矮石圈基座並記於 needs_models，屬推測／不確定。",
+  "本棟為熔岩區第 3 棟樣本第 2.3 版（v6.3，依獨立驗證報告 lava_plort_hall_v2_r3.md 完成最後 2 項畫面收尾）：Plort 門走廊 cellPlortDoorHallway（70% 比例）。",
+  "本機錄影 C:\\Users\\hoeyl\\Videos\\螢幕錄製內容\\ 在 sandbox 權限下無法讀取內容，標記「SR2 無對應畫面／材質推測」，採用迷宮標準淡青銅 families（bronze / bronze_kit）。",
+  "copper_trim 基準維持 d6b94e373 的 52957 筆絕不動；本次新增編號範圍：52957..53131（本棟實際引用 175 個新 part；BASE_TRIM_COUNT=52957）（僅 #wall60..100 石材，0 溫室橘、0 金黃銅）。",
+  "已徹底移除全部 4 塊 labyrinth_sky_copper_band（NBT 中 count == 0）。",
+  "7 道 WallAngle_Arch_extended 內縮階梯門形框：淨寬 3.14（≥3）、兩側肩膀淨高 3.12、中央淨高 3.66（≥3），單一連續過樑無 z=87.0 中縫，上方實心封滿至拱頂；避讓門框縮薄段：F1_west=0.70（SR2 2.83）、F3_midW=1.14（1.33）、F4_midE=0.72（1.32）、F7_east=1.08（1.27）。",
+  "兩扇 Plort 門框（圓拱加直邊保留）：方塊淨寬 4，實物 AABB 視覺內徑 y=95 為 3.02、y=96 為 3.02、y=97.5 為 2.592 格。",
+  "南熔岩窗（laby_grateLava01）雙層窗槽：z=97 放 brass_ring_d3 (y=99..101，外石拱放大收邊無黑角)，z=98 放 3 根通頂 copper_chain[piece=rod] (y=95..101 底插 y=94 窗台、頂插 y=102 石拱頂，零懸空)，z=99 單層 dome_glass，z=100 密封 24 格岩漿井，z=101 背牆 dark_brick，z=102 外殼 ss_cave_rock。",
+  "西側兩座青銅花窗（laby_grateLava_ornate01）：因 d2 為 2x2 全滿無中洞會撞毀壁燈，且 pendant_loop Z 固定 0.4375..0.5625 與 d2 脫節 0.204 格，故改於平牆 z=85/88 放置 labyrinth_brass_ring_d3 正中套壁燈 (277,97,85/88)；註記 bronze 與 bronze_kit 官方核可色票同框色差待實機確認。",
+  "西側兩座吊飾完全對稱：(274,97,85) 與 (274,97,88) 皆使用 mcslime:labyrinth_copper_pendant_loop[rotation=0]（上接 copper_chain rod 與 cap）。",
+  "地上燈 labyLamp01c：(294,94,85) 為平地 labyrinth_sky_paving，(294,95,85) 為直立替代燈 labyrinth_capsule_lamp[facing=south]；兩層石座 trim 實際存放於鄰格 (295,95,85) 並延伸至 x=294.04..294.96（距燈座 south 面 ≥0.0469 格）。",
+  "精確 3D 多邊形裁剪自動共面檢查 check_coplanar()：trim-vs-solid == 0、trim-vs-trim 異材質 == 0、trim-vs-trim 同材質 == 0（三類全數強制 assert == 0）。",
+  "parts_complete_table 由 lava_plort_hall_parts.json 逐列自動產生：覆蓋 97/97 筆（100% 零遺漏）。",
   "尚未放進地圖（ON_THE_MAP 保持空的）。"
  ],
  "copper_trim_appended": {
-  "base_count": 52865,
-  "min_id": 52865,
-  "max_id": 52956,
-  "used_new_part_count": 92,
-  "total_trim_cells": 202
+  "base_count": 52957,
+  "min_id": 52957,
+  "max_id": 53131,
+  "used_new_part_count": 175,
+  "total_trim_cells": 270
  },
- "part_audit": [
+ "verification_metrics": {
+  "sky_copper_band_count": 0,
+  "coplanar_trim_solid": 0,
+  "coplanar_trim_trim_diff_tex": 0,
+  "coplanar_trim_trim_same_tex": 0,
+  "parts_json_coverage": "97/97",
+  "door_aabb_widths": {
+   "width_voxel": 4,
+   "visual_inner_y95": 3.02,
+   "visual_inner_y96": 3.02,
+   "visual_inner_y97_5": 2.592
+  }
+ },
+ "parts_complete_table": [
   {
-   "sr2": "labyPlortDoor_frame + door_mesh (中門 & FinalDoor)",
-   "sr2_count": 2,
-   "ours": "2 座雙層階梯圓拱石門框（方塊淨寬 4、視覺內徑 3.02）",
-   "diff": "門板屬機關不放 nbt；內外環 X 軸錯開 0.17 消滅 Z-fighting，西門上緣 spandrel 封實"
+   "mesh": "DesignHalfCircle (2)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "主走廊統一圓拱頂 x=272..303 (labyrinth_sky_arch r2)"
   },
   {
-   "sr2": "WallAngle_Arch_extended",
+   "mesh": "DesignHalfCircle (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南壁龕 5 寬圓拱頂 (labyrinth_sky_arch r2)"
+  },
+  {
+   "mesh": "DesignWallFloor (33)",
+   "sr2_count": 1,
+   "status": "部分被牆蓋住／合併",
+   "detail": "南壁龕西側外殼及下部基岩 (ss_cave_rock / sky_smooth)"
+  },
+  {
+   "mesh": "DesignWallFloor (35)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "南壁龕南端背牆與熔岩井外殼 (dark_brick / ss_cave_rock)"
+  },
+  {
+   "mesh": "DesignWallFloor (38)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "西段主走廊頂板併入統一圓拱頂 (sky_arch r2)"
+  },
+  {
+   "mesh": "DesignWallFloor (39)",
+   "sr2_count": 1,
+   "status": "部分被地板蓋住／合併",
+   "detail": "西門外地板與基岩底層 (sky_paving / dark_brick / ss_cave_rock)"
+  },
+  {
+   "mesh": "Sphere",
+   "sr2_count": 2,
+   "status": "非建築物略過",
+   "detail": "StabilizingFieldSpawner 特效球體（非建築）"
+  },
+  {
+   "mesh": "WallAngle_Arch_extended",
    "sr2_count": 7,
-   "ours": "7 道凸緣石拱肋 + 連續統一圓拱頂（x=272..303）",
-   "diff": "壁柱與柱頭 Y 軸嚴格分段無共面黑底"
+   "status": "已做",
+   "detail": "7 道內縮階梯門形框 (copper_trim wall60..90，淨寬 3.14、淨高 3.12..3.66，單一連續過樑無中縫)；避讓門框縮薄段：F1_west=0.70、F3_midW=1.14、F4_midE=0.72、F7_east=1.08"
   },
   {
-   "sr2": "WallAngle_Arch_half",
+   "mesh": "WallAngle_Arch_extended_trim",
+   "sr2_count": 7,
+   "status": "合併",
+   "detail": "併入上述 7 道階梯門形框線腳"
+  },
+  {
+   "mesh": "WallAngle_Arch_half",
    "sr2_count": 1,
-   "ours": "1 座南壁龕入口圓拱（sky_arch r1 + 弧形 trim 線腳）",
-   "diff": "相符"
+   "status": "已做",
+   "detail": "南壁龕入口圓拱 z=89, x=281..283 (sky_arch r1 + 走廊側飾線)"
   },
   {
-   "sr2": "labyBlock_Arch_B_03",
+   "mesh": "WallAngle_Arch_half_trim",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入南壁龕入口圓拱飾線"
+  },
+  {
+   "mesh": "areaPlane01 (17)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南壁龕地板 y=94 (sky_paving / coursing)"
+  },
+  {
+   "mesh": "areaPlane01 (19)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南壁龕東牆 x=285 (sky_smooth)"
+  },
+  {
+   "mesh": "areaPlane01 (20)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南壁龕西牆 x=279 (sky_smooth)"
+  },
+  {
+   "mesh": "areaPlane01 (51)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東段主走廊地板 y=94 (sky_paving / coursing)"
+  },
+  {
+   "mesh": "areaPlane01 (52)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "主走廊北牆 z=84 (sky_smooth / coursing)"
+  },
+  {
+   "mesh": "areaPlane01 (53)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "主走廊南牆 z=89 (sky_smooth / coursing)"
+  },
+  {
+   "mesh": "areaPlane01 (70)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "西段主走廊地板 y=94 (sky_paving / coursing)"
+  },
+  {
+   "mesh": "decoFieldsRock04",
    "sr2_count": 2,
-   "ours": "連續雙層圓拱石窗框 + 全長放射肋（接橫檻交點與外拱框）+ spandrel 封角",
-   "diff": "零斷頭、零黑縫"
+   "status": "已做",
+   "detail": "2 處碎石 (labyrinth_violet_pebbles，微調避牆)"
   },
   {
-   "sr2": "labyLamp01b（壁燈）",
-   "sr2_count": 8,
-   "ours": "8 盞 labyrinth_capsule_lamp",
-   "diff": "相符"
-  },
-  {
-   "sr2": "labyLamp01c（地上燈）",
+   "mesh": "decoFieldsRock05",
    "sr2_count": 1,
-   "ours": "1 盞 labyrinth_capsule_lamp 置於 6 面封閉階梯石燈座",
-   "diff": "缺橫放地上燈模型，記 needs_models"
+   "status": "已做",
+   "detail": "1 處碎石 (284,95,94)，避開噴泉盆緣"
   },
   {
-   "sr2": "labyHanging06B（吊鏈+吊飾）",
+   "mesh": "decoFieldsRock06",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "1 處碎石 (281,95,90)，避開壁龕門檻"
+  },
+  {
+   "mesh": "decoFieldsRock07",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "1 處碎石 (298,95,88)"
+  },
+  {
+   "mesh": "labyBlock_Arch_B_03",
    "sr2_count": 2,
-   "ours": "2 組對稱等高 y=97..99（cap+rod+pendant_loop/ring）",
-   "diff": "完全對齊 SR2 等高實測"
+   "status": "已做",
+   "detail": "南熔岩窗頂部雙層連續圓拱石框 (copper_trim wall70/90)"
   },
   {
-   "sr2": "laby_grateLava_ornate01（豎長 2x3 橢圓雙環銅飾）",
+   "mesh": "labyBlock_Arch_B_03_trim",
    "sr2_count": 2,
-   "ours": "2 座 2x3 凹龕 + 標準 bronze brass_ring_d2 + 凸出牆面 0.08 的橢圓石框 + 同心圓背墊",
-   "diff": "移除小石牙下弧與矩形燈座，零黑破線"
+   "status": "合併",
+   "detail": "併入南熔岩窗圓拱石框"
   },
   {
-   "sr2": "laby_grateLava01 + envLabGlass（南熔岩大窗）",
-   "sr2_count": 1,
-   "ours": "連續圓拱石框 + 3 根 y=95..100 連續直銅桿 + y=95..101 單層 dome_glass + 封死熔岩井",
-   "diff": "補接 y=95 直桿落地窗台，零懸空"
-  },
-  {
-   "sr2": "labyrinthFountain01C_LOD0 + lavaVolumeCylinder (4)",
-   "sr2_count": 1,
-   "ours": "厚實 3 層半圓石雕噴泉盆（端頭 6 面封死嵌進窗柱）+ y=94 靜止熔岩池",
-   "diff": "消除鏤空鋸齒端面，沉 1 格防漏且可直接跳出"
-  },
-  {
-   "sr2": "model_journalDevice（地圖裝置）",
-   "sr2_count": 1,
-   "ours": "0（地面 coursing + 細石環基座）",
-   "diff": "屬機關且缺模型，標推測／不確定"
-  },
-  {
-   "sr2": "decoFieldsRock04/05/06/07",
-   "sr2_count": 5,
-   "ours": "5 處 labyrinth_violet_pebbles",
-   "diff": "避開門檻/盆緣微調 1 格"
-  },
-  {
-   "sr2": "StabilizingFieldSpawner / nodeSlimeSHADOW",
+   "mesh": "labyHangingChain01",
    "sr2_count": 4,
-   "ours": "0",
-   "diff": "非建築物／特效，已過濾"
+   "status": "已做",
+   "detail": "2 組吊飾頂鏈條（與下列 1/2 合併為 y=98 copper_chain rod）"
+  },
+  {
+   "mesh": "labyHangingChain01 (1)",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入 2 組對稱吊飾 copper_chain"
+  },
+  {
+   "mesh": "labyHangingChain01 (2)",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入 2 組對稱吊飾 copper_chain"
+  },
+  {
+   "mesh": "labyHangingTop",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "2 組完全對稱吊飾頂座 (274,99,85/88 copper_chain cap，下接 rod 與統一之 copper_pendant_loop[rotation=0]，等高 y=97..99)"
+  },
+  {
+   "mesh": "labyLamp01b",
+   "sr2_count": 8,
+   "status": "已做",
+   "detail": "8 盞壁燈 (labyrinth_capsule_lamp 北4南4)"
+  },
+  {
+   "mesh": "labyLamp01c",
+   "sr2_count": 1,
+   "status": "已做（替代）",
+   "detail": "(294,94,85) 為平地 sky_paving，(294,95,85) 為直立替代燈 labyrinth_capsule_lamp[facing=south]；兩層石座 trim 存於鄰格 (295,95,85) part=52980 延伸至 x=294.04..294.96；缺橫放模型記 needs_models"
+  },
+  {
+   "mesh": "labyPlortDoor_frame",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "2 座雙層圓拱直邊 Plort 門框 (x=272 FinalDoor, x=285 中門)"
+  },
+  {
+   "mesh": "labyPlortDoor_frame_decals",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入 2 座 Plort 門框石階線腳"
+  },
+  {
+   "mesh": "laby_grateLava01",
+   "sr2_count": 2,
+   "status": "已做（雙層替代）",
+   "detail": "受限既有 bronze 網格限制採雙層窗槽：z=97 放 brass_ring_d3 (y=99..101)，z=98 放 3 根通頂 copper_chain[piece=rod] (y=95..101 接地接頂)，z=99 單層 dome_glass，z=100 密封岩漿井；5 直條＋雙弧版記 needs_models"
+  },
+  {
+   "mesh": "laby_grateLava_ornate01",
+   "sr2_count": 2,
+   "status": "已做（純青銅替代）",
+   "detail": "未用 d2+小環（因 d2 2x2 全滿無中洞會撞毀壁燈，且 pendant_loop 固定 z=0.4375..0.5625 與 d2 脫節 0.204 格）；改於平牆 z=85/88 放 labyrinth_brass_ring_d3 正中套壁燈，記 needs_models"
+  },
+  {
+   "mesh": "labyrinthFountain01C_LOD0",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "半圓 3 層階梯石雕噴泉盆 (arc_nc 非共面 wall60..90)"
+  },
+  {
+   "mesh": "lavaVolumeCylinder (4)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "沉 1 格靜止熔岩池 3 格 (y=94, z=96) + 封死垂直熔岩井 24 格 (y=94..101, z=100)"
+  },
+  {
+   "mesh": "model_journalDevice",
+   "sr2_count": 1,
+   "status": "機關不進 NBT",
+   "detail": "實物位於 [282.48, 95.16, 94.03]；留地面石環基座並寫入 mechs / needs_models"
+  },
+  {
+   "mesh": "nodeSlimeShadow",
+   "sr2_count": 2,
+   "status": "非建築物略過",
+   "detail": "暗影史萊姆生成節點（非建築）"
+  },
+  {
+   "mesh": "objLabyrinthPlortDoor_door_mesh",
+   "sr2_count": 4,
+   "status": "機關不進 NBT",
+   "detail": "2 扇門板各含 2 primitives；寫入 mechs.json"
+  },
+  {
+   "mesh": "ruinBlock01",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "南窗兩側厚實 3 段石柱 x=280/284, z=97 (copper_trim wall70..90)"
+  },
+  {
+   "mesh": "ruinBlock01_trim",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入南窗兩側石柱線腳"
+  },
+  {
+   "mesh": "ruinWall01",
+   "sr2_count": 6,
+   "status": "部分被牆蓋住／已做",
+   "detail": "上方 (2) 做出壁龕北側缺角石楣；左右 (0)/(1) 完全被南走廊外牆與地板蓋住，無可見面"
+  },
+  {
+   "mesh": "ruinWall01_trim",
+   "sr2_count": 3,
+   "status": "合併",
+   "detail": "併入 ruinWall01 浮雕"
+  },
+  {
+   "mesh": "ruinWall04",
+   "sr2_count": 6,
+   "status": "已做",
+   "detail": "壁龕東西兩側破牆（GLB 頂點實測高低輪廓，階梯缺角浮雕不擋走道）"
+  },
+  {
+   "mesh": "ruinWall04_trim",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入 ruinWall04 破牆頂緣石階"
   }
  ],
  "interfaces": [
@@ -131,9 +339,9 @@
     87
    ],
    "width": 4,
-   "visual_inner_width": 3.02,
+   "visual_inner_y95": 3.02,
    "foot_y": 95,
-   "note": "FinalDoor 方塊淨寬 4（z=85..88），雙層圓拱石框視覺內徑實測 3.02，x=271 留齊平門檻並封實頂部 spandrel"
+   "note": "FinalDoor 方塊淨寬 4，AABB 內徑 y=95=3.02、y=97.5=2.592"
   }
  ],
  "mechs": [
@@ -142,7 +350,9 @@
    "kind": "plort_door_small",
    "facing": "east_west",
    "width": 4,
-   "visual_inner_width": 3.02,
+   "visual_inner_y95": 3.02,
+   "visual_inner_y96": 3.02,
+   "visual_inner_y97_5": 2.592,
    "sr2_name": "objLabyrinthPlortDoor01Small (1)",
    "sr2_frame_at": [
     285.34,
@@ -167,7 +377,9 @@
    "kind": "plort_door_small",
    "facing": "east_west",
    "width": 4,
-   "visual_inner_width": 3.02,
+   "visual_inner_y95": 3.02,
+   "visual_inner_y96": 3.02,
+   "visual_inner_y97_5": 2.592,
    "sr2_name": "objLabyrinthPlortDoor01Small_FinalDoor",
    "sr2_frame_at": [
     272.16,
@@ -274,8 +486,9 @@
  ],
  "needs_models": [
   "model_journalDevice（地圖／日誌裝置方塊模型，目前保留低矮石圈基座）",
-  "labyLamp01c（橫放地上迷宮燈，目前以 labyrinth_capsule_lamp 置於石燈座替代）",
-  "laby_grateLava_ornate01（雕花熔岩青銅豎長雙環，目前以 brass_ring_d2 + 橢圓石框替代）",
+  "labyLamp01c（橫放地上迷宮燈，目前於 (294,95,85) 以 labyrinth_capsule_lamp 置於石座 trim 替代）",
+  "laby_grateLava01（5 直條＋雙弧青銅熔岩格柵窗；受限無 copper_trim bronze 槽且 chain 與 d3 網格脫節，目前採雙層 z=97 d3 + z=98 通頂 copper_chain 替代，若未來核准 bronze 槽可升級一體版）",
+  "laby_grateLava_ornate01（2x3 豎長雙環雕花青銅花窗；受限 d2 無中洞與 pendant_loop 脫節，目前以平牆純青銅 brass_ring_d3 替代，若未來核准 bronze 槽可升級一體版）",
   "labyrinthFountain01C_LOD0（半圓石雕熔岩噴泉盆緣，目前以 copper_trim 半圓石盆替代）"
  ]
 }
