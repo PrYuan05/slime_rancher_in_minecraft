@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import copper_trim as trim
+import curl_plants
 import dream_kit as kit
 import terr_foyer_70 as foyer
 import terr_gate_70 as gate
@@ -338,32 +339,6 @@ def planter(p):
     log['hanging planters'] += 1
 
 
-def shoots():
-    """labyTerrariumTree_branch: green stems that climb round the arch or lie over the edge, rolled in at the tip"""
-    seen = set()
-    for p in parts(r'labyTerrariumTree_branch0\d.*'):
-        lo, hi = np.array(p['lo']), np.array(p['hi'])
-        m, s = (lo + hi) / 2, hi - lo
-        if tuple(np.round(m)) in seen:
-            continue
-        seen.add(tuple(np.round(m)))
-        d = X if s[0] >= s[2] else Z
-        d = d * (1 if (C[0 if s[0] >= s[2] else 1] - m[0 if s[0] >= s[2] else 2]) > 0 else -1)
-        n = np.cross(d, UP)
-        long, tall = max(s[0], s[2]), s[1]
-        r = min(.5, tall * .2)
-        top = lo + UP * 0
-        foot = np.array([m[0], lo[1], m[2]]) - d * long * .42
-        foot[1] = max(foot[1], 154.2)
-        f = np.linspace(0, 1, max(5, round((long + tall) / 1.2)))
-        pts = [foot + d * long * .8 * v ** 1.4 + UP * (hi[1] - r - foot[1]) * np.sin(v * np.pi / 2) + n * .35 * np.sin(v * 5) for v in f]
-        fat = .22 if tall < 4 else .36
-        gaz.stem(pts, n, fat)
-        c = pts[-1] - UP * r
-        trim.arc(c, UP * r, d * r, n, 0, 285, fat * .85, fat * .85, 'stem', step=.4)
-        log['shoots'] += 1
-
-
 def plants():
     clear = lambda p: 483 < p['mid'][0] < 534 and -240 < p['mid'][2] < -205 and p['mid'][1] > 152 and 'iniature' not in p['path']
     for p in parts(r'FieldsTree0\d(_0)?', lambda p: clear(p) and p['size'][1] > 3):
@@ -416,8 +391,6 @@ def build():
              and not (t['kind'] == 'box01_b' and t['at'][1] > 169) and not (t['kind'] == 'arch01_a')]
     foyer.lay_trims(trims, [(153.5, 154.0, 154), (154.6, 155.4, FEET), (155.4, 155.7, FEET)], under)
     lamps()
-    gaz.curls()
-    shoots()
     seen = set()
     for p in parts(r'labyHangingPlanter01.*', lambda p: p['size'][1] > .9):
         k = tuple(np.round(p['mid']))
@@ -453,6 +426,7 @@ def build():
             log['slits filled'] += 1
     for p in [p for p in G if p in built]:
         del G[p]
+    print('curled plants meet', {k: (len(v), v[:6]) for k, v in curl_plants.grow(G, NAME, built).items()})
 
 
 def walk():

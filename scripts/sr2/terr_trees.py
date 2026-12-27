@@ -14,6 +14,7 @@ import re
 import numpy as np
 
 import check_building
+import curl_plants
 import dream_kit as kit
 import mod_trees
 
@@ -73,7 +74,7 @@ def swap(name, mechs=()):
         for p, v in own.items():
             if G.get(p) == v:
                 del G[p]
-    keep = set(kit.KEEP) | neighbours(name)
+    keep = set(kit.KEEP) | neighbours(name) | (set(curl_plants.cells(name)) if name in curl_plants.PLACES else set())
     for m in mechs:
         if isinstance(m.get('at'), (list, tuple)):
             x, y, z = (int(np.floor(v)) for v in m['at'])

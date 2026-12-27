@@ -1600,4 +1600,9 @@ public final class McSlimeBlocks {
                     .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
 
     private McSlimeBlocks() {}
+
+    /** SR2's curled plants of the Terrarium (labyTerrariumTree), one piece a cell; no item, the structures alone use it. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCurlPlantBlock> LABYRINTH_CURL_PLANT = BLOCKS.registerBlock("labyrinth_curl_plant",
+            p -> new com.pryuan.mcslime.block.LabyrinthCurlPlantBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F)
+                    .sound(SoundType.BIG_DRIPLEAF).noOcclusion().noLootTable()));
 }
