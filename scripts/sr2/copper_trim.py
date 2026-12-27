@@ -374,7 +374,7 @@ def write():
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
         f.write('[\n' + ',\n'.join(json.dumps(t) for t in b) + '\n]\n')
     masks = [mask(json.loads(t)) for t in b]
-    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass', 'reef') for t in TONES},
+    tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass', 'reef', 'bronze') for t in TONES},
            **{f'{m}_{t}': f'mcslime:block/labyrinth_trim_{m}_{t}' for m in LAID for t in TONES},
            **{m: name if ':' in name else 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
     state = os.path.join(RES, 'blockstates', NAME + '.json')
