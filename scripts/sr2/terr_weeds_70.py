@@ -503,8 +503,9 @@ def lists():
                    '西': '不穩定牆後面接第 18 棟音樂房：z −101..−96、x 370/371、腳高 147。'},
         'mechs': [
             {'kind': 'hunter_door（Hunter 圓門的門板）', 'sr2_node': 'objLabyrinthPlortDoor', 'at': tuple(np.floor(HUNTER).astype(int).tolist()), 'structure': DOOR,
-             'note': '門斜 45 度，plort_door 方塊只能正著放，所以門板另存成一個建築檔：關著時放上，餵滿後拿掉。origin 看 terr_hunter_door_mechs.json。'},
-            {'kind': 'plort_statue（Hunter 雕像，在博物館那一邊）', 'sr2_node': 'Statue', 'at': (400, 147, -130), 'note': 'SR2 中心 (400.1, 149.1, -129.9)，面向東北。'},
+             'note': '門斜 45 度，plort_door 方塊只能正著放，所以門板另存成一個建築檔：關著時放上，餵滿後拿掉。origin 看 terr_hunter_door_mechs.json。',
+             'placed_by': 'RisingRoute.TERRARIUM_HUNTER_DOOR 會自己把關著的門板放進洞裡，餵了雕像以後讓它沉下去；放地圖的時候不用另外放。', 'flag': 'gate:terr_hunter_door'},
+            {'kind': 'plort_statue（Hunter 雕像，在博物館那一邊）', 'sr2_node': 'Statue', 'at': (400, 147, -130), 'note': 'SR2 中心 (400.1, 149.1, -129.9)，面向東北。', 'gate_id': 'gate:terr_hunter_door', 'species': 'hunter'},
             {'kind': 'unstable_wall（不穩定牆，後面是音樂房）', 'sr2_node': 'Constructs/Discordant Wall', 'at': (371, FEET, -101), 'block': 'mcslime:unstable_wall',
              'cells': '6×6 一層：x 371、z −101..−96、y 147..152', 'note': '要用大鐘震破。不在主線上。'}]}
 

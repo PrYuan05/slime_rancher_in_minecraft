@@ -313,7 +313,8 @@ def check():
 def lists():
     node = lambda key: sorted({tuple(round((a + b) / 2, 1) for a, b in zip(p['lo'], p['hi'])) for p in kit.PARTS if key in p['path']})
     orb = lambda k, sr2, at: {'kind': 'light_orb（受光球）', 'sr2_node': sr2, 'at': ORBS[k], 'sr2_centre_mod': at, 'block': 'mcslime:light_orb[activated=false]', 'opens': '大門：兩顆受光球都亮才開',
-                              'solution': {'radiant_projector': PROJECTORS[k], 'note': '離線照 BeamSnap 的 16 格、20 度算過，中間沒有東西擋；沒進遊戲試。'}}
+                              'solution': {'radiant_projector': PROJECTORS[k], 'note': '離線照 BeamSnap 的 16 格、20 度算過，中間沒有東西擋；沒進遊戲試。'},
+                              'gate_id': 'gate:dream_lighthouse_orb_' + ('east' if '(1)' in sr2 else 'west'), 'flag_note': 'RisingRoute.DREAM_LIGHTHOUSE_GATE：兩顆受光球都亮，門才開（推測）。'}
     up, down = geyser(UP, {}), geyser(DOWN, {})
     return {
         'sr2_cell': 'zoneLabyrinthDreamland_B/cellSkyBridges_LighthouseGate',
@@ -322,7 +323,8 @@ def lists():
         'joints': {'東': '開關小屋的西圓台（腳高 144）隔 7 格，用飛的。第一個光源就放在那個圓台上。', '西': '燈塔中塔（第 21 棟）在 15 格外，從西邊圓台（腳高 144）飛過去。'},
         'mechs': [
             {'kind': 'labyrinth_copper_gate（鋼柵門，暫用銅柵門）', 'sr2_node': 'Cliffs/labyDoorSimple_steel', 'at': (WALL[1], LEDGE, GATE + 1), 'sr2_centre_mod': [-236.4, 155.0, -104.3], 'block': 'mcslime:labyrinth_copper_gate[gate=shut,turn=2]',
-             'cells': '4 寬 4 高，part = 欄 + 4 × 高，欄從 z -104 往北數；最上面一排的兩端（part 12、15）也要放，圓弧石磚由門自己畫。', 'opens_with': '兩顆受光球都亮（推論：兩根柱子上各有一個受光燈，正好在門的兩邊）'},
+             'cells': '4 寬 4 高，part = 欄 + 4 × 高，欄從 z -104 往北數；最上面一排的兩端（part 12、15）也要放，圓弧石磚由門自己畫。', 'opens_with': '兩顆受光球都亮（推論：兩根柱子上各有一個受光燈，正好在門的兩邊）',
+             'flag': 'gate:dream_lighthouse_gate', 'flag_note': 'RisingRoute.DREAM_LIGHTHOUSE_GATE：兩顆受光球都亮，門才開（推測）。'},
             {'kind': 'light_source（光源）', 'sr2_node': 'Constructs/energyBeamEmitter (1)', 'at': SOURCES['west'], 'sr2_centre_mod': [-210.0, 144.5, -132.3], 'block': 'mcslime:light_source[facing=west]', 'place_note': '在開關小屋的西圓台上。'},
             {'kind': 'light_source（光源）', 'sr2_node': 'Constructs/energyBeamEmitter', 'at': SOURCES['north'], 'sr2_centre_mod': [-218.8, 144.4, -94.8], 'block': 'mcslime:light_source[facing=north]'},
             orb('west', 'Constructs/energyBeamReceiver', [-233.5, 143.8, -124.5]), orb('north', 'Constructs/energyBeamReceiver (1)', [-214.2, 143.8, -103.1]),

@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.block;
 
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlock.Gate;
+import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
 import com.pryuan.mcslime.registry.McSlimeBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -188,14 +189,14 @@ public class LabyrinthRoundDoorBlock extends Block implements EntityBlock {
         return true;
     }
 
-    /** Opens every shut door within {@link LabyrinthCopperGateBlock#REACH} blocks of a button. Returns how many doors stand there, open ones too. */
+    /** Opens every shut door within {@link LabyrinthCopperGateBlock#REACH} blocks of a button that has none of its own ({@link RisingRoutes#paired}). Returns how many doors stand there, open ones too. */
     public static int openNear(ServerLevel level, BlockPos at) {
         int n = 0, reach = LabyrinthCopperGateBlock.REACH, r = (reach >> 4) + 1;
         for (int cx = (at.getX() >> 4) - r; cx <= (at.getX() >> 4) + r; cx++) {
             for (int cz = (at.getZ() >> 4) - r; cz <= (at.getZ() >> 4) + r; cz++) {
                 if (!level.hasChunk(cx, cz)) continue;
                 for (BlockPos p : List.copyOf(level.getChunk(cx, cz).getBlockEntitiesPos())) {
-                    if (!p.closerThan(at, reach) || !(level.getBlockEntity(p) instanceof LabyrinthRoundDoorBlockEntity)) continue;
+                    if (!p.closerThan(at, reach) || !(level.getBlockEntity(p) instanceof LabyrinthRoundDoorBlockEntity) || RisingRoutes.paired(level, p)) continue;
                     n++;
                     open(level, p);
                 }

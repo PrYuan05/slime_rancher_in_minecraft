@@ -71,6 +71,9 @@ public class McSlimeClient {
         // thousands of small parts in one blockstate file: "neoforge:definition_type": "mcslime:parts"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerDefinition(
                 McSlimeMod.id("parts"), com.pryuan.mcslime.client.model.PartsBlockDefinition.MAP_CODEC));
+        // one model file for each number of a block's property, without the game's slow list: "neoforge:definition_type": "mcslime:numbered"
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerDefinition(
+                McSlimeMod.id("numbered"), com.pryuan.mcslime.client.model.NumberedModelsDefinition.MAP_CODEC));
         // a door that does not fill its hole, with the stone beside it in the corners: blockstate "type": "mcslime:door_in_wall"
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterBlockStateModels e) -> e.registerModel(
                 McSlimeMod.id("door_in_wall"), com.pryuan.mcslime.client.model.DoorInWallModel.Unbaked.MAP_CODEC));

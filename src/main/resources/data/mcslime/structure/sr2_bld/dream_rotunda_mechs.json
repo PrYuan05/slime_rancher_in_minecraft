@@ -32,6 +32,8 @@
    "block": "mcslime:labyrinth_bronze_door（PR 299，還沒合進 main）",
    "cells": "x -341..-337，y 149..153，z -75..-74；門洞已經留空，可以整組放。",
    "links_to": "不確定，推論是燈塔降落台（第 22 棟）西邊涼亭裡的圓按鈕。",
+   "flag": "switch:dream_rotunda",
+   "flag_note": "RisingRoute.DREAM_ROTUNDA：降落台的圓按鈕開圓廳的銅門（推論）。",
    "struct": [
     46,
     91,

@@ -44,6 +44,7 @@ public class StabilizingGateBlock extends Block {
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
                 .dynamicShape()
+                .forceSolidOn()   // a block whose shape changes does not count as solid by itself, and what is not solid gives way to a bucket of water
                 .randomTicks()
                 .noOcclusion()
                 .lightLevel(s -> 12));

@@ -834,7 +834,7 @@ def write(root=''):
             if not left:
                 raise
             time.sleep(.5)
-    dump(f'blockstates/{NAME}.json', {'variants': {f'part={n}': {'model': f'mcslime:block/{NAME}/p{n}'} for n in range(len(PARTS))}})
+    dump(f'blockstates/{NAME}.json', {'neoforge:definition_type': 'mcslime:numbered', 'property': 'part', 'models': f'mcslime:block/{NAME}/p'})      # NumberedModelsDefinition: a list of 16,000 variants takes the game 13 s
     java(root)
     return {'parts': len(PARTS), 'new': len(NEW), 'most elements': max([len(v[1]) for v in NEW.values()] or [0]), 'a piece is off by, px': round(float(max(OFF)), 4)}
 

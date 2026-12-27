@@ -165,34 +165,54 @@ def middle():
                 G[x, 143, z] = SMOOTH
 
 
-def slime(p, r, look=-Z):
-    """a golden slime: a dome out of turned boxes with two sleepy eyes"""
-    p = np.asarray(p, float)
-    side = np.cross(UP, look)
-    for w, y0, y1 in ((.86, 0, .16), (1.0, .16, .8), (.86, .8, 1.12), (.55, 1.12, 1.32)):
-        for a in range(4):
-            d = np.cos(a * np.pi / 4) * side + np.sin(a * np.pi / 4) * look
-            trim.box(p + UP * r * (y0 + y1) / 2, d, np.cross(UP, d), UP, (r * w * .924, r * w * .383, r * (y1 - y0) / 2), 'brass', (1, 1, 1, 1, 0, 1))
-    for k in (-1, 1):
-        trim.box(p + UP * r * .7 + side * k * r * .4 + look * r * .93, side, UP, look, (r * .12, r * .05, .04), 'steel', (1, 1, 1, 1, 0, 1))
-    trim.box(p + UP * r * .42 + look * r * .93, side, UP, look, (r * .2, r * .045, .04), 'steel', (1, 1, 1, 1, 0, 1))
-    log['golden slimes'] += 1
+STATUES = (((382, 146, 0), 'laughing', 8, 1.5), ((384, 146, 0), 'sleeping', 8, 1.5),                                              # on the upper step
+           ((380, 145, -1), 'smiling', 9, 1.4), ((383, 145, -2), 'laughing', 8, 1.3), ((386, 145, -1), 'sleeping', 7, 1.4),           # on the lower one
+           ((378, FEET, -2), 'laughing', 9, 1.5), ((388, FEET, -2), 'laughing', 7, 1.5), ((380, FEET, -4), 'sleeping', 8, 1.3),        # on the floor
+           ((386, FEET, -4), 'smiling', 8, 1.3), ((376, FEET, -3), 'smiling', 10, 1.2), ((390, FEET, -3), 'smiling', 6, 1.2))
+STEPS = np.array([383.5, 0, 1.6]), ((4.4, FEET), (2.4, FEET + 1))                            # their middle; radius and foot of each
 
 
 def south():
-    """the great round frame in the south with its heap of golden slimes, more of them on the floor"""
+    """the great round frame in the south; before it two round steps of stone with SR2's golden slime statues, whole ones only (the startled one is cracked too), each on its own flat place"""
     m = np.array([383.6, 146.8, 1.55])
     rings(m, .1, 5.2, .16, 'copper', wide=1.3, gap=-.03, out=-Z, x=X, y=UP)
     for x in range(378, 390):                                                                # no daylight through its seams
         for y in range(FEET, 153):
             if np.hypot(x + .5 - m[0], y + .5 - m[1]) < 5.4:
                 trim.box(np.array([x + .5, y + .5, 1.68]), X, UP, -Z, (.5, .5, .04), 'copper', (0, 0, 0, 0, 1, 1))
-    G[387, FEET, 0] = LEAF + '[distance=7,persistent=true,waterlogged=false]'                # one would be caught between the slimes
-    for (x, y, z), r in (((380.4, 144.0, .1), 1.05), ((383.0, 144.0, .3), 1.05), ((385.7, 144.0, .1), 1.05), ((387.6, 144.0, -.2), .85), ((381.7, 145.4, .5), 1.0), ((384.3, 145.5, .5), 1.05),
-                         ((386.6, 145.4, .5), .85), ((383.0, 146.8, .6), .95), ((385.3, 146.9, .7), .8)):
-        slime((x, y, z), r)
-    for x, z in ((380.8, -2.2), (386.3, -2.4)):
-        slime((x, 144, z), .75)
+    mid, steps = STEPS
+    for r, y in steps:
+        for x in range(378, 389):
+            for z in range(-3, 1):
+                if np.hypot(abs(x + .5 - mid[0]) + .5, abs(z + .5 - mid[2]) + .5) < r - .1:
+                    G[x, y, z] = SMOOTH
+        for back, y0, y1, mat in ((.68, 0, .82, 'stone'), (.64, .81, 1.1, 'copper')):       # the round rim; its cap lies on the blocks, not level with them
+            trim.arc(mid + UP * (y + (y0 + y1) / 2), X * (r - back), Z * (r - back), UP, 180, 360, 1.3, y1 - y0, mat, step=1.1 if r > 3 else .8)
+        n = max(3, round(np.pi * (r - .64) / (1.1 if r > 3 else .8)))                        # as many boards as the cap's arc has: a peg behind each joint, no light through it
+        for a in np.pi + np.pi * np.arange(1, n) / n:
+            ray = X * np.cos(a) + Z * np.sin(a)
+            trim.box(mid + UP * (y + .955) + ray * (r - .055), ray, np.cross(UP, ray), UP, (.08, .06, .085), 'copper', (1, 1, 1, 1, 0, 0))
+    trim.arc(mid + UP * (FEET + 1.032), X * 2.6, Z * 2.6, UP, 180, 360, 1.3, .03, 'copper', step=.9)          # thin plates inside the rims, a hair lower, and clear of the upper rim's underside
+    trim.box(mid + UP * (FEET + 2.015) - Z * .62, X, Z, UP, (1.35, .62, .015), 'copper', (1, 1, 1, 1, 0, 1))
+    for p, face, turn, wide in STATUES:
+        G[p] = f'mcslime:ruin_slime_statue_{face}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{wide},Tilt:0,Gold:1}}'
+        log['slime statues'] += 1
+
+
+def statues_stand():
+    """each has ground under its foot and nothing else in its body"""
+    def full(q):
+        c = tuple(int(np.floor(v)) for v in q)
+        v = G.get(c, '')
+        if 'copper_trim[' in v:
+            a, b, d = (int((q[i] - c[i]) * 4) for i in range(3))
+            return trim.mask(json.loads(trim.book()[int(re.search(r'part=(\d+)', v)[1])])) >> (a + 4 * d + 16 * b) & 1
+        return bool(v) and not any(w in v for w in ('statue', 'light['))
+    for (x, y, z), face, _, wide in STATUES:
+        foot = [full((x + .5 + r * wide * np.cos(a), y - .02, z + .5 + r * wide * np.sin(a))) for r in (0, .15, .3) for a in np.arange(0, 6.28, .4)]
+        body = [q for h in (.12, .3, .45, .6, .8) for r in (.2, .35, .47) for a in np.arange(0, 6.28, .3)
+                for q in [(x + .5 + r * wide * np.cos(a), y + h * wide, z + .5 + r * wide * np.sin(a))] if (r / .5) ** 2 + ((h - .45) / .48) ** 2 < 1 and full(q)]
+        print('statue', (x, y, z), face, 'foot on the ground', round(np.mean(foot), 2), 'in something', len(body), [tuple(round(float(v), 1) for v in q) for q in body[:3]])
 
 
 def hangings():
@@ -338,7 +358,7 @@ def cave():
 def plants():
     for x, y, z in sorted(p for p, v in G.items() if v == SAND):
         p = (x, y + 1, z)
-        if p not in G and p not in kit.KEEP and random.random() < .7:
+        if p not in G and p not in kit.KEEP and random.random() < .7 and all(np.hypot(x - q[0], z - q[2]) > .5 + w / 2 for q, _, _, w in STATUES):
             G[p] = GRASS
     leaf = LEAF + '[distance=7,persistent=true,waterlogged=false]'
     for x, z, n in ((371, -7, 3), (372, -4, 2), (395, -6, 3), (394, -4, 2), (391, -1, 2), (375, -1, 2)):                          # golden bushes, and creepers that hang from the frame under the roof
@@ -445,10 +465,12 @@ def lists():
         'mechs': [
             {'kind': 'shadow_door（Shadow 門）', 'sr2_node': 'objLabyrinthPlortDoor', 'at': (381, FEET, -25), 'block': 'mcslime:shadow_sundial_door[axis=x,style=vault]', 'cells': 'x 381..385、y 144..149，part 1..30 從左上往右下',
              'note': '兩邊剩下的門洞 x 380、386、387 由第 11 棟的門框補滿。'},
-            {'kind': 'floor_button（按鈕）', 'sr2_node': 'Constructs/labySwitchSimple', 'at': (384, FEET, -18), 'block': 'mcslime:labyrinth_floor_button', 'note': '按下後中央圓柱沉下去。'},
-            {'kind': 'sinking_pillar（會沉的圓柱）', 'sr2_node': 'labyBlock_Cylinder01', 'at': (384, FEET, -11), 'structure': PILLAR, 'drop': DROP, 'note': f'origin 看 {PILLAR}_mechs.json；按鈕按下後整個往下移 {DROP} 格。'},
+            {'kind': 'floor_button（按鈕）', 'sr2_node': 'Constructs/labySwitchSimple', 'at': (384, FEET, -18), 'block': 'mcslime:labyrinth_floor_button', 'note': '按下後中央圓柱沉下去。', 'flag': 'switch:terr_gold_pillar'},
+            {'kind': 'sinking_pillar（會沉的圓柱）', 'sr2_node': 'labyBlock_Cylinder01', 'at': (384, FEET, -11), 'structure': PILLAR, 'drop': DROP, 'note': f'origin 看 {PILLAR}_mechs.json；按鈕按下後整個往下移 {DROP} 格。',
+             'placed_by': '圓柱放在 origin 就好；按鈕按下後 RisingRoute.TERRARIUM_GOLD_PILLAR 讓它往下移。', 'flag': 'switch:terr_gold_pillar'},
             {'kind': 'labyrinth_geyser（圓柱頂的噴泉）', 'sr2_node': 'mesh_labyGeyser01', 'at': (384, 149, -11), 'block': 'mcslime:labyrinth_geyser', 'lift': 42,
-             'note': '跟著圓柱下去（停在 y 109），把玩家送回黃金房。沒有它，掉下去只能從熔岩走回來。'}]}
+             'note': '跟著圓柱下去（停在 y 109），把玩家送回黃金房。沒有它，掉下去只能從熔岩走回來。',
+             'placed_by': 'RisingRoute.TERRARIUM_GOLD_PILLAR 會自己放在圓柱頂上，沉到底過 3 秒才開始噴；放地圖的時候不用另外放。'}]}
 
 
 def check():
@@ -460,6 +482,7 @@ def check():
         kit.stands()
     except AssertionError as e:
         print('stands:', str(e)[:300])
+    statues_stand()
     seen, lost = walk((383, FEET, -25))
     print('room: one can walk to', len(seen), 'not back from', len(lost), sorted(lost)[:5], 'the south', any(p[2] > -3 for p in seen), 'falls', min(p[1] for p in seen))
     seen, lost = walk((384, LOW, -11))

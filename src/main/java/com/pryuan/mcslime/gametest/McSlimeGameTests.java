@@ -1334,6 +1334,19 @@ public final class McSlimeGameTests {
         registerLive(event, env, emptyStructure, "sinking_bridge", FN_SINKING_BRIDGE.key());
         registerLive(event, env, emptyStructure, "waterworks_tower_gates", FN_TOWER_GATES.key());
         registerLive(event, env, emptyStructure, "rising_route_well_door", FN_RISING_ROUTE_WELL_DOOR.key());
+        registerLive(event, env, emptyStructure, "paired_gates_each_its_own", FN_PAIRED_GATES_EACH_ITS_OWN.key());
+        registerLive(event, env, emptyStructure, "paired_gate_of_both_orbs", FN_PAIRED_GATE_OF_BOTH_ORBS.key());
+        registerLive(event, env, emptyStructure, "paired_door_far_off", FN_PAIRED_DOOR_FAR_OFF.key());
+        registerLive(event, env, emptyStructure, "leaf_door_by_the_statue", FN_LEAF_DOOR_BY_THE_STATUE.key());
+        registerLive(event, env, emptyStructure, "leaf_door_of_an_old_world", FN_LEAF_DOOR_OF_AN_OLD_WORLD.key());
+        registerLive(event, env, emptyStructure, "leaf_door_by_the_beam", FN_LEAF_DOOR_BY_THE_BEAM.key());
+        registerLive(event, env, emptyStructure, "lift_gold_pillar", FN_LIFT_GOLD_PILLAR.key());
+        registerLive(event, env, emptyStructure, "lift_four_pillars", FN_LIFT_FOUR_PILLARS.key());
+        register(event, env, emptyStructure, "aimed_beam", FN_AIMED_BEAM.key());
+        register(event, env, emptyStructure, "aimed_beam_leaves_the_others", FN_AIMED_BEAM_OTHERS.key());
+        register(event, env, emptyStructure, "aimed_beam_saved", FN_AIMED_BEAM_SAVED.key());
+        event.registerTest(McSlimeMod.id("aimed_beam_from_end_to_end"), new FunctionGameTestInstance(FN_AIMED_BEAM_FAR.key(),   // chunks come and go twice
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 1600, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // written 2026-12-19 but never registered, so it had never run
         register(event, env, emptyStructure, "stabilizing_gate_stops_players", FN_STABILIZING_GATE_STOPS_PLAYERS.key());
         register(event, env, emptyStructure, "stabilizing_gate_by_hand", FN_STABILIZING_GATE_BY_HAND.key());
@@ -1500,6 +1513,13 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "ranch_dome_replants", FN_RANCH_DOME_REPLANTS.key());
         register(event, env, emptyStructure, "ranch_harvester_takes_one_kind", FN_RANCH_HARVESTER_TAKES_ONE_KIND.key());
         register(event, env, emptyStructure, "ranch_full_inventory_loses_nothing", FN_RANCH_FULL_INVENTORY.key());
+
+        // Gigi's projector (textures/models, 2026-12-27)
+        register(event, env, emptyStructure, "gigi_projector_shines", FN_GIGI_PROJECTOR_SHINES.key());
+        register(event, env, emptyStructure, "gigi_projector_only_shows", FN_GIGI_PROJECTOR_ONLY_SHOWS.key());
+        register(event, env, emptyStructure, "gates_keep_out_water", FN_GATES_KEEP_OUT_WATER.key());
+        event.registerTest(McSlimeMod.id("puzzle_tower_solved"), new FunctionGameTestInstance(FN_PUZZLE_TOWER_SOLVED.key(),   // the column comes down, twice
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 1600, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -3889,6 +3909,9 @@ public final class McSlimeGameTests {
         be.setTilt(35.0F);
         var tag = be.saveWithoutMetadata(level.registryAccess());
         if (tag.getFloatOr("Scale", 0) != 5.1F || tag.getFloatOr("Tilt", 0) != 35.0F) { helper.fail("size and tilt not saved: " + tag); return; }
+        if (be.isGold() || tag.contains("Gold")) { helper.fail("a statue is grey stone unless told otherwise: " + tag); return; }
+        be.setGold(true);
+        if (!be.saveWithoutMetadata(level.registryAccess()).getBooleanOr("Gold", false)) { helper.fail("the gold colour is not saved"); return; }
         // set by the face clicked: a floor, a ceiling, each wall (looking out of it)
         var setter = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestStatue"));
         for (var side : net.minecraft.core.Direction.values()) {
@@ -4695,6 +4718,30 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RISING_ROUTE_WELL_DOOR =
             TEST_FUNCTIONS.register("rising_route_well_door", () -> RisingRouteGameTests::wellDoor);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PAIRED_GATES_EACH_ITS_OWN =
+            TEST_FUNCTIONS.register("paired_gates_each_its_own", () -> PrismaPlortGameTests.logged("paired_gates_each_its_own", PairedGateGameTests::eachItsOwn));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PAIRED_GATE_OF_BOTH_ORBS =
+            TEST_FUNCTIONS.register("paired_gate_of_both_orbs", () -> PrismaPlortGameTests.logged("paired_gate_of_both_orbs", PairedGateGameTests::bothOrbs));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PAIRED_DOOR_FAR_OFF =
+            TEST_FUNCTIONS.register("paired_door_far_off", () -> PrismaPlortGameTests.logged("paired_door_far_off", PairedGateGameTests::farOff));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LEAF_DOOR_BY_THE_STATUE =
+            TEST_FUNCTIONS.register("leaf_door_by_the_statue", () -> PrismaPlortGameTests.logged("leaf_door_by_the_statue", LeafDoorGameTests::byTheStatue));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LEAF_DOOR_OF_AN_OLD_WORLD =
+            TEST_FUNCTIONS.register("leaf_door_of_an_old_world", () -> PrismaPlortGameTests.logged("leaf_door_of_an_old_world", LeafDoorGameTests::ofAnOldWorld));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LEAF_DOOR_BY_THE_BEAM =
+            TEST_FUNCTIONS.register("leaf_door_by_the_beam", () -> PrismaPlortGameTests.logged("leaf_door_by_the_beam", LeafDoorGameTests::byTheBeam));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LIFT_GOLD_PILLAR =
+            TEST_FUNCTIONS.register("lift_gold_pillar", () -> PrismaPlortGameTests.logged("lift_gold_pillar", LiftGameTests::gold));
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LIFT_FOUR_PILLARS =
+            TEST_FUNCTIONS.register("lift_four_pillars", () -> PrismaPlortGameTests.logged("lift_four_pillars", LiftGameTests::fourPillars));
+
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_KEPT_PLACE_NOTHING_IS_DUG =
             TEST_FUNCTIONS.register("kept_place_nothing_is_dug", () -> KeptPlacesGameTests::nothingIsDug);
 
@@ -4744,4 +4791,21 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SEA_PLANTS =
             TEST_FUNCTIONS.register("sea_plants", () -> SeaPlantGameTests::plants);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_PROJECTOR_SHINES =
+            TEST_FUNCTIONS.register("gigi_projector_shines", () -> GigiProjectorGameTests::shines);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_PROJECTOR_ONLY_SHOWS =
+            TEST_FUNCTIONS.register("gigi_projector_only_shows", () -> GigiProjectorGameTests::onlyShows);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GATES_KEEP_OUT_WATER =
+            TEST_FUNCTIONS.register("gates_keep_out_water", () -> GateWaterGameTests::bucketsTakeNothingAway);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM =
+            TEST_FUNCTIONS.register("aimed_beam", () -> AimedBeamGameTests::shinesAtItsAim);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_OTHERS =
+            TEST_FUNCTIONS.register("aimed_beam_leaves_the_others", () -> AimedBeamGameTests::theOthersAsBefore);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_SAVED =
+            TEST_FUNCTIONS.register("aimed_beam_saved", () -> AimedBeamGameTests::aimIsSaved);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_FAR =
+            TEST_FUNCTIONS.register("aimed_beam_from_end_to_end", () -> AimedBeamGameTests::fromEndToEnd);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PUZZLE_TOWER_SOLVED =
+            TEST_FUNCTIONS.register("puzzle_tower_solved", () -> PuzzleTowerGameTests::solved);
 }

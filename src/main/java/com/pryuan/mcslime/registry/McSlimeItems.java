@@ -876,5 +876,7 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> LABYRINTH_PINK_FINGER_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_pink_finger_coral", McSlimeBlocks.LABYRINTH_PINK_FINGER_CORAL);
     public static final DeferredItem<BlockItem> LABYRINTH_YELLOW_FINGER_CORAL_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_yellow_finger_coral", McSlimeBlocks.LABYRINTH_YELLOW_FINGER_CORAL);
 
+    public static final DeferredItem<BlockItem> GIGI_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("gigi_projector", McSlimeBlocks.GIGI_PROJECTOR);
+
     private McSlimeItems() {}
 }

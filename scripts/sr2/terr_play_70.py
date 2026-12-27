@@ -661,7 +661,7 @@ def lists():
         'joints': {'南': '第 12 棟叢林大樓的開著的圓拱 (414.6, −49.8) 和格柵門 A (436.1, −64.7)；草地腳高 143，門口往下兩個半階。',
                    '北': '玻璃牆外面是山坡，走不到。', '東南': '結冰的岩壁後面是第 14 棟實驗室和第 15 棟冰牆，沒有路。'},
         'mechs': [{'kind': 'floor_button（格柵門 A 的按鈕）', 'sr2_node': 'cellTerrarium_JungleSwitchesDoors', 'at': (438, 153, -82), 'block': 'mcslime:labyrinth_floor_button',
-                   'note': '在中間那塊高石頭上面。'}]}
+                   'note': '在中間那塊高石頭上面。', 'flag': 'switch:terr_jungle_a', 'flag_note': 'RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。'}]}
 
 
 def check():
