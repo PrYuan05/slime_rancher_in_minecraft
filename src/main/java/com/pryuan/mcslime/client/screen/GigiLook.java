@@ -19,9 +19,31 @@ public record GigiLook(Body body, Eyes eyes, Brow brow, Mouth mouth) {
     public enum Brow { CALM, UP, THINK, GLAD }
     public enum Mouth { LINE, TALK, O, SLANT, GRIN }
 
-    public static final int WIDTH = 118, HEIGHT = 186;
-    private static final Identifier PICTURE = McSlimeMod.id("textures/gui/gigi_portrait.png");
-    private static final int SIZE = 512, FACE_WIDTH = 32, FACE_HEIGHT = 24, FACES = 372;
+    /** Two pictures of her, each painted at its own size: a texel is a cell of the interface in both. The face's corner: with her head straight, and turned. */
+    enum Size {
+        SMALL("gigi_portrait", 512, 118, 186, 32, 24, 38, 39, 36, 40), LARGE("gigi_portrait_large", 1024, 164, 258, 44, 32, 53, 55, 51, 57);
+
+        final Identifier picture;
+        final int side, width, height, faceWidth, faceHeight, frontX, frontY, turnedX, turnedY;
+
+        Size(String picture, int side, int width, int height, int faceWidth, int faceHeight, int frontX, int frontY, int turnedX, int turnedY) {
+            this.picture = McSlimeMod.id("textures/gui/" + picture + ".png");
+            this.side = side;
+            this.width = width;
+            this.height = height;
+            this.faceWidth = faceWidth;
+            this.faceHeight = faceHeight;
+            this.frontX = frontX;
+            this.frontY = frontY;
+            this.turnedX = turnedX;
+            this.turnedY = turnedY;
+        }
+
+        private void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
+            g.blit(RenderPipelines.GUI_TEXTURED, this.picture, x, y, u, v, w, h, w, h, this.side, this.side);
+        }
+    }
+
     /** The frames of her wave, there and back. */
     private static final int[] WAVE = {1, 2, 3, 2};
 
@@ -55,20 +77,16 @@ public record GigiLook(Body body, Eyes eyes, Brow brow, Mouth mouth) {
     }
 
     /** @param time milliseconds since she took this look; @param speaks her mouth moves; @param still no blinking and waving */
-    void draw(GuiGraphicsExtractor g, int x, int y, long time, boolean speaks, boolean still) {
+    void draw(GuiGraphicsExtractor g, Size size, int x, int y, long time, boolean speaks, boolean still) {
         int frame = switch (this.body) { case CALM -> 0; case WAVE -> still ? 1 : WAVE[(int) (time / 180 % WAVE.length)]; case THINK -> 4; case FIX -> 5; };
         boolean front = this.body == Body.CALM || this.body == Body.THINK;
-        part(g, x, y, frame % 4 * WIDTH, frame / 4 * HEIGHT, WIDTH, HEIGHT);
-        int fx = x + (front ? 38 : 36), fy = y + (front ? 39 : 40), row = FACES + (front ? 0 : FACE_HEIGHT);
+        size.part(g, x, y, frame % 4 * size.width, frame / 4 * size.height, size.width, size.height);
+        int fx = x + (front ? size.frontX : size.turnedX), fy = y + (front ? size.frontY : size.turnedY), w = size.faceWidth, h = size.faceHeight, row = 2 * size.height + (front ? 0 : h);
         boolean blinks = !still && this.eyes != Eyes.HAPPY && time % 3700 > 3570;
         Mouth m = speaks && !still ? (time / 110 % 2 == 0 ? Mouth.TALK : this.mouth == Mouth.O ? Mouth.O : Mouth.LINE) : this.mouth;
-        part(g, fx, fy, (blinks ? Eyes.SHUT : this.eyes).ordinal() * FACE_WIDTH, row, FACE_WIDTH, FACE_HEIGHT);
-        part(g, fx, fy, (5 + this.brow.ordinal()) * FACE_WIDTH, row, FACE_WIDTH, FACE_HEIGHT);
-        part(g, fx, fy, (9 + m.ordinal()) * FACE_WIDTH, row, FACE_WIDTH, FACE_HEIGHT);
-        if (frame >= 4) part(g, x, y, (frame - 2) * WIDTH, HEIGHT, WIDTH, HEIGHT);   // the hand before her face
-    }
-
-    private static void part(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
-        g.blit(RenderPipelines.GUI_TEXTURED, PICTURE, x, y, u, v, w, h, w, h, SIZE, SIZE);
+        size.part(g, fx, fy, (blinks ? Eyes.SHUT : this.eyes).ordinal() * w, row, w, h);
+        size.part(g, fx, fy, (5 + this.brow.ordinal()) * w, row, w, h);
+        size.part(g, fx, fy, (9 + m.ordinal()) * w, row, w, h);
+        if (frame >= 4) size.part(g, x, y, (frame - 2) * size.width, size.height, size.width, size.height);   // the hand before her face
     }
 }

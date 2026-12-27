@@ -39,7 +39,8 @@ import java.util.List;
  * below, her name on its corner, and then the answers come one by one at the right. A click, Space or Enter first shows all the words; it never takes an
  * answer that was not there yet. The answers are cream pills; the chosen one is green with a bright rim and a pink pointer. Only one is chosen at a time,
  * by the mouse or the keys, and Enter takes that one. The pictures: docs/art_spec_v7/ui/paint_gigi_answers.py and paint_gigi_portrait.py.
- * Words and answers come first: words too long for the box go on another page, answers too many scroll, and she stays away from a window too narrow.
+ * Words and answers come first: words too long for the box go on another page, answers too many scroll. She is large where there is room, as in SR2;
+ * in a narrow window she is small, and in one still narrower she stays away.
  * With the game's distortion effects at 0 nothing slides, waves or blinks.
  */
 public class GigiTalkScreen extends MultiButtonDialogScreen {
@@ -48,9 +49,11 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
     private static final int WORDS = 0xFF2B4053, WORDS_CHOSEN = 0xFFFBF6EE;
     private static final int HEIGHT = 20, LINE = 9, ROUND = 12, GAP = 4;
     private static final int POINTER_WIDTH = 10, POINTER_HEIGHT = 14;
+    /** From an answer to the right edge of the list: the same room as for the pointer at its left, and the scroll bar's. */
+    private static final int BESIDE_ANSWER = POINTER_WIDTH + GAP + 2 + 10;
     /** Milliseconds: a letter, the rest after a comma and after a sentence, her coming in, one answer after another. */
     private static final int LETTER = 26, COMMA = 130, STOP = 260, SLIDE = 280, POP = 90;
-    private static final int WIDE = 372, BOX_LEFT = 32, BOX_HEIGHT = 58, WORDS_LEFT = 14, WORDS_TOP = 15, SPACED = 11, HER_FEET = 10;
+    private static final int LARGE_WIDE = 392, SMALL_WIDE = 372, WORDS_LEFT = 14, WORDS_TOP = 15, SPACED = 11, HER_FEET = 10;
 
     private final List<Answer> answers = new ArrayList<>();
     private final Component says;
@@ -61,8 +64,8 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
     private @Nullable Button warning;
     private @Nullable ScrollableLayout list;
     private List<List<FormattedCharSequence>> pages = List.of(List.of());
-    private int page, letters, left, boxTop, boxWidth;
-    private boolean sheFits;
+    private int page, letters, left, boxLeft, boxTop, boxWidth, listRight;
+    private GigiLook.@Nullable Size her;
     private long nextLetter, written = -1;
     /** The key that hurried her words is still down: it does not take an answer as well. */
     private boolean keyIsDown;
@@ -99,10 +102,12 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
 
     /** Where all of it goes in a window of this size. */
     private void fit() {
-        int wide = Math.min(WIDE, this.width - 12);
-        this.sheFits = wide >= GigiLook.WIDTH + 130;
+        boolean large = this.width >= LARGE_WIDE + 12 && this.height >= 238;
+        int wide = large ? LARGE_WIDE : Math.min(SMALL_WIDE, this.width - 12);
+        this.her = large ? GigiLook.Size.LARGE : wide >= GigiLook.Size.SMALL.width + 130 ? GigiLook.Size.SMALL : null;
         this.left = (this.width - wide) / 2;
-        this.boxWidth = wide - (this.sheFits ? BOX_LEFT : 0);
+        this.boxLeft = this.left + (large ? 44 : this.her != null ? 32 : 0);
+        this.boxWidth = this.left + wide - this.boxLeft;
         List<FormattedCharSequence> lines = this.font.split(this.says, this.boxWidth - 2 * WORDS_LEFT);
         int most = Math.clamp((this.height / 2 - WORDS_TOP - 14) / SPACED, 2, 6), done = this.letters;   // more would cover her face
         for (int i = 0; i < this.page; i++) done += count(this.pages.get(i));
@@ -112,8 +117,9 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
         this.page = this.written >= 0 ? this.pages.size() - 1 : 0;
         while (this.written < 0 && this.page < this.pages.size() - 1 && done > count(this.pages.get(this.page))) done -= count(this.pages.get(this.page++));
         this.letters = this.written >= 0 ? count(this.pages.getLast()) : Math.min(done, count(this.pages.get(this.page)));
-        this.boxTop = this.height - 6 - Math.max(BOX_HEIGHT, WORDS_TOP + 14 + SPACED * Math.min(most, lines.size()));
-        int room = wide - (this.sheFits ? GigiLook.WIDTH - 12 : 0) - 2 * (POINTER_WIDTH + GAP + 2) - 20;
+        this.boxTop = this.height - 6 - Math.max(large ? 66 : 58, WORDS_TOP + 14 + SPACED * Math.min(most, lines.size()));
+        this.listRight = Math.min(this.left + wide + BESIDE_ANSWER, this.width);
+        int room = this.listRight - BESIDE_ANSWER - POINTER_WIDTH - GAP - 2 - this.left - (this.her != null ? this.her.width : 0);   // her waving hand reaches that far
         for (Answer a : this.answers) a.fit(room);
     }
 
@@ -131,7 +137,7 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
         fit();
         this.list.arrangeElements();
         this.list.setMaxHeight(Math.max(HEIGHT, this.boxTop - 34));
-        this.list.setX(this.left + (this.sheFits ? BOX_LEFT : 0) + this.boxWidth - this.list.getWidth());
+        this.list.setX(this.listRight - this.list.getWidth());
         this.list.setY(Math.max(28, this.boxTop - 8 - this.list.getHeight()));
         this.list.arrangeElements();
     }
@@ -223,12 +229,12 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
         away *= away;
         int breath = !still && now % 2400 > 1200 ? 1 : 0, down = Math.round(away * (this.height - this.boxTop + 12));
         boolean speaks = this.written < 0 && !pageIsWritten() && now >= this.opened && this.nextLetter - now < COMMA;
-        if (this.sheFits) this.look.draw(g, this.left - Math.round(away * (this.left + GigiLook.WIDTH)), this.height + HER_FEET - GigiLook.HEIGHT + breath, time, speaks, still);
-        int x = this.left + (this.sheFits ? BOX_LEFT : 0), y = this.boxTop + down;
+        if (this.her != null) this.look.draw(g, this.her, this.left - Math.round(away * (this.left + this.her.width)), Math.max(this.height + HER_FEET - this.her.height, -3) + breath, time, speaks, still);
+        int x = this.boxLeft, y = this.boxTop + down;
         g.blitSprite(RenderPipelines.GUI_TEXTURED, BOX, x, y, this.boxWidth, this.height - 6 - this.boxTop);
-        int name = this.font.width(this.title), tag = Math.max(48, name + 20);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, NAME, x - (this.sheFits ? 10 : 0), y - 9, tag, 17);
-        g.text(this.font, this.title, x - (this.sheFits ? 10 : 0) + (tag - name) / 2, y - 4, WORDS_CHOSEN, false);
+        int name = this.font.width(this.title), tag = Math.max(48, name + 20), tx = x - (this.her != null ? 10 : 0);
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, NAME, tx, y - 9, tag, 17);
+        g.text(this.font, this.title, tx + (tag - name) / 2, y - 4, WORDS_CHOSEN, false);
         int rest = this.letters, ty = y + WORDS_TOP;
         for (FormattedCharSequence line : this.pages.get(this.page)) {
             if (rest <= 0) break;

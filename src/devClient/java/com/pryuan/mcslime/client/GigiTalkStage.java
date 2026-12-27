@@ -122,9 +122,10 @@ final class GigiTalkStage {
         if (t == after + 150) click(mc, "go");
         if (t == after + 156) hurry(mc);
         if (t == after + 170) { shot(mc, "9_english"); say(mc, CoreFightTalk.question(CoreFightTalk.Talk.READY)); }
-        if (t == after + 184) { shot(mc, "24_last_battle_english"); mc.getWindow().setWindowed(960, 720); mc.options.guiScale().set(3); }
-        if (t == after + 210) { shot(mc, "25_smallest_window"); tell(mc); }
-        if (t == after + 216) {
+        if (t == after + 184) { shot(mc, "24_last_battle_english"); mc.getWindow().setWindowed(1278, 720); mc.options.guiScale().set(3); }
+        if (t == after + 210) { shot(mc, "27_426x240"); tell(mc); mc.getWindow().setWindowed(960, 720); }   // what a 2560x1440 or 4K screen gives at "auto"
+        if (t == after + 236) { shot(mc, "25_smallest_window"); tell(mc); }
+        if (t == after + 242) {
             mc.options.guiScale().set(0);
             mc.stop();
         }
@@ -211,7 +212,7 @@ final class GigiTalkStage {
 
     private static Component everything() {
         var all = Component.empty();
-        for (String line : List.of("about.1", "about.2", "about.3", "about.4", "go.nullifier", "go.others", "here.dream_garden_entrance", "go.bell")) all.append(Component.translatable(LAMP_LINE + line));
+        for (String line : List.of("about.1", "about.2", "about.3", "about.4", "go.nullifier", "here.dream_garden_entrance", "go.bell", "go.core")) all.append(Component.translatable(LAMP_LINE + line));
         return all;
     }
 

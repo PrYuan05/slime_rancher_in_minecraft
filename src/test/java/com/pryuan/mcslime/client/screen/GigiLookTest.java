@@ -34,14 +34,21 @@ class GigiLookTest {
 
     @Test
     void everyPartIsPainted() throws Exception {
-        BufferedImage im = ImageIO.read(assets().resolve("textures/gui/gigi_portrait.png").toFile());
-        assertEquals(512, im.getWidth());
-        assertEquals(512, im.getHeight());
-        for (int i = 0; i < 8; i++) assertTrue(painted(im, i % 4 * GigiLook.WIDTH, i / 4 * GigiLook.HEIGHT, GigiLook.WIDTH, GigiLook.HEIGHT) > 100, "body " + i);
         int parts = GigiLook.Eyes.values().length + GigiLook.Brow.values().length + GigiLook.Mouth.values().length;
-        for (int row = 0; row < 2; row++) {
-            for (int i = 0; i < parts; i++) assertTrue(painted(im, i * 32, 372 + row * 24, 32, 24) > 4, "face " + row + " " + i);
-            assertEquals(0, painted(im, parts * 32, 372 + row * 24, 512 - parts * 32, 24), "nothing after the last");
+        for (GigiLook.Size s : GigiLook.Size.values()) {
+            BufferedImage im = ImageIO.read(assets().getParent().resolve(s.picture.getNamespace()).resolve(s.picture.getPath()).toFile());
+            assertEquals(s.side, im.getWidth(), s.name());
+            assertEquals(s.side, im.getHeight(), s.name());
+            for (int i = 0; i < 8; i++) {
+                int x = i % 4 * s.width, y = i / 4 * s.height;
+                assertTrue(painted(im, x, y, s.width, s.height) > 100, s + " body " + i);
+                assertEquals(0, painted(im, x + s.width - 1, y, 1, s.height), s + " body " + i + ": no hand is cut off");
+            }
+            for (int row = 0; row < 2; row++) {
+                int y = 2 * s.height + row * s.faceHeight;
+                for (int i = 0; i < parts; i++) assertTrue(painted(im, i * s.faceWidth, y, s.faceWidth, s.faceHeight) > 4, s + " face " + row + " " + i);
+                assertEquals(0, painted(im, parts * s.faceWidth, y, s.side - parts * s.faceWidth, s.faceHeight), s + ": nothing after the last");
+            }
         }
     }
 
