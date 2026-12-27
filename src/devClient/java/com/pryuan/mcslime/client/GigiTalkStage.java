@@ -180,6 +180,11 @@ final class GigiTalkStage {
             new Window("19_glad", mc -> say(mc, lamp("here.calm")), mc -> point(mc, 0)),
             new Window("20_first_page", mc -> say(mc, longOne(Component.translatable(GigiWindow.NAME), everything())), mc -> check(shown(mc) == 0, "words over one page: no answers yet")),
             new Window("21_last_page", mc -> { for (int i = 0; i < 12; i++) hurry(mc); }, mc -> check(shown(mc) == 3, "the answers come after the last page: " + shown(mc))),
+            new Window("26_effects_at_0", mc -> {
+                mc.options.screenEffectScale().set(0.0);
+                mc.gui.setScreen(null);
+                say(mc, lamp("hello"));
+            }, mc -> { check(shown(mc) == 4, "with the effects at 0 all is there too"); mc.options.screenEffectScale().set(1.0); }),
             new Window("22_back_from_the_warning", mc -> {   // in one step: vanilla's warning stops the game, and this stage with it
                 say(mc, GigiTalk.question());
                 buttons((ContainerEventHandler) mc.gui.screen()).stream().filter(ImageButton.class::isInstance).findFirst().orElseThrow().onPress(event(InputConstants.KEY_RETURN));

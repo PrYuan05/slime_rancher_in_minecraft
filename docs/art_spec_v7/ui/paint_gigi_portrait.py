@@ -129,7 +129,7 @@ def face(key, eyes=None, brow=None, mouth=None):
             for dx in range(-2,3): p(cx+dx,cy+1,INK)
         elif eyes=='happy':
             for dx,dy in ((-2,1),(-1,0),(0,-1),(1,0),(2,1)): p(cx+dx,cy+dy,INK)
-        b={None:(), 'calm':(-4,-4,-3,-3) if s<0 else (-3,-3,-4,-4),'up':(-6,-7,-7,-6),'think':(-3,-3,-2,-2) if s<0 else (-6,-7,-7,-6),'glad':(-5,-6,-6,-5)}[brow]
+        b={None:(), 'calm':(-4,-4,-3,-3) if s<0 else (-3,-3,-4,-4),'up':(-6,-7,-7,-6),'think':(-4,-4,-3,-2) if s<0 else (-6,-7,-7,-6),'glad':(-5,-6,-6,-5)}[brow]
         for i,dy in enumerate(b):
             for k in (0,1) if dy<-4 else (0,1): p(cx-1+i-(1 if s>0 else 0),cy+dy+k,BROW)
         for dx,dy in RING: p(cx+dx,cy+dy,INK)
