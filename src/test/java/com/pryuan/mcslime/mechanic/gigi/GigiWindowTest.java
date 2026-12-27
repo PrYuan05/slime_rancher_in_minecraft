@@ -51,7 +51,7 @@ class GigiWindowTest {
         Path at = Path.of("").toAbsolutePath();
         while (!Files.isDirectory(at.resolve("src/main/java"))) at = at.getParent();
         at = at.resolve("src/main/resources/assets/mcslime/textures/gui/sprites/gigi");
-        for (String name : List.of("answer", "answer_chosen")) {
+        for (String name : List.of("answer", "answer_chosen", "box", "name")) {
             BufferedImage im = ImageIO.read(at.resolve(name + ".png").toFile());
             JsonObject cut = JsonParser.parseString(Files.readString(at.resolve(name + ".png.mcmeta"))).getAsJsonObject().getAsJsonObject("gui").getAsJsonObject("scaling");
             assertEquals("nine_slice", cut.get("type").getAsString());

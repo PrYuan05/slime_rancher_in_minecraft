@@ -87,6 +87,34 @@ def pointer():
     return im
 
 
+def panel(w, h, inset, edge, low, light, base, deep):
+    """圓角的框：外框、上緣亮、下緣暗。"""
+    im = Image.new("RGBA", (w, h))
+    n = len(inset)
+
+    def ok(x, y):
+        if not 0 <= y < h:
+            return False
+        i = inset[y] if y < n else inset[h - 1 - y] if h - 1 - y < n else 0
+        return i <= x < w - i
+    for y in range(h):
+        for x in range(w):
+            if ok(x, y):
+                rim = not all(ok(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                c = (low if y > h // 2 and not ok(x, y + 1) else edge) if rim else light if not ok(x, y - 2) else deep if not ok(x, y + 2) else base
+                im.putpixel((x, y), rgb(c))
+    return im
+
+
+def more():
+    """右下角朝下的小三角：還有下一頁。"""
+    im = Image.new("RGBA", (9, 6))
+    for y in range(5):
+        for x in range(y, 9 - y):
+            im.putpixel((x, y), rgb(PINK["base"] if y else PINK["light"]))
+    return im
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     slices = {"gui": {"scaling": {"type": "nine_slice", "width": W, "height": H, "border": BORDER, "stretch_inner": True}}}
@@ -94,6 +122,14 @@ def main():
         im.save(OUT / f"{name}.png")
         (OUT / f"{name}.png.mcmeta").write_bytes((json.dumps(slices, indent=2) + "\n").replace("\n", "\r\n").encode())
     pointer().save(OUT / "pointer.png")
+    # 對話框和名牌（使用者 2026-12-27 看過的樣本，圖 80）
+    c = CREAM
+    for name, im, border in (("box", panel(32, 32, [9, 6, 4, 3, 2, 2, 1, 1, 1], c["edge"], c["edge_low"], c["light"], c["base"], c["deep"]), 10),
+                             ("name", panel(24, 17, [6, 4, 3, 2, 1, 1], "#1c205c", "#16184a", "#5c66c4", "#343c8c", "#262c70"), 7)):
+        im.save(OUT / f"{name}.png")
+        cut = {"gui": {"scaling": {"type": "nine_slice", "width": im.width, "height": im.height, "border": border, "stretch_inner": True}}}
+        (OUT / f"{name}.png.mcmeta").write_bytes((json.dumps(cut, indent=2) + "\n").replace("\n", "\r\n").encode())
+    more().save(OUT / "more.png")
 
 
 if __name__ == "__main__":
