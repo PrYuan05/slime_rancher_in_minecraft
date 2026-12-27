@@ -1,0 +1,79 @@
+{
+ "building": "lava_falls",
+ "origin_mod_y100": [
+  293,
+  77,
+  -30
+ ],
+ "size": [
+  47,
+  33,
+  47
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的熔岩瀑布廳。燈、樹、植物、暗影收集器、結晶收集器、鐵鍊、碎石、不穩定牆還沒放。",
+ "interfaces": [
+  {
+   "to": "中熔岩隧道（lava_mid_tunnel）",
+   "at": [
+    305,
+    93,
+    9
+   ],
+   "foot_y": 93
+  },
+  {
+   "to": "鐘房 cellLavaSwitchRoom",
+   "at": [
+    326,
+    98,
+    -28
+   ],
+   "foot_y": 98,
+   "note": "石拱門，暫時封住"
+  },
+  {
+   "to": "火河 cellLFireRiver",
+   "at": [
+    335,
+    82,
+    -4
+   ],
+   "foot_y": 82,
+   "note": "暫時封住"
+  },
+  {
+   "to": "扭曲走廊 cellTwistedHallway",
+   "at": [
+    304,
+    98,
+    -16
+   ],
+   "foot_y": 98,
+   "note": "暫時封住"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "unstable_wall（不穩定牆）",
+   "sr2_node": "Discordant Wall",
+   "note": "在石拱門裡，還沒放",
+   "struct": [
+    32,
+    21,
+    2
+   ],
+   "mod": [
+    325,
+    98,
+    -28
+   ]
+  },
+  {
+   "kind": "shadow_plort_collector（暗影收集器）",
+   "at": "SR2 ShadowPlortDial",
+   "note": "還沒放"
+  }
+ ]
+}
