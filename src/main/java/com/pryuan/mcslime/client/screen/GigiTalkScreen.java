@@ -165,6 +165,9 @@ public class GigiTalkScreen extends MultiButtonDialogScreen {
 
     private boolean isWritten() { return this.page == this.pages.size() - 1 && pageIsWritten(); }
 
+    /** Some of her words are still to come. */
+    public boolean isTalking() { return this.written < 0; }
+
     private void write(long now) {
         if (this.written >= 0) return;
         List<Integer> all = new ArrayList<>();

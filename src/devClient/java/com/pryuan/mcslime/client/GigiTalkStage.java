@@ -70,7 +70,7 @@ final class GigiTalkStage {
 
     private static final Component HELLO = Component.translatable("dialogue.mcslime.gigi.projector.hello");
 
-    private static int waited;
+    private static int waited, talked, early;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
         if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null && !(mc.gui.screen() instanceof DialogScreen<?>) || mc.gui.overlay() != null)) { waited++; return; }
@@ -87,14 +87,15 @@ final class GigiTalkStage {
         if (t == 360) server.execute(() -> look(server, BEFORE_HER, HER));
         if (t == 400) server.execute(() -> talk(server));
         if (t > 400 && t <= 470 && t % 2 == 0) shot(mc, String.format("roll_%02d", (t - 400) / 2));
-        if (t == 430) check(shown(mc) == 0, "no answer is there while she talks");
+        if (t > 400 && t < 614 && mc.gui.screen() instanceof GigiTalkScreen s && s.isTalking()) { talked++; if (shown(mc) > 0) early++; }
+        if (t == 613) check(talked > 20 && early == 0, "no answer is there while she talks: talking in " + talked + " ticks, too early in " + early);
         if (t == 472) { check(shown(mc) == 4, "her line written by itself, all answers are there: " + shown(mc)); point(mc, 1); }
         if (t == 474) shot(mc, "1_hello");
         for (int i = 0; i < ASKED.size(); i++) {
             int from = 476 + i * 34;
             String name = (i + 2) + "_" + ASKED.get(i);
             if (t == from) click(mc, ASKED.get(i));
-            if (t == from + 16) { shot(mc, name + "_says"); check(shown(mc) == 0, name + ": no answer is there while she talks"); }
+            if (t == from + 16) shot(mc, name + "_says");
             if (t == from + 17) hurry(mc);
             if (t == from + 30) shot(mc, name);
         }
