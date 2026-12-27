@@ -1508,6 +1508,10 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gordo_snare_shows_its_bait", FN_GORDO_SNARE_SHOWS_ITS_BAIT.key());
         // The Waterworks' seaweeds and finger corals (textures/models, 2026-12-23)
         register(event, env, emptyStructure, "sea_plants", FN_SEA_PLANTS.key());
+        // Gigi's projector (textures/models, 2026-12-27)
+        register(event, env, emptyStructure, "gigi_projector_shines", FN_GIGI_PROJECTOR_SHINES.key());
+        register(event, env, emptyStructure, "gigi_projector_only_shows", FN_GIGI_PROJECTOR_ONLY_SHOWS.key());
+        register(event, env, emptyStructure, "gates_keep_out_water", FN_GATES_KEEP_OUT_WATER.key());
     }
 
     /**
@@ -4766,6 +4770,12 @@ public final class McSlimeGameTests {
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SEA_PLANTS =
             TEST_FUNCTIONS.register("sea_plants", () -> SeaPlantGameTests::plants);
 
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_PROJECTOR_SHINES =
+            TEST_FUNCTIONS.register("gigi_projector_shines", () -> GigiProjectorGameTests::shines);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GIGI_PROJECTOR_ONLY_SHOWS =
+            TEST_FUNCTIONS.register("gigi_projector_only_shows", () -> GigiProjectorGameTests::onlyShows);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GATES_KEEP_OUT_WATER =
+            TEST_FUNCTIONS.register("gates_keep_out_water", () -> GateWaterGameTests::bucketsTakeNothingAway);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM =
             TEST_FUNCTIONS.register("aimed_beam", () -> AimedBeamGameTests::shinesAtItsAim);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_OTHERS =

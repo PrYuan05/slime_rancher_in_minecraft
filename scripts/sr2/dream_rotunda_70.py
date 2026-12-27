@@ -157,6 +157,7 @@ def water():
             G[x, top - 1, z] = SMOOTH
         KEEP.update((x, top + h, z) for x, z in disc(c, r) for h in (1, 2))
     kit.pipe('z', span(-52, -49), (-319, 158), rings=(-49, -51))                         # out of the rock, over the rim of the upper bowl
+    del G[-317, 156, -52]                                       # its end came out on the other side of the rock with this one cell
     for x in span(-320, -318):
         G[x, 157, -49] = wet
         G[x, 157, -48] = 'minecraft:water[level=1]'
