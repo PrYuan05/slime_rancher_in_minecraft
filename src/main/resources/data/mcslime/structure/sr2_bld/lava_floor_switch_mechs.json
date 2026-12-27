@@ -27,12 +27,12 @@
   {
    "to": "中層熔岩隧道 cellMidLavaTunnel",
    "at": [
-    304,
+    308,
     92,
-    44
+    37
    ],
    "foot_y": 92,
-   "note": "暫時封住"
+   "note": "lava_mid_tunnel"
   },
   {
    "to": "下層岩洞 cellLowerCaveMaze_B",
