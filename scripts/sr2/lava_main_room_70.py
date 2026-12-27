@@ -78,6 +78,8 @@ def ground(air):
     top[red], kind[red] = rocks[red], 'r'
     top[rail] = np.ceil(GALLERY - (turn[rail] - 5).clip(0, 60) / 60 * (GALLERY - PIT)) + 1
     kind[rail] = 'w'
+    ledge = east & ~rail & ~red & (side > 13.7) & (x < 248)                    # the gallery goes on beside the flights' heads
+    top[ledge], kind[ledge] = GALLERY, 'p'
     # broken slabs lie from the pit's edge to the wall under the hall
     slab = east & ~rail & (side < 2.6) & ((np.floor(x) != 253) | (z > MID))
     top[slab], kind[slab] = POOL + 1, 'b'
