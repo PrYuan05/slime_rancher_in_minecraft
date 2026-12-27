@@ -272,6 +272,66 @@
      -140
     ]
    }
+  },
+  "sky_puzzle_tower": {
+   "sr2_node": "laby_stackPlatformColumn01",
+   "origin_mod_y100": [
+    111,
+    115,
+    -11
+   ],
+   "size": [
+    5,
+    14,
+    5
+   ],
+   "middle": [
+    113,
+    -9
+   ],
+   "feet_before": 127,
+   "feet_after": 116,
+   "rows_down": 11,
+   "bottom": 115,
+   "blocks": {
+    "raised": 254,
+    "lowered": 23
+   },
+   "light": {
+    "block": "mcslime:light_source[facing=north]",
+    "before": [
+     113,
+     127,
+     -9
+    ],
+    "after": [
+     113,
+     116,
+     -9
+    ],
+    "note": "光源（下半格）和它的上半格 mcslime:prisma_upper 都在兩個 nbt 裡，跟圓柱一起動。降到底之後光要射向 (131, 116, -78)，見 sky_puzzle_tower_mechs.json 的 long_beam；方向和長度現在的光束做不到，要另外支援。"
+   },
+   "trigger": {
+    "kind": "light_orb",
+    "mod": [
+     110,
+     127,
+     3
+    ],
+    "sure": "錄影 play4 seg_006：三座投影器把光轉進受光球之後，發射台降到大廳，1:36 看得到它站在一階高的石台上"
+   },
+   "sink": {
+    "structure": "sr2_bld/sky_puzzle_tower_lift_raised",
+    "low": [
+     111,
+     115,
+     -11
+    ],
+    "drop": 11,
+    "geyser": null,
+    "flag": "gate:sky_puzzle_tower",
+    "switch": null
+   }
   }
  }
 }
