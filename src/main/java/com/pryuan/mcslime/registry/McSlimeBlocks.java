@@ -1593,5 +1593,11 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_PINK_FINGER_CORAL = fingerCoral("labyrinth_pink_finger_coral", MapColor.COLOR_PINK, 10);
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCoralBlock> LABYRINTH_YELLOW_FINGER_CORAL = fingerCoral("labyrinth_yellow_finger_coral", MapColor.COLOR_YELLOW, 14);
 
+    /** SR2's low lamp that throws up Gigi's picture when somebody comes near (textures/models session, 2026-12-27; docs/art_spec_v7/facilities/build_gigi_projector.py). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.GigiProjectorBlock> GIGI_PROJECTOR = BLOCKS.registerBlock("gigi_projector",
+            p -> new com.pryuan.mcslime.block.GigiProjectorBlock(p.mapColor(MapColor.COLOR_BLUE).strength(-1.0F, 3600000.0F).sound(SoundType.METAL)
+                    .noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.pryuan.mcslime.block.GigiProjectorBlock.LIT) ? com.pryuan.mcslime.block.GigiProjectorBlock.LIGHT : 0)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE)));
+
     private McSlimeBlocks() {}
 }
