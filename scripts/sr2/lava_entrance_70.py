@@ -90,7 +90,7 @@ DOME_SPRING_Y = 108
 # Key verified landmarks & interfaces
 PORTAL_LANDING = (395, 95, 86)
 WEST_EXIT = (366, 92, 80)        # width 7 (z=77..83)
-NORTH_DOOR = (379, 93, 57)       # width 5 (x=377..381) -> cellValley_GoldRoomTunnel
+NORTH_DOOR = (379, 93, 58)       # before the round door, which fills x=377..381, y=93..97, z=56..57
 BOOM_PEDESTAL = (374, 98, 55)    # floor top y=97; statue goes in _mechs.json
 
 LAYER = {}
@@ -1292,7 +1292,7 @@ def build_mechs(trim_info, parts_table, parts_covered):
         'parts_complete_table': parts_table,
         'interfaces': [
             {'to': 'cellMainEntranceCorridor (2)', 'at': [366, 92, 80], 'width': 7, 'foot_y': 92, 'note': '西側出口保持寬 7 暢通（x=360 暫封暗磚）'},
-            {'to': 'cellValley_GoldRoomTunnel (12)', 'at': [379, 93, 57], 'width': 5, 'foot_y': 93, 'note': '北側 Plort 門洞寬 5，門板寫入 mechs'},
+            {'to': 'cellValley_GoldRoomTunnel (12)', 'at': [379, 93, 57], 'width': 5, 'foot_y': 93, 'note': '北側 Plort 圓門，已在 nbt 裡，關著'},
             {'to': 'EmberGate / portal', 'at': [401, 100, 86], 'facing': 'west', 'opening': [7, 10], 'landing': [395, 95, 86], 'note': '傳送門面不進 NBT'},
         ],
         'mechs': [
@@ -1504,6 +1504,10 @@ def main():
     reshape()
     close_gaps()
     kit.no_pits()
+    lk.gem_door(G, NO_TRIM, (379, 95, 57), 'south')                          # the round Plort door in the north, shut
+    for x in span(377, 381):
+        for y in span(93, 97):
+            G.setdefault((x, y, 55), DARK)
     place_trims()
     verify_local()
 

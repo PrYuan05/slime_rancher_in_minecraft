@@ -222,6 +222,16 @@ def draw_broken_wall_with_rim(profile, x_center, nx_sign, y_base=95.02, mat_body
 _apart = trim.apart
 
 
+def gem_door(G, keep, mid, facing):
+    """the mod's round Plort door (labyrinth_tower_gem_door), shut: 5 x 5 x 2 cells, mid is the middle one of its front"""
+    fx, fz = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[facing]
+    for part in range(50):
+        right, up, back = part % 5 - 2, 2 - part // 5 % 5, part // 25           # right as one sees it from the front
+        p = (mid[0] + right * fz - back * fx, mid[1] + up, mid[2] - right * fx - back * fz)
+        G[p] = 'mcslime:labyrinth_tower_gem_door[facing=%s,gate=shut,part=%d]' % (facing, part)
+        keep.add(p)
+
+
 def apart(els):
     """trim.apart lets two bars of one colour share a plane. The walls' stone has a pattern, so there the smaller of two that overlap is made
     a quarter pixel thinner"""

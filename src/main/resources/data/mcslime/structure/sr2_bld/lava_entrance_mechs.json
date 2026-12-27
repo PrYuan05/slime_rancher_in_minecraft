@@ -31,7 +31,7 @@
  "verification_metrics": {
   "sky_copper_band_count": 0,
   "parts_json_coverage": "472/472",
-  "walk_reachable": 769,
+  "walk_reachable": 764,
   "walk_oneway": 0,
   "lava_blocks": 752,
   "coplanar_trim_solid": 0,
@@ -1244,7 +1244,7 @@
    ],
    "width": 5,
    "foot_y": 93,
-   "note": "北側 Plort 門洞寬 5，門板寫入 mechs"
+   "note": "北側 Plort 圓門，已在 nbt 裡，關著"
   },
   {
    "to": "EmberGate / portal",
