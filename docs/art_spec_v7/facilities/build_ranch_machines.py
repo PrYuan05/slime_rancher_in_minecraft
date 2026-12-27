@@ -651,9 +651,9 @@ def refinery_body():
                     if c == '#':
                         mat[(tags == 'belt') & (k == at) & (u == j) & (row == i + 1)] = 'blue'
         r = np.hypot(x, z)
-        for at, a0, a1, deep in ((-10, 1, 3, 0), (-7, 2, 4, 1), (-5, 1, 2, 0), (-3, 2, 5, 0), (-1, 0, 2, 1), (1, 3, 4, 0), (3, 1, 3, 1), (5, 0, 3, 0), (8, 2, 3, 0), (10, 1, 4, 1), (12, 2, 4, 0)):
+        for at, a0, a1, deep in ((-10, 1, 3, 0), (-7, 2, 4, 1), (-5, 1, 2, 0), (-1, 0, 2, 1), (1, 3, 4, 0), (5, 0, 3, 0), (8, 2, 3, 0), (10, 1, 4, 1), (12, 2, 4, 0)):
             rim = (r > 21.45) & (M[:, 1] > 0.2) if deep else (r <= 21.45) & (y > 8.6)
-            mat[(tags == 'dish') & (mat == 'blue') & (k == at) & (u >= a0) & (u < a1) & rim] = 'white'     # worn at the edge
+            mat[(tags == 'dish') & (mat == 'blue') & (k == at) & (u >= a0) & (u < a1) & rim] = 'white'     # worn at the edge; none where a leg's shoe stands (-3, 3): it would leave a thin line of it
         for at, y0, rows in ((-5, 33.1, ('.##..', '#####')), (-1, 33.1, ('..#..', '.###.')), (3, 33.1, ('.....', '###..')), (6, 34.1, ('...#.', '.###.', '..###')), (10, 33.1, ('.#...', '####.')),
                              (-9, 34.1, ('...#.', '..##.', '..#..')), (-3, 24.1, ('.###.', '..##.')), (4, 24.1, ('.##..', '###..')), (9, 24.1, ('..###', '...#.'))):
             for i, line in enumerate(rows):                    # the paint worn off beside the belt
