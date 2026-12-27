@@ -26,8 +26,13 @@ import java.util.List;
  * @param all      flags that are unlocked once others are, all of them
  * @param leaves   leaves of doors that are built of blocks, shut until their flag is unlocked
  * @param lifts    pillars that go up or down whole when their flag is unlocked
+ * @param aims     light sources that shine somewhere else once their flag is unlocked
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts, List<Aim> aims) {
+    public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts) {
+        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, all, leaves, lifts, List.of());
+    }
+
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves) {
         this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, all, leaves, List.of());
     }
@@ -83,8 +88,19 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
      *
      * @param geyser the middle of the small geyser on the platform, before it sinks: it is a floor like any other until the platform is down.
      *               The route puts it there, the map does not. Null if there is none
+     * @param then   a flag that is unlocked once it is down, for what has to wait until then. Null if nothing has to
      */
-    public record Sink(Identifier structure, BlockPos low, int drop, @Nullable BlockPos geyser, String flag) {}
+    public record Sink(Identifier structure, BlockPos low, int drop, @Nullable BlockPos geyser, String flag, @Nullable String then) {
+        public Sink(Identifier structure, BlockPos low, int drop, @Nullable BlockPos geyser, String flag) {
+            this(structure, low, drop, geyser, flag, null);
+        }
+    }
+
+    /**
+     * The light source whose lower half is at {@code source} shines at {@code at} ({@link com.pryuan.mcslime.block.LightSourceBlock.LightSourceBlockEntity#setAim}),
+     * and no longer the way it faces, once {@code flag} is unlocked and this route's doors with the same flag stand open: a beam goes through a shut one.
+     */
+    public record Aim(BlockPos source, BlockPos at, String flag) {}
 
     /**
      * A platform that comes {@code steps} blocks out of a wall with {@code flag}, and stays out. The structure is the platform as it stands then,
@@ -229,6 +245,19 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public static final RisingRoute TERRARIUM_PILLARS = lifting(List.of(),
             new Lift(McSlimeMod.id("sr2_bld/terr_pillars"), new BlockPos(125, 11, -107), 41, null, new Orb(new BlockPos(153, 75, -102), BEAM_DOOR), PUZZLE_TOWER));
 
+    /** Unlocked once the column in the beam puzzle tower is down: its bronze door, and the way its light goes then. */
+    public static final String PUZZLE_TOWER_DOWN = "gate:sky_puzzle_tower_down";
+    /**
+     * The sky's beam puzzle tower: the light in the orb on its top floor lets the column with the light source down into the hall, from 127 to 116
+     * (feet); then the bronze door in the north opens, and the light goes out through it to the first of the four pillars, 71 blocks off. What SR2's
+     * files name; that one waits for the other is a guess: the column stands in the light's way until it is down. The shaft it leaves in the
+     * top floor is a soft place. The orb's GateId is {@link #PUZZLE_TOWER}. sky_puzzle_tower.nbt's own coordinates.
+     */
+    public static final RisingRoute SKY_PUZZLE_TOWER = new RisingRoute(List.of(), List.of(), List.of(), List.of(new Door(new BlockPos(117, 117, -28), PUZZLE_TOWER_DOWN)), List.of(),
+            List.of(new AABB(111, 115, -11, 116, 127, -6)),
+            List.of(new Sink(McSlimeMod.id("sr2_bld/sky_puzzle_tower_lift_raised"), new BlockPos(111, 115, -11), 11, null, PUZZLE_TOWER, PUZZLE_TOWER_DOWN)),
+            List.of(), List.of(), List.of(), List.of(), List.of(), List.of(new Aim(new BlockPos(113, 116, -9), new BlockPos(131, 117, -78), PUZZLE_TOWER_DOWN)));
+
     /** The golden room's button lets the pillar in the middle down its shaft, 40 blocks, to the cave under it. The geyser on it throws one back up. */
     public static final RisingRoute TERRARIUM_GOLD_PILLAR = lifting(List.of(new Switch(new BlockPos(384, 144, -18), "switch:terr_gold_pillar")),
             new Lift(McSlimeMod.id("sr2_bld/terr_gold_pillar"), new BlockPos(381, 143, -14), -40, new Geyser(new BlockPos(384, 149, -11), 42), null, "switch:terr_gold_pillar"));
@@ -241,12 +270,13 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 doors.stream().map(d -> new Door(d.at.offset(by), d.flag)).toList(),
                 rises.stream().map(r -> new Rise(r.structure, r.low.offset(by), r.flag, r.towards)).toList(),
                 soft.stream().map(b -> b.move(by)).toList(),
-                sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag)).toList(),
+                sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag, s.then)).toList(),
                 gates.stream().map(g -> new Gate(g.at.offset(by), g.facing, g.tall, g.flag)).toList(),
                 slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList(),
                 all,
                 leaves.stream().map(l -> new Leaf(l.structure, l.low.offset(by), l.flag)).toList(),
                 lifts.stream().map(l -> new Lift(l.structure, l.low.offset(by), l.by, l.geyser == null ? null : new Geyser(l.geyser.at.offset(by), l.geyser.push),
-                        l.orb == null ? null : new Orb(l.orb.at.offset(by), l.orb.gate), l.flag)).toList());
+                        l.orb == null ? null : new Orb(l.orb.at.offset(by), l.orb.gate), l.flag)).toList(),
+                aims.stream().map(a -> new Aim(a.source.offset(by), a.at.offset(by), a.flag)).toList());
     }
 }

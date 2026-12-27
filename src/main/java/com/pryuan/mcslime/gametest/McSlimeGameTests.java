@@ -1512,6 +1512,8 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gigi_projector_shines", FN_GIGI_PROJECTOR_SHINES.key());
         register(event, env, emptyStructure, "gigi_projector_only_shows", FN_GIGI_PROJECTOR_ONLY_SHOWS.key());
         register(event, env, emptyStructure, "gates_keep_out_water", FN_GATES_KEEP_OUT_WATER.key());
+        event.registerTest(McSlimeMod.id("puzzle_tower_solved"), new FunctionGameTestInstance(FN_PUZZLE_TOWER_SOLVED.key(),   // the column comes down, twice
+                new TestData<>(env, Level.OVERWORLD, emptyStructure, 1600, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
     }
 
     /**
@@ -4784,4 +4786,6 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("aimed_beam_saved", () -> AimedBeamGameTests::aimIsSaved);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_AIMED_BEAM_FAR =
             TEST_FUNCTIONS.register("aimed_beam_from_end_to_end", () -> AimedBeamGameTests::fromEndToEnd);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PUZZLE_TOWER_SOLVED =
+            TEST_FUNCTIONS.register("puzzle_tower_solved", () -> PuzzleTowerGameTests::solved);
 }
