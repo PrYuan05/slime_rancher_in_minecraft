@@ -1499,6 +1499,7 @@ def main():
     lighting()
     reshape()
     close_gaps()
+    kit.no_pits()
     place_trims()
     verify_local()
 

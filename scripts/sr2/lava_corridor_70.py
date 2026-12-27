@@ -1666,6 +1666,7 @@ def main():
     west_frames()
     build_lava_tiers_and_stairs()
     build_corridor_features()
+    kit.no_pits()
 
     # Place all copper_trim geometry cleanly onto G (never touching FORBID or NO_TRIM!)
     cells = trim.place(G, only=lambda c: c not in (NO_TRIM | FORBID))
