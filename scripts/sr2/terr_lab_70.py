@@ -343,9 +343,9 @@ def lists():
                    '西南': '圓拱門 (404, −8)，腳高 155，不穩定牆擋住，後面是瞭望室（11b）。', '東北': '二樓平台腳高 153，往第 15 棟冰牆 (459, −51)。'},
         'mechs': [{'kind': 'geyser（噴泉，送上二樓）', 'sr2_node': 'labyGeyser', 'at': (456, 142, -52), 'note': '往上約 11 格。'},
                   {'kind': 'unstable_wall（不穩定牆）', 'at': (404, 155, -8), 'note': '寬 5、高約 6，圓頂。'},
-                  {'kind': 'floor_button（格柵門 D 的按鈕）', 'at': (451, 153, -53), 'block': 'mcslime:labyrinth_floor_button', 'note': '門 D 上方的圓石簷上。'},
-                  {'kind': 'floor_button（格柵門 C 的按鈕）', 'at': (463, 152, -34), 'block': 'mcslime:labyrinth_floor_button', 'note': '岩壁上的平台。'},
-                  {'kind': 'floor_button（格柵門 B 的按鈕）', 'at': (447, 161, -29), 'block': 'mcslime:labyrinth_floor_button', 'note': '石頭上面。'}]}
+                  {'kind': 'floor_button（格柵門 D 的按鈕）', 'at': (451, 153, -53), 'block': 'mcslime:labyrinth_floor_button', 'note': '門 D 上方的圓石簷上。', 'flag': 'switch:terr_jungle_d', 'flag_note': 'RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。'},
+                  {'kind': 'floor_button（格柵門 C 的按鈕）', 'at': (463, 152, -34), 'block': 'mcslime:labyrinth_floor_button', 'note': '岩壁上的平台。', 'flag': 'switch:terr_jungle_c', 'flag_note': 'RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。'},
+                  {'kind': 'floor_button（格柵門 B 的按鈕）', 'at': (447, 161, -29), 'block': 'mcslime:labyrinth_floor_button', 'note': '石頭上面。', 'flag': 'switch:terr_jungle_b', 'flag_note': 'RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。'}]}
 
 
 def check():

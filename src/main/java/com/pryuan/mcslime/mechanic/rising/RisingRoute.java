@@ -16,16 +16,43 @@ import java.util.List;
  * @param switches floor buttons and portal switches
  * @param targets  switches that are no block of their own, but part of a wall or a ceiling
  * @param balls    portal switches that are not there until their own {@code flag} is unlocked
- * @param doors    round doors, by any of their cells; those near a button open by themselves, these however far off they are
+ * @param doors    round doors and copper gates, by any of their cells: they open with their own flag, however far off, and with nothing else.
+ *                 A switch of a way opens what the way has for it; one that is no way's opens every gate near it that is none's either
  * @param rises    walkways that are not there until their flag is unlocked
  * @param soft     where a fall does not hurt: SR2 has no fall damage, and some of its ways are a jump down
  * @param sinks    platforms that stand too high until their flag is unlocked
  * @param gates    water gates of the Waterworks' tower that stand shut until their flag is unlocked
  * @param slides   platforms that come out of a wall when their flag is unlocked
+ * @param all      flags that are unlocked once others are, all of them
+ * @param leaves   leaves of doors that are built of blocks, shut until their flag is unlocked
+ * @param lifts    pillars that go up or down whole when their flag is unlocked
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts) {
+    public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves) {
+        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, all, leaves, List.of());
+    }
+
+    public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides) {
+        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, List.of(), List.of());
+    }
+
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft) {
         this(switches, targets, balls, doors, rises, soft, List.of(), List.of(), List.of());
+    }
+
+    /** A way of switches and the doors they open. */
+    private static RisingRoute doors(List<Switch> switches, List<Door> doors) {
+        return new RisingRoute(switches, List.of(), List.of(), doors, List.of(), List.of());
+    }
+
+    /** A door with a leaf of blocks. A statue or a light orb needs no switch here: its own GateId is the leaf's flag. */
+    private static RisingRoute leaf(Leaf leaf) {
+        return new RisingRoute(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(leaf));
+    }
+
+    /** A way of pillars that go up or down together. */
+    private static RisingRoute lifting(List<Switch> switches, Lift lift) {
+        return new RisingRoute(switches, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(lift));
     }
 
     /** A way of one platform that sinks. A light orb needs no switch here: its own GateId is the platform's flag. */
@@ -43,6 +70,9 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public record Ball(BlockPos at, String flag, String pressed) {}
 
     public record Door(BlockPos at, String flag) {}
+
+    /** Unlocks {@code flag} once every one of {@code of} is unlocked: a door of two light orbs. */
+    public record All(List<String> of, String flag) {}
 
     /** The structure whose low corner goes to {@code low}. Just unlocked, it comes up row by row {@code towards} its far end, or from its foot {@code UP}. */
     public record Rise(Identifier structure, BlockPos low, String flag, Direction towards) {}
@@ -67,6 +97,27 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
      * the building's open quarter; {@code at} is that quarter's lowest corner, where the arc's middle is, {@code facing} the way out of the tower.
      */
     public record Gate(BlockPos at, Direction facing, boolean tall, String flag) {}
+
+    /**
+     * The leaf of a door that no door block has the shape for: askew, or cut round. The route puts the structure into the building's open hole, its
+     * low corner at {@code low}, until {@code flag} is unlocked; then it sinks into the ground, seen in that hole only, and is gone.
+     */
+    public record Leaf(Identifier structure, BlockPos low, String flag) {}
+
+    /**
+     * A pillar, or several together, that goes {@code by} blocks up with {@code flag}, or down if that is less than nothing, and stays there. All of
+     * it is seen all the way; a block of something else that is in its way stays. The structure is what stands there before that, its low corner at {@code low}.
+     *
+     * @param geyser the great geyser on it, before it goes: a floor like any other until it is there. The route puts it there, the map does not
+     * @param orb    the light orb on it, before it goes: it goes along, and the route puts it there too
+     */
+    public record Lift(Identifier structure, BlockPos low, int by, @Nullable Geyser geyser, @Nullable Orb orb, String flag) {}
+
+    /** A great geyser: the middle of it, and how many blocks it throws one up. */
+    public record Geyser(BlockPos at, int push) {}
+
+    /** A light orb: its lower half, and what it unlocks (GateId). */
+    public record Orb(BlockPos at, String gate) {}
 
     /** The button in the switch room: its round door and the bronze door at the bottom of the well open, and the rainbow ball comes up. */
     public static final String SWITCH_ROOM = "link:laby_switch_room";
@@ -105,9 +156,23 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public static final RisingRoute DREAM_PATHWAY = sinking(List.of(),
             new Sink(McSlimeMod.id("sr2_bld/dream_pathway_platform"), new BlockPos(-101, 113, -39), 9, new BlockPos(-97, 127, -35), "gate:dream_pathway_platform"));
 
-    /** The lighthouse gate: the button in the hut beside it lets the platform with the geyser down from 156 to 150 (SR2's Platform_A). dream_lighthouse_gate.nbt's own coordinates. */
-    public static final RisingRoute DREAM_LIGHTHOUSE_GATE = sinking(List.of(new Switch(new BlockPos(-200, 150, -134), "switch:dream_lighthouse_platform")),
-            new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform"));
+    /**
+     * The lighthouse gate: the button in the hut beside it lets the platform with the geyser down from 156 to 150 (SR2's Platform_A), and the
+     * light in both orbs, one on either side of the way up, opens the gate between them. That it takes both is a guess: SR2's files name the two
+     * receivers and the gate, but not what opens it. The orbs' GateIds are the two flags. dream_lighthouse_gate.nbt's own coordinates.
+     */
+    public static final RisingRoute DREAM_LIGHTHOUSE_GATE = new RisingRoute(
+            List.of(new Switch(new BlockPos(-200, 150, -134), "switch:dream_lighthouse_platform")), List.of(), List.of(),
+            List.of(new Door(new BlockPos(-238, 152, -105), "gate:dream_lighthouse_gate")), List.of(), List.of(),
+            List.of(new Sink(McSlimeMod.id("sr2_bld/dream_lighthouse_gate_platform"), new BlockPos(-224, 149, -114), 6, new BlockPos(-221, 156, -111), "switch:dream_lighthouse_platform")),
+            List.of(), List.of(), List.of(new All(List.of("gate:dream_lighthouse_orb_west", "gate:dream_lighthouse_orb_east"), "gate:dream_lighthouse_gate")), List.of());
+
+    /**
+     * From the lighthouse landing to the rotunda south of it: the button in the landing's pavilion opens the rotunda's arched bronze door, 47 blocks
+     * off. A guess too: they are the only button and the only door in SR2's scene of the landing. In the coordinates both buildings share.
+     */
+    public static final RisingRoute DREAM_ROTUNDA = doors(List.of(new Switch(new BlockPos(-349, 154, -121), "switch:dream_rotunda")),
+            List.of(new Door(new BlockPos(-339, 151, -75), "switch:dream_rotunda")));
 
     /**
      * The Dreamland's gate: the pillar with the light source sinks from 147 to 138 (feet), where its light can be led to the gate. The orb of the
@@ -137,6 +202,37 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                     new Gate(new BlockPos(-51, 105, 278), Direction.WEST, true, "switch:ww_tower_lower"), new Gate(new BlockPos(-38, 105, 288), Direction.EAST, true, "switch:ww_tower_upper")),
             List.of(new Slide(McSlimeMod.id("sr2_bld/ww_tower_platform"), new BlockPos(-6, 107, 277), Direction.WEST, 11, "switch:ww_tower_dish")));
 
+    /**
+     * The Terrarium's jungle: five barred gates round its rooms, each with a button of its own that opens no other (SR2's labySwitchSimple_A to _E
+     * and labyDoorSimple_bronze_A to _E). E stands in the round room, the others in the jungle's playroom (A) and in the laboratory (B, C, D). In the
+     * coordinates the three buildings share.
+     */
+    public static final RisingRoute TERRARIUM_JUNGLE = doors(
+            List.of(new Switch(new BlockPos(438, 153, -82), "switch:terr_jungle_a"), new Switch(new BlockPos(447, 161, -29), "switch:terr_jungle_b"),
+                    new Switch(new BlockPos(463, 152, -34), "switch:terr_jungle_c"), new Switch(new BlockPos(451, 153, -53), "switch:terr_jungle_d"),
+                    new Switch(new BlockPos(431, 144, -59), "switch:terr_jungle_e")),
+            List.of(new Door(new BlockPos(436, 144, -65), "switch:terr_jungle_a"), new Door(new BlockPos(418, 144, -33), "switch:terr_jungle_b"),
+                    new Door(new BlockPos(440, 144, -46), "switch:terr_jungle_c"), new Door(new BlockPos(449, 144, -52), "switch:terr_jungle_d"),
+                    new Door(new BlockPos(426, 144, -54), "switch:terr_jungle_e")));
+
+    /** The round doors that the Hunter statue in the museum and the Angler statue over the ice hall's end open, each when it is fed: the statue's GateId is the flag. */
+    public static final RisingRoute TERRARIUM_HUNTER_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_hunter_door"), new BlockPos(399, 148, -124), "gate:terr_hunter_door"));
+    public static final RisingRoute TERRARIUM_ANGLER_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_angler_door"), new BlockPos(535, 158, -122), "gate:terr_angler_door"));
+
+    /** What the light orb on the fourth pillar unlocks: the beam door in the Terrarium's outer wall. */
+    public static final String BEAM_DOOR = "gate:terr_beam_door";
+    public static final RisingRoute TERRARIUM_BEAM_DOOR = leaf(new Leaf(McSlimeMod.id("sr2_bld/terr_wall_beam_door"), new BlockPos(166, 110, -129), BEAM_DOOR));
+
+    /** What brings the four pillars up: the GateId of the light orb in the sky's beam puzzle tower (sky_puzzle_tower_mechs.json). */
+    public static final String PUZZLE_TOWER = "gate:sky_puzzle_tower";
+    /** The four pillars before the Terrarium come up out of the clouds, from 75 to 116 (feet), with the light orb on the fourth. */
+    public static final RisingRoute TERRARIUM_PILLARS = lifting(List.of(),
+            new Lift(McSlimeMod.id("sr2_bld/terr_pillars"), new BlockPos(125, 11, -107), 41, null, new Orb(new BlockPos(153, 75, -102), BEAM_DOOR), PUZZLE_TOWER));
+
+    /** The golden room's button lets the pillar in the middle down its shaft, 40 blocks, to the cave under it. The geyser on it throws one back up. */
+    public static final RisingRoute TERRARIUM_GOLD_PILLAR = lifting(List.of(new Switch(new BlockPos(384, 144, -18), "switch:terr_gold_pillar")),
+            new Lift(McSlimeMod.id("sr2_bld/terr_gold_pillar"), new BlockPos(381, 143, -14), -40, new Geyser(new BlockPos(384, 149, -11), 42), null, "switch:terr_gold_pillar"));
+
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
                 switches.stream().map(s -> new Switch(s.at.offset(by), s.flag)).toList(),
@@ -147,6 +243,10 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 soft.stream().map(b -> b.move(by)).toList(),
                 sinks.stream().map(s -> new Sink(s.structure, s.low.offset(by), s.drop, s.geyser == null ? null : s.geyser.offset(by), s.flag)).toList(),
                 gates.stream().map(g -> new Gate(g.at.offset(by), g.facing, g.tall, g.flag)).toList(),
-                slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList());
+                slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList(),
+                all,
+                leaves.stream().map(l -> new Leaf(l.structure, l.low.offset(by), l.flag)).toList(),
+                lifts.stream().map(l -> new Lift(l.structure, l.low.offset(by), l.by, l.geyser == null ? null : new Geyser(l.geyser.at.offset(by), l.geyser.push),
+                        l.orb == null ? null : new Orb(l.orb.at.offset(by), l.orb.gate), l.flag)).toList());
     }
 }

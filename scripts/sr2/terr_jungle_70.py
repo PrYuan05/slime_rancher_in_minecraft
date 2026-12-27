@@ -589,14 +589,15 @@ GATES = {'A': 3, 'B': 1, 'C': 0, 'D': 2, 'E': 3}
 
 def lists():
     mechs = []
+    own = lambda k: {'flag': f'switch:terr_jungle_{k.lower()}', 'flag_note': 'RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。'}
     for k, turn in GATES.items():
         m, n, _ = DOORS[k]
         wide = 4 if turn % 2 == 0 else 3
         mechs.append({'kind': f'labyrinth_copper_gate（格柵門 {k}，由按鈕 {k} 打開）', 'sr2_node': f'labyDoorSimple_bronze_{k}', 'centre': [round(float(m[0]), 2), FEET, round(float(m[2]), 2)],
                       'block': f'mcslime:labyrinth_copper_gate[gate=shut,turn={turn}]', 'cells': f'{wide} 格寬、4 格高（同 tower_a 的門 {"A" if wide == 4 else "B"}），放在門洞正中間',
-                      'note': '最上排左右兩格是拱角，不放柵門。' + ('門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。' if k in 'AB' else '')})
+                      'note': '最上排左右兩格是拱角，不放柵門。' + ('門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。' if k in 'AB' else ''), **own(k)})
     for k, p, note in (('E', (431, FEET, -59), '在圓房間正中間'), ('D', (451, 153, -53), '二樓平台，第 14 棟'), ('C', (463, 152, -34), '第 14 棟'), ('B', (447, 161, -29), '第 14 棟'), ('A', (438, 153, -82), '第 13 棟')):
-        mechs.append({'kind': f'floor_button（按鈕 {k}）', 'sr2_node': f'labySwitchSimple_{k}', 'at': p, 'block': 'mcslime:labyrinth_floor_button', 'note': note + f'；打開格柵門 {k}。'})
+        mechs.append({'kind': f'floor_button（按鈕 {k}）', 'sr2_node': f'labySwitchSimple_{k}', 'at': p, 'block': 'mcslime:labyrinth_floor_button', 'note': note + f'；打開格柵門 {k}。', **own(k)})
     return {
         'sr2_cell': 'zoneLabyrinthTerrarium_JungleGlacier/cellTerrarium_JungleRoom_Building、cellTerrarium_JungleSwitchesDoors',
         'build_note': 'scripts/sr2/terr_jungle_70.py。形狀照 SR2 模型檔，顏色照使用者的錄影（play4/seg_010，4–8 秒、47–52 秒）。屋頂上的高塔（y 154 以上）另做一棟。',

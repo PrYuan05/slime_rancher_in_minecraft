@@ -1,13 +1,18 @@
 package com.pryuan.mcslime.mechanic.rising;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthCopperGateBlock;
 import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
 import com.pryuan.mcslime.block.LabyrinthTowerGateBlock;
 import com.pryuan.mcslime.block.PortalSwitchBlock;
+import com.pryuan.mcslime.block.WaterworksGateBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.All;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Gate;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Leaf;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Lift;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Rise;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
@@ -70,6 +75,8 @@ public final class RisingRoutes {
 
     /** How far a switch may stand from where its route has it, in blocks, and how often the ways are looked over, in ticks. */
     private static final int NEAR = 3, LOOK = 20;
+    /** How far a door's cells may lie from where its route has it, in blocks, and how far from there the cell that holds its block entity. */
+    private static final int ASIDE = 2, OWN = 6;
     /** How far the Vacpack's jet of water carries, and how many ticks a walkway that comes up from its foot takes for a row. */
     private static final double JET = 8;
     private static final int SLOW = 2;
@@ -94,8 +101,35 @@ public final class RisingRoutes {
             for (Rise r : route.rises()) if (r.flag().equals(flag)) PROGRESS.computeIfAbsent(r, k -> new Progress()).row = 0;
             for (Sink s : route.sinks()) if (s.flag().equals(flag)) Sinking.of(level, s).start(level);
             for (Slide s : route.slides()) if (s.flag().equals(flag)) Sinking.of(level, s).start(level);
+            for (Leaf l : route.leaves()) if (l.flag().equals(flag)) Sinking.of(level, l).start(level);
+            for (Lift l : route.lifts()) if (l.flag().equals(flag)) Sinking.of(level, l).start(level);
             for (Gate g : route.gates()) if (g.flag().equals(flag) && level.isLoaded(g.at())) LabyrinthTowerGateBlock.open(level, g.at());
+            for (Door d : route.doors()) if (d.flag().equals(flag)) open(level, d);
+            for (All a : route.all()) if (a.of().contains(flag)) together(level, a);
         }
+    }
+
+    private static void together(ServerLevel level, All a) {
+        if (a.of().stream().allMatch(f -> LinkNodeManager.isUnlocked(level, f))) LinkNodeManager.unlock(level, a.flag());
+    }
+
+    /** Opens the round door or the barred gate of which a cell is there, or next to there. */
+    private static void open(ServerLevel level, Door d) {
+        for (BlockPos p : BlockPos.withinBoxByManhattanDistance(d.at(), ASIDE, ASIDE, ASIDE)) {
+            if (!level.isLoaded(p)) continue;
+            Block is = level.getBlockState(p).getBlock();
+            if (is instanceof LabyrinthRoundDoorBlock) LabyrinthRoundDoorBlock.open(level, p);
+            else if (is instanceof LabyrinthCopperGateBlock) LabyrinthCopperGateBlock.open(level, p);
+            else if (is instanceof WaterworksGateBlock) WaterworksGateBlock.open(level, p);
+            else continue;
+            return;
+        }
+    }
+
+    /** Whether the door or gate whose block entity is at {@code at} is one of a route: then it opens with its own flag, and not with any switch near it. */
+    public static boolean paired(ServerLevel level, BlockPos at) {
+        for (RisingRoute route : in(level)) for (Door d : route.doors()) if (d.at().closerThan(at, OWN)) return true;
+        return false;
     }
 
     /** As if the server had been stopped and started again: only the flags are left. */
@@ -104,6 +138,8 @@ public final class RisingRoutes {
         route.rises().forEach(PROGRESS::remove);
         route.sinks().forEach(Sinking::forget);
         route.slides().forEach(Sinking::forget);
+        route.leaves().forEach(Sinking::forget);
+        route.lifts().forEach(Sinking::forget);
     }
 
     private static List<RisingRoute> in(ServerLevel level) {
@@ -190,9 +226,12 @@ public final class RisingRoutes {
             for (Rise r : route.rises()) if (LinkNodeManager.isUnlocked(level, r.flag())) rise(level, r, look);
             for (Sink s : route.sinks()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
             for (Slide s : route.slides()) Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
+            for (Leaf l : route.leaves()) Sinking.of(level, l).tick(level, LinkNodeManager.isUnlocked(level, l.flag()), look);
+            for (Lift l : route.lifts()) Sinking.of(level, l).tick(level, LinkNodeManager.isUnlocked(level, l.flag()), look);
             if (!look) continue;
             for (Ball b : route.balls()) if (LinkNodeManager.isUnlocked(level, b.flag())) show(level, b);
-            for (Door d : route.doors()) if (level.isLoaded(d.at()) && LinkNodeManager.isUnlocked(level, d.flag())) LabyrinthRoundDoorBlock.open(level, d.at());
+            for (All a : route.all()) together(level, a);
+            for (Door d : route.doors()) if (level.isLoaded(d.at()) && LinkNodeManager.isUnlocked(level, d.flag())) open(level, d);
             for (Gate g : route.gates()) if (level.isLoaded(g.at())) gate(level, g, LinkNodeManager.isUnlocked(level, g.flag()));
         }
     }

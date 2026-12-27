@@ -34,7 +34,9 @@
    ],
    "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=3]",
    "cells": "3 格寬、4 格高（同 tower_a 的門 B），放在門洞正中間",
-   "note": "最上排左右兩格是拱角，不放柵門。門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。"
+   "note": "最上排左右兩格是拱角，不放柵門。門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。",
+   "flag": "switch:terr_jungle_a",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。"
   },
   {
    "kind": "labyrinth_copper_gate（格柵門 B，由按鈕 B 打開）",
@@ -46,7 +48,9 @@
    ],
    "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=1]",
    "cells": "3 格寬、4 格高（同 tower_a 的門 B），放在門洞正中間",
-   "note": "最上排左右兩格是拱角，不放柵門。門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。"
+   "note": "最上排左右兩格是拱角，不放柵門。門洞斜 38.7 度，門板斜 45 度，藏在牆厚裡。",
+   "flag": "switch:terr_jungle_b",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。"
   },
   {
    "kind": "labyrinth_copper_gate（格柵門 C，由按鈕 C 打開）",
@@ -58,7 +62,9 @@
    ],
    "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=0]",
    "cells": "4 格寬、4 格高（同 tower_a 的門 A），放在門洞正中間",
-   "note": "最上排左右兩格是拱角，不放柵門。"
+   "note": "最上排左右兩格是拱角，不放柵門。",
+   "flag": "switch:terr_jungle_c",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。"
   },
   {
    "kind": "labyrinth_copper_gate（格柵門 D，由按鈕 D 打開）",
@@ -70,7 +76,9 @@
    ],
    "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=2]",
    "cells": "4 格寬、4 格高（同 tower_a 的門 A），放在門洞正中間",
-   "note": "最上排左右兩格是拱角，不放柵門。"
+   "note": "最上排左右兩格是拱角，不放柵門。",
+   "flag": "switch:terr_jungle_d",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。"
   },
   {
    "kind": "labyrinth_copper_gate（格柵門 E，由按鈕 E 打開）",
@@ -82,13 +90,17 @@
    ],
    "block": "mcslime:labyrinth_copper_gate[gate=shut,turn=3]",
    "cells": "3 格寬、4 格高（同 tower_a 的門 B），放在門洞正中間",
-   "note": "最上排左右兩格是拱角，不放柵門。"
+   "note": "最上排左右兩格是拱角，不放柵門。",
+   "flag": "switch:terr_jungle_e",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。"
   },
   {
    "kind": "floor_button（按鈕 E）",
    "sr2_node": "labySwitchSimple_E",
    "block": "mcslime:labyrinth_floor_button",
    "note": "在圓房間正中間；打開格柵門 E。",
+   "flag": "switch:terr_jungle_e",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     38,
     4,
@@ -105,6 +117,8 @@
    "sr2_node": "labySwitchSimple_D",
    "block": "mcslime:labyrinth_floor_button",
    "note": "二樓平台，第 14 棟；打開格柵門 D。",
+   "flag": "switch:terr_jungle_d",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     58,
     13,
@@ -121,6 +135,8 @@
    "sr2_node": "labySwitchSimple_C",
    "block": "mcslime:labyrinth_floor_button",
    "note": "第 14 棟；打開格柵門 C。",
+   "flag": "switch:terr_jungle_c",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     70,
     12,
@@ -137,6 +153,8 @@
    "sr2_node": "labySwitchSimple_B",
    "block": "mcslime:labyrinth_floor_button",
    "note": "第 14 棟；打開格柵門 B。",
+   "flag": "switch:terr_jungle_b",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     54,
     21,
@@ -153,6 +171,8 @@
    "sr2_node": "labySwitchSimple_A",
    "block": "mcslime:labyrinth_floor_button",
    "note": "第 13 棟；打開格柵門 A。",
+   "flag": "switch:terr_jungle_a",
+   "flag_note": "RisingRoute.TERRARIUM_JUNGLE：每顆按鈕只開自己那扇門。",
    "struct": [
     45,
     13,

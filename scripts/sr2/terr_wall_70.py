@@ -22,7 +22,7 @@ import terr_trees as trees
 from dream_kit import G, HERE, L, LOG_ as log, MOSS, PAVING, SMOOTH, TEAL, add, bearing, disc, far, parts, rounded
 from terr_kit import COPPER
 
-NAME = 'terr_wall'
+NAME, DOOR = 'terr_wall', 'terr_wall_beam_door'
 FEET = 110
 WALL, FLOOR, BASE, ABOVE, EAVES = (221.1, -149.2), (247.6, -156.6), (246.2, -155.7), (246.7, -155.9), (247.7, -156.5)
 ENTRY, CORNER, DRUM = (168.6, -127.3), (194.8, -91.4), (195.7, -91.9)
@@ -614,10 +614,18 @@ def lists(door):
                    '東': '門後的平台腳高 110，往東接花園（第 3 棟），平台內緣是半徑 65 的圓弧，圓心 (247.6, -156.6)。'},
         'mechs': [
             {'kind': 'beam_door（光束門，labyDoorEnergyBeam_bronze）', 'sr2_node': 'Lights/labyDoorEnergyBeam', 'at': (168, FEET, -127),
-             'opens_by': '第四根柱子的受光球（terr_pillars_up 的 light_orb）', 'closed_cells': [[*p, v] for p, v in sorted(door.items())],
-             'needs': 'closed_cells 是關著時要放的方塊（[x, y, z, 方塊狀態]，mod 座標）；門開了就換成空氣，之後一直開著。'},
+             'opens_by': '第四根柱子的受光球（terr_pillars_up 的 light_orb）', 'structure': DOOR, 'closed_cells': [[*p, v] for p, v in sorted(door.items())],
+             'needs': 'closed_cells 是關著時要放的方塊（[x, y, z, 方塊狀態]，mod 座標），另外存成 terr_wall_beam_door.nbt；門開了就換成空氣，之後一直開著。',
+             'placed_by': 'RisingRoute.TERRARIUM_BEAM_DOOR 會自己把關著的門板放進洞裡，受光球亮了以後讓它沉下去；放地圖的時候不用另外放。', 'flag': 'gate:terr_beam_door'},
             {'kind': 'labyrinth_geyser_small', 'sr2_node': 'Constructs/labyGeyser', 'at': GEYSER, 'block': 'mcslime:labyrinth_geyser_small', 'note': '入口圓台上的小噴泉。'}],
         'lowest_corner_of_the_leaf': list(lo)}
+
+
+def write_leaf(door):
+    """the beam door's leaf by itself, for the route to put in and take away"""
+    G.clear()
+    G.update(door)
+    kit.write(DOOR, {'sr2_cell': 'Lights/labyDoorEnergyBeam', 'build_note': 'scripts/sr2/terr_wall_70.py 的 leaf()。', 'note': '光束門關著時的門板，放在第 2 棟入口圓台後面的門洞裡。'})
 
 
 def check(door):
@@ -641,6 +649,7 @@ def main():
     print(dict(log))
     check(door)
     kit.write(NAME, lists(door))
+    write_leaf(door)
     trim.write()
 
 

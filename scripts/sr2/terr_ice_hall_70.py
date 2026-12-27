@@ -188,8 +188,9 @@ def lists():
         'joints': {'南': '第 16 棟的銅環圓拱，x 519..524、腳高 169、z −77/−78。',
                    '北': 'Angler 圓門，中心 (537,160,−122)、半徑 3，腳高 157。後面 z −123 是第 7 棟涼亭先封住的牆，放地圖時把 x 534..539、y 157..162、z −123 拿掉。'},
         'mechs': [
-            {'kind': 'angler_door（Angler 圓門的門板）', 'sr2_node': 'objLabyrinthPlortDoor01Small', 'at': (537, 157, -122), 'structure': 'terr_angler_door', 'note': '門板另存成一個建築檔：關著時放上，餵滿後拿掉。origin 看 terr_angler_door_mechs.json。'},
-            {'kind': 'plort_statue（Angler 雕像，在門上面）', 'sr2_node': 'PlortSwitch_angler/Statue', 'at': (536, 165, -121), 'note': 'SR2 中心 (536.6, 166.4, -120.7)，面向南。'}]}
+            {'kind': 'angler_door（Angler 圓門的門板）', 'sr2_node': 'objLabyrinthPlortDoor01Small', 'at': (537, 157, -122), 'structure': 'terr_angler_door', 'note': '門板另存成一個建築檔：關著時放上，餵滿後拿掉。origin 看 terr_angler_door_mechs.json。',
+             'placed_by': 'RisingRoute.TERRARIUM_ANGLER_DOOR 會自己把關著的門板放進洞裡，餵了雕像以後讓它沉下去；放地圖的時候不用另外放。', 'flag': 'gate:terr_angler_door'},
+            {'kind': 'plort_statue（Angler 雕像，在門上面）', 'sr2_node': 'PlortSwitch_angler/Statue', 'at': (536, 165, -121), 'note': 'SR2 中心 (536.6, 166.4, -120.7)，面向南。', 'gate_id': 'gate:terr_angler_door', 'species': 'angler'}]}
 
 
 def check():
