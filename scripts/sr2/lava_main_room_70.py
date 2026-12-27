@@ -320,7 +320,7 @@ def main():
     dry = {p for p, v in G.items() if 'minecraft:lava' not in v}
     again = lava_flow.settle(dry, {p for p, v in run.items() if v == 0}, low=LO[1])
     print('lava the same after the pits are filled:', again == run)
-    G[212, 111, 87] = 'mcslime:ruin_slime_statue_laughing'
+    G[212, 111, 87] = 'mcslime:ruin_slime_statue_laughing[pose=floor,rotation=12]{id:mcslime:ruin_slime_statue,Scale:8.0,Tilt:0}'
     walk()
     mechs = {'note': '空殼（外形）。西出口、東門、兩個北側隧道口的位置見 openings；雕像、花窗、銅邊、植物、鋼管還沒放。',
              'openings': {'east': [270, HALL, 86], 'west': [211, OUT, 87], 'tunnel_a': [244, 98, 62]}}
