@@ -172,6 +172,7 @@ public class PlortMarketDisplayRenderer implements BlockEntityRenderer<PlortMark
             poseStack.pushPose();
             poseStack.translate(0.0, 0.13, 0.008);
             poseStack.scale(0.28F, 0.28F, 0.02F);
+            DynamicZoneDeviceRenderer.faceUp(poseStack);
             state.plortIcon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
 
@@ -182,6 +183,7 @@ public class PlortMarketDisplayRenderer implements BlockEntityRenderer<PlortMark
             poseStack.pushPose();
             poseStack.translate(startX + coin / 2.0F, -0.185, 0.008);
             poseStack.scale(coin, coin, 0.02F);
+            DynamicZoneDeviceRenderer.faceUp(poseStack);
             state.emeraldIcon.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
 

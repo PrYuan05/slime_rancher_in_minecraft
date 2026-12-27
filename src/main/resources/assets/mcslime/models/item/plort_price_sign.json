@@ -1,10 +1,4 @@
 {
-  "parent": "mcslime:block/plort_price_sign",
-  "display": {
-    "gui": {
-      "rotation": [30, 45, 0],
-      "translation": [2.87, -1.44, 0],
-      "scale": [0.625, 0.625, 0.625]
-    }
-  }
+ "parent": "mcslime:block/plort_price_sign",
+ "display": {"gui": {"rotation": [30, 315, 0], "translation": [-2.87, -1.44, 0], "scale": [0.625, 0.625, 0.625]}, "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]}, "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 1.82], "scale": [0.28, 0.28, 0.28]}, "thirdperson_righthand": {"rotation": [75, 225, 0], "translation": [-1.65, 4.1, -0.43], "scale": [0.36, 0.36, 0.36]}, "firstperson_righthand": {"rotation": [0, 315, 0], "translation": [-1.84, 0, 1.84], "scale": [0.4, 0.4, 0.4]}, "firstperson_lefthand": {"rotation": [0, 315, 0], "translation": [-1.84, 0, 1.84], "scale": [0.4, 0.4, 0.4]}}
 }

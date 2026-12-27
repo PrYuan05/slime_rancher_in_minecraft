@@ -144,7 +144,8 @@ public final class SlimeAbilities {
                 for (int i = 0; i < silo.slotCount(); i++) {
                     if (silo.countAt(i) <= 0 || !isFood(new net.minecraft.world.item.ItemStack(silo.itemAt(i)))) continue;
                     net.minecraft.world.item.ItemStack one = silo.extract(i, 1);
-                    target = new ItemEntity(level, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, one);
+                    Vec3 at = silo.outside(s.position(), 1.1);
+                    target = new ItemEntity(level, at.x, at.y, at.z, one);
                     level.addFreshEntity(target);
                     break;
                 }

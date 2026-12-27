@@ -1,5 +1,6 @@
 """牧場三格高設備塔照 SR2 外形重做（工法 H，2026-12-09）。
 
+2026-12-25 起這些模型改由 docs/art_spec_v7/facilities/build_ranch_machines.py 產生。這支留著當紀錄，不要再執行，會蓋掉新的模型。
 2026-12-25 起寶藏艙（treasure_pod）改由 docs/art_spec_v7/facilities/build_field_devices.py 產生，這支不要再拿來做寶藏艙，會蓋掉新的模型。
 
 使用者：「我的吸結晶基那類的可以都做模型一下」→ 選了「所有牧場設施」，一次一個給使用者看。

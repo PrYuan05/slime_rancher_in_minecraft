@@ -19,11 +19,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * SR2 Silo: 1 to 4 ports, each port holds 3 slots of up to 100 items of one kind.
- * Items shot (or thrown) into it are stored; right-click takes the selected slot out.
+ * Items shot (or thrown) into it are stored. Each port has one of its slots chosen: its screen shows that one in the middle, in the
+ * green frame, with the slot before it above and the next one below, and only the chosen slot can be taken from by hand or with the
+ * Vacpack. An empty one gives nothing. Hoppers and pipes reach every slot.
  */
 public class SiloBlockEntity extends BlockEntity {
     public static final int SLOTS_PER_PORT = 3;
@@ -34,7 +37,10 @@ public class SiloBlockEntity extends BlockEntity {
 
     private final Item[] items = new Item[MAX_PORTS * SLOTS_PER_PORT];
     private final int[] counts = new int[MAX_PORTS * SLOTS_PER_PORT];
-    private int selected = 0;
+    /** Which of its three slots each port has chosen. */
+    private final int[] chosen = new int[MAX_PORTS];
+    /** The port where a slot was chosen last: what a side without a port goes by. */
+    private int lastPort;
 
     public SiloBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.SILO.get(), pos, state);
@@ -47,7 +53,12 @@ public class SiloBlockEntity extends BlockEntity {
     }
 
     public int slotCount() { return ports() * SLOTS_PER_PORT; }
-    public int selected() { return Math.min(selected, slotCount() - 1); }
+    /** The port where a slot was chosen last. */
+    public int lastPort() { return Math.min(lastPort, ports() - 1); }
+    /** The slot in a port's green frame. */
+    public int chosenSlot(int port) { return port * SLOTS_PER_PORT + chosen[port]; }
+    /** The slot that a row of a port's screen shows: 0 the one before the chosen slot, 1 the chosen one, 2 the next. */
+    public int slotInRow(int port, int row) { return port * SLOTS_PER_PORT + (chosen[port] + row + SLOTS_PER_PORT - 1) % SLOTS_PER_PORT; }
     public Item itemAt(int slot) { return items[slot]; }
     public int countAt(int slot) { return counts[slot]; }
 
@@ -57,10 +68,15 @@ public class SiloBlockEntity extends BlockEntity {
         return n;
     }
 
+    /** Only plain items (plorts, food, resources): no named or enchanted gear, no silo and never the Vacpack that somebody points at it. */
+    private static boolean takes(ItemStack stack) {
+        return !stack.isEmpty() && stack.getComponentsPatch().isEmpty() && !(stack.getItem() instanceof com.pryuan.mcslime.item.VacpackItem)
+                && !(stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof SiloBlock);
+    }
+
     /** Stores as much of the stack as fits (same kind first, then an empty slot); returns how many were stored. */
     public int insert(ItemStack stack) {
-        if (stack.isEmpty() || stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof SiloBlock) return 0;
-        if (!stack.getComponentsPatch().isEmpty()) return 0;   // only plain items (plorts, food, resources): no named / enchanted gear
+        if (!takes(stack)) return 0;
         int left = stack.getCount();
         Item it = stack.getItem();
         for (int pass = 0; pass < 2 && left > 0; pass++) {
@@ -79,10 +95,9 @@ public class SiloBlockEntity extends BlockEntity {
         return stored;
     }
 
-    /** Stores what fits into one slot (a clicked port button): only when it is empty or holds the same kind. */
+    /** Stores what fits into one slot (a clicked cell of a screen): only when it is empty or holds the same kind. */
     public int insertInto(int slot, ItemStack stack) {
-        if (slot < 0 || slot >= slotCount() || stack.isEmpty() || !stack.getComponentsPatch().isEmpty()) return 0;
-        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof SiloBlock) return 0;
+        if (slot < 0 || slot >= slotCount() || !takes(stack)) return 0;
         if (counts[slot] > 0 && items[slot] != stack.getItem()) return 0;
         int n = Math.min(stack.getCount(), SLOT_CAPACITY - counts[slot]);
         if (n <= 0) return 0;
@@ -92,10 +107,13 @@ public class SiloBlockEntity extends BlockEntity {
         return n;
     }
 
-    /** Picks a slot (a clicked port button). */
+    /** Chooses a slot for its port: it moves into the green frame. Nothing is taken out. */
     public void select(int slot) {
-        if (slot < 0 || slot >= slotCount() || slot == selected) return;
-        selected = slot;
+        if (slot < 0 || slot >= slotCount()) return;
+        int port = slot / SLOTS_PER_PORT;
+        if (slot == chosenSlot(port) && port == lastPort) return;
+        chosen[port] = slot % SLOTS_PER_PORT;
+        lastPort = port;
         changed();
     }
 
@@ -108,13 +126,6 @@ public class SiloBlockEntity extends BlockEntity {
         if (counts[slot] <= 0) { counts[slot] = 0; items[slot] = Items.AIR; }
         changed();
         return out;
-    }
-
-    /** The slot the Vacpack pulls from: the selected one, or the first slot that holds something. */
-    public int vacSlot() {
-        if (counts[selected()] > 0) return selected();
-        for (int i = 0; i < slotCount(); i++) if (counts[i] > 0) return i;
-        return -1;
     }
 
     /** Removes n items from a slot (the caller already moved them elsewhere). */
@@ -183,27 +194,19 @@ public class SiloBlockEntity extends BlockEntity {
         }
     }
 
-    /** Next slot that holds something (or simply the next slot when all are empty). */
-    public void cycleSelected() {
-        int n = slotCount();
-        for (int k = 1; k <= n; k++) {
-            int i = (selected() + k) % n;
-            if (counts[i] > 0) { selected = i; changed(); return; }
-        }
-        selected = (selected() + 1) % n;
-        changed();
-    }
-
     /** Items lying on / against the silo (Vacpack shots) are pulled in. */
     void serverTick(ServerLevel level) {
-        if ((level.getGameTime() + worldPosition.asLong()) % 4 != 0) return;
+        long beat = level.getGameTime() + worldPosition.asLong();
+        if (beat % 4 != 0) return;
+        if (beat % 40 == 0) SiloBlock.tend(level, worldPosition);
         absorbItems(level);
     }
 
-    /** Pulls in every item entity touching the silo; returns how many items were stored. */
+    /** Pulls in every item entity touching the lowest row of the silo; returns how many items were stored. */
     public int absorbItems(ServerLevel level) {
         int total = 0;
-        AABB box = new AABB(worldPosition).inflate(0.45D);
+        BlockState state = getBlockState();
+        for (AABB box : SiloBlock.big(state) ? SiloCells.mouths(worldPosition, state.getValue(SiloBlock.FACING), ports()) : java.util.List.of(new AABB(worldPosition).inflate(0.45D)))
         for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, box, ItemEntity::isAlive)) {
             ItemStack st = e.getItem();
             int n = insert(st);
@@ -214,6 +217,22 @@ public class SiloBlockEntity extends BlockEntity {
             level.playSound(null, worldPosition, com.pryuan.mcslime.registry.McSlimeSounds.SILO_DEPOSIT.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.4F, 1.0F);
         }
         return total;
+    }
+
+    /**
+     * Where something shows that somebody takes out: right over the core of a small silo, but the middle of a full-size one is inside the tank, so there it is
+     * just before whoever takes it. {@code up}: blocks from the floor.
+     */
+    public Vec3 outside(Vec3 taker, double up) {
+        Vec3 axis = Vec3.atBottomCenterOf(worldPosition).add(0, up, 0), way = taker.subtract(axis).multiply(1, 0, 1);
+        return SiloBlock.big(getBlockState()) ? axis.add(way.normalize().scale(Math.max(1.5, way.length() - 0.6))) : axis;
+    }
+
+    /** What was stored drops, however the silo goes. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level instanceof ServerLevel here) dropAll(here);
     }
 
     /** Drops everything (silo broken). */
@@ -267,14 +286,19 @@ public class SiloBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.putString("Slots", encode());
-        out.putInt("Selected", selected);
+        out.putInt("Selected", chosenSlot(lastPort));
+        out.putIntArray("Chosen", chosen);
     }
 
     @Override
     protected void loadAdditional(ValueInput in) {
         super.loadAdditional(in);
         decode(in.getStringOr("Slots", ""));
-        selected = in.getIntOr("Selected", 0);
+        int last = Math.clamp(in.getIntOr("Selected", 0), 0, items.length - 1);
+        int[] each = in.getIntArray("Chosen").orElse(new int[0]);   // none in worlds from when the whole silo had one selected slot
+        for (int port = 0; port < MAX_PORTS; port++) chosen[port] = port < each.length ? Math.clamp(each[port], 0, SLOTS_PER_PORT - 1) : 0;
+        lastPort = last / SLOTS_PER_PORT;
+        chosen[lastPort] = last % SLOTS_PER_PORT;
     }
 
     @Override

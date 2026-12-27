@@ -42,12 +42,14 @@ import org.jetbrains.annotations.Nullable;
  * - Layer 1 (y-1): 9x refinery_base
  * - Layer 2 (y  ): 7x refinery_casing + 1x refinery (front center) + AIR center hearth
  * - Layer 3 (y+1): 5x refinery_casing cross + 4x AIR corners
- * When formed, transforms into Partner's 3D SR2 spherical Refinery (156-element 16-sided sphere + 3 chimneys + hatch)!
+ * When formed, it becomes SR2's round refinery (docs/art_spec_v7/facilities/build_ranch_machines.py): stand and ball fill the 3x3x3, the chimneys end at 3.5 blocks.
  * Breaking any block cleanly restores all 22 unformed blocks while preserving Terminal storage.
  */
-public class RefineryBlock extends Block implements EntityBlock {
+public class RefineryBlock extends Block implements EntityBlock, SneakClickBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty FORMED = BooleanProperty.create("formed");
+    /** Where the chimneys end, in blocks: over the terminal's own floor, and out from the refinery's middle. */
+    static final double SMOKE_UP = 2.42, SMOKE_OUT = 1.07;
 
     public RefineryBlock(Properties properties) {
         super(properties.strength(3.5F).noOcclusion());
@@ -81,6 +83,12 @@ public class RefineryBlock extends Block implements EntityBlock {
     @Override
     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getValue(FORMED) ? 1.0F : super.getShadeBrightness(state, level, pos);
+    }
+
+    /** Formed, daylight reaches the refinery's body, as it does the other ranch machines. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(FORMED) || super.propagatesSkylightDown(state);
     }
 
     @Override
@@ -279,11 +287,21 @@ public class RefineryBlock extends Block implements EntityBlock {
         }
     }
 
+    /** Plorts, and an old world's matrix: worth 3 Prisma Plorts. */
+    static boolean takes(ItemStack stack) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return "mcslime".equals(key.getNamespace()) && (key.getPath().endsWith("_plort") || com.pryuan.mcslime.economy.RefinerySavedData.MATRIX.equals(key.toString()));
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return takes(stack);
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if ("mcslime".equals(key.getNamespace()) && (key.getPath().endsWith("_plort")
-                || com.pryuan.mcslime.economy.RefinerySavedData.MATRIX.equals(key.toString()))) {   // an old world's matrix: worth 3 Prisma Plorts
+        if (takes(stack)) {
             if (!level.isClientSide()) {
                 boolean formed = state.getValue(FORMED);
                 if (!formed) {
@@ -301,6 +319,7 @@ public class RefineryBlock extends Block implements EntityBlock {
                 }
                 if (formed && level.getBlockEntity(pos) instanceof RefineryBlockEntity refinery) {
                     int amt = player.isShiftKeyDown() ? stack.getCount() : 1;
+                    String name = stack.getHoverName().getString();   // a stack that is used up has none
                     refinery.depositMaterial(key.toString(), amt);
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(amt);
@@ -308,11 +327,15 @@ public class RefineryBlock extends Block implements EntityBlock {
                     level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.UI_SELL_CHIME.get(), SoundSource.BLOCKS, 0.7F, 1.0F);
                     if (level instanceof ServerLevel sl) {
                         BlockPos center = pos.relative(state.getValue(FACING).getOpposite(), 1);
-                        sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                                center.getX() + 0.5, center.getY() + 2.6, center.getZ() + 0.5, 8, 0.25, 0.15, 0.25, 0.02);
+                        double front = Math.toRadians(state.getValue(FACING).toYRot());
+                        for (int i = 0; i < 3; i++) {   // from each of the three slanted chimneys: one over the front, the others a third of a turn on
+                            double a = front + i * 2.0 * Math.PI / 3.0;
+                            sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                                    center.getX() + 0.5 - SMOKE_OUT * Math.sin(a), center.getY() + SMOKE_UP, center.getZ() + 0.5 + SMOKE_OUT * Math.cos(a), 3, 0.05, 0.05, 0.05, 0.02);
+                        }
                     }
                     player.sendOverlayMessage(Component.literal(
-                            "§a投入 " + amt + "× " + stack.getHoverName().getString()
+                            "§a投入 " + amt + "× " + name
                                     + "（精煉爐庫存：" + refinery.getStoredCount(key.toString()) + "）"));
                 }
             }

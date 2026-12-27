@@ -42,17 +42,8 @@ import java.util.List;
  * Sits on a corner paver of a 9x9 Garden Plot.
  * Right-click with any SR2 veggie or fruit tree sapling to auto-plant across the adjacent 7x7 Nutrient Soil bed!
  */
-public class GardenDomeBlock extends Block implements EntityBlock {
+public class GardenDomeBlock extends Block implements EntityBlock, SneakClickBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-
-    /** The SR2-style dome (model garden_dome.json): rounded-square body, tapering top, intake ring on the front. */
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(2.0, 0.0, 2.0, 14.0, 5.0, 14.0),     // plinth up onto the rail's raised edge
-            Block.box(1.0, 5.0, 2.0, 15.0, 21.0, 14.0),
-            Block.box(2.0, 5.0, 1.0, 14.0, 21.0, 15.0),    // not turned with FACING: kept symmetric
-            Block.box(2.0, 21.0, 2.0, 14.0, 24.0, 14.0),
-            Block.box(3.0, 24.0, 3.0, 13.0, 28.0, 13.0)
-    );
 
     public GardenDomeBlock(Properties properties) {
         super(properties.strength(2.5F).noOcclusion());
@@ -76,7 +67,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return RanchShapes.GARDEN_DOME;
     }
 
     @Nullable
@@ -204,6 +195,11 @@ public class GardenDomeBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return resolvePlantBlock(stack.getItem()) != null;
+    }
+
+    @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
         Block plantBlock = resolvePlantBlock(stack.getItem());
@@ -268,6 +264,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                     planted++;
                 }
             }
+            ItemStack shown = new ItemStack(stack.getItem());   // a stack that is used up is nothing any more
             if (!player.getAbilities().instabuild && planted > 0) {
                 stack.shrink(planted);
             }
@@ -277,7 +274,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                 for (BlockPos soil : soilTiles) {
                     if (!level.isEmptyBlock(soil.above())) plantedSoil++;
                 }
-                domeBe.updateDisplay(new ItemStack(stack.getItem()), plantedSoil, totalSoil);
+                domeBe.updateDisplay(shown, plantedSoil, totalSoil);
             }
             level.playSound(null, pos, com.pryuan.mcslime.registry.McSlimeSounds.GARDEN_DOME_PLANT.get(),
                     SoundSource.BLOCKS, 0.85F, 0.96F + level.getRandom().nextFloat() * 0.10F);
@@ -288,7 +285,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
                         pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 16, 0.5, 0.3, 0.5, 0.04);
             }
             String action = replacing ? "已清空並更換為" : "已自動播種";
-            player.sendOverlayMessage(Component.literal("§a農地圓頂" + action + " " + planted + " 格【" + stack.getHoverName().getString() + "】！"));
+            player.sendOverlayMessage(Component.literal("§a農地圓頂" + action + " " + planted + " 格【" + shown.getHoverName().getString() + "】！"));
         }
         return InteractionResult.SUCCESS;
     }
@@ -344,7 +341,7 @@ public class GardenDomeBlock extends Block implements EntityBlock {
     }
 
     /**
-     * The two slime-eye LEDs (model garden_dome.json: x 2..4 and 12..14, y 19..21, front z 16; their texture
+     * The two slime-eye LEDs (model garden_dome.json: px (4.72, 21.05, 11.87) and (11.28, 21.05, 11.87); their texture
      * ranch_led_eye.png blinks) now and then give off a little green sparkle that drifts up.
      */
     @Override
@@ -352,10 +349,10 @@ public class GardenDomeBlock extends Block implements EntityBlock {
         Direction f = state.getValue(FACING), r = f.getCounterClockWise();
         for (int side = -1; side <= 1; side += 2) {
             if (random.nextFloat() < 0.6F) continue;
-            double lx = side * 5.0 / 16.0, lz = 0.5 + 0.04;
+            double lx = side * 4.05 / 16.0, lz = 4.76 / 16.0 + 0.04;
             double x = pos.getX() + 0.5 + lx * r.getStepX() + lz * f.getStepX();
             double z = pos.getZ() + 0.5 + lx * r.getStepZ() + lz * f.getStepZ();
-            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 20.0 / 16.0, z,
+            level.addParticle(com.pryuan.mcslime.registry.McSlimeParticles.LED_GLINT.get(), x, pos.getY() + 24.6 / 16.0, z,
                     f.getStepX() * 0.006, 0.01 + random.nextFloat() * 0.01, f.getStepZ() * 0.006);
         }
     }

@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * - CORE: center hearth block hosting the 3x3x3 3D spherical Refinery body model
  * - CHIMNEY: top-center block hosting the 3 glowing chimneys (extending to y=3.5)
  */
-public class RefineryPartBlock extends Block {
+public class RefineryPartBlock extends Block implements SneakClickBlock {
     public enum FormedVisual implements StringRepresentable {
         NONE("none"),
         HIDDEN("hidden"),
@@ -76,6 +76,17 @@ public class RefineryPartBlock extends Block {
     @Override
     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getValue(VISUAL) == FormedVisual.NONE ? super.getShadeBrightness(state, level, pos) : 1.0F;
+    }
+
+    /** Formed, daylight reaches the refinery's body, as it does the other ranch machines. */
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state) {
+        return state.getValue(VISUAL) != FormedVisual.NONE || super.propagatesSkylightDown(state);
+    }
+
+    @Override
+    public boolean answersSneaking(ItemStack stack) {
+        return RefineryBlock.takes(stack);
     }
 
     @Override
