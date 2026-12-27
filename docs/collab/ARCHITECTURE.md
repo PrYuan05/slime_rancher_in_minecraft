@@ -146,6 +146,10 @@
     - 開關不是單獨方塊的（畫在牆或天花板零件裡），用 `RisingRoute.Target` 給一個範圍：水柱、真空槍射出的東西、玩家碰到或右鍵都算按下。水工廠 4b 的步道就是這樣（`WATERWORKS_PIT`），步道從坑底往上長，站在上面的人會一起升上去。
     - 會往下沉的圓台用 `RisingRoute.Sink`（夢境步道 `DREAM_PATHWAY` 127 → 118、燈塔大門 `DREAM_LIGHTHOUSE_GATE` 156 → 150、大門光源柱 `DREAM_GATE` 147 → 138、中央塔彎橋 `DREAM_CENTRAL_TOWER` 169 → 162），程式在 `Sinking`。結構檔是還沒解開的樣子，前兩座由 `scripts/sr2/sinking_platforms.py` 從整棟裡切出來，後兩座是天空區組的 `*_lift_raised`（`scripts/sr2/dream_lifts_70.py`）；解開後整座往下移，低於 `low` 的縮進地裡（彎橋是懸空的，`low` 給降完的最低點，整塊都看得到）。柱子上的光源跟著降，光束每降一格重算一次；光源由地圖照機關檔放在高處。旗標不管從哪裡亮（按鈕、受光球的 `GateId`）都會動；區塊沒載入或中途關伺服器，載入後直接換成降好的樣子。圓台上的小噴泉由路線自己放，降到定位前是睡著的（`LabyrinthGeyserBlockEntity.asleep`），**地圖不要再放一座**。測試是 `SinkingGameTests`，拍照是 `sinking_platform`。
     - 水工廠主塔的四扇水閘用 `RisingRoute.Gate`（`WATERWORKS_TOWER`）。路線載入時把下片 `LabyrinthTowerGateBlock` 放進建築開著的四分之一圓，按鈕按了就沉進地板、整個消失；玻璃和大弧是建築的，不動。擋人的是空格裡的屏障，跟著門片一排排拿掉。零件由 `docs/art_spec_v7/labyrinth/gen_tower_gate.py` 產生，弧線的圓心和半徑跟著 `ww_tower_70.py` 的 `face_lines`、`gate_middle`，那邊改了這邊要一起改。出口平台用 `RisingRoute.Slide`：建築檔是伸出後的樣子（`sr2_bld/ww_tower_platform`，跟主塔的建築一起來），一格一格從牆面出來，前面的人會被往外推；16 號圓門是一般的 `Door`。測試是 `TowerGateGameTests` 和 `SinkingGameTests.outOfTheWall`，拍照是 `tower_gates`（要有 `sr2_bld/ww_tower`）。
+    - 一顆按鈕只開自己那扇門：把門寫進路線的 `doors`（`RisingRoute.Door`，門的任一格＋旗標），按鈕寫進 `switches`，兩邊填同一個旗標。寫進路線的門只聽自己的旗標，多遠都開得到，旁邊別的按鈕（`openNear` 的 24 格）開不了它；沒寫進路線的舊門照舊。要好幾個都亮才開，用 `RisingRoute.All`。例子：`TERRARIUM_JUNGLE` 五扇、`DREAM_ROTUNDA`、`DREAM_LIGHTHOUSE_GATE` 的門。測試是 `PairedGateGameTests`。
+    - 斜的、切成圓的門板沒有現成的門方塊，用 `RisingRoute.Leaf`：門板是一個結構檔，路線把它放進建築開著的洞（洞裡有人就等人走開），旗標亮了就在洞裡往下沉、消失。雕像和受光球不用寫進路線，它們的 `GateId` 填同一個旗標就好。例子：`TERRARIUM_HUNTER_DOOR`、`TERRARIUM_ANGLER_DOOR`、`TERRARIUM_BEAM_DOOR`。測試是 `LeafDoorGameTests`。
+    - 整根在空中上下移動的柱子用 `RisingRoute.Lift`（`by` 正的往上、負的往下）：和 `Sink` 不同，它不會切掉地面以下的部分，路上別的方塊會留著不動。柱子上的大噴泉和受光球寫在路線裡，跟著走；噴泉到了以後過 3 秒才醒，讓人來得及走開。例子：`TERRARIUM_GOLD_PILLAR`（黃金房，往下 40）、`TERRARIUM_PILLARS`（四根柱子，往上 41，旗標 `PUZZLE_TOWER` 給謎題塔的受光球當 `GateId`）。測試是 `LiftGameTests`。
+    - 圓台降到底之後才接著做的事，寫在 `Sink` 的 `then`：到底了就解鎖那個旗標。光源要改照別的地方，用 `RisingRoute.Aim`：旗標亮了、同一個旗標的門也全開了才瞄準（光會穿過關著的門，所以要等）。例子：`SKY_PUZZLE_TOWER`（受光球亮 → 光源圓柱 127 → 116 → 北邊銅門打開 → 光射到溫室第一根柱子）。測試是 `PuzzleTowerGameTests`。
   - 不能挖的地方：`mechanic/KeptPlaces`。用範圍判斷，挖、放方塊、水桶、睡蓮、斧頭剝皮、真空槍吸、爆炸、活塞、終界使者都擋，創造模式除外；模組自己改方塊（門、升起的步道）不受影響。長路的範圍是 `CORE_ROAD`，放進地圖時在 `ON_THE_MAP` 填 `moved(CORE_ROAD, 位移)`。
 - 傳送門開關佔 1×1、高 2 格（上面那格是 `PortalSwitchTopBlock`），石台寬 3 格。`lift` 有 `up`（預設，舊存檔和舊擺法都是它）、`rising`、`sinking`、`down`（藏在蓋子下面，按不到、不擋路）。
   - 要先藏著，就在結構裡放 `lift=down`。升起的方法有三種：`PortalSwitchBlock.rise(level, pos)`、紅石訊號、方塊實體的 `RiseOn`（進度旗標，例如 `link:rf_cotton_portal`，解鎖後 2 秒內升起）。
@@ -227,6 +231,7 @@
     - 大鐘被敲時，`mechanic/CameraShake` 讓 32 格內的玩家畫面震動（`client/CameraShakeView` 轉鏡頭，跟著原版「受傷晃動」選項）。別的地方要震也呼叫 `CameraShake.add`。
     - 顯示某區的鐘敲過沒：`BellProgressBlock`，自己不能敲。`labyrinth_bell_lamp` 是通往鐘房路上的提示燈（樣子暫用小共鳴器），`labyrinth_pipe_light` 是核心大廳五根水管的端點。放下、區塊載入、同色的鐘響時（`LabyrinthBells`）會去看進度。
   - 核心淨化戰是跟核心大廳的琪琪說話開始的（`GigiTalk`，用原版對話視窗，字是我們自己寫的）：敲完五座共鳴器不會自動開戰；還沒敲完會列出差哪幾座；選「開始淨化戰」才開戰，伺服器收到回答時會再檢查一次；戰鬥中只顯示進度。放在別處的琪琪不能開戰，也不給消融器藍圖：要先在核心和琪琪說過一次話（`flag:gigi_met`），之後在核心交 3 顆稜鏡結晶才給（`GigiEntity`；使用者 2026-12-25「核心才給」），已經有藍圖的舊存檔照舊。控制台（`PrismaCoreConsoleBlock`）淨化前只提示去找琪琪，淨化後管重播干擾和再次挑戰。共鳴器響了才點亮自己那條管線（`ConduitLines`），只在敲響、載入、放下或拿走時算，不會每 tick 掃描。
+  - 琪琪的投影機（`gigi_projector`，`GigiProjectorBlock`＋`GigiProjectorBlockEntity`）：8 格內有玩家就亮、離開 11 格熄掉，上面有方塊擋住就不亮。上面站的是 `GigiEntity.over(...)` 生出來的琪琪：不存檔、一台只有一個、燈熄她就消失；不收結晶、不給藍圖、不開戰，只說語言檔裡已經有的句子。還沒放進地圖。所有琪琪都由 `GigiRenderer` 畫成面向玩家的平面投影。
   - 核心最後一戰的 SR2 版（`mechanic/corefight/`）：規則寫好了，**還沒接上地圖**，現在的迷宮照舊打 18 叢。數字全在 `CoreFightRules`，位置在 `data/mcslime/labyrinth/core_fight.json`（核心大廳自己的座標，y 是站的那一格：2 戰場、7 環形平台、12 進門高台），`CoreFightScore` 算兩段血條，`CoreFight` 管世界裡的東西。第二段要投螢幕上指定的那一種結晶（`CoreFightScore.want`，每次換一種、不連續重複），投滿 6 顆花灑噴水；要的那種史萊姆場上一定有，會自己掉結晶。存檔記哪些大廳能打，和打到一半的那一戰（`CoreFightArenas` 的 `battles`）；關掉遊戲重開後，等有玩家在大廳裡就接著打，資料壞掉或對不上大廳時才清場，不會把人關在裡面。多格方塊的編號：Tarr 團 3×2×3（主格 `part=4`）、出水台 3×3（主格 `part=4`）、投入口 2×4、右邊的數量表 `core_plort_gauge` 1×4。樣子：不動的（投入口、數量表、出水台的盤）是每格一個模型；會動的（Tarr 團、出水台的水球、花灑和水柱、屏障）由 `client/render/CoreFightRenderer` 從主格畫（`CoreFightPropBlockEntity` 不存東西，全看方塊狀態）。屏障掛在花灑那一格：`barrier` 有沒有、`powered` 噴水時變紅，畫在花灑下面 29 格（`CoreSprinklerBlock.CORE`，測試會和位置檔對）。模型和貼圖全由 `docs/art_spec_v7/labyrinth/build_core_fight.py` 產生（有 `--check`）。要換掉舊打法時，用 `CoreFightArenas.add` 登記新大廳（中心、轉向、`practice=false`），那裡的琪琪就會改問新的這一戰。測試場地：`/mcslime corefight build`（蓋在空中 y 200）、`start`、`stop`、`remove`，在那裡打贏不算進度。大廳生的史萊姆和結晶帶 `core_fight` 標記，結束時收掉；被吸進真空槍再射出來的會照數量補回標記，玩家自己帶來的不收。
     - 實機打一場：`MCSLIME_CAPTURE_STAGE=core_fight`（`CoreFightStage`），自己輸一場、贏兩場，每一關在紀錄寫 `[CORE FIGHT] PASS`／`FAIL`，遊戲停頓超過 1.5 秒也算 FAIL。
     - 淨化後的穩定門由 `StabilizingGateBlock.tick` 每秒打開玩家附近的。不要在打贏的當下一次全開：要載入每扇門的區塊，遊戲會卡 25 秒。
@@ -272,6 +277,7 @@
 - **星空**：`LabyrinthStars`，shader 是 `labyrinth_stars`。細星加約 3.4% 的彩色亮星。
 - **光束**（`mechanic/beam/`、`RadiantBeamClient`、`RadiantBeamRenderer`）：
   - `RadiantBeamNetwork` 在伺服器端算，先走正前方（48 格，最多反射 8 次）。正前方沒有機關時，`BeamSnap` 才吸附旁邊的：左右各 20 度、16 格內、最近的優先、不穿牆、不回頭；投射器只從背面那一側接。
+  - 單一光源可以指定照哪一格：`LightSourceBlockEntity.setAim`（存在光源的 `Aim`，記相對位置）。那時第一段走 `traceAimed`：任何方向、最遠 128 格，瞄準的格旁 2 格內的機關也接得上；其他光束和之後的反射都不變。玩家在光束 128 格內時，`keepLoaded` 會讓光源和沿路的區塊保持載入；沿路有沒載入的，光束維持原樣。謎題塔用它（`RisingRoute.SKY_PUZZLE_TOWER`），博物館主光束之後也要用。
   - 光束分維度存放，有變化才用 `SyncBeamsPayload` 傳給該維度的玩家；登入、換維度、重生時整份傳。
   - 畫法是一片面向玩家的帶子，不寫深度。**不要再疊第二片**：以前三層疊在同一平面上，會互相遮擋而閃動。
   - 「改良半透明」關著時（預設），光束看前面擋著什麼，分三段畫：前面沒有半透明東西的，在雲海之後畫，後面的雲和玻璃才不會蓋到它；前面只有半透明方塊或雲海的，在方塊之前畫；前面有裝置、火焰牆、圍欄或暗影史萊姆黑霧的，在裝置之前畫，不然會整段看不見。先後的號碼在 `LabyrinthSkyAndFogRenderer`（`SKY_BAND` 到 `BEAM_SPOTS`）和 `RadiantBeamRenderer.LAST`，一種貼圖一個號碼，不能共用：同一個號碼裡誰先畫，每次開遊戲都不一樣。整條先後由 `RadiantBeamDrawingTest` 守著。方塊、液體和自己畫東西的方塊（用它的 `getRenderBoundingBox`）會自動算進去；不是方塊的要自己加：不會動的（像火焰牆、圍欄）加在 `RadiantBeamRenderer.devices`，會動的（像暗影史萊姆的黑霧）加在 `look`。
@@ -348,6 +354,8 @@
   - `radiant_slimes`：光輝版和普通版並排，白天三個角度、晚上一個。
   - `radiant_fx`：光輝特效的短片（跳、落地、射出、撞牆、出生的光圈），遊戲停住、一刻存一張。
   - `radiant_beam`：光束的接上、打牆、射到空中，白天和晚上。
+  - `aimed_beam`：指定目標的長光束（71 和 125 格），視野只開 5 個區塊，從兩端和側面看。
+  - `puzzle_tower`：光束謎題塔解開，圓柱降下、銅門打開、光射到第一根柱子。
   - `beam_devices`：發射器、投射器、接收器近看：亮和不亮、八個方向、朝上射、手持和物品欄。
   - `review_steps`、`review_gameplaysounds`、`review_puzzlesounds`：音效。
 - **鏡頭編號會因串接而位移，用名稱挑比較穩。**

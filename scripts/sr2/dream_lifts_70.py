@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The four pieces of Dreamland that come down once their puzzle is solved, for RisingRoute (the user, 2026-12-25: as in SR2).
+"""The four pieces of Dreamland that come down once their puzzle is solved, for RisingRoute (the user, 2026-12-25: as in SR2), and the column in
+the Sky's puzzle tower.
 
 SR2: DreamlandEntryBooster (building 1, 9.7 down), DreamlandEntryEmitter (building 2, the pillar with the light, 9.2), CenterTower_Geyser
-(building 10, the curved bridge with the geyser, 7.2) and Platform_A of the lighthouse gate (building 20, 6.1). `_UP` is where such a thing stands
+(building 10, the curved bridge with the geyser, 7.2) and Platform_A of the lighthouse gate (building 20, 6.1); laby_stackPlatformColumn01 in the puzzle tower (from the recording: down to the hall). `_UP` is where such a thing stands
 before, `_DOWN` where it stands after. The buildings' own nbt have them raised, without the geyser and the light, which the game puts there.
 
 A piece moves as one: every row it comes down is the raised one moved down by a block, and what gets below `bottom` is gone. `bottom` is also the
@@ -23,6 +24,7 @@ import dream_gate_70 as entry
 import dream_kit as kit
 import dream_lighthouse_gate_70 as gate
 import dream_pathway_70 as pathway
+import sky_puzzle_tower_70 as puzzle
 import sr2_building
 
 AIR = 'minecraft:air'
@@ -39,6 +41,9 @@ LIFTS = {
     'dream_central_tower': dict(cells=tower.bridge_cells, middle=tuple(int(np.floor(v)) for v in tower.JET), up=tower.UP, down=tower.DOWN, bottom=tower.DOWN - 3, lift=0,
                                 sr2='CenterTower_Geyser', flag='switch:dream_central_tower_bridge', trigger={'kind': 'labyrinth_floor_button', 'mod': [tower.BUTTON[0] + 2, tower.BUTTON[1], tower.BUTTON[2] + 2], 'corner': list(tower.BUTTON), 'sure': '推測：SR2 的檔案沒寫按鈕開什麼，錄影裡也沒有拍到；同一個場景間裡只有這一組會動'},
                                 lift_note='0 = 一般小噴泉，推 21.7 格：從 162 到得了花園（176），14 格以上就夠。'),
+    'sky_puzzle_tower': dict(cells=puzzle.column, middle=(puzzle.SOURCE[0], puzzle.SOURCE[2]), up=puzzle.TOP, down=puzzle.TOP - puzzle.SINK, bottom=puzzle.HALL, light='mcslime:light_source[facing=north]',
+                             sr2='laby_stackPlatformColumn01', flag='gate:sky_puzzle_tower', trigger={'kind': 'light_orb', 'mod': list(puzzle.ORB), 'sure': '錄影 play4 seg_006：三座投影器把光轉進受光球之後，發射台降到大廳，1:36 看得到它站在一階高的石台上'},
+                             light_note='光源（下半格）和它的上半格 mcslime:prisma_upper 都在兩個 nbt 裡，跟圓柱一起動。降到底之後光要射向 (131, 116, -78)，見 sky_puzzle_tower_mechs.json 的 long_beam；方向和長度現在的光束做不到，要另外支援。'),
 }
 OTHERS = {}                                                      # {building: its cells}
 
@@ -61,6 +66,9 @@ def main():
     for path in glob.glob(f'{kit.BLD}/dream_*_mechs.json'):
         name = os.path.basename(path)[:-len('_mechs.json')]
         if not name.endswith('_platform'):                       # those are cut out of a building by sinking_platforms.py
+            OTHERS[name] = built(name)
+    for name in LIFTS:
+        if name not in OTHERS:                                   # one that is not in Dreamland
             OTHERS[name] = built(name)
     for name, d in LIFTS.items():
         G, (x0, z0) = OTHERS[name], d['middle']

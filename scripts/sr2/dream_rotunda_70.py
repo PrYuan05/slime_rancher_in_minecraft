@@ -157,6 +157,7 @@ def water():
             G[x, top - 1, z] = SMOOTH
         KEEP.update((x, top + h, z) for x, z in disc(c, r) for h in (1, 2))
     kit.pipe('z', span(-52, -49), (-319, 158), rings=(-49, -51))                         # out of the rock, over the rim of the upper bowl
+    del G[-317, 156, -52]                                       # its end came out on the other side of the rock with this one cell
     for x in span(-320, -318):
         G[x, 157, -49] = wet
         G[x, 157, -48] = 'minecraft:water[level=1]'
@@ -383,7 +384,8 @@ def lists():
                    '西': '鋪石平台的西緣直接接迷宮（第 24 棟）的東門（x -370..-368，z -33..-29，腳高 153）。'},
         'mechs': [{'kind': 'labyrinth_bronze_door（拱形銅門 5×5×2）', 'sr2_node': 'labyDoorSimple_bronze_0（在 cellSkyBridges_LighthouseLanding 裡）', 'at': (DOOR[0], LAWN, DOOR_Z[0]), 'sr2_centre_mod': [-339.0, 152.0, -74.0], 'facing': 'north',
                    'block': 'mcslime:labyrinth_bronze_door（PR 299，還沒合進 main）', 'cells': f'x {DOOR[0]}..{DOOR[1]}，y {LAWN}..{LAWN + 4}，z {DOOR_Z[0]}..{DOOR_Z[1]}；門洞已經留空，可以整組放。',
-                   'links_to': '不確定，推論是燈塔降落台（第 22 棟）西邊涼亭裡的圓按鈕。'},
+                   'links_to': '不確定，推論是燈塔降落台（第 22 棟）西邊涼亭裡的圓按鈕。',
+                   'flag': 'switch:dream_rotunda', 'flag_note': 'RisingRoute.DREAM_ROTUNDA：降落台的圓按鈕開圓廳的銅門（推論）。'},
                   {'kind': 'shadow_plort_collector（寶石收集器）', 'sr2_node': 'objLabyShadowPlortCollector / ShadowPlortDial', 'at': COLLECTOR, 'sr2_centre_mod': [-291.4, 158.5, -55.6], 'facing': 'east',
                    'block': 'mcslime:shadow_plort_collector[claimed=false,facing=east,fill=0,small=true]', 'cells': '3×3×3；mod／struct 是西北下角。', 'links_to': '待查（和塔 C 的收集器一樣）'}],
         'not_built': {'寶箱 nodeCrate': node('nodeCrate')[::4], '環尾雕像的觸發點 nodeRingtailStatueTrigger': sorted({mid(p) for p in kit.PARTS if p['mesh'] == 'nodeRingtailMesh'}),

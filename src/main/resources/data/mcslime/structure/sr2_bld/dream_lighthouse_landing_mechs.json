@@ -33,6 +33,13 @@
    "block": "mcslime:labyrinth_floor_button[facing=north,press=up]",
    "cells": "4×4 一層，上面中間 2×2，共 20 格一起放；mod／struct 是西北下角（part=x+4z，上層 16+(x-1)+2(z-1)）。",
    "links_to": "不確定，推論是南邊的銅門 labyDoorSimple_bronze_0（同一個場景裡只有這一顆按鈕和這一扇門）。",
+   "middle_mod": [
+    -349,
+    154,
+    -121
+   ],
+   "flag": "switch:dream_rotunda",
+   "flag_note": "RisingRoute.DREAM_ROTUNDA：降落台的圓按鈕開圓廳的銅門（推論）。",
    "struct": [
     36,
     107,

@@ -67,7 +67,7 @@ def mound():
 
 
 def pipes():
-    """the big pipe one walks on, the one under it that pours out water, and two broken pieces in the air. The mod's have no bends: housings of copper"""
+    """the big pipe one walks on, the one under it that pours out water, and one that comes down from a grate and goes into the wall in the north. The mod's have no bends: housings of copper"""
     def ends(cells):                                             # what closes a pipe where it goes into a wall
         for p in cells:
             G[p] = SMOOTH
@@ -108,10 +108,14 @@ def pipes():
     kit.pipe('x', span(-316, -315), (146, -373), rings=(-316,))
     for p in box((-316, -316), (145, 147), (-374, -372)):
         G[p] = L + 'sky_copper_grate'
-    kit.pipe('z', span(-388, -381), (-309, 146), rings=(-388, -387, -383))
-    for x, y, z in box((-311, -307), (144, 148), (-381, -381)):  # the end where it broke off
-        if y > 146:
-            G.pop((x, y, z), None)
+    # labyPipe01_burst: broken open in SR2. The user wants none of it to hang in the air, so it is whole: from the wall into the housing, which is
+    # two blocks longer to the east than a bend, for the pipe runs that much beside the one from below
+    both = {c for x, z in ((-311, -373), (-309, -374)) for c in disc((x + .5, z + .5), 3.3)}
+    core = {c for x, z in ((-311, -373), (-309, -374)) for c in disc((x + .5, z + .5), 2.6)}
+    for y in span(143, 149):
+        end = y in (143, 149)
+        kit.rounded(core if end else both, y, *((SMOOTH, L + 'sky_round_corner') if end else (COPPER, COPPER + '_round_corner')))
+    kit.pipe('z', span(-388, -378), (-309, 146), rings=(-388, -387, -383, -378))
 
 
 def floors():

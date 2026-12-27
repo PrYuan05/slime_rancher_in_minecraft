@@ -24,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeStatueBlockEntity, RuinSlimeStatueRenderer.RenderState> {
     /** The ruins' stone laid out over STONE_BLOCKS x STONE_BLOCKS blocks (scripts/sr2/ruin_statue_texture.py). */
     private static final Identifier STONE = McSlimeMod.id("textures/entity/ruin_slime_statue.png");
+    private static final Identifier GOLD = McSlimeMod.id("textures/entity/ruin_slime_statue_gold.png");
     private static final float STONE_BLOCKS = 4.0F;
 
     public RuinSlimeStatueRenderer(BlockEntityRendererProvider.Context context) {}
@@ -33,6 +34,7 @@ public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeSta
         public RuinSlimeStatueBlock.Pose pose = RuinSlimeStatueBlock.Pose.FLOOR;
         public float yaw, tilt, scale = 1.0F;
         public int detail = 1;
+        public boolean gold;
     }
 
     @Override
@@ -48,6 +50,7 @@ public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeSta
         state.yaw = be.getBlockState().getValue(RuinSlimeStatueBlock.ROTATION) * 22.5F;
         state.tilt = be.getTilt();
         state.scale = be.getScale();
+        state.gold = be.isGold();
         state.detail = cameraPos.distanceTo(Vec3.atCenterOf(be.getBlockPos())) < 12 + 6 * state.scale ? 1 : 0;
         if (be.getLevel() == null) return;
         // a big statue's own block may sit in a wall: take the brightest of the air over it and before its face
@@ -69,22 +72,22 @@ public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeSta
         switch (s.pose) {
             case FLOOR -> {
                 poseStack.translate(0.5, 0.0, 0.5);
-                submitStatue(poseStack, collector, s.face, s.yaw, s.tilt, s.scale, s.detail, s.lightCoords);
+                submitStatue(poseStack, collector, s.face, s.yaw, s.tilt, s.scale, s.detail, s.lightCoords, s.gold);
             }
             case SUNK -> {     // SR2's lean 11..30 degrees: 18 back, a quarter of it in the ground
                 poseStack.translate(0.5, -0.24 * s.scale, 0.5);
-                submitStatue(poseStack, collector, s.face, s.yaw, s.tilt - 18, s.scale, s.detail, s.lightCoords);
+                submitStatue(poseStack, collector, s.face, s.yaw, s.tilt - 18, s.scale, s.detail, s.lightCoords, s.gold);
             }
             case WALL -> {     // Tower E's look 30..53 degrees down; the middle just out of the wall's face behind the block
                 double back = 0.5 - 0.08 * s.scale;
                 poseStack.translate(0.5 + Math.sin(a) * back, 0.5 - mid, 0.5 - Math.cos(a) * back);
-                submitStatue(poseStack, collector, s.face, s.yaw, s.tilt + 35, s.scale, s.detail, s.lightCoords);
+                submitStatue(poseStack, collector, s.face, s.yaw, s.tilt + 35, s.scale, s.detail, s.lightCoords, s.gold);
             }
             case CEILING -> {  // half a turn round the way it looks: still looking there, its foot on the ceiling
                 poseStack.translate(0.5, 1.0, 0.5);
                 poseStack.rotateDegrees(Axis.YP, -s.yaw);
                 poseStack.rotateDegrees(Axis.ZP, 180);
-                submitStatue(poseStack, collector, s.face, 0, s.tilt, s.scale, s.detail, s.lightCoords);
+                submitStatue(poseStack, collector, s.face, 0, s.tilt, s.scale, s.detail, s.lightCoords, s.gold);
             }
         }
         poseStack.popPose();
@@ -92,7 +95,7 @@ public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeSta
 
     /** The statue standing on the origin, {@code scale} blocks wide, looking along {@code yaw} (0 south) and leaning {@code tilt} forward round its middle. */
     public static void submitStatue(PoseStack poseStack, SubmitNodeCollector collector, RuinSlimeStatueBlock.Face face, float yaw, float tilt,
-                                    float scale, int detail, int light) {
+                                    float scale, int detail, int light, boolean gold) {
         RuinStatueMesh m = RuinStatueMesh.of(face, detail);
         poseStack.pushPose();
         poseStack.translate(0.0, RuinStatueMesh.MIDDLE * scale, 0.0);
@@ -100,7 +103,7 @@ public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeSta
         poseStack.rotateDegrees(Axis.XP, tilt);
         poseStack.scale(scale, scale, scale);
         poseStack.translate(0.0, -RuinStatueMesh.MIDDLE, 0.0);
-        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(STONE), (pose, vc) -> {
+        collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(gold ? GOLD : STONE), (pose, vc) -> {
             for (int r = 0; r < m.rows - 1; r++) for (int c = 0; c < m.cols - 1; c++) {
                 int a = r * m.cols + c;
                 for (int i : new int[]{a, a + 1, a + m.cols + 1, a + m.cols}) {

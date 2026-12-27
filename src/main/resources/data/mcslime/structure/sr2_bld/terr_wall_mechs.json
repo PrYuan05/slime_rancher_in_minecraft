@@ -219,7 +219,10 @@
      "mcslime:labyrinth_copper_trim[part=1388]"
     ]
    ],
-   "needs": "closed_cells 是關著時要放的方塊（[x, y, z, 方塊狀態]，mod 座標）；門開了就換成空氣，之後一直開著。",
+   "structure": "terr_wall_beam_door",
+   "needs": "closed_cells 是關著時要放的方塊（[x, y, z, 方塊狀態]，mod 座標），另外存成 terr_wall_beam_door.nbt；門開了就換成空氣，之後一直開著。",
+   "placed_by": "RisingRoute.TERRARIUM_BEAM_DOOR 會自己把關著的門板放進洞裡，受光球亮了以後讓它沉下去；放地圖的時候不用另外放。",
+   "flag": "gate:terr_beam_door",
    "struct": [
     20,
     99,
