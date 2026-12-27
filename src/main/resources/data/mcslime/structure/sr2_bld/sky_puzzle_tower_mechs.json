@@ -1,0 +1,244 @@
+{
+ "building": "sky_puzzle_tower",
+ "origin_mod_y100": [
+  89,
+  67,
+  -43
+ ],
+ "size": [
+  63,
+  103,
+  78
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthHub_C/cellHub_TerrariumPuzzleTower＋cellPuzzleTower_Interior（機關在 cellPuzzleTowerObjects）",
+ "build_note": "scripts/sr2/sky_puzzle_tower_70.py。走法：從右側通道（腳高 88）用噴射背包飛到西南的落腳台（98）→ 五段石階繞一圈（102、105、108、111）→ 平台（115）→ 圓石門 → 大廳（115）→ 旋轉樓梯 → 頂樓（127）。",
+ "note": "結構座標 = mod − origin；錨點 y100、比例 0.7。圓石門在 SR2 偏 25 度、階梯偏 17 度，這裡都轉正。機關都不在 nbt 裡；發射台的圓柱在 nbt 裡是一開始（升起）的樣子。",
+ "joints": {
+  "右側通道": "不相連，要飛：水平約 27 格、往上 10 格。",
+  "四根柱子（terr_pillars）": "從北邊的銅門（腳高 115）飛過去，第一根中心 (130, -81)，升起後腳高 116。",
+  "熔岩側出口": "在塔的南邊，沒有相接。"
+ },
+ "mechs": [
+  {
+   "kind": "light_source（光源，energyBeamEmitter）",
+   "sr2_node": "cellPuzzleTowerObjects/energyBeam_emitter",
+   "sr2_centre_mod": [
+    113.1,
+    127.6,
+    -8.8
+   ],
+   "block": "mcslime:light_source[facing=north]",
+   "upper": "上半格 mcslime:prisma_upper 在 y+1，光從上半格射出。",
+   "after": [
+    113,
+    116,
+    -9
+   ],
+   "needs": "跟著圓柱一起降：腳高 127 → 116。降到底之後，光改射向 (131, 116, -78) 那座投影器（見 long_beam）。",
+   "struct": [
+    24,
+    60,
+    34
+   ],
+   "mod": [
+    113,
+    127,
+    -9
+   ]
+  },
+  {
+   "kind": "light_orb（受光球，energyBeamReceiver）",
+   "sr2_node": "cellPuzzleTowerObjects/energyBeam_receiver",
+   "sr2_centre_mod": [
+    110.5,
+    127.4,
+    3.3
+   ],
+   "block": "mcslime:light_orb[activated=false]",
+   "opens": [
+    "圓柱下沉（sink）",
+    "北邊的銅門（bronze_door）",
+    "溫室的四根柱子升起（terr_pillars → terr_pillars_up，高 41 格）"
+   ],
+   "gate_id": "gate:sky_puzzle_tower（建議的名字，還沒有註冊）",
+   "solution": {
+    "radiant_projectors": [
+     [
+      113,
+      127,
+      -19
+     ],
+     [
+      121,
+      127,
+      -19
+     ],
+     [
+      121,
+      127,
+      -8
+     ]
+    ],
+    "note": "第一座轉向東、第二座朝南、第三座朝西南。離線檢查過光走的格子是空的。",
+    "segments": [
+     {
+      "from": [
+       113,
+       128,
+       -9
+      ],
+      "to": [
+       113,
+       128,
+       -19
+      ],
+      "direction": "北",
+      "steps": 10
+     },
+     {
+      "from": [
+       113,
+       128,
+       -19
+      ],
+      "to": [
+       121,
+       128,
+       -19
+      ],
+      "direction": "東",
+      "steps": 8
+     },
+     {
+      "from": [
+       121,
+       128,
+       -19
+      ],
+      "to": [
+       121,
+       128,
+       -8
+      ],
+      "direction": "南",
+      "steps": 11
+     },
+     {
+      "from": [
+       121,
+       128,
+       -8
+      ],
+      "to": [
+       110,
+       128,
+       3
+      ],
+      "direction": "西南",
+      "steps": 11
+     }
+    ]
+   },
+   "struct": [
+    21,
+    60,
+    46
+   ],
+   "mod": [
+    110,
+    127,
+    3
+   ]
+  },
+  {
+   "kind": "sink（發射台的圓柱降到大廳）",
+   "sr2_node": "laby_stackPlatformColumn01",
+   "files": [
+    "sr2_bld/sky_puzzle_tower_lift_raised",
+    "sr2_bld/sky_puzzle_tower_lift_lowered"
+   ],
+   "drop": 11,
+   "sure": "錄影 play4 seg_006 1:36：解完後發射台在大廳，站在一階高的石台上。",
+   "numbers": "scripts/sr2/dream_lifts.json 的 sky_puzzle_tower",
+   "struct": [
+    24,
+    48,
+    34
+   ],
+   "mod": [
+    113,
+    115,
+    -9
+   ]
+  },
+  {
+   "kind": "bronze_door（銅拱門 labyDoorSolid_bronze）",
+   "sr2_node": "Constructs/labyrinthDoor_solid_TerrariumPuzzleTowerDoor",
+   "sr2_centre_mod": [
+    117.0,
+    117.9,
+    -27.3
+   ],
+   "facing": "north",
+   "block": "mcslime:labyrinth_bronze_door[facing=north,gate=shut,part=0..49]，不在 nbt 裡，放進地圖時要另外放。",
+   "cells": "門洞 5×5×2：x 115–119、y 115–119、z -28–-27，共 50 格；struct／mod 是正面正中央那一格（part 12）。門檻往前後各伸出 8 px，z -29 和 -26 的地面也空著。",
+   "rule": "受光球亮了才開，之後一直開著。",
+   "struct": [
+    28,
+    50,
+    15
+   ],
+   "mod": [
+    117,
+    117,
+    -28
+   ]
+  },
+  {
+   "kind": "long_beam（降下來之後射出去的光）",
+   "to": [
+    131,
+    117,
+    -78
+   ],
+   "vector": [
+    18,
+    0,
+    -69
+   ],
+   "length": 71.3,
+   "direction": [
+    0.252,
+    0.0,
+    -0.968
+   ],
+   "sr2_direction": [
+    0.23,
+    0,
+    -0.97
+   ],
+   "through_door": "穿過銅門時在 x 117.7、y 117（門洞五排的中間那排），所以門要先開。",
+   "needs": "長度超過現在的上限（RadiantBeamNetwork.MAX_SEGMENT_LENGTH = 48），方向也不是八方位：要讓光源指定一個目標格。塔裡和門口的格子離線檢查過是空的；門到柱子之間是空中。",
+   "struct": [
+    24,
+    50,
+    34
+   ],
+   "mod": [
+    113,
+    117,
+    -9
+   ]
+  }
+ ],
+ "not_built": {
+  "史萊姆生成點、資源點": "SR2 的 nodeSlimeTrigger 和資源點沒有放。",
+  "粗水管上的玻璃窗": "模組還沒有這麼粗的，先不開窗（待畫清單）。",
+  "發藍光的藤蔓": "錄影裡藤蔓有藍色小光點，先用一般藤蔓（待畫清單）。",
+  "頂樓的四葉燈": "SR2 labyLampWall03 在天花板正中央，先用吊燈。",
+  "沙堆": "大廳兩處 moundSand，先用草地。"
+ },
+ "decor": {}
+}
