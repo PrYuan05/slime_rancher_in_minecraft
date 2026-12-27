@@ -1,9 +1,11 @@
 package com.pryuan.mcslime.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.GigiProjectorBlock;
 import com.pryuan.mcslime.block.GigiProjectorBlockEntity;
 import com.pryuan.mcslime.client.exploration.ExplorationHudOverlay;
+import com.pryuan.mcslime.client.screen.GigiTalkScreen;
 import com.pryuan.mcslime.entity.npc.GigiEntity;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightTalk;
 import com.pryuan.mcslime.mechanic.gigi.GigiPlaces;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
@@ -50,9 +53,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * MCSLIME_CAPTURE_STAGE=gigi_talk: the talk with the Gigi over a projector, used as a player would, at the Dreamland's garden entrance, which is set
- * down in the labyrinth's dimension far off its map. Her window with each answer, the marker over the balcony, and what comes once one is up there;
- * then her window in English. After that her other windows and one of vanilla's as they come: chosen by the mouse and by the keys, with long answers, at
- * interface sizes 2, 3 and 4, and the warning button. 1920x1080 at size 4. Pictures gigi_talk_*.png, log lines [GTALK].
+ * down in the labyrinth's dimension far off its map. Her window with each answer, the marker over the balcony, and what comes once one is up there.
+ * Then her other windows and one of vanilla's: chosen by the mouse and by the keys, with long answers, at interface sizes 2, 3 and 4, and the warning
+ * button; last her window in English. 1920x1080 at size 4. Where nothing is chosen by a step, the real mouse over the window still chooses.
+ * Pictures gigi_talk_*.png, log lines [GTALK].
  */
 final class GigiTalkStage {
     private GigiTalkStage() {}
@@ -66,7 +70,7 @@ final class GigiTalkStage {
     private static int waited;
 
     static void tick(Minecraft mc, IntegratedServer server, int now) {
-        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null && !(mc.gui.screen() instanceof DialogScreen<?>) && !(mc.gui.screen() instanceof DialogScreen.WarningScreen) || mc.gui.overlay() != null)) { waited++; return; }
+        if (now > 50 && (mc.level == null || mc.level.dimension() != LabyrinthDimension.LEVEL || mc.gui.screen() != null && !(mc.gui.screen() instanceof DialogScreen<?>) || mc.gui.overlay() != null)) { waited++; return; }
         int t = now - waited;
         if (t == 50) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -91,16 +95,20 @@ final class GigiTalkStage {
         if (t == 525) server.execute(() -> look(server, new Vec3(-191.6, 163.7, -208.5), new Vec3(-197, 163.5, -212.5)));
         if (t == 565) { shot(mc, "7_next"); server.execute(() -> look(server, new Vec3(-211, 145.6, -227.5), new Vec3(-205, 147, -244))); }
         if (t == 605) shot(mc, "8_in_the_hall");
-        if (t == 610) { StageCaptureHelper.setLanguage(mc, "en_us"); server.execute(() -> look(server, BEFORE_HER, HER)); }
-        if (t == 740) server.execute(() -> talk(server));
-        if (t == 752) click(mc, "go");
-        if (t == 764) shot(mc, "9_english");
-        if (t == 770) { click(mc, "leave"); }
         for (int i = 0; i < WINDOWS.size(); i++) {
-            if (t == 780 + i * 20) WINDOWS.get(i).open.accept(mc);
-            if (t == 795 + i * 20) { shot(mc, WINDOWS.get(i).name); tell(mc); }
+            if (t == 610 + i * 20) WINDOWS.get(i).open.accept(mc);
+            if (t == 625 + i * 20) { shot(mc, WINDOWS.get(i).name); tell(mc); }
         }
-        if (t == 785 + WINDOWS.size() * 20) {
+        int after = 610 + WINDOWS.size() * 20;
+        if (t == after) {
+            mc.gui.setScreen(null);
+            StageCaptureHelper.setLanguage(mc, "en_us");
+            server.execute(() -> look(server, BEFORE_HER, HER));
+        }
+        if (t == after + 130) server.execute(() -> talk(server));
+        if (t == after + 142) click(mc, "go");
+        if (t == after + 154) shot(mc, "9_english");
+        if (t == after + 160) {
             mc.options.guiScale().set(0);
             mc.stop();
         }
@@ -110,8 +118,20 @@ final class GigiTalkStage {
 
     /** Opened on the player's own screen, as the server's packet does. */
     private static final List<Window> WINDOWS = List.of(
-            new Window("10_nothing_chosen", mc -> open(mc, GigiProjectorTalk.window(GigiPlaces.DREAM, HELLO, 0))),
-            new Window("11_keys_down_twice", mc -> { keys(mc, 264); keys(mc, 264); }),
+            new Window("10_window", mc -> { mc.getSingleplayerServer().execute(() -> look(mc.getSingleplayerServer(), BEFORE_HER, HER)); open(mc, GigiProjectorTalk.window(GigiPlaces.DREAM, HELLO, 0)); }),
+            new Window("11_keys", mc -> {
+                mc.setLastInputType(InputType.KEYBOARD_ARROW);
+                open(mc, GigiProjectorTalk.window(GigiPlaces.DREAM, HELLO, 0));
+                expect(mc, 0, "opened with the keys");
+                press(mc, InputConstants.KEY_DOWN);
+                press(mc, InputConstants.KEY_DOWN);
+                expect(mc, 2, "down twice");
+                press(mc, InputConstants.KEY_UP);
+                expect(mc, 1, "up");
+                press(mc, InputConstants.KEY_TAB);
+                press(mc, InputConstants.KEY_TAB);
+                expect(mc, 3, "tab twice");
+            }),
             new Window("12_mouse_takes_over", mc -> point(mc, 0)),
             new Window("13_last_battle", mc -> { open(mc, CoreFightTalk.question(CoreFightTalk.Talk.READY)); point(mc, 0); }),
             new Window("14_at_the_core", mc -> { open(mc, GigiTalk.question()); point(mc, 1); }),
@@ -119,8 +139,21 @@ final class GigiTalkStage {
             new Window("16_size_3", mc -> { mc.options.guiScale().set(3); open(mc, GigiProjectorTalk.window(GigiPlaces.DREAM, HELLO, 0)); point(mc, 1); }),
             new Window("17_size_2", mc -> { mc.options.guiScale().set(2); point(mc, 1); }),
             new Window("18_vanilla", mc -> { mc.options.guiScale().set(4); open(mc, longOne(Component.literal("Not Gigi"))); }),
-            new Window("19_warning", mc -> { open(mc, GigiTalk.question()); buttons((ContainerEventHandler) mc.gui.screen()).stream().filter(ImageButton.class::isInstance).findFirst().orElseThrow().onPress(new KeyEvent(257, 0, 0)); }),
-            new Window("20_back_from_the_warning", mc -> mc.gui.screen().onClose()));
+            new Window("19_back_from_the_warning", mc -> {   // in one step: vanilla's warning stops the game, and this stage with it
+                open(mc, GigiTalk.question());
+                buttons((ContainerEventHandler) mc.gui.screen()).stream().filter(ImageButton.class::isInstance).findFirst().orElseThrow().onPress(event(InputConstants.KEY_RETURN));
+                check(mc.gui.screen() instanceof DialogScreen.WarningScreen, "the warning button opens vanilla's warning: " + mc.gui.screen());
+                buttons((ContainerEventHandler) mc.gui.screen()).getLast().onPress(event(InputConstants.KEY_RETURN));
+                check(mc.gui.screen() instanceof GigiTalkScreen, "back from it to her window: " + mc.gui.screen());
+            }),
+            new Window("20_taken_with_enter", mc -> {
+                open(mc, CoreFightTalk.question(CoreFightTalk.Talk.READY));
+                press(mc, InputConstants.KEY_DOWN);
+                press(mc, InputConstants.KEY_DOWN);
+                expect(mc, 1, "down to \"not now\"");
+                press(mc, InputConstants.KEY_RETURN);
+                check(mc.gui.screen() == null, "enter on \"not now\" closes the window: " + mc.gui.screen());
+            }));
 
     private static void open(Minecraft mc, MultiActionDialog window) {
         mc.player.connection.showDialog(Holder.direct(window), null);
@@ -145,13 +178,26 @@ final class GigiTalkStage {
         mc.gui.screen().mouseMoved(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0);
     }
 
-    private static void keys(Minecraft mc, int key) {
-        mc.setLastInputType(InputType.KEYBOARD_ARROW);
-        mc.gui.screen().keyPressed(new KeyEvent(key, 0, 0));
+    /** A key as the keyboard sends it: where it lies, and what it means. */
+    private static KeyEvent event(int key) {
+        return new KeyEvent(key, key == InputConstants.KEY_TAB ? 9 : key == InputConstants.KEY_RETURN ? 13 : 1 << 30 | key, 0);
     }
+
+    private static void press(Minecraft mc, int key) {
+        mc.setLastInputType(InputType.KEYBOARD_ARROW);
+        mc.gui.screen().keyPressed(event(key));
+    }
+
+    private static void expect(Minecraft mc, int answer, String after) {
+        List<Button> all = answers(mc);
+        check(IntStream.range(0, all.size()).filter(i -> all.get(i).isFocused()).boxed().toList().equals(List.of(answer)), after + ": answer " + answer + " and no other is chosen");
+    }
+
+    private static void check(boolean right, String what) { McSlimeMod.LOGGER.info("[GTALK] {} {}", right ? "PASS" : "FAIL", what); }
 
     /** Which answer is chosen, how high each is, and what the narrator reads of the chosen one. */
     private static void tell(Minecraft mc) {
+        if (mc.gui.screen() == null) return;
         for (Button b : answers(mc)) {
             ScreenNarrationCollector voice = new ScreenNarrationCollector();
             voice.update(b::updateNarration, NarrationTrigger.KEYBOARD);
@@ -196,7 +242,7 @@ final class GigiTalkStage {
     /** Presses one of her buttons on the player's own screen. */
     private static void click(Minecraft mc, String answer) {
         String label = Component.translatable("dialogue.mcslime.gigi.projector.answer." + answer).getString();
-        if (mc.gui.screen() instanceof DialogScreen<?> s) for (Button b : buttons(s)) if (b.getMessage().getString().equals(label)) { b.onPress(new KeyEvent(257, 0, 0)); return; }
+        if (mc.gui.screen() instanceof DialogScreen<?> s) for (Button b : buttons(s)) if (b.getMessage().getString().equals(label)) { b.onPress(event(InputConstants.KEY_RETURN)); return; }
         stop("no button " + label + " on " + mc.gui.screen());
     }
 
