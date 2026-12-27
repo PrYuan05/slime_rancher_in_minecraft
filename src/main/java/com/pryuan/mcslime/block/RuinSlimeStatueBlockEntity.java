@@ -19,6 +19,7 @@ public class RuinSlimeStatueBlockEntity extends BlockEntity {
     public static final float MIN_SCALE = 0.25F, MAX_SCALE = 12.0F;
     private float scale = 0.95F;
     private float tilt = 0.0F;
+    private boolean gold;
 
     public RuinSlimeStatueBlockEntity(BlockPos pos, BlockState state) {
         super(McSlimeBlockEntities.RUIN_SLIME_STATUE.get(), pos, state);
@@ -30,11 +31,16 @@ public class RuinSlimeStatueBlockEntity extends BlockEntity {
     public float getTilt() { return tilt; }
     public void setTilt(float v) { tilt = Mth.clamp(v, -90.0F, 90.0F); setChanged(); }
 
+    /** Old gold instead of the ruins' grey stone: the ones in the Terrarium's gold room (SR2 objFieldsRuinSlimeStatue01_GoldWarmer). */
+    public boolean isGold() { return gold; }
+    public void setGold(boolean v) { gold = v; setChanged(); }
+
     @Override
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         out.putFloat("Scale", scale);
         if (tilt != 0.0F) out.putFloat("Tilt", tilt);
+        if (gold) out.putBoolean("Gold", true);
     }
 
     @Override
@@ -42,6 +48,7 @@ public class RuinSlimeStatueBlockEntity extends BlockEntity {
         super.loadAdditional(in);
         scale = Mth.clamp(in.getFloatOr("Scale", 0.95F), MIN_SCALE, MAX_SCALE);
         tilt = Mth.clamp(in.getFloatOr("Tilt", 0.0F), -90.0F, 90.0F);
+        gold = in.getBooleanOr("Gold", false);
     }
 
     @Override
