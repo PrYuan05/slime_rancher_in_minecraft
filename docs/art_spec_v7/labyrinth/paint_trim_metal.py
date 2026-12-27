@@ -12,9 +12,8 @@ Step 0 設定卡
 色階：materials.json 的顏色都從現在的 labyrinth_<copper|brass>_flat_* 讀，往相鄰色階走一點點；每張的平均等於原本的單色。
 貼圖照世界座標鋪，四邊接得起來，4 格才重複一次。
 
-python -X utf8 docs/art_spec_v7/labyrinth/paint_trim_metal.py <輸出資料夾>
+python -X utf8 docs/art_spec_v7/labyrinth/paint_trim_metal.py
 """
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -77,15 +76,13 @@ def paint(metal, k, a):
     return np.clip(cols[i].round(), 0, 255).astype(np.uint8), c[k]
 
 
-def main(out):
-    out = Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+def main():
     for m, metal in enumerate(('copper', 'brass')):
         for k, t in enumerate(TONES):
             im, plain = paint(metal, k, sheet(40 + 5 * m + k))
-            Image.fromarray(im).save(out / f'{metal}_{t}.png')
+            Image.fromarray(np.tile(im, (2, 2, 1))).save(T / f'labyrinth_trim_{metal}_{t}.png')     # twice over: a face as long as 64 px needs no cut (LaidQuad)
             print(metal, t, 'plain', plain.astype(int).tolist(), 'mean', im.mean((0, 1)).round(1).tolist(), 'colours', len(np.unique(im.reshape(-1, 3), axis=0)))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main()

@@ -106,6 +106,7 @@
 | 傳送門開關 | `portal_switch_bronze`、`portal_switch_bronze_on`、`portal_switch_white`、`portal_switch_white_on` | 例外 | `rose` | labyPortalSwitch_pedestal：青銅 16 | 協調：先不動 |
 | 溫室的展示座 | `terrarium_display` | 例外 | `greenhouse` | 溫室的青銅偏橘 | 使用者選的圖 112 甲 |
 | 溫室的寬條和單色銅 | `labyrinth_terrarium_bronze_band*`、`labyrinth_copper_flat_*` | 例外 | `greenhouse` `bronze_olive` | 溫室的青銅偏橘 | 使用者選的圖 112 甲 |
+| 溫室銅條的鉚接銅板和黃銅板 | `labyrinth_trim_copper_*`、`labyrinth_trim_brass_*` | 例外 | `greenhouse` `brass` | 溫室的青銅偏橘 | 使用者選的圖 112 甲的五階和單色黃銅的五階，每張在相鄰兩階之間取 7 色，平均等於原本的單色；使用者 2026-12-27：甲，銅也可以 |
 | 主世界傳送門的圈 | `portal_ring_bronze` | 例外 |  | 主世界，不是迷宮 | 主世界那組的，使用者定案 |
 | 青銅方塊 | `labyrinth_bronze`、`labyrinth_bronze_ctm` | 等使用者 |  | envLabyrinthBronzeTrim01 | 圖 51：整塊的銅方塊要不要一起換，使用者還沒回 |
 | 黃銅方塊、鍍金石磚 | `labyrinth_brass_block`、`labyrinth_brass_block_ctm`、`gilded_labyrinth_brick`、`gilded_labyrinth_brick_ctm` | 等使用者 |  | 沒有這種方塊 | 圖 51：使用者還沒回 |

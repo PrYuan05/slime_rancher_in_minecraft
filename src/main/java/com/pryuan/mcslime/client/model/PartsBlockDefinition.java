@@ -11,7 +11,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -53,12 +55,16 @@ import org.joml.Vector3fc;
  * <p>An element may be a triangle instead of a box: {@code {"corners": [[x, y, z], [x, y, z], [x, y, z]], "faces": {"up": {"texture": "#..."}}}},
  * seen from the side its corners run round against the clock, in a texture of one colour. Triangles that share their corners make a bent
  * surface without a slit, which boxes cut from corner to corner by their texture do not.
+ *
+ * <p>{@code "laid": ["...", ...]}, which may be left out, names the slots whose pictures lie on the world ({@link LaidQuad}); the uv written
+ * for their faces does not count.
  */
-public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts) implements CustomBlockModelDefinition {
+public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts, List<String> laid) implements CustomBlockModelDefinition {
     public static final MapCodec<PartsBlockDefinition> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("property").forGetter(PartsBlockDefinition::property),
             Codec.unboundedMap(Codec.STRING, Identifier.CODEC).fieldOf("textures").forGetter(PartsBlockDefinition::textures),
-            Codec.STRING.listOf().fieldOf("parts").forGetter(PartsBlockDefinition::parts))
+            Codec.STRING.listOf().fieldOf("parts").forGetter(PartsBlockDefinition::parts),
+            Codec.STRING.listOf().optionalFieldOf("laid", List.of()).forGetter(PartsBlockDefinition::laid))
             .apply(i, PartsBlockDefinition::new));
 
     @Override
@@ -69,11 +75,12 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         TextureSlots.Data.Builder data = new TextureSlots.Data.Builder();
         textures.forEach((slot, texture) -> data.addTexture(slot, new Material(texture)));
         TextureSlots slots = new TextureSlots.Resolver().addLast(data.build()).resolve(source::get);
+        Set<Identifier> onWorld = laid.stream().map(textures::get).collect(Collectors.toUnmodifiableSet());
         Map<BlockState, BlockStateModel.UnbakedRoot> out = new IdentityHashMap<>();
         for (BlockState state : states.getPossibleStates()) {
             int n = state.getValue(number);
             if (n < parts.size()) {
-                out.put(state, new Part(parts.get(n), slots, () -> source.get() + " part " + n));
+                out.put(state, new Part(parts.get(n), slots, onWorld, () -> source.get() + " part " + n));
             }
         }
         return out;
@@ -84,13 +91,13 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         return MAP_CODEC;
     }
 
-    private record Part(String elements, TextureSlots slots, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
+    private record Part(String elements, TextureSlots slots, Set<Identifier> laid, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
         @Override
         public BlockStateModel bake(BlockState state, ModelBaker baker) {
             return new Drawn(this, new LateBaker(baker.materials()), ResolvedModel.resolveParticleMaterial(slots, baker, name));
         }
 
-        private BlockStateModelPart quads(ModelBaker baker, Material.Baked particle) {
+        private Quads quads(ModelBaker baker, Material.Baked particle) {
             List<CuboidModelElement> boxes = new ArrayList<>();
             QuadCollection.Builder quads = new QuadCollection.Builder();
             for (JsonElement element : JsonParser.parseString(elements).getAsJsonArray()) {
@@ -102,7 +109,18 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
                 }
             }
             quads.addAll(UnbakedCuboidGeometry.bake(boxes, slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), name));
-            return new SimpleModelWrapper(quads.build(), false, particle);
+            QuadCollection all = quads.build();
+            QuadCollection.Builder still = new QuadCollection.Builder();
+            List<LaidQuad> onWorld = new ArrayList<>();
+            for (BakedQuad quad : all.getAll()) {                          // a part has no culled faces: its pieces lie anywhere in the block
+                if (laid.contains(quad.materialInfo().sprite().contents().name())) {
+                    onWorld.add(LaidQuad.of(quad));
+                } else {
+                    still.addUnculledFace(quad);
+                }
+            }
+            return onWorld.isEmpty() ? new Quads(new SimpleModelWrapper(all, false, particle), List.of())
+                    : new Quads(new SimpleModelWrapper(still.build(), false, particle), List.copyOf(onWorld));
         }
 
         /** A quad whose last two corners are one: exactly the corners written, so that neighbours meet in the same edge. */
@@ -142,6 +160,19 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         }
     }
 
+    /** A part's faces: those that look the same wherever the block stands, and those whose picture lies on the world. */
+    private record Quads(SimpleModelWrapper still, List<LaidQuad> laid) {
+        BlockStateModelPart at(BlockPos pos) {
+            if (laid.isEmpty()) return still;
+            QuadCollection.Builder quads = new QuadCollection.Builder().addAll(still.quads());
+            for (LaidQuad quad : laid) quads.addUnculledFace(quad.at(pos));
+            return new SimpleModelWrapper(quads.build(), false, still.particleMaterial());
+        }
+    }
+
+    /** What a part with laid pictures looks like: which part, and where. */
+    private record Placed(Drawn part, BlockPos pos) {}
+
     /**
      * A part's model, worked out the first time it is drawn and then kept: a world shows a few hundred of the tens of thousands at once.
      * Chunks are built on several threads, so it is worked out under a lock.
@@ -150,7 +181,7 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         private final Material.Baked particle;
         private Part part;
         private ModelBaker baker;
-        private volatile BlockStateModelPart model;
+        private volatile Quads model;
 
         Drawn(Part part, ModelBaker baker, Material.Baked particle) {
             this.part = part;
@@ -158,8 +189,8 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
             this.particle = particle;
         }
 
-        private BlockStateModelPart model() {
-            BlockStateModelPart done = model;
+        private Quads model() {
+            Quads done = model;
             if (done == null) {
                 synchronized (this) {
                     done = model;
@@ -175,7 +206,12 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
 
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
-            output.add(model());
+            output.add(model().at(BlockPos.ZERO));
+        }
+
+        @Override
+        public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> output) {
+            output.add(model().at(pos));
         }
 
         @Override
@@ -185,12 +221,14 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
 
         @Override
         public int materialFlags() {
-            return model().materialFlags();
+            int flags = model().still().materialFlags();
+            for (LaidQuad quad : model().laid()) flags |= quad.quad().materialInfo().flags();
+            return flags;
         }
 
         @Override
         public Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
-            return this;
+            return model().laid().isEmpty() ? this : new Placed(this, pos.immutable());
         }
     }
 
