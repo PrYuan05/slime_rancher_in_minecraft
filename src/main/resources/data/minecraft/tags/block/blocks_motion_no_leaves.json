@@ -351,6 +351,8 @@
     "mcslime:waterworks_gate",
     "mcslime:waterworks_gate_small",
     "mcslime:labyrinth_slime_face",
-    "mcslime:labyrinth_curl_plant"
+    "mcslime:labyrinth_curl_plant",
+    "mcslime:prisma_core",
+    "mcslime:prisma_core_skin"
   ]
 }

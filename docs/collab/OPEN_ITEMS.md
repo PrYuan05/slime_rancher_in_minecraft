@@ -93,6 +93,10 @@
 - **夢境兩座往下沉的圓台**：程式做好了（`RisingRoute.DREAM_PATHWAY`、`DREAM_LIGHTHOUSE_GATE`），還沒放上地圖。放的時候在 `RisingRoutes.ON_THE_MAP` 加 `.moved(位移)`，步道的受光球 `GateId` 設成 `gate:dream_pathway_platform`，兩座的小噴泉不用另外放。燈塔大門那顆按鈕開的是圓台還是門，SR2 看不出來，是推論。降下來的速度（每格 4 tick）和聲音（柵門的聲音放慢）也是自己訂的，SR2 沒拍到。
 - **夢境第 2 棟光源柱、第 10 棟彎橋噴泉也往下降**：程式做好了（`RisingRoute.DREAM_GATE`、`DREAM_CENTRAL_TOWER`），還沒放上地圖。放的時候和建築用同一個位移加進 `ON_THE_MAP`，光源照機關檔放在 147，彎橋的噴泉不要另外放。推測：光源柱和步道圓台同一顆受光球（錄影裡球亮後 9 秒柱子才降，我們是同時降）；彎橋由塔旁的地面按鈕開，SR2 檔案沒寫。
 - **水工廠主塔的四扇水閘、出口平台、16 號圓門**：程式做好了（`RisingRoute.WATERWORKS_TOWER`），還沒放上地圖。放的時候在 `RisingRoutes.ON_THE_MAP` 加 `.moved(位移)`，三顆地面按鈕由建築放。西面上層那扇和下層同一顆按鈕，是照 SR2 的名稱推的，錄影沒拍到。聲音先用柵門的。出口平台的建築檔在水工廠組的分支，他們合進來之前單獨跑這條路線會在紀錄裡寫找不到檔案。出口平台伸出的速度（每格 0.2 秒，共 2.2 秒）是我們定的，錄影沒拍到過程。還沒接的：Gigi 前室的柵門（觸發還沒定）、中庭拱門閘和收集器台座（觸發查不到）。
+- **琪琪投影機的對話**：系統和三處樣本做好了（夢境花園翼入口、天空中層中庭、水工廠走廊），投影機和建築都還沒放上地圖。
+  - 放的時候，投影機的方塊實體填 `place`：`dream_garden_entrance` 放 (-194, 143, -200)、`sky_mid_courtyard` 放 (3, 94, 63)、`ww_corridor` 放 (-260, 77, 233)，都是建築自己的座標。指路的位置從投影機算過去，所以各棟和核心大廳要用同一個位移。
+  - 塔 D 寶石門和三座雕像的 `GateId` 填 `gate:sky_gem_door`，琪琪才知道門開了沒。
+  - 其他投影機（開關房、塔 E、夢境另外兩處等）還沒有編號，先說原本的句子。
 - **天空的光束謎題塔**：程式做好了（`RisingRoute.SKY_PUZZLE_TOWER`），還沒放上地圖。放的時候和建築用同一個位移加進 `RisingRoutes.ON_THE_MAP`；光源放在一開始的 (113, 127, -9)，受光球的 `GateId` 填 `gate:sky_puzzle_tower`，銅門另外放、關著。推測：圓柱降到底門才開，SR2 的錄影看不出先後。
 - **溫室和夢境的門、柱子**：程式做好了，還沒放上地圖。放的時候和建築用同一個位移加進 `RisingRoutes.ON_THE_MAP`：`TERRARIUM_JUNGLE`、`TERRARIUM_HUNTER_DOOR`、`TERRARIUM_ANGLER_DOOR`、`TERRARIUM_BEAM_DOOR`、`TERRARIUM_GOLD_PILLAR`、`TERRARIUM_PILLARS`、`DREAM_LIGHTHOUSE_GATE`、`DREAM_ROTUNDA`。
   - 門板、黃金房圓柱上的噴泉、第四根柱子上的受光球都由路線自己放，地圖不要另外放。雕像和受光球的 `GateId` 照各棟 `_mechs.json` 的 `gate_id` 填；謎題塔的受光球填 `gate:sky_puzzle_tower`。
