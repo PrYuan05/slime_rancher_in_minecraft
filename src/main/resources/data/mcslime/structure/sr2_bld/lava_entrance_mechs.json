@@ -15,7 +15,7 @@
  "notes": [
   "本棟為熔岩區第 1 棟：入口大廳 cellEntranceRoom（70% 比例，zoneLabValleyEntrance.glb）。",
   "嚴格過濾 SphereLight（直徑 53）、WobbleSphere、Shadow Caster、PortalCard、nodeSlime*、LOD01+。",
-  "copper_trim 基準維持 main 的 52865 筆絕不動；本次新增編號範圍：53089..53238（本棟實際引用 150 個新 part；BASE_TRIM_COUNT=52865）。",
+  "copper_trim 基準維持 main 的 52865 筆絕不動；本次新增編號範圍：53089..53237（本棟實際引用 149 個新 part；BASE_TRIM_COUNT=52865）。",
   "金屬全數使用 bronze 色系（0 labyrinth_sky_copper_band、0 greenhouse copper、0 brass）。",
   "重要跨棟歸屬說明：暗影收集器 (398.4, 97.6, 51.3) 實測位於 cellValley_GoldRoomTunnel（第 12 棟），不屬本棟，故未重複建造。",
   "所有 4 處關鍵點（落點 395,95,86、西出口 366,92,80、北 Plort 門 379,93,57、Boom 雕像台 374,98,55）均已實測雙向 BFS 可走通（0 單向陷阱）。",
@@ -24,9 +24,9 @@
  "copper_trim_appended": {
   "base_count": 52865,
   "min_id": 53089,
-  "max_id": 53238,
-  "used_new_part_count": 150,
-  "total_trim_cells": 200
+  "max_id": 53237,
+  "used_new_part_count": 149,
+  "total_trim_cells": 205
  },
  "verification_metrics": {
   "sky_copper_band_count": 0,

@@ -549,9 +549,10 @@ def bridges_and_interfaces():
                 elif z in (56, 57):
                     put((x, y, z), COURSING if (y in (93, 98, 99) or x in (376, 382)) else SMOOTH, 'plort_door')
     # Overhanging ruinWall03 broken lintel above Plort door with pale wall100 coping rim!
-    prof_lintel = [(376, 99.1), (377, 100.3), (378, 99.6), (379, 101.0), (380, 100.1), (381, 99.2), (382, 100.5)]
+    # it starts above the gold ring (whose top is y 99), so the ring stays whole
+    prof_lintel = [(376, 100.1), (377, 101.3), (378, 100.6), (379, 102.0), (380, 101.1), (381, 100.2), (382, 101.5)]
     for idx, (lx, ht) in enumerate(prof_lintel):
-        yc = 98.1
+        yc = 99.06
         si = 0
         while yc < ht - 0.05:
             y1 = min(ht, yc + 0.92)
@@ -572,6 +573,9 @@ def bridges_and_interfaces():
                 if LAYER.get((x, y, z)) in ('shell', 'cliff'):
                     del G[(x, y, z)]
                     LAYER.pop((x, y, z), None)
+    for lx, ht in prof_lintel:                                               # the wall behind the lintel
+        for y in span(100, int(ht) - 1):
+            put((lx, y, 57), SMOOTH, 'plort_door')
     # --- 4. Boom Plort Statue Pedestal (374, 98, 55) + walkable stepped cliff stair ---
     # 3x3 flat dais (floor top y=97, feet y=98)
     for x in span(373, 375):

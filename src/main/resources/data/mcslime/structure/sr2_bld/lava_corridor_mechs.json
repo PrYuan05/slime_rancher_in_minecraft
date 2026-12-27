@@ -199,8 +199,8 @@
  "copper_trim_appended": {
   "base_count": 52865,
   "range": [
-   53239,
-   53604
+   53238,
+   53603
   ],
   "count": 366,
   "materials": "bronze_* + wall70..100 only (0 copper, 0 brass)"
