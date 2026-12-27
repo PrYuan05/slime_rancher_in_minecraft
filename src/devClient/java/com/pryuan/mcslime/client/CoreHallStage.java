@@ -29,7 +29,7 @@ final class CoreHallStage {
     private CoreHallStage() {}
 
     /** Where the hall's lowest corner is on the map, and how far from there it stands here. */
-    private static final BlockPos LOW = new BlockPos(-2, 110, -596), BY = new BlockPos(3000, 0, 3000);
+    static final BlockPos LOW = new BlockPos(-2, 110, -596), BY = new BlockPos(3000, 0, 3000);
 
     private static final ShotList SHOTS = new ShotList("core_hall_",
             Shot.late("01_window", 400, s -> { build(s); window(s, 0, 9, 12, 0, 10, -3); }),
@@ -53,7 +53,7 @@ final class CoreHallStage {
         look(server, new Vec3(29 + z, 112 + y, -539.5 - x), new Vec3(29 + toZ, 112 + toY, -539.5 - toX));
     }
 
-    private static void look(IntegratedServer server, Vec3 from, Vec3 to) {
+    static void look(IntegratedServer server, Vec3 from, Vec3 to) {
         var p = player(server);
         Vec3 eye = from.add(Vec3.atLowerCornerOf(BY)), d = to.subtract(from);
         p.getAbilities().flying = true;
@@ -65,14 +65,14 @@ final class CoreHallStage {
         return server.getLevel(ResourceKey.create(Registries.DIMENSION, McSlimeMod.id("grey_labyrinth")));
     }
 
-    private static void place(IntegratedServer server, String name) {
+    static void place(IntegratedServer server, String name) {
         ServerLevel level = labyrinth(server);
         BlockPos at = LOW.offset(BY);
         server.getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/" + name)).orElseThrow()
                 .placeInWorld(level, at, at, new StructurePlaceSettings().setKnownShape(true), level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
-    private static void build(IntegratedServer server) {
+    static void build(IntegratedServer server) {
         for (String c : List.of("time set 6000", "weather clear", "gamerule advance_time false", "gamerule spawn_mobs false")) run(server, c);
         player(server).setGameMode(GameType.CREATIVE);
         player(server).getInventory().clearContent();
