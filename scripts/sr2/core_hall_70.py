@@ -4,9 +4,9 @@ core_hall_shape.npz holds the design the user has seen: a grid laid from SR2's m
 spring, flower and vine. Its axis runs through the middle of cell 0,0; +x is the way in, +z Gigi's room, -x the wall of pipes.
 Here it is turned so that one comes in from the south, set in the great ball behind the long road's portal, and laid in the mod's blocks.
 
-Three files, all with the same corner:
+Its files all have the same corner:
   core_hall        the hall as one finds it: bare stone, springs, pipes, Gigi's window. No lamp in the hall, as in SR2; one in Gigi's room
-  core_hall_core   what stands in for the core until its model is there: barriers in its shape and hidden lights (13)
+  core_hall_core, core_hall_core_after   the core itself, splashed and round: prisma_core_body.py makes them, after this one
   core_hall_after  what changes when the core is purified: grass, flowers, vines, the hidden lights at 15 (「淨化後才長」)
 
 Run from the root of the repo: python -I scripts/sr2/core_hall_70.py [--out=<folder>]
@@ -253,16 +253,17 @@ def write_list(lo, size):
     spot = lambda *p: {'mod': list(at(*p)), 'struct': [a - b for a, b in zip(at(*p), lo)]}
     out = {
         'building': 'core_hall', 'sr2_cell': 'zoneLabyrinthCore/zoneLabyrinthCoreBase', 'origin_mod_y100': lo, 'size': size, 'scale': .7,
-        'files': {'core_hall': '剛進來的樣子：石頭、噴泉、水管、琪琪的窗', 'core_hall_core': '核心模型做好以前的替身：看不見的屏障和藏在裡面的光（等級 13）。模型 core_mesh 放在共用筆記 prisma_core_2026-12-24',
+        'files': {'core_hall': '剛進來的樣子：石頭、噴泉、水管、琪琪的窗', 'core_hall_core': '核心本體，淨化前濺開的樣子：一顆心臟方塊、看不見的外皮和藏在裡面的光（等級 13）。由 prisma_core_body.py 產生',
+                  'core_hall_core_after': '核心本體，淨化後浮著的圓核心（光 15）。不用另外放：心臟方塊看到迷宮淨化了，會照這個檔案自己換',
                   'core_hall_after': '淨化後才放上去的：草、花、藤蔓，藏在核心裡的光變 15。只放在空氣格和自己的地板上；玩家放的方塊不要蓋掉'},
         'place_note': '三個檔案的低角相同。設計稿的中心 (0,0,0) 在 mod (60,112,-540)，轉 90 度，進門朝南；整棟藏在長路大球（中心 (58.5,149.5,-540)，半徑 102）裡，從長路的傳送面進出，高度對齊傳送面（腳高 114）。',
         'mechs': [{'kind': '傳送面（7×7 稜鏡光幕，已經在 nbt 裡），對到長路的傳送門 x 57–63、腳高 114、z -438', **spot(31, 2, 0)},
                   {'kind': '琪琪站的位置（玻璃房裡），跟琪琪說話開戰、給 Nullifier 藍圖', **spot(0, 7, 35)},
                   {'kind': '說話的位置（窗前）', **spot(0, 7, 29)},
-                  {'kind': '核心本體的模型（中心、地板高）', **spot(0, 2, 0)},
+                  {'kind': '核心本體的中心（地板高）；心臟方塊在 core_hall_core.nbt 裡', **spot(0, 2, 0)},
                   {'kind': 'Prisma 兌換站（玻璃房旁邊，還沒放）', **spot(12, 7, 27)}],
         'undecided': ['現在核心裡的五座小共鳴器和戰鬥用的能量管線要放哪裡', '琪琪玻璃房的入口：SR2 進得去嗎，不確定，現在是封起來的'],
-        'needs_models': ['核心本體：圓滑的大模型（使用者選的）', '琪琪的窗格：鐘形弧線現在用 d9 金環拼，左右兩個接點差約半格，要一個整體模型', '圓盤上的史萊姆臉圖案 ×3', '水管的直立彎頭：現在轉角用鋼塊',
+        'needs_models': ['琪琪的窗格：鐘形弧線現在用 d9 金環拼，左右兩個接點差約半格，要一個整體模型', '圓盤上的史萊姆臉圖案 ×3', '水管的直立彎頭：現在轉角用鋼塊',
                          '五區水管牆：現在是簡化的細管，SR2 是粗的黃銅管；五個彩色端點現在用原版染色玻璃'],
         'biome': '光影要的底光和顏色在 核心大廳_光影.md，只動核心這區的 biome；草色要改成青綠，動手前先問協調 session',
     }
@@ -337,7 +338,7 @@ def main():
     core = {at(*p): v for p, v in CORE_CELLS.items() if at(*p) not in G}
     whole = np.array(list(G) + list(core) + list(AFTER))
     lo, hi = whole.min(0), whole.max(0)
-    for name, cells in (('core_hall', G), ('core_hall_core', core), ('core_hall_after', AFTER)):
+    for name, cells in (('core_hall', G), ('core_hall_after', AFTER)):
         sr2_building.write_structure(np.zeros(tuple(hi - lo + 1), 'u1'), os.path.join(out, name + '.nbt'), {tuple((np.array(p) - lo).tolist()): v for p, v in sorted(cells.items())}, True)
         print(name, len(cells), dict(collections.Counter(v.split('[')[0].split(':')[1] for v in cells.values()).most_common(12)))
     if 'out' not in opt:

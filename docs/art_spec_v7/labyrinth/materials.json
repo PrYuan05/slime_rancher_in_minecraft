@@ -47,6 +47,12 @@
   "greenhouse": {"of": "own", "tones": "#4a211c #6b3325 #87452f #a15a37 #bf7a45 #d08a4b #e09a50 #f0b05e #fbbf6a", "for": "溫室的偏橘舊金銅（使用者選的圖 112 甲）"},
   "carved": {"of": "own", "tones": "#3a2629 #523a35 #6e5246 #7e6050 #8a6a57 #a08068 #b09278 #c8ae92", "for": "暗影大門（sr2 款）的雕花舊木銅"},
   "wood_axle": {"of": "own", "tones": "#4c3b2c #66533d #857255 #a39372", "for": "風車的木軸"},
+  "core_splashed": {"of": "own", "tones": "#2a0f38 #42134a #5e1a59 #7e276b #9f387b #c04d8c #db6da3 #ef95bc #fac2d4 #ffe8ea", "for": "稜鏡核心本體，淨化前：由暗到亮（不是貼圖，寫在 shader prisma_core.fsh）"},
+  "core_splashed_side": {"of": "own", "tones": "#200e3c #331556 #4d1d70 #6d2a8a #8f3da0 #b058b4 #cc7ac8 #e2a0da #f2c6ea #fce6f6", "for": "稜鏡核心本體，淨化前：表面轉開的地方（不是貼圖，寫在 shader prisma_core.fsh）"},
+  "core_splashed_film": {"of": "own", "tones": "#a754c1 #e05cb4 #f58fae #f6bc90 #f4e2a0", "for": "稜鏡核心本體，淨化前：邊緣的一層虹彩（不是貼圖，寫在 shader prisma_core.fsh）"},
+  "core_calm": {"of": "own", "tones": "#7c82dc #948ee4 #ac90dc #c28dcc #d392c0 #e3a3c4 #eebad0 #f6d2dc #fbe8e6 #fff8ee", "for": "稜鏡核心本體，淨化後：由暗到亮（不是貼圖，寫在 shader prisma_core.fsh）"},
+  "core_calm_side": {"of": "own", "tones": "#6c86d8 #84a0e0 #9cbce6 #b2d4e6 #c4e6de #d4f0d4 #e4f6cc #f0f8ca #f8f8d6 #fefce8", "for": "稜鏡核心本體，淨化後：表面轉開的地方（不是貼圖，寫在 shader prisma_core.fsh）"},
+  "core_calm_film": {"of": "own", "tones": "#a8b8f0 #a8e6e0 #c8f2b8 #f6f0a8 #f8c8a8", "for": "稜鏡核心本體，淨化後：邊緣的一層虹彩（不是貼圖，寫在 shader prisma_core.fsh）"},
   "water_steel": {"of": "steel", "tones": "#283635 #384b4a #445a59 #4f6a69 #668887", "for": "水工廠的綠鋼 waterworks_steel_flat_*（PR 364）"}
  },
  "retired": {

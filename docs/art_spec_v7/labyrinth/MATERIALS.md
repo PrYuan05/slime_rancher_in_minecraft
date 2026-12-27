@@ -57,6 +57,12 @@
 | `greenhouse` | 自己的顏色 | 溫室的偏橘舊金銅（使用者選的圖 112 甲） | 4a211c 6b3325 87452f a15a37 bf7a45 d08a4b e09a50 f0b05e fbbf6a |
 | `carved` | 自己的顏色 | 暗影大門（sr2 款）的雕花舊木銅 | 3a2629 523a35 6e5246 7e6050 8a6a57 a08068 b09278 c8ae92 |
 | `wood_axle` | 自己的顏色 | 風車的木軸 | 4c3b2c 66533d 857255 a39372 |
+| `core_splashed` | 自己的顏色 | 稜鏡核心本體，淨化前：由暗到亮（不是貼圖，寫在 shader prisma_core.fsh） | 2a0f38 42134a 5e1a59 7e276b 9f387b c04d8c db6da3 ef95bc fac2d4 ffe8ea |
+| `core_splashed_side` | 自己的顏色 | 稜鏡核心本體，淨化前：表面轉開的地方（不是貼圖，寫在 shader prisma_core.fsh） | 200e3c 331556 4d1d70 6d2a8a 8f3da0 b058b4 cc7ac8 e2a0da f2c6ea fce6f6 |
+| `core_splashed_film` | 自己的顏色 | 稜鏡核心本體，淨化前：邊緣的一層虹彩（不是貼圖，寫在 shader prisma_core.fsh） | a754c1 e05cb4 f58fae f6bc90 f4e2a0 |
+| `core_calm` | 自己的顏色 | 稜鏡核心本體，淨化後：由暗到亮（不是貼圖，寫在 shader prisma_core.fsh） | 7c82dc 948ee4 ac90dc c28dcc d392c0 e3a3c4 eebad0 f6d2dc fbe8e6 fff8ee |
+| `core_calm_side` | 自己的顏色 | 稜鏡核心本體，淨化後：表面轉開的地方（不是貼圖，寫在 shader prisma_core.fsh） | 6c86d8 84a0e0 9cbce6 b2d4e6 c4e6de d4f0d4 e4f6cc f0f8ca f8f8d6 fefce8 |
+| `core_calm_film` | 自己的顏色 | 稜鏡核心本體，淨化後：邊緣的一層虹彩（不是貼圖，寫在 shader prisma_core.fsh） | a8b8f0 a8e6e0 c8f2b8 f6f0a8 f8c8a8 |
 | `water_steel` | 灰鋼 | 水工廠的綠鋼 waterworks_steel_flat_*（PR 364） | 283635 384b4a 445a59 4f6a69 668887 |
 
 停用的色階（檢查時會認出來）：`old_sky_pink` 946873 ab787c bf8e8a cfa59b d5afa3 debdaf e5c9ba ebd7c7；`old_geyser_copper` 965f53 a2685a b6785f c08268 d09472 d9a07d e4b08c ecbc98；`old_switch` 5e3f3e 7e5a55 9e766a ba9282 d2ae9a e6cbb6
