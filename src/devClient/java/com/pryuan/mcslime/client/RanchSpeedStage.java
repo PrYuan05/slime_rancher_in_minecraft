@@ -42,7 +42,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * How long a picture takes with the ranch's machines in view (MCSLIME_CAPTURE_STAGE=ranch_speed, MCSLIME_CAPTURE_SEED=777): an empty lawn, a ranch of 66
- * machines, then many of them, always seen from the same place. Two rounds; the times are in the log, marked [SPEED]. Only what the older build has too is
+ * machines, then many of them, always seen from the same place. Three rounds; the times are in the log, marked [SPEED]. Only what the older build has too is
  * used here, so the same file measures the machines before and after a change of their models.
  */
 final class RanchSpeedStage {
@@ -65,11 +65,19 @@ final class RanchSpeedStage {
     private static final List<Kind> SMALL = List.of(RanchSpeedStage::intake, RanchSpeedStage::dome, RanchSpeedStage::harvester, RanchSpeedStage::sign);
     private static final List<Kind> ALL = join(TOWERS, LINKS, SMALL, List.of(RanchSpeedStage::silo, RanchSpeedStage::refinery));
 
-    /** All rounds one after the other, the empty lawn first in each, so that a slow moment of the computer shows. */
-    private static final List<Scene> SCENES = List.of(new Scene("empty", 0, ALL), new Scene("ranch", 66, ALL), new Scene("many", 225, ALL), new Scene("towers", 100, TOWERS),
-            new Scene("links", 100, LINKS), new Scene("small", 100, SMALL), new Scene("silos", 100, List.of(RanchSpeedStage::silo)), new Scene("six_silos", 6, List.of(RanchSpeedStage::silo), 8), new Scene("refineries", 100, List.of(RanchSpeedStage::refinery)),
-            new Scene("empty", 0, ALL), new Scene("ranch", 66, ALL), new Scene("many", 225, ALL), new Scene("towers", 100, TOWERS),
+    /** The empty lawn first, so that a slow moment of the computer shows. */
+    private static final List<Scene> ROUND = List.of(new Scene("empty", 0, ALL), new Scene("ranch", 66, ALL), new Scene("many", 225, ALL), new Scene("towers", 100, TOWERS),
             new Scene("links", 100, LINKS), new Scene("small", 100, SMALL), new Scene("silos", 100, List.of(RanchSpeedStage::silo)), new Scene("six_silos", 6, List.of(RanchSpeedStage::silo), 8), new Scene("refineries", 100, List.of(RanchSpeedStage::refinery)));
+    private static final int ROUNDS = 3;
+    /** All rounds one after the other. MCSLIME_SPEED_SCENES=small,six_silos: the empty lawn and only these. */
+    private static final List<Scene> SCENES = rounds(System.getenv("MCSLIME_SPEED_SCENES"));
+
+    private static List<Scene> rounds(String only) {
+        List<String> names = only == null || only.isBlank() ? List.of() : List.of(only.split(","));
+        List<Scene> out = new ArrayList<>();
+        for (int i = 0; i < ROUNDS; i++) for (Scene s : ROUND) if (names.isEmpty() || s.count == 0 || names.contains(s.name)) out.add(s);
+        return out;
+    }
 
     private static final List<Long> FRAMES = new ArrayList<>();
     private static long lastFrame;
@@ -175,7 +183,7 @@ final class RanchSpeedStage {
     private static void tell(Minecraft mc, Scene scene) {
         long[] f = FRAMES.stream().mapToLong(Long::longValue).sorted().toArray();
         double sum = Arrays.stream(f).sum() / 1e6;
-        int round = next / (SCENES.size() / 2) + 1;
+        int round = next / (SCENES.size() / ROUNDS) + 1;
         McSlimeMod.LOGGER.info(String.format(Locale.ROOT, "[SPEED] round %d %s machines %d: frames %d, mean %.3f ms, middle %.3f ms, 95 of 100 under %.3f ms", round, scene.name, scene.count,
                 f.length, sum / f.length, f[f.length / 2] / 1e6, f[(int) (f.length * 0.95)] / 1e6));
         Screenshot.grab(mc.gameDirectory, "ranch_speed_" + round + "_" + scene.name + ".png", mc.gameRenderer.mainRenderTarget(), 1, msg -> { });

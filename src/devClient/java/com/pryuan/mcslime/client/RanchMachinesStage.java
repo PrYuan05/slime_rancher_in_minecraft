@@ -98,6 +98,7 @@ final class RanchMachinesStage {
             near("18_market", "market", 1.5, 1.9, 4.0, 0, 1.4, 0),
             near("19_price_sign", "sign", 0.9, 1.3, 1.9, 0, 0.6, 0),
             near("20_links", "market_link", -2.6, 2.2, 5.0, -2.6, 1.0, 0),
+            near("20b_refinery_link", "refinery_link", 1.5, 1.9, 2.4, 0, 0.8, 0),
             near("21_links_behind", "market_link", -2.6, 2.2, -5.0, -2.6, 1.0, 0),
             near("21b_market_link", "market_link", 1.7, 2.3, 2.9, 0, 1.1, 0),
             near("21c_market_link_front", "market_link", 0, 1.62, 2.6, 0, 1.3, 0),
@@ -201,6 +202,13 @@ final class RanchMachinesStage {
         alone(level);
         stores(level);
         garden(s, level);
+        // as large as a player, to see how large the machines are
+        figure(s, "intake", -1.5, -0.2);
+        figure(s, "market_link", -1.6, 0);
+        figure(s, "silo1", 2.6, 0.3);
+        figure(s, "silo4", -2.3, 2.3);
+        figure(s, "dome", -1.4, 0.9);
+        figure(s, "harvester", -1.6, -0.9);
         player(s).setGameMode(GameType.SPECTATOR);
         McSlimeMod.LOGGER.info("[SHOTS] built: {}", FOUND);
     }
@@ -314,6 +322,15 @@ final class RanchMachinesStage {
         FOUND.put("harvester", new Machine(harvester, level.getBlockState(harvester).getValue(DynamicZoneBlock.FACING)));
         // it holds one kind at a time, so only carrots lie about
         for (int i = 0; i < 8; i++) level.addFreshEntity(new ItemEntity(level, 0.5 + i % 4 - 2, G + 0.4, GARDEN + 0.5 + i / 4, new ItemStack(McSlimeItems.SLIME_CARROT.get(), 3 + i)));
+    }
+
+    /** A mannequin beside a machine, so far to its right and out from its middle, looking the way the machine does. */
+    private static void figure(IntegratedServer s, String machine, double right, double out) {
+        Machine m = FOUND.get(machine);
+        if (m == null) return;
+        Vec3 at = m.place(right, 0, out);
+        run(s, String.format(java.util.Locale.ROOT, "summon minecraft:mannequin %.2f %.2f %.2f {immovable:1b,NoGravity:1b,hide_description:1b,Rotation:[%.1ff,0f]}",
+                at.x, at.y, at.z, Math.toDegrees(Math.atan2(-m.fx, m.fz))));
     }
 
     private static void put(ServerLevel level, String name, BlockPos at, BlockState state, Direction front) {
