@@ -1,6 +1,6 @@
 """Lava Depths 1, the Entrance Room (SR2 zoneLabValleyEntrance/cellEntranceRoom) at 70%.
 
-Built on shared `lava_kit.py` (strictly keeping `copper_trim` 0..53234 untouched; BASE_TRIM_COUNT = 53235):
+Built on shared `lava_kit.py` (keeping main's `copper_trim` 0..52864 untouched; BASE_TRIM_COUNT = 52865):
   - Monumental East Portal Rotunda (cx=399.5, cz=86.0):
       * Upper stone terrace (floor top y=94, player feet y=95; portal landing (395,95,86) verified solid & walkable)
       * Straight portal stair up to Portal Arch (center (401,100,86) facing west; portal membrane -> _mechs.json)
@@ -41,7 +41,7 @@ import lava_kit as lk
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, FULL, add, span
 
 NAME = 'lava_entrance'
-BASE_TRIM_COUNT = 53235  # 18a200ab1 (Phase A v7.0 passed) — NEVER touch 0..53234!
+BASE_TRIM_COUNT = 52865  # what main has: 0..52864 never change
 
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
 
@@ -1265,7 +1265,7 @@ def build_mechs(trim_info, parts_table, parts_covered):
         'notes': [
             '本棟為熔岩區第 1 棟：入口大廳 cellEntranceRoom（70% 比例，zoneLabValleyEntrance.glb）。',
             '嚴格過濾 SphereLight（直徑 53）、WobbleSphere、Shadow Caster、PortalCard、nodeSlime*、LOD01+。',
-            f'copper_trim 基準維持 18a200ab1 的 {BASE_TRIM_COUNT} 筆絕不動；本次新增編號範圍：{trim_str}。',
+            f'copper_trim 基準維持 main 的 {BASE_TRIM_COUNT} 筆絕不動；本次新增編號範圍：{trim_str}。',
             '金屬全數使用 bronze 色系（0 labyrinth_sky_copper_band、0 greenhouse copper、0 brass）。',
             '重要跨棟歸屬說明：暗影收集器 (398.4, 97.6, 51.3) 實測位於 cellValley_GoldRoomTunnel（第 12 棟），不屬本棟，故未重複建造。',
             '所有 4 處關鍵點（落點 395,95,86、西出口 366,92,80、北 Plort 門 379,93,57、Boom 雕像台 374,98,55）均已實測雙向 BFS 可走通（0 單向陷阱）。',

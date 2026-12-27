@@ -219,6 +219,45 @@ def draw_broken_wall_with_rim(profile, x_center, nx_sign, y_base=95.02, mat_body
                 bar_nc(p0, p1, X_AX * nx_sign, 0.16, 0.24, mat_rim, max_len=0.95)
 
 
+_apart = trim.apart
+
+
+def apart(els):
+    """trim.apart lets two bars of one colour share a plane. The walls' stone has a pattern, so there the smaller of two that overlap is made
+    a quarter pixel thinner"""
+    els = _apart(els)
+    for _ in range(60):
+        seen, hit = [], None
+        for i, e in enumerate(els):
+            M = _rot_mat(e.get('rotation'))
+            org = np.array(e['rotation']['origin'], float) if 'rotation' in e else np.zeros(3)
+            for f, v in e['faces'].items():
+                if not v['texture'].startswith('#wall'):
+                    continue
+                q = ((np.array(CORNERS[f](e['from'], e['to']), float) - org) @ M.T + org) / 16
+                n = np.cross(q[1] - q[0], q[2] - q[1])
+                if np.linalg.norm(n) < 1e-9:
+                    continue
+                n /= np.linalg.norm(n)
+                for j, g, m, d, r in seen:
+                    if i != j and n @ m > .9999 and abs(n @ q[0] - d) < .01 and _overlap_2d(q, r, n) > 1e-4:
+                        size = [float(np.prod(np.array(els[o]['to']) - els[o]['from'])) for o in (i, j)]
+                        hit = (i, f) if size[0] <= size[1] else (j, g)
+                seen.append((i, f, n, float(n @ q[0]), q))
+            if hit:
+                break
+        if not hit:
+            return els
+        i, f = hit
+        k = {'west': 0, 'east': 0, 'down': 1, 'up': 1, 'north': 2, 'south': 2}[f]
+        els[i]['from'][k] = round(els[i]['from'][k] + .25, 3)
+        els[i]['to'][k] = round(els[i]['to'][k] - .25, 3)
+    raise AssertionError('walls still in one plane')
+
+
+trim.apart = apart
+
+
 def ensure_trim_crlf_and_write(old_count):
     if len(trim.book()) > old_count:
         trim.write()

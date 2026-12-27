@@ -15,7 +15,7 @@
  "notes": [
   "本棟為熔岩區第 3 棟階段 A 更新版（v7.0，依「審查_樣本_第2次.md」補齊 3 件事並抽出共用 lava_kit.py）：Plort 門走廊 cellPlortDoorHallway（70% 比例）。",
   "copper_trim.py 已新增 bronze 色槽（引用既有的 labyrinth_bronze_flat_{deep,dark,mid,light,hi}.png，materials.json 登記為 bronze 色票）；0 溫室橘、0 金黃銅。",
-  "copper_trim 基準維持 0a989b746 的 53132 筆絕不動；本次新增編號範圍：53132..53234（本棟實際引用 103 個新 part；BASE_TRIM_COUNT=53132）。",
+  "copper_trim 基準維持 main 的 52865 筆絕不動；本次新增編號範圍：52865..53088（本棟實際引用 224 個新 part；BASE_TRIM_COUNT=52865）。",
   "西側花窗（laby_grateLava_ornate01）改以 bronze copper_trim 實做（寬 2.02 × 高 2.97 × 厚 0.23，直立長圓環＋上下套小環，22.5° 一段），貼平牆套壁燈。",
   "南熔岩窗（laby_grateLava01）改以 bronze copper_trim 實做（5 根直條＋花紋圓環＋上窄拱冠，22.5° 一段），嚴格收在石窗框內；z=97 格柵、z=98 單層 dome_glass、z=99 密封 24 格岩漿井、z=100 dark_brick、z=101 ss_cave_rock。",
   "破牆（ruinWall04 ×2、ruinWall01 上楣）拉大高低差並補上斜接與淺一階 wall100 斷邊厚石條。",
@@ -25,10 +25,10 @@
   "parts_complete_table 覆蓋 97/97 筆（100% 零遺漏）。尚未放進地圖。"
  ],
  "copper_trim_appended": {
-  "base_count": 53132,
-  "min_id": 53132,
-  "max_id": 53234,
-  "used_new_part_count": 103,
+  "base_count": 52865,
+  "min_id": 52865,
+  "max_id": 53088,
+  "used_new_part_count": 224,
   "total_trim_cells": 306
  },
  "verification_metrics": {

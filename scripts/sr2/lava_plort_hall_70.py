@@ -11,7 +11,7 @@ Built on shared `lava_kit.py` and the new `bronze` material slot in `copper_trim
   3. Upgrades broken ruin walls (ruinWall04 x2, ruinWall01 upper lintel) with larger height contrast,
      diagonal sloped drops, and prominent pale thick broken-edge coping rims (wall100).
 
-CRITICAL: NEVER reverts copper_trim files (0a989b746 is committed). BASE_TRIM_COUNT = 53132; appends strictly after 53131.
+BASE_TRIM_COUNT = 52865: main's parts 0..52864 never change; appends after them.
 
 Run from the root of the repo: python -I -X utf8 scripts/sr2/lava_plort_hall_70.py
 """
@@ -30,7 +30,7 @@ import lava_kit as lk
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, FULL, add, span
 
 NAME = 'lava_plort_hall'
-BASE_TRIM_COUNT = 53132  # 0a989b746 (passed sample v2) — NEVER touch 0..53131!
+BASE_TRIM_COUNT = 52865  # what main has: 0..52864 never change
 
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
 
@@ -569,7 +569,7 @@ def build_mechs(trim_info, parts_table, parts_covered):
         'notes': [
             '本棟為熔岩區第 3 棟階段 A 更新版（v7.0，依「審查_樣本_第2次.md」補齊 3 件事並抽出共用 lava_kit.py）：Plort 門走廊 cellPlortDoorHallway（70% 比例）。',
             'copper_trim.py 已新增 bronze 色槽（引用既有的 labyrinth_bronze_flat_{deep,dark,mid,light,hi}.png，materials.json 登記為 bronze 色票）；0 溫室橘、0 金黃銅。',
-            f'copper_trim 基準維持 0a989b746 的 {BASE_TRIM_COUNT} 筆絕不動；本次新增編號範圍：{trim_str}。',
+            f'copper_trim 基準維持 main 的 {BASE_TRIM_COUNT} 筆絕不動；本次新增編號範圍：{trim_str}。',
             '西側花窗（laby_grateLava_ornate01）改以 bronze copper_trim 實做（寬 2.02 × 高 2.97 × 厚 0.23，直立長圓環＋上下套小環，22.5° 一段），貼平牆套壁燈。',
             '南熔岩窗（laby_grateLava01）改以 bronze copper_trim 實做（5 根直條＋花紋圓環＋上窄拱冠，22.5° 一段），嚴格收在石窗框內；z=97 格柵、z=98 單層 dome_glass、z=99 密封 24 格岩漿井、z=100 dark_brick、z=101 ss_cave_rock。',
             '破牆（ruinWall04 ×2、ruinWall01 上楣）拉大高低差並補上斜接與淺一階 wall100 斷邊厚石條。',

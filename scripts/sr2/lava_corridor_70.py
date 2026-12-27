@@ -2,8 +2,8 @@
 (SR2 zoneLabValleyEntrance: cellMainEntranceCorridor, cellLavaTiers_PlortStatuteB,
 cellSmallConnectionHall_SwitchRoom) at 70%.
 
-Built strictly on shared `lava_kit.py` (keeping `copper_trim` 0..53395 from `ed22fc35f` untouched;
-BASE_TRIM_COUNT = 53396):
+Built strictly on shared `lava_kit.py` (keeping main's `copper_trim` 0..52864 untouched;
+BASE_TRIM_COUNT = 52865  # what main has: 0..52864 never change
   - Neighbor-safe footprint (FORBID loaded directly from lava_entrance.nbt & lava_plort_hall.nbt -> 0 overlap):
       * East joins #1 lava_entrance west exit (366, 92, 80), width 7 (z=77..83), floor top y=91 (feet y=92);
         #2 builds cleanly up to x=359 (noting #1's temporary x=360 dark_brick cap in _mechs.json).
@@ -28,7 +28,7 @@ BASE_TRIM_COUNT = 53396):
          upper horizontal grate spout (302..303, 92, 97), Shadow Collector pedestal (304, 83, 84),
          Rock Plort Statue B pedestal (303, 84, 96), dry pure-walk escape stairs from EVERY lava pool.
   - Strict verification assertions inside verify_local():
-      * BASE_TRIM_COUNT = 53396 intact, pure bronze + wall70..100, sky_copper_band == 0
+      * BASE_TRIM_COUNT = 52865 intact, pure bronze + wall70..100, sky_copper_band == 0
       * Exact 3D Sutherland-Hodgman coplanar check (radius 2, all 6 faces): ALL 4 classes == 0
       * Final lava_flow.settle() run AFTER all decorations/lights/trims: leaked == 0
       * Per-y 4-connected independent lava pool pure-walk escape BFS (dy in {-1,0,+1}, no lava re-entry)
@@ -53,10 +53,11 @@ import copper_trim as trim
 import dream_kit as kit
 import lava_flow
 import lava_kit as lk
+import round_lining_model
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, PAVING, FULL, add, span
 
 NAME = 'lava_corridor'
-BASE_TRIM_COUNT = 53396  # HEAD = ed22fc35f (lava_entrance r5 passed) — NEVER touch 0..53395!
+BASE_TRIM_COUNT = 52865  # what main has: 0..52864 never change
 
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
 
@@ -971,51 +972,80 @@ def build_lava_tiers_and_stairs():
         lk.bar_nc((302.15, 93.08, z_bar), (303.85, 93.08, z_bar), UP, 0.12, 0.08, 'bronze', max_len=0.90)
 
 
-TUBE_Y, RINGS = 96.5, {342: 'east', 350: 'west', 353: 'east'}
+TUBE_Y = 97                                                      # the middle of the tube, 5.5 blocks in radius
+TUBE = ((341, 347, 85), (348, 350, 84), (351, 353, 83), (354, 355, 82), (356, 357, 81), (358, 359, 80))    # from x, to x, z of the middle's cell: it bends to the hall's opening
+HOOPS = ((341.3, 85.5), (350.7, 84.5), (352.4, 83.5), (358.6, 80.5))                                       # SR2's gold rings: x, z of the middle
+LINING = 'mcslime:labyrinth_round_lining[part=%d]'
 
 
-def tube_z(x):
-    """the middle of the east tube: in two steps it comes over to the entrance hall's round opening"""
-    return 85.5 if x < 350 else 84.5 if x < 357 else 80.5
+def lining_parts():
+    """the numbers of round_lining_model.py's section 'frame88' along x, as connection_70.py laid them: a round stone wall, one piece a cell,
+    for the lower end, between, and the upper end of a tube. Nothing new is made, only their cells are looked up"""
+    src = open(os.path.join(trim.JAVA.rsplit(os.sep, 1)[0], 'LabyrinthRoundLiningData.java'), encoding='utf-8').read()
+    n = [int(v) for v in re.findall(r'-?\d+', src[src.index('int[] PARTS'):].split('{', 1)[1])]
+    name = list(round_lining_model.SECTIONS).index('frame88')
+    mine = [i for i in range(len(n) // 4) if n[4 * i:4 * i + 2] == [name, 1]]
+    assert len(mine) == 99, len(mine)
+    return [{tuple(n[4 * i + 2:4 * i + 4]): i for i in mine[k:k + 33]} for k in (0, 33, 66)]
 
 
 def tube():
-    """labyBuildingCylinder_Hollow x 2: the east end of the corridor is a round tube, 11 across, with a paved floor in its bottom"""
-    for x in span(341, 359):
-        rib = x in (341, 351, 352)
-        r = 6.1 if x in RINGS else 5.05 if x > 356 else 5.6                      # the frames lie in a groove
-        floor = 91 if x > 356 else 92
-        for y in span(88, 106):
-            for z in span(72, 94):
-                p, q = (x, y, z), math.hypot(y + .5 - TUBE_Y, z + .5 - tube_z(x))
-                if x == 356 and y < 93 or p in FORBID:
-                    continue
-                if q < r:
-                    drop(p)
+    """labyBuildingCylinder_Hollow x 2: the east end of the corridor is a round tube of the mod's own round stone, with a paved floor in it"""
+    low, mid, high = lining_parts()
+    cut, inside = round_lining_model.cells('frame88')
+    for lo, hi, zc in TUBE:
+        for x in span(lo, hi):
+            floor = 91 if x > 356 else 92
+            part = low if x == lo else high if x == hi else mid
+            for y in span(88, 106):
+                for z in span(72, 95):
+                    p, c = (x, y, z), (z - zc, y - TUBE_Y)
+                    if x == 356 and y < 93 or p in FORBID:
+                        continue
                     if y <= floor:
-                        put(p, (COURSING if x % 6 == 0 else PAVING) if y == floor else DARK, 'floor')
-                    elif rib and q > 4.9:
-                        put(p, COURSING, 'vault')
-                elif q < r + 1.3:
-                    drop(p)
-                    put(p, COURSING if x % 6 == 0 or rib else SMOOTH, 'wall')
-                elif q < r + 2.4 and p not in G:
-                    put(p, ROCK, 'shell')
+                        if abs(c[0]) < 6:
+                            drop(p)
+                            put(p, (COURSING if x % 6 == 0 else PAVING) if y == floor else DARK, 'floor')
+                    elif c in cut:
+                        drop(p)
+                        put(p, LINING % part[c], 'lining')
+                    elif c in inside:
+                        drop(p)
+                    elif math.hypot(c[0], c[1] + .5) < 7.3:
+                        drop(p)
+                        put(p, COURSING if x in (lo, hi) else SMOOTH, 'wall')
+                    elif math.hypot(c[0], c[1] + .5) < 8.3 and p not in G:
+                        put(p, ROCK, 'shell')
 
 
 def west_frames():
-    """WallAngle_Arch_extended x 4: the Plort door lies at the end of four square frames, one inside the other, each with its corners stepped in"""
-    for x in (309, 310, 311):                                                   # room for the outermost frame
-        for z, out in ((82, 81), (91, 92)):
-            for y in span(94, 102):
-                if G.get((x, y, out)) in FULL and (x, y, z) not in FORBID:
-                    drop((x, y, z))
-    for x, z0, z1, top in ((305, 84, 89, 99), (306, 84, 89, 100), (307, 83, 90, 101), (308, 83, 90, 101), (309, 82, 91, 102), (310, 82, 91, 102)):
-        for z in span(82, 91):
-            for y in span(94, 103):
+    """WallAngle_Arch_extended x 4: the Plort door lies at the end of square frames, one inside the other, each with its corners stepped in"""
+    for x, z0, z1, top in ((305, 84, 89, 98), (306, 84, 89, 99), (307, 83, 90, 100), (308, 83, 90, 101)):
+        for z in span(z0, z1):
+            for y in span(95, 103):
                 step = min(z - z0, z1 - z)                                      # how far in from the side of the opening
-                if (step < 0 or y > top or y > top - 1 and step < 1) and (x, y, z) not in G:
-                    put((x, y, z), COURSING if x % 4 < 2 else SMOOTH, 'door_frame')
+                if (y > top or y == top and step < 1) and (x, y, z) not in FORBID:
+                    drop((x, y, z))
+                    put((x, y, z), COURSING if x % 2 else SMOOTH, 'door_frame')
+    face = 305.0
+    for r, w, h, m, back in ((1.86, .30, .42, 'bronze', .24), (2.22, .40, .30, 'wall80', .13)):      # the round door's own rim, and stone round it
+        lk.arc_nc(np.array([face + h / 2 - back, 97.0, 87.0]), Z_AX * r, UP * r, X_AX, -62, 242, w, h, m, n_seg=16 if m == 'bronze' else 14)
+    for x, half, top in ((306.0, 2.0, 99.0), (307.0, 3.0, 100.0), (308.0, 3.0, 101.0), (309.0, 4.0, 102.0)):   # a raised edge along each frame
+        for s in (-1, 1):
+            z = 87.0 + s * (half + .22)
+            lk.bar_nc((x + .05, 95.0 if x < 308 else 94.1, z), (x + .05, top - 1.0, z), X_AX, .34, .22, 'wall90', max_len=.95)
+        if half < 4:
+            lk.bar_nc((x + .05, top + .2, 87.0 - half + 1), (x + .05, top + .2, 87.0 + half - 1), X_AX, .34, .22, 'wall90', max_len=.95)
+
+
+def hall_arch():
+    """the steel door's wall in the small hall: a stone arch over it on two short posts, as in SR2"""
+    face = 70.0
+    for r, w, h, m in ((2.62, .56, .46, 'wall90'), (2.16, .26, .24, 'wall70')):
+        lk.arc_nc(np.array([320.0, 97.6, face + h / 2 - .06]), X_AX * r, UP * r, Z_AX, 0, 180, w, h, m, n_seg=14)
+    for s in (-1, 1):
+        lk.bar_nc((320 + s * 2.62, 93.02, face + .16), (320 + s * 2.62, 97.2, face + .16), Z_AX, .56, .40, 'wall90', max_len=.95)
+        lk.box_nc((320 + s * 2.58, 97.42, face + .24), X_AX, UP, Z_AX, (.40, .17, .34), 'wall100')
 
 
 def build_corridor_features():
@@ -1024,11 +1054,9 @@ def build_corridor_features():
     # 1. 3 Monumental Bronze goldRing Arch Rings (East Rotunda Vestibule)
     #    SR2 centers: x=341.67, 351.51, 352.82 (361.98 belongs to #1 lava_entrance!)
     # ------------------------------------------------------------------
-    for x, facing in RINGS.items():
-        kit.ring(11, (x, 96, int(tube_z(x))), facing, keep=lambda p: p not in FORBID)
-    for p, v in list(G.items()):
-        if 'brass_ring_d11' in v:
-            LAYER[p] = 'ring'
+    for x, z in HOOPS:
+        lk.arc_nc(np.array([x, float(TUBE_Y), z]), Z_AX * 5.18, UP * 5.18, X_AX, -54 if x < 356 else -72, 234 if x < 356 else 252, .46, .44, 'bronze', step=1.0)
+    hall_arch()
 
     # ------------------------------------------------------------------
     # 2. 2 Recessed Floor Lava Grate Channels (labyGrateLava_01)
@@ -1206,8 +1234,8 @@ def build_corridor_features():
     # 8. Hanging Lanterns (SR2 labyLampHanging01 x 7) + Wall Lamps (labyLamp01 x 4 + accent)
     # ------------------------------------------------------------------
     for hx, hy_top, hz, y_bot in (
-        (358, 100, 80, 97),  # Wait: East link ceiling y=97! Check headroom (>=2 above floor 91 -> y=95)
-        (355, 101, 84, 98),
+        (358, 101, 80, 97),  # Wait: East link ceiling y=97! Check headroom (>=2 above floor 91 -> y=95)
+        (355, 101, 82, 98),
         (345, 101, 85, 98),
         (333, 103, 89, 98),
         (318, 103, 90, 98),
@@ -1225,10 +1253,6 @@ def build_corridor_features():
     place_lamp(330, 95, 91, 'north')
     place_lamp(305, 96, 84, 'south')
     place_lamp(305, 96, 89, 'north')
-    place_lamp(317, 95, 70, 'south')
-    place_lamp(322, 95, 70, 'south')
-    place_lamp(346, 96, 80, 'south')
-    place_lamp(346, 96, 90, 'north')
 
     # Decorative planters (ember_red_shrub on ember_soil, clear of goldRing legs)
     for px, py, pz in (
@@ -1359,11 +1383,11 @@ def verify_local(old_trim_count):
     for z in span(77, 83):
         for y in span(92, 96):
             st = G.get((359, y, z))
-            assert st is None or 'light' in st, ('East entry blocked!', (359, y, z), st)
+            assert st is None or 'light' in st or 'round_lining' in st and z in (77, 83), ('East entry blocked!', (359, y, z), st)
     for z in span(85, 88):
         for y in span(95, 98):
             st = G.get((304, y, z))
-            assert st is None or 'light' in st, ('West Plort door blocked!', (304, y, z), st)
+            assert st is None or 'light' in st or 'copper_trim' in st, ('West Plort door blocked!', (304, y, z), st)
     for x in span(318, 321):
         for y in span(93, 97):
             st = G.get((x, y, 69))

@@ -197,12 +197,12 @@
   "mesh_labyPottery01/04（目前以 ember_red_shrub 盆栽替代）"
  ],
  "copper_trim_appended": {
-  "base_count": 53396,
+  "base_count": 52865,
   "range": [
-   53396,
-   53703
+   53239,
+   53604
   ],
-  "count": 207,
+  "count": 366,
   "materials": "bronze_* + wall70..100 only (0 copper, 0 brass)"
  },
  "verification_metrics": {
@@ -216,9 +216,9 @@
   "lava_blocks": 398,
   "escape_pools_verified": 2,
   "freefall_traps": 0,
-  "walk_reachable": 993,
+  "walk_reachable": 943,
   "walk_oneway": 0,
-  "wall_lamps": 8,
+  "wall_lamps": 4,
   "hanging_lamps": 7,
   "grates": 6,
   "fountains": 4,
