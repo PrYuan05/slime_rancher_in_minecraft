@@ -59,24 +59,8 @@ def box(x0, x1, y0, y1, z0, z1):
     return set(itertools.product(span(x0, x1), span(y0, y1), span(z0, z1)))
 
 
-def lining(section, axis):
-    """the numbers of one of round_lining_model.py's round walls, as (across, up): part, for its lower end, between, and its upper end"""
-    src = open(os.path.join(os.path.dirname(trim.JAVA), 'LabyrinthRoundLiningData.java'), encoding='utf-8').read()
-    n = [int(v) for v in re.findall(r'-?\d+', src[src.index('int[] PARTS'):].split('{', 1)[1])]
-    name = list(round_lining_model.SECTIONS).index(section)
-    sets = []
-    for i in range(len(n) // 4):
-        if n[4 * i:4 * i + 2] == [name, axis]:
-            c = tuple(n[4 * i + 2:4 * i + 4])
-            if not sets or c in sets[-1]:
-                sets.append({})
-            sets[-1][c] = i
-    assert len(sets) == 3 and len({len(s) for s in sets}) == 1, (section, [len(s) for s in sets])
-    return sets
-
-
 def line(section, x0, x1, y, zc):
-    low, mid, high = lining(section, 1)
+    low, mid, high = lk.lining(section, 1)
     cut, inside = round_lining_model.cells(section)
     for x in span(x0, x1):
         part = low if x == x0 else high if x == x1 else mid

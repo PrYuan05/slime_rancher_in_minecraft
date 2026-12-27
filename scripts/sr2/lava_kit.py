@@ -21,6 +21,7 @@ import re
 import numpy as np
 
 import copper_trim as trim
+import round_lining_model
 
 UP = np.array([0.0, 1.0, 0.0])
 X_AX = np.array([1.0, 0.0, 0.0])
@@ -220,6 +221,22 @@ def draw_broken_wall_with_rim(profile, x_center, nx_sign, y_base=95.02, mat_body
 
 
 _apart = trim.apart
+
+
+def lining(section, axis):
+    """the numbers of one of round_lining_model.py's round walls, as (across, up): part, for its lower end, between, and its upper end"""
+    src = open(os.path.join(os.path.dirname(trim.JAVA), 'LabyrinthRoundLiningData.java'), encoding='utf-8').read()
+    n = [int(v) for v in re.findall(r'-?\d+', src[src.index('int[] PARTS'):].split('{', 1)[1])]
+    name = list(round_lining_model.SECTIONS).index(section)
+    sets = []
+    for i in range(len(n) // 4):
+        if n[4 * i:4 * i + 2] == [name, axis]:
+            c = tuple(n[4 * i + 2:4 * i + 4])
+            if not sets or c in sets[-1]:
+                sets.append({})
+            sets[-1][c] = i
+    assert len(sets) == 3 and len({len(s) for s in sets}) == 1, (section, [len(s) for s in sets])
+    return sets
 
 
 def gem_door(G, keep, mid, facing):

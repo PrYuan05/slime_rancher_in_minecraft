@@ -1060,7 +1060,7 @@ def verify_local():
     for z in span(77, 83):
         for y in span(92, 96):
             st = G.get((366, y, z))
-            assert st is None or 'minecraft:light' in st, ('West exit blocked!', (366, y, z), st)
+            assert st is None or 'minecraft:light' in st or 'round_lining' in st, ('West exit blocked!', (366, y, z), st)
     # Assert ALL 3 ruin slime statues sit on solid COURSING pedestal AND are completely UNBURIED (no rock/lava in 3x2x3 around head)!
     for sp in ((365, 96, 66), (370, 95, 60), (369, 90, 67)):
         sx, sy, sz = sp
@@ -1325,9 +1325,9 @@ def reshape():
             put((x, y, z), ROCK, 'cliff')
     # the round opening, 11 across, with the mod's frame around it
     for x in span(361, 368):
-        for y in span(89, 103):
+        for y in span(89, 104):
             for z in span(73, 88):
-                p, q = (x, y, z), math.hypot(y + .5 - 96.5, z + .5 - 80.5)
+                p, q = (x, y, z), math.hypot(y + .5 - 97, z + .5 - 80.5)
                 if x > 366:
                     if q < 6.3 and y > 91 and LAYER.get(p) in ('shell', 'cliff', 'west_exit', 'stalactite'):
                         gone(p)
@@ -1336,11 +1336,18 @@ def reshape():
                 elif q < 6.6 and y > 91 and p not in LAVA_SOURCES:
                     gone(p)
                     put(p, COURSING if x == 366 else SMOOTH, 'west_exit')
+    low, mid, high = lk.lining('frame88', 1)                                    # its wall is round, the same as the corridor's tube
+    for x in span(361, 366):
+        for (a, q), n in (low if x == 361 else high if x == 366 else mid).items():
+            if 97 + q > 91:
+                gone((x, 97 + q, 80 + a))
+                put((x, 97 + q, 80 + a), 'mcslime:labyrinth_round_lining[part=%d]' % n, 'lining')
+    lk.arc_nc(np.array([367.16, 97.0, 80.5]), Z_AX * 5.72, UP * 5.72, X_AX, -60, 240, .62, .44, 'bronze', step=1.0)
     for y in span(92, 102):
         for z in span(75, 86):
-            if math.hypot(y + .5 - 96.5, z + .5 - 80.5) < 5.05:
+            if math.hypot(y + .5 - 97, z + .5 - 80.5) < 5.05:
                 put((360, y, z), DARK, 'west_seal')
-    for at, d, facing in (((367, 96, 80), 11, 'east'), ((379, 95, 58), 7, 'south')):
+    for at, d, facing in (((379, 95, 58), 7, 'south'),):
         for p in [p for p in G if p[0 if facing == 'east' else 2] == at[0 if facing == 'east' else 2] and LAYER.get(p) in ('shell', 'cliff')
                   and math.dist(p, at) < d / 2 + .8]:
             gone(p)
@@ -1480,8 +1487,13 @@ def close_gaps():
         a = np.array(loose[0][0])
         b = main_[np.abs(main_ - a).sum(1).argmin()]
         while (a != b).any():
-            i = int(np.abs(b - a).argmax())
-            a[i] += np.sign(b[i] - a[i])
+            for i in np.argsort(-np.abs(b - a), kind='stable'):                 # not across the front of the lava's upper grate
+                step = a.copy()
+                step[i] += np.sign(b[i] - a[i])
+                if (step != a).any() and tuple(step) not in ((367, 106, 75), (368, 106, 75)):
+                    break
+            assert (step != a).any()
+            a = step
             q = tuple(int(v) for v in a)
             if q not in G:
                 put(q, ROCK, 'shell')

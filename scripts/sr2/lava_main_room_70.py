@@ -202,7 +202,7 @@ def hall(air):
     wall = (X > 267) & (X < 270) & (SIDE < 15.5) & (Y > HALL - 1) & (Y < 111)
     fill(wall, SMOOTH)
     fill(wall & (X < 268) & ((Y < HALL + 1) | (Y > 108)), COURSING)
-    clear((X > 266) & (X < 271) & (Z > 85) & (Z < 89) & (Y > HALL) & (Y < HALL + 4))
+    clear((X > 266) & (X < 271) & (Z > 84) & (Z < 89) & (Y > HALL) & (Y < HALL + 5))
     for z in (78, 96):
         clear((X > 266) & (X < 269) & (np.abs(Z - z - .5) < 1.6) & (Y > HALL) & (Y < HALL + 5))
         fill((X > 268) & (X < 270) & (np.abs(Z - z - .5) < 1.6) & (Y > HALL) & (Y < HALL + 5), DARK)

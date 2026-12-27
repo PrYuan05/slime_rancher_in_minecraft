@@ -49,7 +49,8 @@ FULL.update({SMOOTH, COURSING, PAVING, DARK, ROCK})
 
 # Corridor bounds (SR2 cellPlortDoorHallway at 70%)
 X0, X1 = 272, 303
-Z_N, Z_S = 84, 89
+Z_N, Z_S = 83, 89                                                          # five wide between them, so the mod's round Plort door fits
+MID = 86.5
 FLOOR_Y = 94
 WALL_TOP_Y = 99
 
@@ -59,15 +60,15 @@ AW_W, AW_E = 279, 285
 AZ_OUT = 97  # z=97 bronze grate + stone arch, z=98 dome_glass, z=99 lava shaft, z=100 dark_brick, z=101 rock
 
 STEP_FRAMES = (
-    (272.98, 273.68, 'west_extended'),
+    (273.02, 273.72, 'west_extended'),
     (280.27, 280.86, 'alcove_west_thin'),
     (283.84, 284.98, 'mid_west_thick'),
-    (286.00, 286.72, 'mid_east_thick'),
+    (287.02, 287.72, 'mid_east_thick'),
     (291.10, 292.42, 'east_mid_1'),
     (297.20, 298.52, 'east_mid_2'),
     (301.86, 302.94, 'east_join'),
 )
-RIB_COLS = (272, 280, 284, 286, 291, 292, 297, 298, 302)
+RIB_COLS = (272, 280, 284, 287, 291, 292, 297, 298, 302)
 
 LAYER = {}
 CONFLICTS = collections.Counter()
@@ -87,167 +88,67 @@ def put(p, state, layer='base', replace=True):
 
 
 def main_corridor():
+    """five wide under a half-round vault, with SR2's seven stone arches standing out of the walls"""
     for x in span(X0 - 1, X1):
-        is_rib = x in RIB_COLS
+        rib = x in RIB_COLS
         for z in span(Z_N - 1, Z_S + 1):
-            is_inner_z = Z_N < z < Z_S
-            is_wall_z = z in (Z_N, Z_S)
-            in_alcove_opening = (AX0 <= x <= AX1 and z >= Z_S)
-
-            if x >= X0 or is_inner_z or is_wall_z:
-                put((x, FLOOR_Y - 1, z), DARK if is_inner_z else ROCK, 'shell')
-
-            if is_inner_z:
-                put((x, FLOOR_Y, z), COURSING if x in (272, 280, 284, 285, 291, 297, 302) else PAVING, 'floor')
-            elif is_wall_z and not in_alcove_opening:
-                put((x, FLOOR_Y, z), SMOOTH, 'floor')
-            elif not in_alcove_opening:
-                put((x, FLOOR_Y, z), ROCK, 'shell')
-
-        for z in (Z_N, Z_S):
-            if x < X0 or (z == Z_S and AX0 <= x <= AX1):
+            alcove = AX0 <= x <= AX1 and z >= Z_S
+            if Z_N < z < Z_S:
+                put((x, FLOOR_Y - 1, z), DARK, 'shell')
+                put((x, FLOOR_Y, z), COURSING if rib or x == 285 else PAVING, 'floor')
+            elif not alcove:
+                put((x, FLOOR_Y - 1, z), ROCK, 'shell')
+                put((x, FLOOR_Y, z), SMOOTH if z in (Z_N, Z_S) else ROCK, 'floor')
+            if Z_N < z < Z_S or z > Z_S and AW_W <= x <= AW_E:
                 continue
-            for y in span(95, WALL_TOP_Y):
-                st = COURSING if (y in (95, WALL_TOP_Y) or is_rib) else SMOOTH
-                put((x, y, z), st, 'wall')
-
-        if x >= X0:
-            for y in span(95, 102):
-                put((x, y, Z_N - 1), ROCK, 'shell')
-                if not (AW_W <= x <= AW_E):
-                    put((x, y, Z_S + 1), ROCK, 'shell')
-
-            put((x, 100, Z_N), COURSING if is_rib else SMOOTH, 'vault')
-            put((x, 100, Z_S), COURSING if is_rib else SMOOTH, 'vault')
-            put((x, 100, 85), f'{ARCH}[facing=south,part=r2_side]', 'vault')
-            put((x, 100, 86), f'{ARCH}[facing=south,part=r2_top]', 'vault')
-            put((x, 100, 87), f'{ARCH}[facing=north,part=r2_top]', 'vault')
-            put((x, 100, 88), f'{ARCH}[facing=north,part=r2_side]', 'vault')
-            for z in span(Z_N, Z_S):
-                put((x, 101, z), ROCK if z in (Z_N, Z_S) else (COURSING if is_rib else SMOOTH), 'shell' if z in (Z_N, Z_S) else 'vault')
-            for z in span(85, 88):
-                put((x, 102, z), ROCK, 'shell')
-
-    # Baseboard & cornice clipped strictly outside stepped frames and <=302.96
-    for x in span(X0, X1):
-        if x in (272, 285):
-            continue
-        bx_c = x + (0.44 if x == X1 else 0.50)
-        bx_h = 0.44 if x == X1 else 0.50
-        segs = [(bx_c - bx_h, min(302.96, bx_c + bx_h))]
-        for fx0, fx1, _ in STEP_FRAMES:
-            nxt = []
-            for s0, s1 in segs:
-                if fx1 <= s0 or fx0 >= s1:
-                    nxt.append((s0, s1))
-                else:
-                    if s0 < fx0 - 0.02:
-                        nxt.append((s0, fx0 - 0.02))
-                    if s1 > fx1 + 0.02:
-                        nxt.append((fx1 + 0.02, s1))
-            segs = nxt
-        for s0, s1 in segs:
-            sc, sh = (s0 + s1) / 2.0, (s1 - s0) / 2.0
-            if sh < 0.05:
-                continue
-            lk.box_nc((sc, 95.16, 85.09), X_AX, UP, Z_AX, (sh, 0.14, 0.07), 'wall70')
-            lk.box_nc((sc, 99.68, 85.10), X_AX, UP, Z_AX, (sh, 0.18, 0.08), 'wall80')
-            if not (AX0 <= x <= AX1):
-                lk.box_nc((sc, 95.16, 88.91), X_AX, UP, -Z_AX, (sh, 0.14, 0.07), 'wall70')
-                lk.box_nc((sc, 99.68, 88.90), X_AX, UP, -Z_AX, (sh, 0.18, 0.08), 'wall80')
-
-    # 7 SR2 WallAngle_Arch_extended inward-stepping portal frames (3-chunk overlapping lintel -> ZERO z=87 seam!)
-    for fx0, fx1, _ in STEP_FRAMES:
-        n_chunks = 2 if (fx1 - fx0) > 1.05 else 1
-        for ci in range(n_chunks):
-            c0 = fx0 + (fx1 - fx0) * ci / n_chunks + (0.004 if ci > 0 else 0.0)
-            c1 = fx0 + (fx1 - fx0) * (ci + 1) / n_chunks
-            cc, ch = (c0 + c1) / 2.0, (c1 - c0) / 2.0
-            for z0, z1 in ((85.02, 85.43), (88.57, 88.98)):
-                for y0, y1 in ((95.02, 96.00), (96.01, 97.00), (97.01, 98.11)):
-                    lk.box_nc((cc, (y0 + y1) / 2.0, (z0 + z1) / 2.0), UP, Z_AX, X_AX,
-                              ((y1 - y0) / 2.0, (z1 - z0) / 2.0, ch), 'wall70')
-            for z0, z1 in ((85.02, 85.98), (88.02, 88.98)):
-                lk.box_nc((cc, 98.385, (z0 + z1) / 2.0), UP, Z_AX, X_AX,
-                          (0.265, (z1 - z0) / 2.0, ch), 'wall80')
-            c_dy = 0.005 if ci == 0 else -0.005
-            c_dz = 0.005 if ci == 0 else -0.005
-            for z0, z1, dy_off, dx_off in ((85.02, 86.50, -0.004, 0.0), (86.46, 87.54, 0.004, 0.004), (87.50, 88.98, -0.004, 0.0)):
-                lk.box_nc((cc, 98.94 + dy_off + c_dy, (z0 + z1) / 2.0 + c_dz), Z_AX, UP, X_AX,
-                          ((z1 - z0) / 2.0, 0.28, ch + dx_off), 'wall90')
-            ch_in = max(0.05, ch - 0.015)
-            for z0, z1, dy_off, dx_off in ((85.12, 86.50, -0.004, 0.0), (86.46, 87.54, 0.004, 0.004), (87.50, 88.88, -0.004, 0.0)):
-                lk.box_nc((cc, 99.60 + dy_off + c_dy, (z0 + z1) / 2.0 + c_dz), Z_AX, UP, X_AX,
-                          ((z1 - z0) / 2.0, 0.36, ch_in + dx_off), 'wall80')
+            for y in span(95, 103):
+                if y < 100 and alcove:
+                    continue
+                put((x, y, z), ROCK if z not in (Z_N, Z_S) or y > 101 else COURSING if rib or y in (95, 99) else SMOOTH, 'wall')
+        for z in span(Z_N + 1, Z_S - 1):
+            put((x, 102, z), SMOOTH, 'vault')
+            put((x, 103, z), ROCK, 'shell')
+        r = 2.45 + x % 2 * .012                                                # the slices reach into each other by a hair, so no gap shows
+        lk.arc_nc(np.array([x + .5, 99.5 + x % 2 * .015, MID]), Z_AX * r, UP * r, X_AX, 0, 180, .36, 1.04, 'wall70', n_seg=12, jitter=.01)
+    for x in span(297, 303):                                                   # the corridor's own rock stands here
+        for y in span(93, 99):
+            G.pop((x, y, Z_N - 1), None)
+            LAYER.pop((x, y, Z_N - 1), None)
+    for n, (x0, x1, _) in enumerate(STEP_FRAMES):
+        c, w, r = (x0 + x1) / 2, x1 - x0, 2.20 + n % 2 * .006
+        lk.arc_nc(np.array([c, 99.5, MID]), Z_AX * r, UP * r, X_AX, 0, 180, .30, w, 'wall90', n_seg=12, jitter=.01)
+        for side in (-1, 1):
+            lk.bar_nc((c, 95.02, MID + side * 2.27), (c, 99.46, MID + side * 2.27), X_AX, .44, w, 'wall90', max_len=.95)
+            lk.bar_nc((c, 95.03, MID + side * 2.22), (c, 95.50, MID + side * 2.22), X_AX, .50, w + .12, 'wall80', max_len=.95)
         log['stepped_frames'] += 1
-
     for x in span(X0 - 1, X1):
         for y in span(95, 97):
-            for z in (86, 87):
+            for z in (85, 86, 87):
                 NO_TRIM.add((x, y, z))
                 KEEP.add((x, y, z))
-    log['corridor_ribs'] = len(STEP_FRAMES)
 
 
 def door_frames():
-    outer_r_z, outer_r_y, outer_w, outer_d = 1.84, 1.82, 0.32, 0.78
-    inner_r_z, inner_r_y, inner_w, inner_d = 1.62, 1.54, 0.22, 0.44
-    cy_ring, cz = 96.95, 87.0
-
-    for dx, label in ((272, 'west_final_door_frame'), (285, 'mid_plort_door_frame')):
-        for z in span(85, 88):
-            put((dx, FLOOR_Y, z), COURSING, 'door_frame')
-            for y in span(95, 98):
-                KEEP.add((dx, y, z))
-        cx = dx + 0.5
-        lk.arc_nc((cx, cy_ring, cz), Z_AX * outer_r_z, UP * outer_r_y, X_AX, 0, 180, outer_w, outer_d, 'wall70', step=0.46)
-        lk.arc_nc((cx, cy_ring, cz), Z_AX * inner_r_z, UP * inner_r_y, X_AX, 0, 180, inner_w, inner_d, 'wall90', step=0.44)
-        jamb_h_half = (cy_ring - 95.015) / 2.0
-        jamb_cy = 95.015 + jamb_h_half
-        for sgn in (-1.0, 1.0):
-            lk.box_nc((cx, jamb_cy, cz + sgn * outer_r_z), UP, Z_AX, X_AX, (jamb_h_half, outer_w / 2.0, outer_d / 2.0), 'wall70')
-            lk.box_nc((cx, jamb_cy, cz + sgn * inner_r_z), UP, Z_AX, X_AX, (jamb_h_half, inner_w / 2.0, inner_d / 2.0), 'wall90')
-        lk.box_nc((cx, 98.76, cz), Z_AX, UP, X_AX, (0.22, 0.19, 0.44), 'wall100')
-
-        for y in span(95, 99):
-            put((dx, y, Z_N), COURSING, 'door_frame')
-            if dx != 285:
-                put((dx, y, Z_S), COURSING, 'door_frame')
-        for z in span(85, 88):
-            put((dx, 99, z), COURSING, 'door_frame')
-            if z in (86, 87):
-                for y in span(95, 98):
-                    NO_TRIM.add((dx, y, z))
-        log[label] = 1
-
-    # East interface frame (x=303)
-    for y in span(95, 98):
-        for z in span(85, 88):
-            G.pop((303, y, z), None)
-            KEEP.add((303, y, z))
-            NO_TRIM.add((303, y, z))
-    for y in span(95, 99):
-        put((303, y, Z_N), COURSING, 'door_frame')
-        put((303, y, Z_S), COURSING, 'door_frame')
-    for z in span(85, 88):
-        put((303, 99, z), COURSING, 'door_frame')
-
-    # West reveal (x=271)
-    for y in span(95, 102):
-        put((271, y, Z_N), COURSING if y < 100 else ROCK, 'door_frame')
-        put((271, y, Z_S), COURSING if y < 100 else ROCK, 'door_frame')
-    for z in span(85, 88):
-        put((271, 99, z), COURSING, 'door_frame')
-        put((271, 100, z), SMOOTH, 'door_frame')
-        put((271, 101, z), ROCK, 'door_frame')
-    log['east_interface_open'] = 1
+    """the two round Plort doors, each in a wall across the hallway, and the open eastern end"""
+    for front in (272, 286):
+        for x in (front - 1, front):
+            for z in span(Z_N + 1, Z_S - 1):
+                for y in (100, 101):
+                    put((x, y, z), COURSING if y == 100 else SMOOTH, 'door_frame')
+                    NO_TRIM.add((x, y, z))
+        lk.gem_door(G, NO_TRIM, (front, 97, 86), 'east')
+        log['plort_doors'] += 1
+    for p, v in G.items():
+        if 'gem_door' in v:
+            LAYER[p] = 'door'
+            KEEP.add(p)
 
 
 def ornate_medallions():
     """Review #2a: True `bronze` copper_trim medallions (2.02 x 2.97 x 0.23, 22.5 deg segments)
     hugging flat SMOOTH corridor walls z=84/89 centered around wall lamps (277,97,85/88).
     """
-    lk.draw_ornate_bronze_window((277.5, 97.5, 85.13), Z_AX, X_AX, 'bronze')
+    lk.draw_ornate_bronze_window((277.5, 97.5, 84.13), Z_AX, X_AX, 'bronze')
     lk.draw_ornate_bronze_window((277.5, 97.5, 88.87), -Z_AX, X_AX, 'bronze')
     log['ornate_medallions'] = 2
 
@@ -451,33 +352,33 @@ def south_alcove():
 
 def fittings():
     for x in (277, 282, 289, 300):
-        put((x, 97, 85), f'{LAMP}[facing=south]', 'lamp')
+        put((x, 97, 84), f'{LAMP}[facing=south]', 'lamp')
         log['wall_lamps'] += 1
     for x in (277, 289, 295, 300):
         put((x, 97, 88), f'{LAMP}[facing=north]', 'lamp')
         log['wall_lamps'] += 1
 
     # Floor lamp labyLamp01c stand-in + stone plinth trim (stored in neighbor (295,95,85))
-    put((294, 95, 85), f'{LAMP}[facing=south]', 'lamp_floor')
-    lk.box_nc((294.5, 95.14, 85.30), X_AX, Z_AX, UP, (0.46, 0.26, 0.08), 'wall70')
-    lk.box_nc((294.5, 95.30, 85.25), X_AX, Z_AX, UP, (0.34, 0.20, 0.06), 'wall80')
+    put((294, 95, 84), f'{LAMP}[facing=south]', 'lamp_floor')
+    lk.box_nc((294.5, 95.14, 84.30), X_AX, Z_AX, UP, (0.46, 0.26, 0.08), 'wall70')
+    lk.box_nc((294.5, 95.30, 84.25), X_AX, Z_AX, UP, (0.34, 0.20, 0.06), 'wall80')
     log['floor_lamp_sub'] += 1
 
     # Symmetric hanging pendants (BOTH copper_pendant_loop[rotation=0])
-    for z in (85, 88):
+    for z in (84, 88):
         put((274, 100, z), COURSING, 'hanging_bracket')
         put((274, 99, z), f'{CHAIN}[piece=cap]', 'hanging')
         put((274, 98, z), f'{CHAIN}[piece=rod]', 'hanging')
         put((274, 97, z), f'{PENDANT_LOOP}[rotation=0]', 'hanging')
         log['hangings'] += 1
 
-    for p in ((298, 95, 88), (281, 95, 90), (284, 95, 94), (281, 95, 93), (293, 95, 85)):
+    for p in ((298, 95, 88), (281, 95, 90), (284, 95, 94), (281, 95, 93), (293, 95, 84)):
         put(p, PEBBLES, 'pebbles')
         log['pebbles'] += 1
 
 
 def lighting():
-    for p, lvl in (((274, 98, 87), 12), ((285, 98, 86), 9), ((301, 98, 87), 10), ((282, 100, 93), 12)):
+    for p, lvl in (((275, 98, 86), 12), ((288, 98, 86), 9), ((301, 98, 87), 10), ((282, 100, 93), 12)):
         if p not in G:
             put(p, LIGHT % lvl, 'light', replace=False)
             log['hidden_lights'] += 1
@@ -496,11 +397,18 @@ def verify_local():
     log['sky_copper_band_count'] = cb_cnt
     assert not any('smooth_wall' in v for v in G.values()), 'illegal smooth_wall!'
     assert not any('brass_ring' in v for v in G.values()), 'old brass_ring_d3 stand-ins should be replaced!'
-    seen, stuck = kit.reach((303, 95, 87), lambda x, z: 271 <= x <= 303 and 84 <= z <= 96)
+    way = {p: v for p, v in G.items()}
+    try:                                                                       # the doors are shut: walk as if they had sunk
+        for p in [p for p, v in G.items() if 'gem_door' in v]:
+            del G[p]
+        seen, stuck = kit.reach((303, 95, 87), lambda x, z: 271 <= x <= 303 and 83 <= z <= 96)
+    finally:
+        G.clear()
+        G.update(way)
     for pt in ((272, 95, 87), (271, 95, 87), (285, 95, 86), (285, 95, 87), (282, 95, 90), (282, 95, 93)):
         assert pt in seen, ('cannot walk to', pt)
     assert not stuck, ('one-way trap found', sorted(stuck)[:10])
-    for z in (85, 88):
+    for z in (84, 88):
         assert G.get((274, 97, z)) == f'{PENDANT_LOOP}[rotation=0]', ('hanging not symmetric!', z)
     for p, v in G.items():
         if 'pebbles' in v:
@@ -564,7 +472,6 @@ MESH_MAP = {
 def build_mechs(trim_info, parts_table, parts_covered):
     trim_str = (f'{trim_info[0]}..{trim_info[1]}（本棟實際引用 {trim_info[2]} 個新 part；BASE_TRIM_COUNT={BASE_TRIM_COUNT}）'
                 if trim_info else f'無（未超過 BASE_TRIM_COUNT={BASE_TRIM_COUNT}）')
-    vis_95, vis_96, vis_975 = DOOR_METRICS['visual_inner_y95'], DOOR_METRICS['visual_inner_y96'], DOOR_METRICS['visual_inner_y97_5']
     return {
         'notes': [
             '本棟為熔岩區第 3 棟階段 A 更新版（v7.0，依「審查_樣本_第2次.md」補齊 3 件事並抽出共用 lava_kit.py）：Plort 門走廊 cellPlortDoorHallway（70% 比例）。',
@@ -573,8 +480,8 @@ def build_mechs(trim_info, parts_table, parts_covered):
             '西側花窗（laby_grateLava_ornate01）改以 bronze copper_trim 實做（寬 2.02 × 高 2.97 × 厚 0.23，直立長圓環＋上下套小環，22.5° 一段），貼平牆套壁燈。',
             '南熔岩窗（laby_grateLava01）改以 bronze copper_trim 實做（5 根直條＋花紋圓環＋上窄拱冠，22.5° 一段），嚴格收在石窗框內；z=97 格柵、z=98 單層 dome_glass、z=99 密封 24 格岩漿井、z=100 dark_brick、z=101 ss_cave_rock。',
             '破牆（ruinWall04 ×2、ruinWall01 上楣）拉大高低差並補上斜接與淺一階 wall100 斷邊厚石條。',
-            '7 道階梯門形框：淨寬 3.14、肩膀淨高 3.12、中央淨高 3.66，3 段搭接無 z=87.0 中縫；縮薄段 F1_west=0.70、F3_midW=1.14、F4_midE=0.72、F7_east=1.08。',
-            f'兩扇 Plort 門框：方塊淨寬 4，實物 AABB 內徑 y=95={vis_95}、y=96={vis_96}、y=97.5={vis_975}。',
+            '走廊淨寬 5（z 84..88，中線 86.5），半圓拱頂；7 道石拱照 SR2 的位置。',
+            '兩扇圓 Plort 門（labyrinth_tower_gem_door，關著）放在 nbt 裡：正面 x=272、x=286，中心 (97, 86.5)，朝東。',
             '精確 3D 四類共面檢查全數 assert == 0（trim-solid、diff-tex、same-tex、trim-vs-other）。',
             f'parts_complete_table 覆蓋 {parts_covered}/{parts_covered} 筆（100% 零遺漏）。尚未放進地圖。',
         ],
@@ -589,20 +496,17 @@ def build_mechs(trim_info, parts_table, parts_covered):
             'sky_copper_band_count': log['sky_copper_band_count'],
             **{f'coplanar_{k}': v for k, v in COPLANAR.items()},
             'parts_json_coverage': f'{parts_covered}/{parts_covered}',
-            'door_aabb_widths': DOOR_METRICS,
         },
         'parts_complete_table': parts_table,
         'interfaces': [
             {'to': 'cellMainEntranceCorridor (2)', 'at': [303, 95, 87], 'width': 4, 'foot_y': 95, 'note': '東端門屬第 2 棟，本棟保持 x=303 z=85..88 敞開'},
-            {'to': 'cellLavaPrismaMainRoom (4)', 'at': [272, 95, 87], 'width': 4, 'visual_inner_y95': vis_95, 'foot_y': 95, 'note': f'FinalDoor 方塊淨寬 4，AABB 內徑 y=95={vis_95}、y=97.5={vis_975}'},
+            {'to': 'cellLavaPrismaMainRoom (4)', 'at': [272, 95, 87], 'width': 4, 'foot_y': 95, 'note': '圓門 5×5，關著'},
         ],
         'mechs': [
-            {'id': 'lava_plort_door_mid', 'kind': 'plort_door_small', 'at': [285, 95, 87], 'facing': 'east_west', 'width': 4,
-             'visual_inner_y95': vis_95, 'visual_inner_y96': vis_96, 'visual_inner_y97_5': vis_975,
+            {'id': 'lava_plort_door_mid', 'kind': 'plort_door_small', 'at': [286, 97, 86], 'facing': 'east', 'width': 5,
              'sr2_name': 'objLabyrinthPlortDoor01Small (1)', 'sr2_frame_at': [285.34, 95.16, 86.85],
              'opens_with': '不確定（推測為廊道另一側或鄰棟 Plort 雕像開關；SR2 無對應畫面）', 'source': 'zoneLabValleyEntrance.glb / cellPlortDoorHallway'},
-            {'id': 'lava_plort_door_final', 'kind': 'plort_door_small', 'at': [272, 95, 87], 'facing': 'east_west', 'width': 4,
-             'visual_inner_y95': vis_95, 'visual_inner_y96': vis_96, 'visual_inner_y97_5': vis_975,
+            {'id': 'lava_plort_door_final', 'kind': 'plort_door_small', 'at': [272, 97, 86], 'facing': 'east', 'width': 5,
              'sr2_name': 'objLabyrinthPlortDoor01Small_FinalDoor', 'sr2_frame_at': [272.16, 95.16, 86.86],
              'opens_with': '第 4 棟 cellLavaPrismaMainRoom 的 Rock Plort 雕像 [267.51, 103.88, 86.50]（推測依命名）', 'source': 'zoneLabValleyEntrance.glb'},
             {'id': 'lava_journal_device', 'kind': 'map_journal_device', 'at': [282, 95, 94], 'facing': 'look=[-0.87, 0.0, 0.49]',
@@ -636,12 +540,10 @@ def main():
     verify_local()
     lk.ensure_trim_crlf_and_write(old_trim_count)
     COPLANAR.update(lk.check_coplanar(G, FULL))
-    DOOR_METRICS.update(lk.measure_door_aabbs(G, (272, 285)))
     trim_info = lk.scan_new_trim_ids(G, BASE_TRIM_COUNT)
     parts_table, parts_covered = lk.make_parts_complete_table(os.path.join(kit.HERE, NAME + '_parts.json'), MESH_MAP)
     print('conflicts:', dict(CONFLICTS))
     print('log:', dict(log))
-    print('door_metrics:', DOOR_METRICS)
     print('trim_info:', trim_info)
     print(f'parts_complete_table coverage: {parts_covered}/97')
     kit.write(NAME, build_mechs(trim_info, parts_table, parts_covered))

@@ -3,33 +3,33 @@
  "origin_mod_y100": [
   271,
   93,
-  83
+  82
  ],
  "size": [
   33,
   11,
-  19
+  20
  ],
  "scale": 0.7,
  "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
  "notes": [
   "本棟為熔岩區第 3 棟階段 A 更新版（v7.0，依「審查_樣本_第2次.md」補齊 3 件事並抽出共用 lava_kit.py）：Plort 門走廊 cellPlortDoorHallway（70% 比例）。",
   "copper_trim.py 已新增 bronze 色槽（引用既有的 labyrinth_bronze_flat_{deep,dark,mid,light,hi}.png，materials.json 登記為 bronze 色票）；0 溫室橘、0 金黃銅。",
-  "copper_trim 基準維持 main 的 52865 筆絕不動；本次新增編號範圍：52865..53088（本棟實際引用 224 個新 part；BASE_TRIM_COUNT=52865）。",
+  "copper_trim 基準維持 main 的 52865 筆絕不動；本次新增編號範圍：52865..53068（本棟實際引用 204 個新 part；BASE_TRIM_COUNT=52865）。",
   "西側花窗（laby_grateLava_ornate01）改以 bronze copper_trim 實做（寬 2.02 × 高 2.97 × 厚 0.23，直立長圓環＋上下套小環，22.5° 一段），貼平牆套壁燈。",
   "南熔岩窗（laby_grateLava01）改以 bronze copper_trim 實做（5 根直條＋花紋圓環＋上窄拱冠，22.5° 一段），嚴格收在石窗框內；z=97 格柵、z=98 單層 dome_glass、z=99 密封 24 格岩漿井、z=100 dark_brick、z=101 ss_cave_rock。",
   "破牆（ruinWall04 ×2、ruinWall01 上楣）拉大高低差並補上斜接與淺一階 wall100 斷邊厚石條。",
-  "7 道階梯門形框：淨寬 3.14、肩膀淨高 3.12、中央淨高 3.66，3 段搭接無 z=87.0 中縫；縮薄段 F1_west=0.70、F3_midW=1.14、F4_midE=0.72、F7_east=1.08。",
-  "兩扇 Plort 門框：方塊淨寬 4，實物 AABB 內徑 y=95=3.02、y=96=3.02、y=97.5=2.592。",
+  "走廊淨寬 5（z 84..88，中線 86.5），半圓拱頂；7 道石拱照 SR2 的位置。",
+  "兩扇圓 Plort 門（labyrinth_tower_gem_door，關著）放在 nbt 裡：正面 x=272、x=286，中心 (97, 86.5)，朝東。",
   "精確 3D 四類共面檢查全數 assert == 0（trim-solid、diff-tex、same-tex、trim-vs-other）。",
   "parts_complete_table 覆蓋 97/97 筆（100% 零遺漏）。尚未放進地圖。"
  ],
  "copper_trim_appended": {
   "base_count": 52865,
   "min_id": 52865,
-  "max_id": 53088,
-  "used_new_part_count": 224,
-  "total_trim_cells": 306
+  "max_id": 53068,
+  "used_new_part_count": 204,
+  "total_trim_cells": 389
  },
  "verification_metrics": {
   "sky_copper_band_count": 0,
@@ -37,13 +37,7 @@
   "coplanar_trim_trim_diff_tex": 0,
   "coplanar_trim_trim_same_tex": 0,
   "coplanar_trim_vs_other": 0,
-  "parts_json_coverage": "97/97",
-  "door_aabb_widths": {
-   "width_voxel": 4,
-   "visual_inner_y95": 3.02,
-   "visual_inner_y96": 3.02,
-   "visual_inner_y97_5": 2.592
-  }
+  "parts_json_coverage": "97/97"
  },
  "parts_complete_table": [
   {
@@ -337,20 +331,16 @@
     87
    ],
    "width": 4,
-   "visual_inner_y95": 3.02,
    "foot_y": 95,
-   "note": "FinalDoor 方塊淨寬 4，AABB 內徑 y=95=3.02、y=97.5=2.592"
+   "note": "圓門 5×5，關著"
   }
  ],
  "mechs": [
   {
    "id": "lava_plort_door_mid",
    "kind": "plort_door_small",
-   "facing": "east_west",
-   "width": 4,
-   "visual_inner_y95": 3.02,
-   "visual_inner_y96": 3.02,
-   "visual_inner_y97_5": 2.592,
+   "facing": "east",
+   "width": 5,
    "sr2_name": "objLabyrinthPlortDoor01Small (1)",
    "sr2_frame_at": [
     285.34,
@@ -360,24 +350,21 @@
    "opens_with": "不確定（推測為廊道另一側或鄰棟 Plort 雕像開關；SR2 無對應畫面）",
    "source": "zoneLabValleyEntrance.glb / cellPlortDoorHallway",
    "struct": [
-    14,
-    2,
+    15,
+    4,
     4
    ],
    "mod": [
-    285,
-    95,
-    87
+    286,
+    97,
+    86
    ]
   },
   {
    "id": "lava_plort_door_final",
    "kind": "plort_door_small",
-   "facing": "east_west",
-   "width": 4,
-   "visual_inner_y95": 3.02,
-   "visual_inner_y96": 3.02,
-   "visual_inner_y97_5": 2.592,
+   "facing": "east",
+   "width": 5,
    "sr2_name": "objLabyrinthPlortDoor01Small_FinalDoor",
    "sr2_frame_at": [
     272.16,
@@ -388,13 +375,13 @@
    "source": "zoneLabValleyEntrance.glb",
    "struct": [
     1,
-    2,
+    4,
     4
    ],
    "mod": [
     272,
-    95,
-    87
+    97,
+    86
    ]
   },
   {
@@ -412,7 +399,7 @@
    "struct": [
     11,
     2,
-    11
+    12
    ],
    "mod": [
     282,
@@ -429,7 +416,7 @@
    "struct": [
     32,
     2,
-    4
+    5
    ],
    "mod": [
     303,
@@ -451,7 +438,7 @@
    "struct": [
     -3,
     11,
-    3
+    4
    ],
    "mod": [
     268,
@@ -473,7 +460,7 @@
    "struct": [
     -7,
     17,
-    4
+    5
    ],
    "mod": [
     264,
