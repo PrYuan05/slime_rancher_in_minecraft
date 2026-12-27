@@ -1,0 +1,8 @@
+{
+ "parent": "mcslime:block/labyrinth_round_lining/p1597",
+ "render_type": "minecraft:translucent",
+ "textures": {
+  "pane": "mcslime:block/labyrinth_ember_glass",
+  "particle": "mcslime:block/labyrinth_ember_glass"
+ }
+}

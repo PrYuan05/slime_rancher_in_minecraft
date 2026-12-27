@@ -1002,6 +1002,11 @@ public final class McSlimeBlocks {
             p -> new net.minecraft.world.level.block.TransparentBlock(p.mapColor(MapColor.GLOW_LICHEN).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion().noLootTable()
                     .isValidSpawn((s, l, q, e) -> false).isRedstoneConductor((s, l, q) -> false)
                     .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
+    /** Lava stands behind it: the panes of the lava zone, clear orange as SR2 has them. */
+    public static final DeferredBlock<net.minecraft.world.level.block.TransparentBlock> LABYRINTH_EMBER_GLASS = BLOCKS.registerBlock("labyrinth_ember_glass",
+            p -> new net.minecraft.world.level.block.TransparentBlock(p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                    .isValidSpawn((s, l, q, e) -> false).isRedstoneConductor((s, l, q) -> false)
+                    .isSuffocating((s, l, q) -> false).isViewBlocking((s, l, q, b) -> false)));
     /** The greenhouse's glass display case (11:14): copper posts on a dark plinth, a dream tuft growing inside. */
     public static final DeferredBlock<Block> TERRARIUM_DISPLAY = BLOCKS.registerSimpleBlock("terrarium_display",
             p -> p.mapColor(MapColor.COLOR_ORANGE).strength(-1.0F, 3600000.0F).sound(SoundType.GLASS).noOcclusion());

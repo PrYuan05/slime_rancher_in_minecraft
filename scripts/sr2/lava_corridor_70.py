@@ -28,7 +28,7 @@ from dream_kit import G, L, SMOOTH, COURSING, PAVING, FULL, span
 NAME = 'lava_corridor'
 BASE_TRIM_COUNT = 52865                                                        # what main has: 0..52864 never change
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
-DARK, GLASS, ROCK = L + 'dark_brick', L + 'dome_glass', 'mcslime:ss_cave_rock'
+DARK, GLASS, ROCK = L + 'dark_brick', L + 'ember_glass', 'mcslime:ss_cave_rock'
 STAIRS, SLAB, LAMP = L + 'sky_smooth_stairs', L + 'sky_smooth_slab', L + 'capsule_lamp'
 LINING = 'mcslime:labyrinth_round_lining[part=%d]'
 FULL.update({SMOOTH, COURSING, PAVING, DARK, ROCK})

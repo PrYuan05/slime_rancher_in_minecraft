@@ -1,0 +1,71 @@
+{
+ "building": "lava_exit_tunnel",
+ "origin_mod_y100": [
+  165,
+  98,
+  80
+ ],
+ "size": [
+  45,
+  12,
+  15
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的出口隧道。圓門和開關已經在 nbt 裡，門關著。植物、吊飾、碎石還沒放。",
+ "interfaces": [
+  {
+   "to": "熔岩稜晶主廳",
+   "at": [
+    209,
+    101,
+    87
+   ],
+   "foot_y": 101,
+   "note": "東口，寬 9"
+  },
+  {
+   "to": "天空區 Hub_LavaExit",
+   "at": [
+    165,
+    100,
+    87
+   ],
+   "foot_y": 100,
+   "note": "圓門後面接 sky_lava_exit 的山洞，x=165 一階樓梯"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "round_door（圓形大銅門）",
+   "facing": "east",
+   "block": "mcslime:labyrinth_round_door[facing=east,gate=shut,part=0..49]",
+   "struct": [
+    2,
+    5,
+    7
+   ],
+   "mod": [
+    167,
+    103,
+    87
+   ]
+  },
+  {
+   "kind": "portal_switch（迷宮開關）",
+   "sr2_node": "labyrinthPortalSwitch",
+   "block": "mcslime:labyrinth_portal_switch",
+   "note": "開哪扇門照 SR2 推測是同一條隧道的圓門，不確定",
+   "struct": [
+    9,
+    3,
+    7
+   ],
+   "mod": [
+    174,
+    101,
+    87
+   ]
+  }
+ ]
+}
