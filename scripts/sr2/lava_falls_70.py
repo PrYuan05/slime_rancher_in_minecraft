@@ -38,7 +38,10 @@ WAYS = (((305, 93, 8), (304, 93, 6), (304, 89, 1), (303, 89, -5), (308, 90, -7),
         ((304, 89, 0), (309, 89, -2), (314, 87, -4), (318, 84, -4), (322, 81, -4), (326, 81, -2), (331, 82, -4), (335, 82, -4)),                             # walks: x, foot, z
         ((309, 97, -14), (305, 98, -15)))
 STEP = {(318, 97, -23): 1.8, (335, 82, -4): 2.0}
-LIP = (321, 327)                                                               # the fall's first and last cell in x, at z = -15
+LIP = (322, 326)                                                               # the fall's first and last cell in x, at z = -15
+# the rocks that part the big fall: middle (x, z), top row, how wide, how many rows down to its point
+PARTING = (((320.0, -13.5), 96, 2.6, 5), ((328.5, -13.0), 92, 3.0, 5))
+STEPS = ((87, 322, 325, -15), (83, 321, 326, -14))                             # row, first and last x, z: where the fall lands and spreads, wider each time
 ISLAND = (325.5, -20.5)
 DOOR = (325, 98, -28)                                                          # its lowest western cell; 4 wide, 4 high
 SANDS = ((291, 306, -1, 12), (306, 314, -16, -10), (301, 309, -12, -5), (308, 315, 4, 11))      # SR2's heaps of sand: x and z
@@ -72,7 +75,7 @@ def space(others, way):
         flat = Path(poly).contains_points(np.stack([X[:, 0, :].ravel(), Z[:, 0, :].ravel()], 1)).reshape(K.shape[0], K.shape[2])
         near |= flat[:, None, :] & (Y > y0) & (Y < y1)
     clear = near & ((K == 0) | (K == 5) & (Y > LEDGE + 1))
-    clear |= (X > 318) & (X < 332) & (Z > -27) & (Z < -14) & (Y > SHELF) & (Y < np.where(Z < -20, 108, 105))       # over the shelf
+    clear |= (X > 318) & (X < 332) & (Z > -27) & (Z < -14) & (Y > SHELF) & (Y < np.where(Z < -20, 110, 105))       # over the shelf
     clear |= (X > LIP[0] - 1) & (X < LIP[1] + 2) & (Z > -15) & (Z < -11) & (Y > POOL) & (Y < 102)   # before the fall
     for (x, z), foot in way.items():
         i, _, k = at((x, 0, z))
@@ -150,11 +153,27 @@ def lava(air, way):
                 SPRINGS.add((x, SHELF, z))
 
 
+def parting(way):
+    """rocks standing out into the fall, wide on top and pointed below: the lava runs down to the left and right of them"""
+    kept = {(x, y, z) for (x, z), foot in way.items() for y in range(foot, foot + 4)}
+    for mid, top, wide, rows in PARTING:
+        for n in range(rows):
+            for x, z in disc(mid, max(wide * (1 - n / rows * .85), .75)):
+                p = (x, top - n, z)
+                if p not in SPRINGS and p not in kept and z >= -15:
+                    G[p] = STONE
+    for y, x0, x1, z1 in STEPS:
+        for x in span(x0, x1):
+            for z in span(-15, z1):
+                if (x, y, z) not in kept:
+                    G[x, y, z] = STONE
+
+
 def archway():
     """the stone arch of the way to the bell hall, shut for now, with lava on both sides and the round grate over it"""
     x0, y0, z0 = DOOR
     for x in span(x0 - 6, x0 + 9):
-        for y in span(SHELF, ROOF + 4):
+        for y in span(SHELF, ROOF + 6):
             for z in (z0 - 2, z0 - 1, z0):
                 G[x, y, z] = SMOOTH if x0 - 2 <= x <= x0 + 5 else CAVE
     for x in span(x0, x0 + 3):
@@ -168,17 +187,20 @@ def archway():
     lk.arc_nc(mid, X_AX * 2.42, UP * 2.42, Z_AX, 0, 180, .84, .70, 'wall90', n_seg=12)
     for s in (-1, 1):
         lk.bar_nc((x0 + 2 + 2.42 * s, y0 + .02, z0 + .95), (x0 + 2 + 2.42 * s, y0 + 1.93, z0 + .95), Z_AX, .82, .66, 'wall80')
-    for x in (x0 - 3, x0 + 6):                                                 # the lava on either side comes out of the wall
-        for a in (0, 1):
-            q = (x + a - (x > x0), y0 + 5, z0)
-            SPRINGS.add(q)
-            G.pop(q, None)
+    for x in span(x0, x0 + 3):                                                 # the brow over the arch: lava comes out over it and runs off left and right
+        G[x, y0 + 5, z0 + 1] = COURSING
+        G[x, y0 + 5, z0 + 2] = G[x, y0 + 6, z0 + 2] = SMOOTH
+    for x in (x0 - 1, x0 + 4):
+        G[x, y0 + 4, z0 + 1] = COURSING
+    for x in (x0 + 1, x0 + 2):
+        for z in (z0, z0 + 1):
+            SPRINGS.add((x, y0 + 6, z))
     for x in (x0 + 1, x0 + 2):                                                 # behind the grate
-        for y in (y0 + 6, y0 + 7):
+        for y in (y0 + 8, y0 + 9):
             SPRINGS.add((x, y, z0 - 1))
             G[x, y, z0] = GLOW
             KEEP.add((x, y, z0))
-    c = np.array([x0 + 2., y0 + 7., z0 + 1.16])
+    c = np.array([x0 + 2., y0 + 9., z0 + 1.16])
     lk.arc_nc(c, X_AX * 1.38, UP * 1.38, Z_AX, 0, 360, .46, .30, 'bronze', n_seg=16)
     for s in (-.62, 0, .62):
         h = np.sqrt(1.2 ** 2 - s * s)
@@ -224,6 +246,7 @@ def main():
     print('air', int(air.sum()), [(int(np.argwhere(air)[:, i].min() + LO[i]), int(np.argwhere(air)[:, i].max() + LO[i])) for i in range(3)])
     walls(air, way)
     lava(air, way)
+    parting(way)
     archway()
     shared = others & set(G)
     assert not shared & (KEEP | SPRINGS)
@@ -237,6 +260,9 @@ def main():
     print('lava', len(run), 'springs', len(SPRINGS), 'run on by itself', len(out), out[:12])
     for p, lv in run.items():
         G[p] = f'minecraft:lava[level={lv}]'
+    print('at the arch', sorted(p for p in run if p[2] >= -28 and p[2] <= -25 and p[1] in (99, 103, 104)))
+    for y in (95, 91, 87, 83):
+        print('fall', y, sorted((p[0], p[2]) for p in run if p[1] == y and p[2] > -16))
     no = KEEP | set(run) | others
     G.update(trim.place(G, only=lambda c: c not in no))
     walk(others)
