@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "mcslime:labyrinth_dark_brick",
+    "mcslime:labyrinth_stone_brick",
+    "mcslime:labyrinth_pale_brick",
+    "#minecraft:stone_bricks",
+    "minecraft:tuff_bricks",
+    "minecraft:polished_tuff",
+    "minecraft:mud_bricks",
+    "minecraft:polished_blackstone_bricks",
+    "minecraft:cracked_polished_blackstone_bricks"
+  ]
+}

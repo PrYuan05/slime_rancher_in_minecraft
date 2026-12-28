@@ -3,23 +3,27 @@ package com.pryuan.mcslime.client.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.Test;
 
 /** Gilded bricks are bronze in long strips only; one by itself is the stone beside it, in old worlds too. */
 class BronzeStripTest {
     private record At(int x, int y, int z) {}
 
-    private static int bronze(Set<At> bricks, Set<At> asked) {
+    private static int bronze(Set<At> bricks, Set<At> asked, BronzeStrip.Bricks others) {
         return (int) asked.stream().filter(a -> BronzeStrip.has((x, y, z) -> {
             assertTrue(Math.max(Math.abs(x - a.x), Math.max(Math.abs(y - a.y), Math.abs(z - a.z))) <= BronzeStrip.REACH, "a chunk's builder sees no further than 16 blocks");
             return bricks.contains(new At(x, y, z));
-        }, a.x, a.y, a.z)).count();
+        }, (x, y, z) -> bricks.contains(new At(x, y, z)) || others.at(x, y, z), a.x, a.y, a.z)).count();
     }
 
-    private static int bronze(Set<At> bricks) { return bronze(bricks, bricks); }
+    private static int bronze(Set<At> bricks) { return bronze(bricks, bricks, (x, y, z) -> false); }
 
     @Test
     void aRowIsAStripFromSevenOn() {
@@ -47,8 +51,9 @@ class BronzeStripTest {
         }
         Set<At> all = new HashSet<>(ring);
         all.addAll(drum);
-        assertEquals(28, bronze(all, ring), "the whole ring");
-        assertEquals(0, bronze(all, drum), "none of the drum");
+        BronzeStrip.Bricks dais = (x, y, z) -> y < 2 || y == 2 && Math.hypot(x, z) < 6 || y < 7 && Math.hypot(x, z) < 2.6;
+        assertEquals(28, bronze(all, ring, dais), "the whole ring");
+        assertEquals(0, bronze(all, drum, dais), "none of the drum");
     }
 
     @Test
@@ -76,9 +81,45 @@ class BronzeStripTest {
                     }
                 }
             }
-            assertEquals(rows.size(), bronze(wall, rows), "rows at " + much);
-            // (only seven that chance to stand in a row, or a chain of twelve: 34 of 921 right at the breach)
-            assertTrue(bronze(wall, spots) <= 0.05 * spots.size(), "spots at " + much + ": " + bronze(wall, spots) + " of " + spots.size());
+            BronzeStrip.Bricks stone = (x, y, z) -> x >= 0 && x < 100 && y >= 0 && y < 36 && z >= 0 && z < 7;
+            assertEquals(rows.size(), bronze(wall, rows, stone), "rows at " + much);
+            // (only seven that chance to stand in a row: about one brick in a hundred where they are thickest, here three such rows)
+            int left = bronze(wall, spots, stone);
+            assertTrue(left <= 0.03 * spots.size(), "spots at " + much + ": " + left + " of " + spots.size());
         }
+    }
+
+    /** A strip is narrow: no floor, wall or tower of gilded bricks is one, nor a rib that stands on such a wall; a beam is. */
+    @Test
+    void somethingWideIsStone() {
+        for (int w = 1; w <= 9; w++) {
+            Set<At> floor = new HashSet<>(), beam = new HashSet<>();
+            for (int x = 0; x < 20; x++) for (int z = 0; z < w; z++) floor.add(new At(x, 0, z));
+            for (int x = 0; x < 20; x++) for (int y = 0; y < w; y++) for (int z = 0; z < w; z++) beam.add(new At(x, y, z));
+            assertEquals(w > 3 ? 0 : floor.size(), bronze(floor), "a floor " + w + " wide");
+            Set<At> seen = new HashSet<>(beam);
+            int last = w - 1;
+            seen.removeIf(a -> a.x > 0 && a.x < 19 && a.y > 0 && a.y < last && a.z > 0 && a.z < last);
+            // (of three the one in the middle of each end shows no long side)
+            assertEquals(w > 3 ? 0 : w == 3 ? seen.size() - 2 : seen.size(), bronze(beam, seen, (x, y, z) -> false), "a beam " + w + " thick");
+        }
+        Set<At> tower = new HashSet<>();
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) for (int y = 0; y < 40; y++) if (Math.hypot(x, z) < 6 || x == 6 && z == 0) tower.add(new At(x, y, z));
+        assertEquals(0, bronze(tower));
+    }
+
+    /** Today's map: two towers of the Sky zone, together 29,001 gilded bricks, must not turn into bronze. */
+    @Test
+    void theMapsTowersAreStone() {
+        LabyrinthLayout map = LabyrinthLayout.get();
+        Set<At> bricks = ConcurrentHashMap.newKeySet();
+        List<int[]> chunks = new ArrayList<>();
+        for (int cx = -31; cx <= 28; cx++) for (int cz = -23; cz <= 30; cz++) chunks.add(new int[]{cx, cz});
+        chunks.parallelStream().forEach(c -> {
+            LabyrinthLayout.Mat[] cells = map.fillChunk(c[0], c[1]);
+            for (int i = 0; i < cells.length; i++) if (cells[i] == LabyrinthLayout.Mat.GILDED) bricks.add(new At(c[0] * 16 + (i & 15), i >> 8, c[1] * 16 + (i >> 4 & 15)));
+        });
+        LabyrinthLayout.Sampler blocks = new LabyrinthLayout.Sampler(map);
+        assertEquals(0, bronze(bricks, bricks, (x, y, z) -> blocks.at(x, y, z) != null), "of " + bricks.size());
     }
 }

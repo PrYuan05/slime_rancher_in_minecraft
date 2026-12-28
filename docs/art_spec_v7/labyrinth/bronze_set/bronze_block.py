@@ -8,7 +8,7 @@
 4. 原版基準：block/copper_block（相鄰色階差很小、整片連續）、block/smooth_stone（一個面需要多少東西）。
 顏色只用 materials.json 的 bronze 和 bronze_olive；石頭用 labyrinth_pale_brick 的顏色。
 
-- gilded_labyrinth_brick 用甲：連成長條時是同一種青銅，單獨一顆畫成旁邊的石磚（client/model/BronzeStrip）。乙是 stone_with_line.png，灰磚加一條細銅線，沒有用。
+- gilded_labyrinth_brick 用甲：連成長條時是同一種青銅，單獨一顆、整面牆都畫成石磚（client/model/BronzeStrip）。乙是 stone_with_line.png，灰磚加一條細銅線，沒有用。
 - labyrinth_bronze.png 給水工廠 8 個燈圈零件：它們和舊方塊用同一張貼圖，剪上面五列當長條。
 - 亮邊要看旁邊有沒有同一種金屬：遊戲裡由 client/model/BronzeBlockModel 算，和這裡的 rim() 是同一個算法（bronze_cases.py 有幾十組對照答案）。
 

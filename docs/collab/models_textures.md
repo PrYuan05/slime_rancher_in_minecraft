@@ -672,7 +672,7 @@
 ## 通用的淡青銅：方塊和零件（2026-12-29，使用者看過圖 104 說「照建議做」）
 
 - **方塊**：`labyrinth_bronze`、`labyrinth_brass_block`、`_slab`、`_stairs`、`_wall` 是同一種青銅，blockstate 寫 `{"type": "mcslime:bronze", …}`（`client/model/BronzeBlockModel`）。每一面看隔壁是不是同一種金屬，只在整片的外緣畫亮邊，裡面不分格。以後的青銅方塊也用這個型別，不要另外畫一張有框的貼圖。
-- **鍍金迷宮磚** `gilded_labyrinth_brick`：連成長條才是這種青銅，單獨一顆畫成旁邊的磚（`client/model/BronzeStrip`）。長條＝一直排至少 7 顆，或一條至少 12 顆、每顆最多接兩顆的線。只換畫法，方塊沒有換，所以舊存檔也適用；亮度 7 和聲音照舊。柱頂、牆上要一小塊銅的時候用下面的零件，不要放這個方塊（使用者不喜歡單顆的銅色方塊）。
+- **鍍金迷宮磚** `gilded_labyrinth_brick`：連成長條才是這種青銅，其他的都畫成磚：單獨一顆畫成旁邊的磚（標籤 `mcslime:gilded_brick_brickwork` 裡的才算），整面牆或整座塔畫成灰色迷宮磚（`client/model/BronzeStrip`）。長條＝一直排至少 7 顆、看得到的每一面平均不超過 3 顆寬，或一條至少 12 顆、每顆最多接兩顆的線。現在的地圖上，天空區有兩座塔用了 29,001 顆，`BronzeStripTest` 會檢查它們沒有變成銅塊。只換畫法，方塊沒有換，所以舊存檔也適用；亮度 7 和聲音照舊。柱頂、牆上要一小塊銅的時候用下面的零件，不要放這個方塊（使用者不喜歡單顆的銅色方塊）。
 - **零件**：直條 `labyrinth_brass_band`（4～14 px 寬）、轉角 `labyrinth_brass_corner`（自動跟隔壁的直條同寬）、圓框 `labyrinth_brass_ring_d*`、14 px 寬的 `labyrinth_brass_ring_d7w14`。`d7w14` 的上半圈接兩條 14 px 直條就是一道拱。
 - 轉角的五片，正面和背面的高度都不一樣（`corner()` 的 `lows`、`backs`），每片只差 0.02～0.04 px。轉角小，寬的條會蓋到隔兩條的鄰條，高度重複就會落在同一個平面，會閃。
 - 最寬的一組橫列（`labyrinth_bronze_ring.png`，`AT['c9']`）給 `d17`、`d7w14` 和 14 px 直條用，花紋收得比較淡。

@@ -2,6 +2,7 @@ package com.pryuan.mcslime.client.model;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,12 +24,13 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.TriState;
 import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
@@ -47,6 +49,8 @@ import org.jspecify.annotations.Nullable;
 public final class BronzeBlockModel implements DynamicBlockStateModel {
     private static final Map<Integer, List<BronzeFace.Rect>> WHOLE = new ConcurrentHashMap<>();
     private static final Map<BlockState, Filled> FILLED = new ConcurrentHashMap<>();
+    /** What a gilded brick outside a strip can be drawn as: the brickwork that the ruins and the old great wall were built of. */
+    private static final TagKey<Block> BRICKWORK = TagKey.create(Registries.BLOCK, McSlimeMod.id("gilded_brick_brickwork"));
 
     /** Where a face's picture lies on the world: the game's own way of laying one on a cube. */
     enum Side {
@@ -148,6 +152,7 @@ public final class BronzeBlockModel implements DynamicBlockStateModel {
 
     @Override
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> parts) {
+        if (gilded(state) && buried(level, pos)) return;                       // the towers hold twenty thousand of these
         if (gilded(state) && !strip(level, pos)) {
             BlockState stone = stoneBeside(level, pos);
             List<BlockStateModelPart> own = new ArrayList<>(2);
@@ -245,17 +250,24 @@ public final class BronzeBlockModel implements DynamicBlockStateModel {
 
     private static boolean strip(BlockAndTintGetter level, BlockPos pos) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        return BronzeStrip.has((x, y, z) -> gilded(level.getBlockState(at.set(x, y, z))), pos.getX(), pos.getY(), pos.getZ());
+        return BronzeStrip.has((x, y, z) -> gilded(level.getBlockState(at.set(x, y, z))), (x, y, z) -> level.getBlockState(at.set(x, y, z)).isSolidRender(),
+                pos.getX(), pos.getY(), pos.getZ());
     }
 
-    /** The full block most often met on the brick's six sides (its own wall's stone), or plain Labyrinth stone brick where there is none. */
+    /** Whether nothing of the block can be seen: all six blocks beside it hide its sides. */
+    private static boolean buried(BlockAndTintGetter level, BlockPos pos) {
+        for (Direction d : Direction.values()) if (!level.getBlockState(pos.relative(d)).isSolidRender()) return false;
+        return true;
+    }
+
+    /** The brickwork most often met on the brick's six sides ({@link #BRICKWORK}: its own wall), or plain Labyrinth stone brick where there is none. */
     private static BlockState stoneBeside(BlockAndTintGetter level, BlockPos pos) {
         BlockState[] six = new BlockState[6];
         for (Direction d : Direction.values()) six[d.ordinal()] = level.getBlockState(pos.relative(d));
         BlockState best = McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
         long most = 0;
         for (BlockState s : six) {
-            if (!s.isSolidRender() || s.getRenderShape() != RenderShape.MODEL || s.getLightEmission() > 0 || gilded(s) || bronze(s) || s.is(BlockTags.DIRT)) continue;
+            if (!s.is(BRICKWORK)) continue;
             long n = Arrays.stream(six).filter(k -> k == s).count();
             if (n > most) {
                 best = s;
