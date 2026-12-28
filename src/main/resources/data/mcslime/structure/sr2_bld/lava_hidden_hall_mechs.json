@@ -1,0 +1,57 @@
+{
+ "building": "lava_hidden_hall",
+ "origin_mod_y100": [
+  274,
+  80,
+  13
+ ],
+ "size": [
+  39,
+  17,
+  16
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的隱藏走廊。燈、鐵鍊、植物、花盆、碎石、水管和石像還沒放。",
+ "interfaces": [
+  {
+   "to": "火河（lava_river）",
+   "at": [
+    309,
+    82,
+    24
+   ],
+   "foot_y": 82,
+   "note": "實心青銅門，關著，在本棟的 nbt 裡"
+  },
+  {
+   "to": "下層迷宮（lava_maze）",
+   "at": [
+    275,
+    90,
+    17
+   ],
+   "foot_y": 90,
+   "note": "實心青銅門"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "bronze_door",
+   "facing": "east",
+   "block": "mcslime:labyrinth_bronze_door",
+   "sr2_node": "labyDoorSolid_bronze (1)",
+   "note": "由圓塔中央的開關打開",
+   "struct": [
+    35,
+    4,
+    11
+   ],
+   "mod": [
+    309,
+    84,
+    24
+   ]
+  }
+ ]
+}
