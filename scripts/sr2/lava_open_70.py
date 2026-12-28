@@ -75,8 +75,14 @@ def falls(W):
     clear(W, (298, 301), (90, 93), (-14, -12))
 
 
+def entrance(W):
+    """the rock that stood behind the north Plort door, to the gold tunnel"""
+    clear(W, (377, 381), (93, 97), (52, 55))
+
+
 if __name__ == '__main__':
     change('lava_main_room', main_room)
     change('lava_floor_switch', floor_switch)
     change('lava_river', river)
     change('lava_falls', falls)
+    change('lava_entrance', entrance)
