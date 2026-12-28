@@ -63,7 +63,7 @@
  "watch": "portal_ring_bronze labyrinth_ gilded_labyrinth shadow_ strand_beam_ harmonizer_ beam_ core_ prisma_ plort_door portal_switch stabilizing_ energy_conduit terrarium_ light_orb light_source radiant_projector waterworks_",
  "textures": [
   {"what": "天空區的銅邊", "textures": "labyrinth_sky_copper_band*", "ramps": "bronze bronze_olive", "sr2": "envLabyrinthBronzeTrim01", "state": "ok"},
-  {"what": "圓框、直段、銅箍", "textures": "labyrinth_bronze_ring item/labyrinth_brass_ring_d*", "ramps": "bronze bronze_olive", "sr2": "envLabyrinthBronzeTrim01", "state": "ok"},
+  {"what": "圓框、直段、轉角、銅箍", "textures": "labyrinth_bronze_ring item/labyrinth_brass_ring_d* item/labyrinth_brass_corner", "ramps": "bronze bronze_olive", "sr2": "envLabyrinthBronzeTrim01", "state": "ok"},
   {"what": "銅格柵", "textures": "labyrinth_sky_copper_grate labyrinth_sky_copper_grate_frame", "ramps": "bronze bronze_olive", "sr2": "管口格柵：青銅 97、鋼 54", "state": "ok"},
   {"what": "琪琪的窗", "textures": "labyrinth_gigi_window labyrinth_gigi_window_back", "ramps": "bronze bronze_olive", "sr2": "envLabyrinthBronzeTrim01", "state": "ok", "say": "樣子已定案，顏色本來就是這組"},
   {"what": "夢境大門的史萊姆臉", "textures": "labyrinth_slime_face", "ramps": "bronze bronze_kit bronze_olive", "sr2": "框是 envLabyBrickTrim_bronze，臉是 objLabyMuralSlime 自己的銅", "state": "ok"},

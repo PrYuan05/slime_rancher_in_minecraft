@@ -6,13 +6,15 @@
 3. 現實參照：老教堂的青銅窗框，轉角是彎過去的；步道兩側的金屬路緣和扶手。
 4. 原版基準：block/copper_block；剖面和貼圖直接用 build_sky_bronze.py 的圓框。
 
+- 轉角、寬版圓弧、平脊的新花紋已經放進遊戲（labyrinth_brass_corner、labyrinth_brass_ring_d7w14、labyrinth_bronze_ring.png），
+  由 build_sky_bronze.py 產生；這裡的 corner、arch、whole、calm 只是照著它畫樣本。長條和 skin() 還沒放進遊戲。
 - 轉角 corner(w)：四分之一圈，外半徑一格，寬 w px（4 到 14）。兩端剛好接上同寬的直條。
   和圓框用同一支產生器，所以剖面、貼圖、亮暗都一樣。寬 4 px 的就是現有的 labyrinth_brass_ring_d2。
 - 圓弧 arch(d, w)：圓框的上半，最低的兩格下半截是直的，往下接同寬的直條；whole(d, w) 是整圈。寬度可以和現有的圓框不同。
   熔岩河的圓門用 d=7、w=14：SR2 那扇門外面是一道兩腳落地的銅拱（labyTrim_arch03_b 兩段加 labyTrim_box03_b 兩根），
   寬 0.89 格、凸出門框 0.87 格（70%）。這裡一樣寬，但貼著牆只凸 0.25 格，和其他圓框同厚。
 - calm()：最寬的銅條（14 px）中間的平脊改成一道寬的亮帶。現有貼圖在那裡是五條直線，放大看像木紋。
-  真的要換，main 上 14 px 的直條和 d17 的圓框會跟著變，要先問過協調。
+  main 上 14 px 的直條和 d17 的圓框會跟著變（協調 2026-12-29：可以，PR 裡列出來）。
 - 長條 STRIPS：熔岩區出口隧道兩側的路緣、扶手，和地板上的嵌條。一段剛好一格長，貼圖四格一輪。
   現在的長條一段長 0.984 格，沒有對齊格線，所以幾乎每一格的零件都不一樣（出口隧道這 152 格用了 132 種；換成這裡的長條只要 18 種）。
   明暗的畫法和旁邊的專用零件一樣：遊戲不加方向明暗，每一面自己一個色階。
@@ -36,30 +38,13 @@ import build_sky_bronze as sky  # noqa: E402
 TEXTURES = {'particle': 'mcslime:block/labyrinth_sky_copper_band', 'ring': 'mcslime:block/labyrinth_bronze_ring', 'back': 'mcslime:block/labyrinth_sky_copper_band_top_ctm'}
 
 
-def corner(w):
-    """{(column, row): elements} of the four corners of a frame w px wide, made with the rings' own bars.
-    Of the bars every second one lies a hair lower. In a ring that goes on all the way round; here both ends of each corner are the lower ones,
-    or their fronts would lie in one plane with the straight pieces they run into and flicker."""
-    many = 5
-    r, rm, h, out = 16, 16 - w / 2, pi / 4 / many, {}
-    for q, c in enumerate(((1, 1), (0, 1), (0, 0), (1, 0))):
-        els = out[c] = []
-        for j in range(many):
-            f = q * pi / 2 + h * (2 * j + 1)
-            m = rm * cos(h)
-            ends = [e for e, k in (('west', 0), ('east', many - 1)) if j == k]
-            sky.bar(els, 16 - (r + m * cos(f) - 16 * c[0]), r + m * sin(f) - 16 * c[1], 90 - degrees(f), rm * sin(h), (2 * h, 2 * h), w, 1 - j % 2, (rm * (f - h), -rm * (f + h)), ends)
-    return out
+corner = sky.corner                                       # {(column, row): elements} of the four corners of a frame w px wide
 
 
 def arch(d, w):
     """{(column, row): elements} of the upper half of a round frame d blocks across and w px wide, as seen from the front, for an odd d: its two lowest cells are
     straight in their lower half, so that straight pieces of the same width carry on below. whole(d, w): all of the round frame."""
-    was, sky.WIDTH[d] = sky.WIDTH[d], w
-    try:
-        cells, halves = sky.ring(d)
-    finally:
-        sky.WIDTH[d] = was
+    cells, halves = sky.ring(d, w)
     mid = d // 2
     out = {c: e for c, e in cells.items() if c[1] > mid}
     out.update({(x, mid): halves[(x, mid), 'down'] for x in (0, d - 1)})
@@ -67,11 +52,7 @@ def arch(d, w):
 
 
 def whole(d, w):
-    was, sky.WIDTH[d] = sky.WIDTH[d], w
-    try:
-        cells, _ = sky.ring(d)
-    finally:
-        sky.WIDTH[d] = was
+    cells, _ = sky.ring(d, w)
     return {c: shown(e) for c, e in cells.items()}
 
 
@@ -82,17 +63,8 @@ def shown(els):
 
 
 def calm():
-    """The rings' picture with a quiet crest for the widest frames (14 px): five lines on nine pixels make a broad arch look like planed wood. Here one broad
-    sheen lies along the middle, as on every narrower frame, and the edges fall off to both sides. Every other row stays as it is."""
-    im = np.asarray(Image.open(HERE.parents[3] / 'src/main/resources/assets/mcslime/textures/block/labyrinth_bronze_ring.png').convert('RGB')).copy()
-    y, n = sky.AT['c9']
-    l = np.repeat(np.array([bb.LOW, bb.WARM, bb.MID, bb.MID, bb.LIGHT, bb.MID, bb.WARM, bb.WARM, bb.LOW])[:, None], 48, 1)
-    for j, i, long, tone in ((4, 6, 13, bb.SHINE), (4, 33, 9, bb.SHINE), (3, 2, 21, bb.LIGHT), (5, 28, 17, bb.LIGHT), (2, 25, 14, bb.WARM), (6, 5, 16, bb.LOW), (1, 34, 12, bb.LOW),
-                             (8, 12, 10, bb.DARK), (0, 40, 11, bb.DARK), (7, 22, 6, 9), (8, 23, 4, 9)):      # where the sheen runs broader or gives out, and one patch of verdigris
-        l[j, (np.arange(long) + i) % 48] = tone
-    c = bb.colour(l)
-    im[y:y + n, :48], im[y:y + n, 48:] = c, c[:, :16]
-    return im
+    """The rings' picture with the quiet crest of the widest frames, as build_sky_bronze.py paints it now."""
+    return sky.strip()[:, :, :3]
 
 
 # ================================================================= strips one block long, laid along x; the wall or the way's edge is in the south (z 16)

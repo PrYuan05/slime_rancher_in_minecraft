@@ -934,6 +934,12 @@ public final class McSlimeBlocks {
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(15, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D17 = BLOCKS.registerBlock("labyrinth_brass_ring_d17",
             p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(17, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The same ring with a frame 14 px wide; its upper half on two legs is the arch round the Fire River's door (sheet 104). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> LABYRINTH_BRASS_RING_D7W14 = BLOCKS.registerBlock("labyrinth_brass_ring_d7w14",
+            p -> com.pryuan.mcslime.block.LabyrinthBrassRingBlock.create(7, 14, p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The rounded corner of a square frame, between two bands and as wide as they are. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassCornerBlock> LABYRINTH_BRASS_CORNER = BLOCKS.registerBlock("labyrinth_brass_corner",
+            p -> new com.pryuan.mcslime.block.LabyrinthBrassCornerBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
 
     /** The round bronze plate with a sleeping slime's face, frame and all, one block per cell; no item of its own. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSlimeFaceBlock> LABYRINTH_SLIME_FACE = BLOCKS.registerBlock("labyrinth_slime_face",
@@ -956,6 +962,12 @@ public final class McSlimeBlocks {
             case 17 -> LABYRINTH_BRASS_RING_D17.get();
             default -> throw new IllegalArgumentException("brass ring diameter " + diameter);
         };
+    }
+
+    /** All of the round frames, those of another width ({@link com.pryuan.mcslime.block.BrassRingMath#WIDE}) last. */
+    public static java.util.List<com.pryuan.mcslime.block.LabyrinthBrassRingBlock> labyrinthBrassRings() {
+        return java.util.stream.Stream.concat(java.util.Arrays.stream(com.pryuan.mcslime.block.BrassRingMath.SIZES).mapToObj(McSlimeBlocks::labyrinthBrassRing),
+                java.util.stream.Stream.of(LABYRINTH_BRASS_RING_D7W14.get())).toList();
     }
     /** The open half-pipe the spouts', sluices' and statue's fluid runs in (user: 「一條圓弧水管」). */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthPipeTroughBlock> LABYRINTH_PIPE_TROUGH = BLOCKS.registerBlock("labyrinth_pipe_trough",

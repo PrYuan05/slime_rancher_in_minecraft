@@ -72,7 +72,7 @@
 | 東西 | 貼圖 | 狀態 | 色階 | SR2 的依據 | 說明 |
 | --- | --- | --- | --- | --- | --- |
 | 天空區的銅邊 | `labyrinth_sky_copper_band*` | 一致 | `bronze` `bronze_olive` | envLabyrinthBronzeTrim01 |  |
-| 圓框、直段、銅箍 | `labyrinth_bronze_ring`、`item/labyrinth_brass_ring_d*` | 一致 | `bronze` `bronze_olive` | envLabyrinthBronzeTrim01 |  |
+| 圓框、直段、轉角、銅箍 | `labyrinth_bronze_ring`、`item/labyrinth_brass_ring_d*`、`item/labyrinth_brass_corner` | 一致 | `bronze` `bronze_olive` | envLabyrinthBronzeTrim01 |  |
 | 銅格柵 | `labyrinth_sky_copper_grate`、`labyrinth_sky_copper_grate_frame` | 一致 | `bronze` `bronze_olive` | 管口格柵：青銅 97、鋼 54 |  |
 | 琪琪的窗 | `labyrinth_gigi_window`、`labyrinth_gigi_window_back` | 一致 | `bronze` `bronze_olive` | envLabyrinthBronzeTrim01 | 樣子已定案，顏色本來就是這組 |
 | 夢境大門的史萊姆臉 | `labyrinth_slime_face` | 一致 | `bronze` `bronze_kit` `bronze_olive` | 框是 envLabyBrickTrim_bronze，臉是 objLabyMuralSlime 自己的銅 |  |
