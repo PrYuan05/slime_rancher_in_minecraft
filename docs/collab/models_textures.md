@@ -674,6 +674,17 @@
 - **方塊**：`labyrinth_bronze`、`labyrinth_brass_block`、`_slab`、`_stairs`、`_wall` 是同一種青銅，blockstate 寫 `{"type": "mcslime:bronze", …}`（`client/model/BronzeBlockModel`）。每一面看隔壁是不是同一種金屬，只在整片的外緣畫亮邊，裡面不分格。以後的青銅方塊也用這個型別，不要另外畫一張有框的貼圖。
 - **鍍金迷宮磚** `gilded_labyrinth_brick`：連成長條才是這種青銅，其他的都畫成磚：單獨一顆畫成旁邊的磚（標籤 `mcslime:gilded_brick_brickwork` 裡的才算），整面牆或整座塔畫成灰色迷宮磚（`client/model/BronzeStrip`）。長條＝一直排至少 7 顆、看得到的每一面平均不超過 3 顆寬，或一條至少 12 顆、每顆最多接兩顆的線。現在的地圖上，天空區有兩座塔用了 29,001 顆，`BronzeStripTest` 會檢查它們沒有變成銅塊。只換畫法，方塊沒有換，所以舊存檔也適用；亮度 7 和聲音照舊。柱頂、牆上要一小塊銅的時候用下面的零件，不要放這個方塊（使用者不喜歡單顆的銅色方塊）。
 - **零件**：直條 `labyrinth_brass_band`（4～14 px 寬）、轉角 `labyrinth_brass_corner`（自動跟隔壁的直條同寬）、圓框 `labyrinth_brass_ring_d*`、14 px 寬的 `labyrinth_brass_ring_d7w14`。`d7w14` 的上半圈接兩條 14 px 直條就是一道拱。
+- **腳本蓋房間時怎麼擺**（這些都不佔 `labyrinth_copper_trim` 的編號，能用就用；斜的、或圓心和半徑不在整格上的弧，才用細條的 `bronze_*`）：
+
+  | 要擺的 | 方塊和狀態 | 尺寸 | 現成的函式 |
+  |---|---|---|---|
+  | 直條 | `labyrinth_brass_band`：`facing` 正面朝哪（背面貼著後面那格方塊）、`turn` 貼哪一邊（從正面看，0 下、1 左、2 上、3 右）、`width`、`shape=straight` | 寬 4～14 px，深 4 px | 直接放 |
+  | 方框的圓轉角 | `labyrinth_brass_corner`：`facing`、`turn`（0 左下、1 左上、2 右上、3 右下）、`width`。轉角 `t` 接的是 `turn=t` 和 `turn=t+1` 的直條 | 佔一格，寬 4～14 px | 直接放 |
+  | 圓框 | `labyrinth_brass_ring_d<直徑>`：`facing`（平放在地上用 `up`）、`cell`（從正面看，左下角開始一列一列往上數，只數圓經過的格子） | 直徑／寬：2／4、3／4、4／5、5／6、6／7、7／8、8／8、9／9、11／10、13／11、15／12、17／14；另有 `d7w14` | `dream_kit.py` 的 `ring()`、`ring_cells()` |
+  | 門拱 | `d7w14` 的上半圈，接兩條 `width=14` 的直條（`turn` 1 和 3） | 門寬五格以內 | `lava_river_70.py` 的 `door_arch()` |
+  | 圓塔外面一圈 | `labyrinth_brass_band`，`shape` 用 `inner_*`、`outer_*` 包住牆的轉折 | 寬度和同直徑的圓框一樣 | `brass_kit.py` 的 `hoop()` |
+
+  正圓的弧貼在用方塊蓋的圓塔上，大半會埋進牆裡，只露出一塊一塊的銅，所以圓塔一律用 `hoop()`（例：`lava_extractors_70.py`）。
 - 轉角的五片，正面和背面的高度都不一樣（`corner()` 的 `lows`、`backs`），每片只差 0.02～0.04 px。轉角小，寬的條會蓋到隔兩條的鄰條，高度重複就會落在同一個平面，會閃。
 - 最寬的一組橫列（`labyrinth_bronze_ring.png`，`AT['c9']`）給 `d17`、`d7w14` 和 14 px 直條用，花紋收得比較淡。
 - **熔岩區的細條**（`labyrinth_copper_trim` 的 `bronze_*`）：花紋照世界位置鋪（`client/model/LaidQuad`），寬 4 px 以上的面兩側各一條 1 px 的邊，朝上的亮、朝下的暗（`client/model/TrimRims`，blockstate 的 `rims`）。這兩樣都不寫在零件裡，所以新蓋的房間會自己有，不用重編號。六張花紋由 `bronze_set/build_bronze_trims.py` 畫。
