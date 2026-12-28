@@ -17,6 +17,7 @@
 """
 import json
 import sys
+from math import cos, degrees, pi, sin
 from pathlib import Path
 
 import numpy as np
@@ -31,16 +32,18 @@ TEXTURES = {'particle': 'mcslime:block/labyrinth_sky_copper_band', 'ring': 'mcsl
 
 
 def corner(w):
-    """{(column, row): elements} of the four corners of a frame w px wide; the faces that only show where nothing goes on beside them are left out."""
-    was, sky.WIDTH[2] = sky.WIDTH[2], w
-    try:
-        cells, _ = sky.ring(2)
-    finally:
-        sky.WIDTH[2] = was
-    out = {}
-    for c, els in cells.items():
-        keep = [dict(e, faces={k: f for k, f in e['faces'].items() if 'tintindex' not in f}) for e in els]
-        out[c] = [e for e in keep if e['faces']]
+    """{(column, row): elements} of the four corners of a frame w px wide, made with the rings' own bars.
+    Of the bars every second one lies a hair lower. In a ring that goes on all the way round; here both ends of each corner are the lower ones,
+    or their fronts would lie in one plane with the straight pieces they run into and flicker."""
+    many = 5
+    r, rm, h, out = 16, 16 - w / 2, pi / 4 / many, {}
+    for q, c in enumerate(((1, 1), (0, 1), (0, 0), (1, 0))):
+        els = out[c] = []
+        for j in range(many):
+            f = q * pi / 2 + h * (2 * j + 1)
+            m = rm * cos(h)
+            ends = [e for e, k in (('west', 0), ('east', many - 1)) if j == k]
+            sky.bar(els, 16 - (r + m * cos(f) - 16 * c[0]), r + m * sin(f) - 16 * c[1], 90 - degrees(f), rm * sin(h), (2 * h, 2 * h), w, 1 - j % 2, (rm * (f - h), -rm * (f + h)), ends)
     return out
 
 
