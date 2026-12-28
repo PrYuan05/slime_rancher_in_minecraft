@@ -119,6 +119,8 @@
 | 牆上的齒輪圈 | `labyrinth_wall_gear_ring` | 等使用者 |  | envLabyrinthBronzeTrim01 | 天空組在 PR 377 換成乙；377 合進來後這一列改成 bronze、一致 |
 | 圓內襯裡的銅 | `labyrinth_bronze_flat_*` | 一致 | `bronze` | envLabyrinthBronzeTrim01 |  |
 | 熔岩區銅邊的淡青銅板 | `labyrinth_trim_bronze_*` | 一致 | `bronze` | envLabyrinthBronzeTrim01 | 使用者選的圖 104：和通用的青銅方塊同一種花紋。每張的平均等於以前的單色 |
+| 符號牌的銅盤和關著的符號 | `labyrinth_symbol_plate_disc`、`labyrinth_symbol_plate_lava_off` | 一致 | `bronze` | labyDoorSymbolDecal_bronze_Lava | 使用者選的圖 104 |
+| 符號牌亮起來的岩漿符號和物品圖 | `labyrinth_symbol_plate_lava`、`item/labyrinth_symbol_plate` | 不是金屬 |  | 亮起來的顏色不確定，沿用岩漿橘 |  |
 | 圓內襯裡和井圈的紫紅漆 | `labyrinth_lacquer_flat_*` | 不是金屬 |  |  |  |
 | 以前一格一格的圓框、直段 | `labyrinth_brass_ring_d*`、`labyrinth_brass_band_w*`、`labyrinth_brass_edge` | 舊圖 |  |  | 沒有模型在用，等使用者同意才刪 |
 | 以前的小共鳴器 | `harmonizer_base`、`harmonizer_*_on`、`harmonizer_*_off` | 舊圖 |  |  | 沒有模型在用，等使用者同意才刪 |

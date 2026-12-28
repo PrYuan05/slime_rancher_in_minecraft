@@ -9,7 +9,7 @@
 顏色只用 materials.json 的 bronze。
 
 - 圖照世界位置鋪（client/model/LaidQuad），所以一段一段的零件接起來花紋是連著的，兩段疊在一起的地方也不會閃。
-- 零件的編號、形狀都不用動：copper_trim_parts.json 一個字也沒有改，新房間的銅邊會自己有花紋。
+- 花紋和亮邊不寫在零件裡，所以加花紋時零件的編號、形狀都不用動；之後新蓋的房間，銅邊會自己有花紋。
 - shine：最亮那兩階的上緣，淺色裡有幾段反光。low：中間那一階的下緣。
 
     python -X utf8 docs/art_spec_v7/labyrinth/bronze_set/build_bronze_trims.py      -> labyrinth_trim_bronze_*.png

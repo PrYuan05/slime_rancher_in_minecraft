@@ -230,6 +230,7 @@ public class LabyrinthCopperGateBlock extends Block implements EntityBlock, Door
         BlockPos origin = originOf(state, pos);
         if (!(level.getBlockEntity(origin) instanceof LabyrinthCopperGateBlockEntity be)) return false;
         be.sink(level);
+        LabyrinthSymbolPlateBlock.lightOver(level, origin, state.getValue(TURN));
         return true;
     }
 

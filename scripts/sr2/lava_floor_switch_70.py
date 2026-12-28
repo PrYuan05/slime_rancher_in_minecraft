@@ -117,8 +117,8 @@ def floor():
 
 
 def bronze():
-    for c, a0, a1 in ((WEST, -80, 80), (EAST, 100, 260)):
-        for y, r in ((93.1, 3.46), (100.45, 3.46)):
+    for c, a0, a1, low in ((WEST, -80, 80, 93.1), (EAST, 100, 260, 93.14)):      # the east one a hair higher: its faces lay in the pillars' own
+        for y, r in ((low, 3.46), (100.45, 3.46)):
             lk.arc_nc(np.array([c[0], y, c[1]]), X_AX * r, Z_AX * r, UP, a0, a1, .44, .72, 'bronze', step=1.0)
     for c, a0, a1 in (((316, 59.5), 100, 170), ((324, 59.5), 10, 80)):
         for y in (104.13, 106.07):
@@ -136,14 +136,13 @@ def door():
             G.pop((305, y, z), None)
             G[306, y, z] = f'{L}copper_gate[gate=shut,part={(56 - z) + 4 * (y - HIGH)},turn=2]'
             KEEP.add((306, y, z))
-    m = np.array([307.16, 103.6, 55.0])                                          # the arch round it, and the ring with the sign over it
+    m = np.array([307.16, 103.6, 55.0])                                          # the arch round it, the plate with the sign over it, and a sill
     lk.arc_nc(m, Z_AX * 2.42, UP * 2.6, X_AX, 0, 180, .62, .42, 'wall80', n_seg=12, jitter=.01)
     for k in (-1, 1):
         lk.bar_nc((307.16, 101.02, 55 + k * 2.42), (307.16, 103.58, 55 + k * 2.42), X_AX, .60, .40, 'wall80')
-    lk.arc_nc(np.array([307.42, 105.7, 55.0]), Z_AX * .98, UP * .98, X_AX, 0, 360, .36, .40, 'wall90', n_seg=16, jitter=.01)
-    for k, turn in enumerate((0, 22.5, 45, 67.5)):
-        a = np.radians(turn)
-        lk.box_nc((307.32 + k * .02, 105.7, 55.0), Z_AX * np.cos(a) + UP * np.sin(a), UP * np.cos(a) - Z_AX * np.sin(a), X_AX, (.80, .34, .12), 'ember', faces=(1, 1, 1, 1, 0, 1))
+    G[307, 105, 55] = f'{L}symbol_plate[facing=east,lit=false]'                  # its middle lies on the edge between two blocks, as the gate's does
+    for a, b in ((52 + 5 / 16, 53), (53, 54), (54, 55), (55, 56), (56, 57), (57, 57 + 11 / 16)):       # the sill, on whole pixels and cut where the blocks are
+        trim.box((307.25, HIGH + 1 / 8, (a + b) / 2), Z_AX, X_AX, UP, ((b - a) / 2, 1 / 4, 1 / 8), 'bronze', (int(a < 53), int(b > 57), 1, 1, 0, 1))
     G[300, HIGH, 55] = f'{L}portal_switch[active=false,facing=west,lift=up]'
     KEEP.add((300, HIGH, 55))
 

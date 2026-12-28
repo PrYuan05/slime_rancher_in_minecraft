@@ -110,6 +110,8 @@
   {"what": "牆上的齒輪圈", "textures": "labyrinth_wall_gear_ring", "sr2": "envLabyrinthBronzeTrim01", "state": "ask", "say": "天空組在 PR 377 換成乙；377 合進來後這一列改成 bronze、一致"},
   {"what": "圓內襯裡的銅", "textures": "labyrinth_bronze_flat_*", "ramps": "bronze", "later": "PR 377", "sr2": "envLabyrinthBronzeTrim01", "state": "ok"},
   {"what": "熔岩區銅邊的淡青銅板", "textures": "labyrinth_trim_bronze_*", "ramps": "bronze", "sr2": "envLabyrinthBronzeTrim01", "state": "ok", "say": "使用者選的圖 104：和通用的青銅方塊同一種花紋。每張的平均等於以前的單色"},
+  {"what": "符號牌的銅盤和關著的符號", "textures": "labyrinth_symbol_plate_disc labyrinth_symbol_plate_lava_off", "ramps": "bronze", "sr2": "labyDoorSymbolDecal_bronze_Lava", "state": "ok", "say": "使用者選的圖 104"},
+  {"what": "符號牌亮起來的岩漿符號和物品圖", "textures": "labyrinth_symbol_plate_lava item/labyrinth_symbol_plate", "sr2": "亮起來的顏色不確定，沿用岩漿橘", "state": "other"},
   {"what": "圓內襯裡和井圈的紫紅漆", "textures": "labyrinth_lacquer_flat_*", "later": "PR 377", "state": "other"},
   {"what": "以前一格一格的圓框、直段", "textures": "labyrinth_brass_ring_d* labyrinth_brass_band_w* labyrinth_brass_edge", "state": "old", "say": "沒有模型在用，等使用者同意才刪"},
   {"what": "以前的小共鳴器", "textures": "harmonizer_base harmonizer_*_on harmonizer_*_off", "state": "old", "say": "沒有模型在用，等使用者同意才刪"},

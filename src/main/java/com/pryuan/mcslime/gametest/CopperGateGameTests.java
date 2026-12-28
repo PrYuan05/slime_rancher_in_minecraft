@@ -2,6 +2,7 @@ package com.pryuan.mcslime.gametest;
 
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlock;
 import com.pryuan.mcslime.block.LabyrinthCopperGateBlockEntity;
+import com.pryuan.mcslime.block.LabyrinthSymbolPlateBlock;
 import com.pryuan.mcslime.block.PortalSwitchFlow;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeSounds;
@@ -179,10 +180,13 @@ final class CopperGateGameTests {
         arena(level, c);
         gate().cells(straight, 0).forEach((p, s) -> level.setBlock(p, s, 3));
         gate().cells(askew, 1).forEach((p, s) -> level.setBlock(p, s, 3));
+        BlockPos plate = straight.offset(1, LabyrinthCopperGateBlock.HEIGHT, 1), apart = plate.offset(5, 0, 0);
+        for (BlockPos p : List.of(plate, apart)) level.setBlock(p, McSlimeBlocks.LABYRINTH_SYMBOL_PLATE.get().defaultBlockState().setValue(LabyrinthSymbolPlateBlock.FACING, Direction.SOUTH), 3);
         List<Vec3> ways = List.of(Vec3.atBottomCenterOf(straight).add(1.5, 0, 0), Vec3.atBottomCenterOf(askew).add(1, 0, -1));
         BlockPos button = c.offset(0, 0, -8);
         level.setBlock(button, McSlimeBlocks.PORTAL_SWITCH.get().defaultBlockState(), 3);
         for (Vec3 w : ways) if (room(level, w)) { helper.fail("a gate should be shut at first"); return; }
+        if (level.getBlockState(plate).getValue(LabyrinthSymbolPlateBlock.LIT)) { helper.fail("the sign over a shut gate should not glow"); return; }
         List<Vec3> heard = new ArrayList<>(), pressed = new ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
             if (e.getLevel() != level || e.getSound() == null || e.getPosition().distanceTo(Vec3.atCenterOf(c)) >= 20) return;
@@ -209,6 +213,10 @@ final class CopperGateGameTests {
             List<Vec3> from = List.of(LabyrinthCopperGateBlock.middle(straight, 0), LabyrinthCopperGateBlock.middle(askew, 1), LabyrinthCopperGateBlock.middle(third, 2));
             if (heard.size() != 3 || from.stream().anyMatch(m -> heard.stream().noneMatch(h -> h.distanceTo(m) < 0.01))) { helper.fail("three gates should be heard once each, from their middles " + from + ": " + heard); return; }
             if (pressed.size() != 1) { helper.fail("the switch should be heard once: " + pressed); return; }
+            if (!level.getBlockState(plate).getValue(LabyrinthSymbolPlateBlock.LIT) || level.getBlockState(apart).getValue(LabyrinthSymbolPlateBlock.LIT)) {
+                helper.fail("the sign over the open gate should glow, and only that one: " + level.getBlockState(plate) + ", " + level.getBlockState(apart));
+                return;
+            }
             for (BlockState s : found(level, c).values()) if (s.getValue(LabyrinthCopperGateBlock.GATE) != LabyrinthCopperGateBlock.Gate.OPEN) { helper.fail("a cell is still " + s); return; }
             for (Vec3 w : ways) if (!room(level, w)) { helper.fail("an open gate should let a player through at " + w); return; }
             if (found(level, c).size() != 14 + 10 + 16) { helper.fail("the open gates should still be there"); return; }
