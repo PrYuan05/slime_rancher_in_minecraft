@@ -28,7 +28,8 @@ def change(name, act):
     for p in W:
         assert all(0 <= p[i] - lo[i] < size[i] for i in range(3)), ('outside', name, p)
     sr2_building.write_structure(np.zeros(size, np.int64), os.path.join(deep.FOLDER, name + '.nbt'), extra={tuple(p[i] - lo[i] for i in range(3)): s for p, s in W.items()})
-    assert block_data(name, lo) == {p: d for p, d in data.items() if p in W}, ('lost the data of a block', name)
+    after = block_data(name, lo)
+    assert set(after) == {p for p, s in W.items() if '{' in s} and all(after[p] == d for p, d in data.items() if W.get(p) == before[p]), ('lost the data of a block', name)
     print(name, 'taken out', len(set(before) - set(W)), 'put in', len(set(W) - set(before)), 'changed', sum(before[p] != W[p] for p in set(W) & set(before)))
 
 
