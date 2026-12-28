@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,11 +63,24 @@ class LaidQuadTest {
                 }
             }
         }
+        JsonObject textures = root.getAsJsonObject("textures");
+        for (var rim : root.getAsJsonObject("rims").entrySet()) {
+            assertTrue(root.getAsJsonArray("laid").contains(new JsonPrimitive(rim.getKey())), rim.getKey() + "'s faces have a picture that knows nothing of their edge");
+            int looks = rim.getValue().getAsJsonArray().size();
+            assertTrue(looks == 1 || looks == 2, "a lit edge, and perhaps a dark one: " + rim);
+            for (JsonElement slot : rim.getValue().getAsJsonArray()) {
+                String texture = textures.get(slot.getAsString()).getAsString().replace("mcslime:", "");
+                if (root.getAsJsonArray("laid").contains(slot)) continue;
+                var image = ImageIO.read(ASSETS.resolve("textures/" + texture + ".png").toFile());
+                int colour = image.getRGB(image.getWidth() / 2, image.getHeight() / 2);
+                for (int x = 0; x < image.getWidth(); x++) for (int y = 0; y < image.getHeight(); y++) assertEquals(colour, image.getRGB(x, y), texture + " is of one colour");
+            }
+        }
         for (JsonElement part : root.getAsJsonArray("parts")) {
             for (JsonElement element : JsonParser.parseString(part.getAsString()).getAsJsonArray()) {
                 JsonObject o = element.getAsJsonObject();
                 String faces = o.get("faces").toString();
-                if (!faces.contains("#copper_") && !faces.contains("#brass_")) continue;
+                if (!faces.contains("#copper_") && !faces.contains("#brass_") && !faces.contains("#bronze_")) continue;
                 assertTrue(!faces.contains("cullface"), "a part has no culled faces");
                 JsonArray[] corners = o.has("corners") ? o.getAsJsonArray("corners").asList().stream().map(JsonElement::getAsJsonArray).toArray(JsonArray[]::new)
                         : new JsonArray[]{o.getAsJsonArray("from"), o.getAsJsonArray("to")};

@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.neoforged.neoforge.client.model.block.CustomBlockModelDefinition;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A block of thousands of small parts whose models all stand in its one blockstate file. Fifteen thousand model files take the
@@ -61,13 +62,16 @@ import org.joml.Vector3fc;
  *
  * <p>{@code "laid": ["...", ...]}, which may be left out, names the slots whose pictures lie on the world ({@link LaidQuad}); the uv written
  * for their faces does not count.
+ *
+ * <p>{@code "rims": {"...": ["...", "..."]}}, which may be left out, names the slots whose broad faces get an edge, lit above and dark below ({@link TrimRims}).
  */
-public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts, List<String> laid) implements CustomBlockModelDefinition {
+public record PartsBlockDefinition(String property, Map<String, Identifier> textures, List<String> parts, List<String> laid, Map<String, List<String>> rims) implements CustomBlockModelDefinition {
     public static final MapCodec<PartsBlockDefinition> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("property").forGetter(PartsBlockDefinition::property),
             Codec.unboundedMap(Codec.STRING, Identifier.CODEC).fieldOf("textures").forGetter(PartsBlockDefinition::textures),
             Codec.STRING.listOf().fieldOf("parts").forGetter(PartsBlockDefinition::parts),
-            Codec.STRING.listOf().optionalFieldOf("laid", List.of()).forGetter(PartsBlockDefinition::laid))
+            Codec.STRING.listOf().optionalFieldOf("laid", List.of()).forGetter(PartsBlockDefinition::laid),
+            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()).optionalFieldOf("rims", Map.of()).forGetter(PartsBlockDefinition::rims))
             .apply(i, PartsBlockDefinition::new));
 
     @Override
@@ -83,7 +87,7 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         for (BlockState state : states.getPossibleStates()) {
             int n = state.getValue(number);
             if (n < parts.size()) {
-                out.put(state, new Part(parts.get(n), slots, onWorld, () -> source.get() + " part " + n));
+                out.put(state, new Part(parts.get(n), slots, onWorld, rims, () -> source.get() + " part " + n));
             }
         }
         return out;
@@ -94,7 +98,7 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
         return MAP_CODEC;
     }
 
-    private record Part(String elements, TextureSlots slots, Set<Identifier> laid, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
+    private record Part(String elements, TextureSlots slots, Set<Identifier> laid, Map<String, List<String>> rims, ModelDebugName name) implements BlockStateModel.UnbakedRoot {
         @Override
         public BlockStateModel bake(BlockState state, ModelBaker baker) {
             return new Drawn(this, new LateBaker(baker.materials()), ResolvedModel.resolveParticleMaterial(slots, baker, name));
@@ -108,7 +112,12 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
                 if (object.has("corners")) {
                     quads.addUnculledFace(object.has("uv") ? textured(object, baker) : triangle(object, baker));
                 } else {
-                    boxes.add(CuboidModel.GSON.fromJson(object, CuboidModelElement.class));
+                    CuboidModelElement box = CuboidModel.GSON.fromJson(object, CuboidModelElement.class);
+                    boxes.add(box);
+                    for (TrimRims.Rim rim : TrimRims.of(box, rims)) {
+                        List<Vector3f> at = rim.corners();
+                        quads.addUnculledFace(flat(at.get(0), at.get(1), at.get(2), at.get(3), "#" + rim.slot(), box.shadeDirectionOverride(), baker));
+                    }
                 }
             }
             quads.addAll(UnbakedCuboidGeometry.bake(boxes, slots, baker, Variant.SimpleModelState.DEFAULT.asModelState(), name));
@@ -134,11 +143,16 @@ public record PartsBlockDefinition(String property, Map<String, Identifier> text
                 JsonArray c = corners.get(i).getAsJsonArray();
                 at[i] = new Vector3f(c.get(0).getAsFloat(), c.get(1).getAsFloat(), c.get(2).getAsFloat()).div(16);
             }
-            Vector3f normal = new Vector3f(at[1]).sub(at[0]).cross(new Vector3f(at[2]).sub(at[0]));
-            Material.Baked material = baker.materials().resolveSlot(slots, element.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString(), name);
-            BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(material, material.sprite().contents().computeTransparency(0, 0, 1, 1), -1, Direction.UP, 0, false);
+            return flat(at[0], at[1], at[2], at[2], element.getAsJsonObject("faces").getAsJsonObject("up").get("texture").getAsString(), Direction.UP, baker);
+        }
+
+        /** A face of one colour, that of its texture's middle; one of a texture that lies on the world gets its place there later. */
+        private BakedQuad flat(Vector3f a, Vector3f b, Vector3f c, Vector3f d, String texture, @Nullable Direction shade, ModelBaker baker) {
+            Vector3f normal = new Vector3f(b).sub(a).cross(new Vector3f(c).sub(a));
+            Material.Baked material = baker.materials().resolveSlot(slots, texture, name);
+            BakedQuad.MaterialInfo info = BakedQuad.MaterialInfo.of(material, material.sprite().contents().computeTransparency(0, 0, 1, 1), -1, shade, 0, false);
             long middle = UVPair.pack(material.sprite().getU(0.5F), material.sprite().getV(0.5F));
-            return new BakedQuad(at[0], at[1], at[2], at[2], middle, middle, middle, middle, Direction.getApproximateNearest(normal.x, normal.y, normal.z), info);
+            return new BakedQuad(a, b, c, d, middle, middle, middle, middle, Direction.getApproximateNearest(normal.x, normal.y, normal.z), info);
         }
 
         /** Three or four corners, each with its place in the texture. A triangle's last corner stands twice. */

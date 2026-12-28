@@ -36,7 +36,11 @@ FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south'
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth', 'cold': 'minecraft:block/gray_terracotta',
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
-LAID = ('copper', 'brass')                                                # metal plates whose picture lies on the world (docs/art_spec_v7/labyrinth/paint_trim_metal.py)
+LAID = ('copper', 'brass', 'bronze')                                      # metal plates whose picture lies on the world (docs/art_spec_v7/labyrinth/paint_trim_metal.py; bronze: bronze_set/build_bronze_trims.py)
+#       the common bronze's edge, which the game draws on every face at least 4 px broad (client/model/TrimRims): along its upper edge, along its lower one
+RIMS = {'bronze_deep': ('bronze_flat_dark',), 'bronze_dark': ('bronze_flat_mid', 'bronze_flat_deep'), 'bronze_mid': ('bronze_flat_hi', 'bronze_low'),
+        'bronze_light': ('bronze_shine', 'bronze_flat_mid'), 'bronze_hi': ('bronze_shine', 'bronze_flat_light')}
+EDGES = {**{f'bronze_flat_{t}': f'mcslime:block/labyrinth_bronze_flat_{t}' for t in TONES}, 'bronze_low': 'mcslime:block/labyrinth_trim_bronze_low', 'bronze_shine': 'mcslime:block/labyrinth_trim_bronze_shine'}
 PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat', 'mauve': 'labyrinth_mauve_flat', 'glow': 'labyrinth_glow_flat', 'cyan': 'labyrinth_cyan_flat', 'violet': 'labyrinth_violet_flat', 'ember': 'labyrinth_ember_flat', 'reef_edge': 'labyrinth_reef_flat_hi', 'anemone': 'labyrinth_anemone_flat', 'anemone_hi': 'labyrinth_anemone_hi_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
@@ -376,7 +380,7 @@ def write():
     masks = [mask(json.loads(t)) for t in b]
     tex = {'particle': 'mcslime:block/labyrinth_copper_flat_mid', **{f'{m}_{t}': f'mcslime:block/labyrinth_{m}_flat_{t}' for m in ('copper', 'steel', 'stone', 'stem', 'brass', 'reef', 'bronze') for t in TONES},
            **{f'{m}_{t}': f'mcslime:block/labyrinth_trim_{m}_{t}' for m in LAID for t in TONES},
-           **{m: name if ':' in name else 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}}
+           **{m: name if ':' in name else 'mcslime:block/' + name for m, name in (GLASS | PLAIN).items()}, **EDGES}
     state = os.path.join(RES, 'blockstates', NAME + '.json')
     if os.path.exists(state):                                            # the pictures another building's script has named (ice_smooth's) stay
         was = json.load(open(state, encoding='utf-8'))['textures']
@@ -384,7 +388,7 @@ def write():
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
     seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
     with open(state, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"laid": ' + json.dumps([f'{m}_{t}' for m in LAID for t in TONES]) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
+        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"laid": ' + json.dumps([f'{m}_{t}' for m in LAID for t in TONES] + ['bronze_shine']) + ',\n"rims": ' + json.dumps(RIMS) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
     full = 300                                                           # rows to a string: Java takes 65535 characters in one
     text = ['package com.pryuan.mcslime.block;', '', '/** Written by scripts/sr2/copper_trim.py: what each part of {@link LabyrinthCopperTrimBlock} fills. */', 'final class LabyrinthCopperTrimData {',
