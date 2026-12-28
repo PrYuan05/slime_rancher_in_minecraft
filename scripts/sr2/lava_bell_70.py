@@ -21,7 +21,7 @@ from dream_kit import G, L, SMOOTH, COURSING, FULL, span
 
 NAME = 'lava_bell'
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
-CAVE, SAND, COLD, GLOW = 'mcslime:ss_cave_rock', 'minecraft:packed_mud', 'minecraft:gray_terracotta', f'{L}ember_glass'
+CAVE, SAND, COLD, GLOW = 'mcslime:ss_cave_rock', 'minecraft:packed_mud', 'mcslime:ember_ash_rock', f'{L}ember_glass'
 FULL.update({SMOOTH, COURSING, CAVE, SAND, COLD})
 rocks = np.load(os.path.join(kit.HERE, 'lava_bell_rocks.npz'))
 LO, K = rocks['lo'], rocks['K']

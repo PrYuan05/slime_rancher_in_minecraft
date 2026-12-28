@@ -1,0 +1,53 @@
+{
+ "building": "lava_gold_tunnel",
+ "origin_mod_y100": [
+  371,
+  88,
+  -11
+ ],
+ "size": [
+  45,
+  23,
+  66
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的黃金房隧道。水管、燈、長矛、植物、石蛋、碎石和暗影收集器還沒放。",
+ "interfaces": [
+  {
+   "to": "入口大廳北邊的 Plort 門（lava_entrance）",
+   "at": [
+    379,
+    93,
+    55
+   ],
+   "foot_y": 93
+  },
+  {
+   "to": "黃金房東南角的破口（terr_gold）",
+   "at": [
+    395,
+    104,
+    -6
+   ],
+   "foot_y": 104
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（暗影收集器）",
+   "sr2_node": "ShadowPlortDial",
+   "note": "還沒放",
+   "struct": [
+    27,
+    10,
+    62
+   ],
+   "mod": [
+    398,
+    98,
+    51
+   ]
+  }
+ ]
+}

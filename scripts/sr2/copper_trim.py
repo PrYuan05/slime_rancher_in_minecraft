@@ -34,7 +34,7 @@ TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 RIB = 'copper_rib'                                                    # the raised middle of a copper band: the metal, its broad faces a tone brighter
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
-         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth', 'cold': 'minecraft:block/gray_terracotta',
+         **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth', 'cold': 'ember_ash_rock',
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
 LAID = ('copper', 'brass', 'bronze')                                      # metal plates whose picture lies on the world (docs/art_spec_v7/labyrinth/paint_trim_metal.py; bronze: bronze_set/build_bronze_trims.py)
 #       the common bronze's edge, which the game draws on every face at least 4 px broad (client/model/TrimRims): along its upper edge, along its lower one
