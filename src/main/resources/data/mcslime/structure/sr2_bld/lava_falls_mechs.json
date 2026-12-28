@@ -36,12 +36,12 @@
   {
    "to": "火河 cellLFireRiver",
    "at": [
-    335,
+    338,
     82,
     -4
    ],
    "foot_y": 82,
-   "note": "暫時封住"
+   "note": "lava_river"
   },
   {
    "to": "扭曲走廊 cellTwistedHallway",

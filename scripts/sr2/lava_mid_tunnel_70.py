@@ -147,6 +147,8 @@ def main():
         del G[p]
     for p in [p for p in G if p[2] < NORTH]:                                   # the hall of lava falls begins here (lava_falls)
         del G[p]
+    for p in [p for p in G if 306 <= p[0] <= 313 and 92 <= p[1] <= 95 and 30 <= p[2] <= 32]:        # the opening high over the fire river (lava_river)
+        del G[p]
     kit.no_pits()
     walk(others)
     open_ = [p for p in inside for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))

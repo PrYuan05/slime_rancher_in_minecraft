@@ -253,6 +253,8 @@ def main():
     for p in shared:
         del G[p]
     G.pop((306, 93, -1), None)                                                 # a single cell of rock left hanging in the air
+    for p in [p for p in G if p[0] >= 338 and 82 <= p[1] <= 86 and -5 <= p[2] <= 0]:               # the way to the fire river (lava_river)
+        del G[p]
     for p in SPRINGS:
         G.pop(p, None)
     run = lava_flow.settle({p for p, v in G.items() if 'copper_trim' not in v} | others, SPRINGS, low=int(LO[1]))
@@ -275,7 +277,7 @@ def main():
         'note': '照 SR2 場景檔蓋的熔岩瀑布廳。燈、樹、植物、暗影收集器、結晶收集器、鐵鍊、碎石、不穩定牆還沒放。',
         'interfaces': [{'to': '中熔岩隧道（lava_mid_tunnel）', 'at': [305, 93, 9], 'foot_y': 93},
                        {'to': '鐘房 cellLavaSwitchRoom', 'at': [326, 98, -28], 'foot_y': 98, 'note': '石拱門（lava_bell）'},
-                       {'to': '火河 cellLFireRiver', 'at': [335, 82, -4], 'foot_y': 82, 'note': '暫時封住'},
+                       {'to': '火河 cellLFireRiver', 'at': [338, 82, -4], 'foot_y': 82, 'note': 'lava_river'},
                        {'to': '扭曲走廊 cellTwistedHallway', 'at': [304, 98, -16], 'foot_y': 98, 'note': '暫時封住'}],
         'mechs': [{'kind': 'unstable_wall（不穩定牆）', 'at': [325, 98, -28], 'sr2_node': 'Discordant Wall', 'note': '在石拱門裡，還沒放'},
                   {'kind': 'shadow_plort_collector（暗影收集器）', 'at': 'SR2 ShadowPlortDial', 'note': '還沒放'}]})

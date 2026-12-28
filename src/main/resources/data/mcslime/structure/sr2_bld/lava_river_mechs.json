@@ -1,0 +1,107 @@
+{
+ "building": "lava_river",
+ "origin_mod_y100": [
+  306,
+  75,
+  -7
+ ],
+ "size": [
+  89,
+  23,
+  56
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的火河。燈、鐵鍊、碎石、破水管、Boom 石像還沒放。",
+ "interfaces": [
+  {
+   "to": "熔岩瀑布廳（lava_falls）",
+   "at": [
+    338,
+    82,
+    -4
+   ],
+   "foot_y": 82
+  },
+  {
+   "to": "地板開關房地下層（lava_floor_switch）",
+   "at": [
+    320,
+    84,
+    43
+   ],
+   "foot_y": 84,
+   "note": "圓結晶門，關著，放在本棟的 nbt 裡"
+  },
+  {
+   "to": "中熔岩隧道（lava_mid_tunnel）",
+   "at": [
+    313,
+    92,
+    31
+   ],
+   "foot_y": 92,
+   "note": "高處的破平台，經石檐和斷柱往下跳，走不回去"
+  },
+  {
+   "to": "地板開關房上層（lava_floor_switch）",
+   "at": [
+    345,
+    94,
+    36
+   ],
+   "note": "SR2 是不穩定牆，還沒開"
+  },
+  {
+   "to": "隱藏走廊 cellHiddenHallway",
+   "at": [
+    313,
+    81,
+    25
+   ],
+   "note": "實心雙扇門，還沒開"
+  },
+  {
+   "to": "黃金房隧道",
+   "at": [
+    392,
+    83,
+    12
+   ],
+   "note": "位置不確定，還沒開"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "plort_door（圓結晶門）",
+   "facing": "north",
+   "block": "mcslime:labyrinth_tower_gem_door",
+   "sr2_node": "objLabyrinthPlortDoor_Underground",
+   "struct": [
+    14,
+    11,
+    50
+   ],
+   "mod": [
+    320,
+    86,
+    43
+   ]
+  },
+  {
+   "kind": "plort_statue_boom（Boom 石像）",
+   "sr2_node": "PlortSwitch_Underground",
+   "note": "餵 Boom 結晶後打開地板開關房地下層的結晶門；還沒放",
+   "struct": [
+    80,
+    7,
+    20
+   ],
+   "mod": [
+    386,
+    82,
+    13
+   ]
+  }
+ ]
+}
