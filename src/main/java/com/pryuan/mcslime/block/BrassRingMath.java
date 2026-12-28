@@ -15,6 +15,8 @@ public final class BrassRingMath {
     /** The diameters that have a block (paint_brass_frame.py {@code RING_W}); from {@link #CREST} up the frame is the
      * crest kind (raised rims, bead band, rivets). */
     public static final int[] SIZES = {2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 15, 17};
+    /** Another width of a size, {diameter, width}: d7w14 is the arch round the Fire River's door (sheet 104). */
+    public static final int[][] WIDE = {{7, 14}};
     public static final int MAX_DIAMETER = 17;
     public static final int CREST = 6;
 
@@ -47,8 +49,12 @@ public final class BrassRingMath {
 
     /** Whether pixel (gx, gy) of a ring {@code d} blocks across (0..16d-1, origin bottom-left) is brass. */
     public static boolean inRing(int d, int gx, int gy) {
+        return inRing(d, RING_WIDTH[d], gx, gy);
+    }
+
+    /** The same for a frame {@code w} px wide. */
+    public static boolean inRing(int d, int w, int gx, int gy) {
         int r = 8 * d;
-        int w = RING_WIDTH[d];
         int dx = 2 * gx + 1 - 2 * r;
         int dy = 2 * gy + 1 - 2 * r;
         int q = dx * dx + dy * dy;
@@ -59,10 +65,15 @@ public final class BrassRingMath {
 
     /** The cells {cx, cy} the ring passes through, in cell-index order (row by row from the bottom-left). */
     public static List<int[]> cells(int d) {
+        return cells(d, RING_WIDTH[d]);
+    }
+
+    /** The same for a frame {@code w} px wide. */
+    public static List<int[]> cells(int d, int w) {
         List<int[]> out = new ArrayList<>();
         for (int cy = 0; cy < d; cy++) {
             for (int cx = 0; cx < d; cx++) {
-                if (cellHasBrass(d, cx, cy)) {
+                if (cellHasBrass(d, w, cx, cy)) {
                     out.add(new int[] {cx, cy});
                 }
             }
@@ -78,10 +89,10 @@ public final class BrassRingMath {
         return -1;
     }
 
-    private static boolean cellHasBrass(int d, int cx, int cy) {
+    private static boolean cellHasBrass(int d, int w, int cx, int cy) {
         for (int v = 0; v < 16; v++) {
             for (int u = 0; u < 16; u++) {
-                if (inRing(d, cx * 16 + u, cy * 16 + v)) {
+                if (inRing(d, w, cx * 16 + u, cy * 16 + v)) {
                     return true;
                 }
             }
@@ -153,7 +164,11 @@ public final class BrassRingMath {
 
     /** The cell index of (cx, cy), or -1 if the ring does not pass through that cell. */
     public static int cellIndex(int d, int cx, int cy) {
-        List<int[]> cs = cells(d);
+        return cellIndex(cells(d), cx, cy);
+    }
+
+    /** The number of (cx, cy) among those cells, or -1. */
+    static int cellIndex(List<int[]> cs, int cx, int cy) {
         for (int i = 0; i < cs.size(); i++) {
             if (cs.get(i)[0] == cx && cs.get(i)[1] == cy) {
                 return i;

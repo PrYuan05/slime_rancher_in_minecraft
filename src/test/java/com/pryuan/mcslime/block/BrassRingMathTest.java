@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -30,11 +31,22 @@ class BrassRingMathTest {
         return Path.of("").toAbsolutePath();
     }
 
+    /** A frame's size, how wide it is, and what its models are called. */
+    private record Ring(int d, int w, String name) {}
+
+    private static List<Ring> rings() {
+        List<Ring> out = new ArrayList<>();
+        for (int d : BrassRingMath.SIZES) out.add(new Ring(d, BrassRingMath.RING_WIDTH[d], "labyrinth_brass_ring_d" + d));
+        for (int[] r : BrassRingMath.WIDE) out.add(new Ring(r[0], r[1], "labyrinth_brass_ring_d" + r[0] + "w" + r[1]));
+        return out;
+    }
+
     @Test
     void cellsMatchGeneratedBlockstates() throws Exception {
-        for (int d : BrassRingMath.SIZES) {
-            String json = Files.readString(STATES.resolve("labyrinth_brass_ring_d" + d + ".json"));
-            List<int[]> cells = BrassRingMath.cells(d);
+        for (Ring ring : rings()) {
+            String d = ring.name.substring("labyrinth_brass_ring_d".length());
+            String json = Files.readString(STATES.resolve(ring.name + ".json"));
+            List<int[]> cells = BrassRingMath.cells(ring.d, ring.w);
             for (int i = 0; i < cells.size(); i++) {
                 int at = json.indexOf("\"cell=" + i + ",facing=north\"");
                 assertTrue(at >= 0, "d" + d + " cell " + i + " missing from the blockstate");
@@ -63,10 +75,10 @@ class BrassRingMathTest {
     /** What client/render/BrassRingModels reads from the models: each end of a cell's piece has a short and a longer way on, with one end face each, to a cell that leads back. */
     @Test
     void everyEndOfARingsPieceKnowsHowTheRingGoesOn() throws Exception {
-        for (int d : BrassRingMath.SIZES) {
+        for (Ring ring : rings()) {
             Map<String, Set<Integer>> ends = new TreeMap<>();
-            for (int[] c : BrassRingMath.cells(d)) {
-                String name = "labyrinth_brass_ring_d" + d + "_c" + c[0] + "_" + c[1];
+            for (int[] c : BrassRingMath.cells(ring.d, ring.w)) {
+                String name = ring.name + "_c" + c[0] + "_" + c[1];
                 Map<Integer, Integer> marks = marks(MODELS.resolve(name + ".json"));
                 Set<Integer> to = new TreeSet<>();
                 for (int n = 0; n < 9; n++) if (marks.containsKey(n)) to.add(n);
@@ -83,9 +95,20 @@ class BrassRingMathTest {
                 String[] c = at.split(",");
                 for (int n : to) {
                     String next = Integer.parseInt(c[0]) + n % 3 - 1 + "," + (Integer.parseInt(c[1]) + n / 3 - 1);
-                    assertTrue(ends.getOrDefault(next, Set.of()).contains(8 - n), "d" + d + " cell " + at + " leads to " + next + ", which does not lead back");
+                    assertTrue(ends.getOrDefault(next, Set.of()).contains(8 - n), ring.name + " cell " + at + " leads to " + next + ", which does not lead back");
                 }
             });
+        }
+    }
+
+    /** The corners between two bands: a state and a model for every way they lie and every width of a band. */
+    @Test
+    void cornersComeInEveryWidthOfABand() throws Exception {
+        JsonObject states = JsonParser.parseString(Files.readString(STATES.resolve("labyrinth_brass_corner.json"))).getAsJsonObject().getAsJsonObject("variants");
+        assertEquals(6 * 4 * 11, states.size());
+        for (String facing : List.of("down", "up", "north", "south", "west", "east")) for (int turn = 0; turn < 4; turn++) for (int width = 4; width <= 14; width++) {
+            String model = states.getAsJsonObject("facing=" + facing + ",turn=" + turn + ",width=" + width).get("model").getAsString();
+            assertTrue(model.endsWith("_t" + turn) && Files.exists(MODELS.resolveSibling("brass_corner").resolve(model.substring(model.lastIndexOf('/') + 1) + ".json")), model);
         }
     }
 
@@ -94,11 +117,11 @@ class BrassRingMathTest {
     void ringsHaveAStraightHalfWhereALegCanGoOn() throws Exception {
         int[][] sides = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
         String[] names = {"down", "up", "left", "right"};
-        for (int d : BrassRingMath.SIZES) {
-            int legs = 0;
-            for (int[] c : BrassRingMath.cells(d)) {
+        for (Ring ring : rings()) {
+            int legs = 0, d = ring.d;
+            for (int[] c : BrassRingMath.cells(d, ring.w)) {
                 for (int i = 0; i < 4; i++) {
-                    Path half = MODELS.resolve("labyrinth_brass_ring_d" + d + "_c" + c[0] + "_" + c[1] + "_" + names[i] + ".json");
+                    Path half = MODELS.resolve(ring.name + "_c" + c[0] + "_" + c[1] + "_" + names[i] + ".json");
                     boolean leg = BrassRingMath.legTurn(d, c[0], c[1], sides[i][0], sides[i][1]) >= 0;
                     assertEquals(leg, Files.exists(half), half.getFileName().toString());
                     if (!leg) continue;
@@ -106,7 +129,7 @@ class BrassRingMathTest {
                     assertEquals(Set.of(-1), marks(half).keySet(), half.getFileName() + " is drawn as it is");
                 }
             }
-            assertEquals(d % 2 == 0 ? 0 : 8, legs, "d" + d);
+            assertEquals(d % 2 == 0 ? 0 : 8, legs, ring.name);
         }
     }
 

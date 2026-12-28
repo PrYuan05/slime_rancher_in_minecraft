@@ -1,8 +1,8 @@
 package com.pryuan.mcslime.gametest;
 
-import com.pryuan.mcslime.block.BrassRingMath;
 import com.pryuan.mcslime.block.HarmonizerBlock;
 import com.pryuan.mcslime.block.LabyrinthBounceBloomBlock;
+import com.pryuan.mcslime.block.LabyrinthBrassBandBlock;
 import com.pryuan.mcslime.block.LabyrinthBrassRingBlock;
 import com.pryuan.mcslime.block.LabyrinthPipeBlock;
 import com.pryuan.mcslime.block.LabyrinthWaterGateBlock;
@@ -441,23 +441,23 @@ final class HandPlacementGameTests {
     /** Puts a ring down as a structure does, and lists its cells in index order. */
     private static List<BlockPos> ring(ServerLevel level, LabyrinthBrassRingBlock ring, BlockPos bottomLeft, Direction facing) {
         LabyrinthBrassRingBlock.place(level, bottomLeft, facing, ring, Block.UPDATE_CLIENTS);
-        return LabyrinthBrassRingBlock.cells(ring.diameter()).stream()
+        return ring.cells().stream()
                 .map(c -> com.pryuan.mcslime.block.BrassFrameGeometry.offset(bottomLeft, facing, c[0], c[1])).toList();
     }
 
     /**
      * A player who breaks any cell of a brass ring takes that ring away and no other: not one of the same size touching
      * it at the side, on top or in front, nor one of another size inside it. Sneaking takes one cell, and so does
-     * everything that is not a player.
+     * everything that is not a player. A corner put between two bands takes the turn and the width that they have.
      */
     static void brassRings(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos c = helper.absolutePos(new BlockPos(0, 200, 0));
         LabyrinthBrassRingBlock small = (LabyrinthBrassRingBlock) McSlimeBlocks.LABYRINTH_BRASS_RING_D2.get();
-        for (int d : BrassRingMath.SIZES) {
-            LabyrinthBrassRingBlock block = McSlimeBlocks.labyrinthBrassRing(d);
+        for (LabyrinthBrassRingBlock block : McSlimeBlocks.labyrinthBrassRings()) {
+            int d = block.diameter();
             for (Direction facing : d <= 7 ? Direction.values() : new Direction[] {Direction.NORTH, Direction.EAST, Direction.UP}) {
-                String what = "ring " + d + " facing " + facing;
+                String what = block.modelName() + " facing " + facing;
                 Direction right = com.pryuan.mcslime.block.BrassFrameGeometry.right(facing), up = com.pryuan.mcslime.block.BrassFrameGeometry.up(facing);
                 BlockPos o = c.relative(right, -d / 2);
                 List<BlockPos> others = new java.util.ArrayList<>();
@@ -488,6 +488,28 @@ final class HandPlacementGameTests {
                 if (left(level, cells, block).size() != n - 3) { helper.fail(what + ": only a player may take the whole ring"); return; }
                 for (List<BlockPos> l : List.of(cells, others)) for (BlockPos p : l) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+        }
+        BlockState band = McSlimeBlocks.LABYRINTH_BRASS_BAND.get().defaultBlockState(), corner = McSlimeBlocks.LABYRINTH_BRASS_CORNER.get().defaultBlockState();
+        for (Direction facing : Direction.values()) {
+            BlockPos wall = c.relative(facing.getOpposite());
+            level.setBlock(wall, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            for (int t = 0; t < 4; t++) {
+                BlockPos one = c.relative(LabyrinthBrassBandBlock.leftSide(facing, t).getOpposite()), two = c.relative(LabyrinthBrassBandBlock.leftSide(facing, t + 1));
+                BlockState along = band.setValue(LabyrinthBrassBandBlock.FACING, facing).setValue(LabyrinthBrassBandBlock.TURN, t), on = along.setValue(LabyrinthBrassBandBlock.TURN, (t + 1) % 4);
+                BlockState want = corner.setValue(LabyrinthBrassBandBlock.FACING, facing).setValue(LabyrinthBrassBandBlock.TURN, t);
+                level.setBlock(one, along.setValue(LabyrinthBrassBandBlock.WIDTH, 6), Block.UPDATE_CLIENTS);
+                level.setBlock(two, on.setValue(LabyrinthBrassBandBlock.WIDTH, 5), Block.UPDATE_CLIENTS);
+                use(helper, corner.getBlock(), wall, facing, facing.getAxis().isHorizontal() ? facing.getOpposite() : Direction.NORTH);
+                BlockState placed = level.getBlockState(c);
+                level.setBlock(one, along.setValue(LabyrinthBrassBandBlock.WIDTH, 9), Block.UPDATE_ALL);
+                level.setBlock(two, on.setValue(LabyrinthBrassBandBlock.WIDTH, 9), Block.UPDATE_ALL);
+                if (placed != want.setValue(LabyrinthBrassBandBlock.WIDTH, 5) || level.getBlockState(c) != want.setValue(LabyrinthBrassBandBlock.WIDTH, 9)) {
+                    helper.fail("a corner between bands of turn " + t + " facing " + facing + ": placed " + placed + ", then with broader bands " + level.getBlockState(c));
+                    return;
+                }
+                for (BlockPos p : List.of(c, one, two)) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            level.setBlock(wall, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         if (dropped(level, c)) { helper.fail("a broken ring should drop nothing"); return; }
         helper.succeed();

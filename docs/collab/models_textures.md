@@ -554,7 +554,7 @@
   - `labyrinth_stone_brick`、`labyrinth_pale_brick`：淡紫灰大方石，原版 `stone_bricks` 骨架（兩層 8 px、16 px 寬、錯開 8 px）。
   - 五種迷宮磚**共用同一個骨架**（使用者：四張放在一起「有點突兀」，要上下左右和轉角都接得起來），灰縫在同一位置，互相疊、並排、轉角都對得上。
   - `labyrinth_dark_brick`：同骨架的深色版，跨度較窄。原本是四層 4 px 小磚，和其他磚的灰縫對不上。
-  - `gilded_labyrinth_brick`：大方石下半層（y 8..14）換成一條青銅飾帶（SR2 `envLabyBrickTrim01_bronze`）：上緣亮邊、兩道刻線、每 8 px 一對鉚釘。整排鋪起來是一條連續的腰線。
+  - `gilded_labyrinth_brick`：大方石下半層（y 8..14）換成一條青銅飾帶（SR2 `envLabyBrickTrim01_bronze`）：上緣亮邊、兩道刻線、每 8 px 一對鉚釘。整排鋪起來是一條連續的腰線。（2026-12-29 起改成淡青銅，見「通用的淡青銅」。）
   - `labyrinth_void_crack`：深色磚，紫光沿灰縫走成階梯（下層右半 → 立縫 → 上層左半），左右、上下平鋪時接成一條斜向連續的光縫。另加一小段裂口。
 - `geyser`：矽華噴口。側面是水平層狀殼（色調和迷宮磚同一灰紫），橘、青礦物漬是貼著層緣的短橫條，散在四處。新增頂面 `geyser_top`（台地圍著發光噴口）。
   - 模型照 SR2 `mesh_labyGeyser01`（低圓台、邊上一圈凸唇）：整格方塊（地形裡不能留洞）＋頂上一圈 2 px 高的石唇（3..13）。原本六面都是噴口。
@@ -668,6 +668,17 @@
 - 溫室的寬條和細條是另一組偏橘的舊金銅（`copper_trim.py`），不是這組。水管上的銅圈也還是舊的黃銅。
 - 現在沒有人用、但留著的舊圖：`block/labyrinth_brass_ring_d*.png`、`block/labyrinth_brass_band_w*.png`、`block/labyrinth_brass_edge.png`。
 - 換掉之前的貼圖和模型備份在主專案的 `.texture_backups/2026-12-25_sky_copper_pale/`。
+
+## 通用的淡青銅：方塊和零件（2026-12-29，使用者看過圖 104 說「照建議做」）
+
+- **方塊**：`labyrinth_bronze`、`labyrinth_brass_block`、`_slab`、`_stairs`、`_wall` 是同一種青銅，blockstate 寫 `{"type": "mcslime:bronze", …}`（`client/model/BronzeBlockModel`）。每一面看隔壁是不是同一種金屬，只在整片的外緣畫亮邊，裡面不分格。以後的青銅方塊也用這個型別，不要另外畫一張有框的貼圖。
+- **鍍金迷宮磚** `gilded_labyrinth_brick`：連成長條才是這種青銅，其他的都畫成磚：單獨一顆畫成旁邊的磚（標籤 `mcslime:gilded_brick_brickwork` 裡的才算），整面牆或整座塔畫成灰色迷宮磚（`client/model/BronzeStrip`）。長條＝一直排至少 7 顆、看得到的每一面平均不超過 3 顆寬，或一條至少 12 顆、每顆最多接兩顆的線。現在的地圖上，天空區有兩座塔用了 29,001 顆，`BronzeStripTest` 會檢查它們沒有變成銅塊。只換畫法，方塊沒有換，所以舊存檔也適用；亮度 7 和聲音照舊。柱頂、牆上要一小塊銅的時候用下面的零件，不要放這個方塊（使用者不喜歡單顆的銅色方塊）。
+- **零件**：直條 `labyrinth_brass_band`（4～14 px 寬）、轉角 `labyrinth_brass_corner`（自動跟隔壁的直條同寬）、圓框 `labyrinth_brass_ring_d*`、14 px 寬的 `labyrinth_brass_ring_d7w14`。`d7w14` 的上半圈接兩條 14 px 直條就是一道拱。
+- 轉角的五片，正面和背面的高度都不一樣（`corner()` 的 `lows`、`backs`），每片只差 0.02～0.04 px。轉角小，寬的條會蓋到隔兩條的鄰條，高度重複就會落在同一個平面，會閃。
+- 最寬的一組橫列（`labyrinth_bronze_ring.png`，`AT['c9']`）給 `d17`、`d7w14` 和 14 px 直條用，花紋收得比較淡。
+- `labyrinth_bronze.png` 另外給水工廠的 8 個燈圈零件和 `labyrinth_wheel_door` 剪長條用，改它的時候要一起看。
+- 產生器：方塊是 `bronze_set/build_bronze_blocks.py`，零件是 `build_sky_bronze.py`。亮邊的算法有兩份（Python 的 `bronze_block.py`、Java 的 `BronzeBlockModel`），改了要重跑 `bronze_cases.py`；`BronzeBlockModelTest` 會逐像素比對。
+- 現在沒有人用、但留著的舊圖：`block/labyrinth_brass_block(.png、_ctm.png)`、`block/gilded_labyrinth_brick(.png、_ctm.png)`，和六個舊的半磚、樓梯、牆模型。備份在主專案的 `.texture_backups/2026-12-29_common_bronze/`。
 
 ## 手繪定稿的貼圖（2026-12-22）
 

@@ -26,6 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * and the gem gate are d7). The ring is a pixel circle at 16 texels a block, {@link #RING_WIDTH} px wide and 4 px deep,
  * lying against the back of its cells; only cells the ring passes through exist, numbered row by row from the
  * bottom-left as seen from the front ({@link #cells}).
+ * A size may come in another width as well ({@link BrassRingMath#WIDE}).
  * <p>{@link #place} puts a whole ring down; the item places a whole ring with its bottom-middle cell on the clicked
  * spot. A player who breaks one cell breaks its whole ring, or while sneaking only that cell. Models: docs/art_spec_v7/labyrinth_brass/paint_brass_frame.py ({@code in_ring} there is {@link #inRing} here).
  */
@@ -34,29 +35,25 @@ public class LabyrinthBrassRingBlock extends Block {
     /** Ring width in px by diameter (index = diameter). */
     public static final int[] RING_WIDTH = BrassRingMath.RING_WIDTH;
     public static final int DEPTH = 4;
-    private static final IntegerProperty[] CELL = new IntegerProperty[BrassRingMath.MAX_DIAMETER + 1];
-    private static final ThreadLocal<Integer> BUILDING = new ThreadLocal<>();
-
-    static {
-        for (int d : BrassRingMath.SIZES) {
-            CELL[d] = IntegerProperty.create("cell", 0, cells(d).size() - 1);
-        }
-    }
+    private static final ThreadLocal<IntegerProperty> BUILDING = new ThreadLocal<>();
 
     private final int diameter;
+    private final int width;
+    private final List<int[]> cells;
     private final IntegerProperty cell;
     private final VoxelShape[][] shapes;
 
     /** Use {@link #create}: the cell property depends on the diameter, and the state definition is built in super(). */
-    private LabyrinthBrassRingBlock(int diameter, Properties properties) {
+    private LabyrinthBrassRingBlock(int diameter, int width, List<int[]> cs, IntegerProperty cell, Properties properties) {
         super(properties);
         this.diameter = diameter;
-        this.cell = CELL[diameter];
+        this.width = width;
+        this.cells = cs;
+        this.cell = cell;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(cell, 0));
-        List<int[]> cs = cells(diameter);
         shapes = new VoxelShape[6][cs.size()];
         for (int i = 0; i < cs.size(); i++) {
-            List<int[]> boxes = cellBoxes(diameter, cs.get(i)[0], cs.get(i)[1]);
+            List<int[]> boxes = cellBoxes(diameter, width, cs.get(i)[0], cs.get(i)[1], diameter < BrassRingMath.CREST ? DEPTH : 5);
             for (Direction f : Direction.values()) {
                 shapes[f.ordinal()][i] = BrassFrameGeometry.union(f, boxes);
             }
@@ -64,12 +61,19 @@ public class LabyrinthBrassRingBlock extends Block {
     }
 
     public static LabyrinthBrassRingBlock create(int diameter, Properties properties) {
-        if (diameter < 2 || diameter > BrassRingMath.MAX_DIAMETER || CELL[diameter] == null) {
+        if (diameter < 2 || diameter > BrassRingMath.MAX_DIAMETER || RING_WIDTH[diameter] == 0) {
             throw new IllegalArgumentException("brass ring diameter " + diameter);
         }
-        BUILDING.set(diameter);
+        return create(diameter, RING_WIDTH[diameter], properties);
+    }
+
+    /** A ring whose frame is {@code width} px wide, not as wide as its size has it ({@link BrassRingMath#WIDE}). */
+    public static LabyrinthBrassRingBlock create(int diameter, int width, Properties properties) {
+        List<int[]> cs = List.copyOf(BrassRingMath.cells(diameter, width));
+        IntegerProperty cell = IntegerProperty.create("cell", 0, cs.size() - 1);
+        BUILDING.set(cell);
         try {
-            return new LabyrinthBrassRingBlock(diameter, properties);
+            return new LabyrinthBrassRingBlock(diameter, width, cs, cell, properties);
         } finally {
             BUILDING.remove();
         }
@@ -77,6 +81,26 @@ public class LabyrinthBrassRingBlock extends Block {
 
     public int diameter() {
         return diameter;
+    }
+
+    /** How wide the frame is, in px. */
+    public int width() {
+        return width;
+    }
+
+    /** The cells of this ring, as {@link BrassRingMath#cells}. */
+    public List<int[]> cells() {
+        return cells;
+    }
+
+    /** The number of this ring's cell (cx, cy), or -1. */
+    public int indexOf(int cx, int cy) {
+        return BrassRingMath.cellIndex(cells, cx, cy);
+    }
+
+    /** What its models are called: labyrinth_brass_ring_d7, or labyrinth_brass_ring_d7w14 for another width of the size. */
+    public String modelName() {
+        return "labyrinth_brass_ring_d" + diameter + (width == RING_WIDTH[diameter] ? "" : "w" + width);
     }
 
     public IntegerProperty cellProperty() {
@@ -94,14 +118,14 @@ public class LabyrinthBrassRingBlock extends Block {
     }
 
     /** The brass in one cell as frame-coordinate boxes {u0, u1, v0, v1, d0, d1} (row runs, merged upward). */
-    static List<int[]> cellBoxes(int d, int cx, int cy) {
+    static List<int[]> cellBoxes(int d, int w, int cx, int cy, int depth) {
         List<int[]> rows = new ArrayList<>();
         for (int v = 0; v < 16; v++) {
             int u = 0;
             while (u < 16) {
-                if (inRing(d, cx * 16 + u, cy * 16 + v)) {
+                if (BrassRingMath.inRing(d, w, cx * 16 + u, cy * 16 + v)) {
                     int u1 = u;
-                    while (u1 < 16 && inRing(d, cx * 16 + u1, cy * 16 + v)) {
+                    while (u1 < 16 && BrassRingMath.inRing(d, w, cx * 16 + u1, cy * 16 + v)) {
                         u1++;
                     }
                     int[] prev = null;
@@ -113,7 +137,7 @@ public class LabyrinthBrassRingBlock extends Block {
                     if (prev != null) {
                         prev[3] = v + 1;
                     } else {
-                        rows.add(new int[] {u, u1, v, v + 1, 0, d < BrassRingMath.CREST ? DEPTH : 5});
+                        rows.add(new int[] {u, u1, v, v + 1, 0, depth});
                     }
                     u = u1;
                 } else {
@@ -130,7 +154,7 @@ public class LabyrinthBrassRingBlock extends Block {
      * the ring passes through are set; the centre stays as it was.
      */
     public static void place(LevelAccessor level, BlockPos bottomLeft, Direction facing, LabyrinthBrassRingBlock ring, int flags) {
-        List<int[]> cs = cells(ring.diameter);
+        List<int[]> cs = ring.cells;
         for (int i = 0; i < cs.size(); i++) {
             BlockPos p = BrassFrameGeometry.offset(bottomLeft, facing, cs.get(i)[0], cs.get(i)[1]);
             level.setBlock(p, ring.defaultBlockState().setValue(FACING, facing).setValue(ring.cell, i), flags);
@@ -147,7 +171,7 @@ public class LabyrinthBrassRingBlock extends Block {
      * facing, and each with the number its place in this ring has, so a ring touching this one is never counted in.
      */
     public List<BlockPos> ringOf(BlockGetter level, BlockPos pos, BlockState state) {
-        List<int[]> cs = cells(diameter);
+        List<int[]> cs = cells;
         Direction facing = state.getValue(FACING);
         int[] here = cs.get(state.getValue(cell));
         BlockPos bottomLeft = BrassFrameGeometry.offset(pos, facing, -here[0], -here[1]);
@@ -177,7 +201,7 @@ public class LabyrinthBrassRingBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, CELL[BUILDING.get()]);
+        builder.add(FACING, BUILDING.get());
     }
 
     @Override

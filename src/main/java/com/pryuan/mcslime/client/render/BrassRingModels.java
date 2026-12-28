@@ -54,8 +54,8 @@ public final class BrassRingModels {
     private BrassRingModels() {}
 
     /** The name of the model of cell (x, y) whose half towards that side is straight, under block/brass_ring/. */
-    static String straight(int d, int x, int y, int right, int up) {
-        return "labyrinth_brass_ring_d" + d + "_c" + x + "_" + y + "_" + (up < 0 ? "down" : up > 0 ? "up" : right < 0 ? "left" : "right");
+    static String straight(LabyrinthBrassRingBlock ring, int x, int y, int right, int up) {
+        return ring.modelName() + "_c" + x + "_" + y + "_" + (up < 0 ? "down" : up > 0 ? "up" : right < 0 ? "left" : "right");
     }
 
     /** How the block states turn the models, which face north. */
@@ -71,10 +71,10 @@ public final class BrassRingModels {
     }
 
     public static void onRegisterStandalone(ModelEvent.RegisterStandalone event) {
-        for (int d : BrassRingMath.SIZES) for (int[] c : LabyrinthBrassRingBlock.cells(d)) for (int side = 0; side < 4; side++) {
+        for (LabyrinthBrassRingBlock ring : McSlimeBlocks.labyrinthBrassRings()) for (int[] c : ring.cells()) for (int side = 0; side < 4; side++) {
             int right = side < 2 ? 0 : 2 * side - 5, up = side < 2 ? 2 * side - 1 : 0;
-            if (BrassRingMath.legTurn(d, c[0], c[1], right, up) < 0) continue;
-            String name = straight(d, c[0], c[1], right, up);
+            if (BrassRingMath.legTurn(ring.diameter(), c[0], c[1], right, up) < 0) continue;
+            String name = straight(ring, c[0], c[1], right, up);
             for (Direction facing : Direction.values())
                 event.register(STRAIGHT.computeIfAbsent(name + "/" + facing, k -> new StandaloneModelKey<>(() -> McSlimeMod.MODID + ":" + k)),
                         SimpleUnbakedStandaloneModel.simpleModelWrapper(McSlimeMod.id("block/brass_ring/" + name), turned(facing)));
@@ -85,9 +85,8 @@ public final class BrassRingModels {
         Map<BlockState, BlockStateModel> models = event.getBakingResult().blockStateModels();
         var baked = event.getBakingResult().standaloneModels();
         Map<BakedQuad.MaterialInfo, BakedQuad.MaterialInfo> plain = new HashMap<>();
-        for (int d : BrassRingMath.SIZES) {
-            LabyrinthBrassRingBlock ring = McSlimeBlocks.labyrinthBrassRing(d);
-            List<int[]> cells = LabyrinthBrassRingBlock.cells(d);
+        for (LabyrinthBrassRingBlock ring : McSlimeBlocks.labyrinthBrassRings()) {
+            List<int[]> cells = ring.cells();
             BitSet drawn = new BitSet();                                             // (some cells hold only the ring's edge: the pieces beside them draw that)
             for (BlockState state : ring.getStateDefinition().getPossibleStates())
                 if (models.get(state) instanceof BlockStateModel model && !quads(model).isEmpty()) drawn.set(state.getValue(ring.cellProperty()));
@@ -95,7 +94,7 @@ public final class BrassRingModels {
                 int[] c = cells.get(state.getValue(ring.cellProperty()));
                 Place place = new Place(ring, cells, drawn, c[0], c[1], state.getValue(LabyrinthBrassRingBlock.FACING));
                 models.computeIfPresent(state, (s, model) -> cell(model, place, plain, (right, up) -> {
-                    var key = STRAIGHT.get(straight(d, place.x, place.y, right, up) + "/" + place.facing);
+                    var key = STRAIGHT.get(straight(ring, place.x, place.y, right, up) + "/" + place.facing);
                     return key == null ? null : baked.get(key);
                 }));
             }

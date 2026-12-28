@@ -218,7 +218,7 @@ public class LabyrinthBrassBandBlock extends Block {
                 BlockState s = level.getBlockState(p);
                 if (s.getBlock() instanceof LabyrinthBrassRingBlock ring) {
                     if (s.getValue(LabyrinthBrassRingBlock.FACING) == facing) {
-                        int w = BrassRingMath.RING_WIDTH[ring.diameter()];
+                        int w = ring.width();
                         best = best < 0 ? w : Math.min(best, w);
                     }
                     break;
