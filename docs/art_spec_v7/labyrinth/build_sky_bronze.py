@@ -14,7 +14,10 @@
   隔一條的平脊低 0.02 px，所以相鄰兩條不會在同一個平面上閃爍。格子、名字、狀態、碰撞都沒有改。
   每一格另外帶著「往外再長一段」的零件（面上有 tintindex），d 是單數的還有 *_up、*_down、*_left、*_right（那半邊是直的）；
   要畫哪一個由遊戲看隔壁方塊決定（client/render/BrassRingModels），建築檔不用改。
+- labyrinth_brass_ring_d7w14：同一個圓、銅條寬 14 px 的圓框（圖 104 第 2 版，使用者 2026-12-29：照建議做）。熔岩河的圓門只用上半圈，
+  下面接兩段 14 px 的直段當腳：SR2 那扇門外面是一道兩腳落地的銅拱（labyTrim_arch03_b 加 labyTrim_box03_b），寬 0.89 格（70%）。
 - labyrinth_brass_band_w*：同一個剖面的直段；inner_* 是兩段直的相交，outer_* 是補在轉角的小方柱。
+- labyrinth_brass_corner_w*：方框的轉角，四分之一圈，外半徑一格，寬度和直段一樣是 4 到 14 px（圖 104）。寬 4 px 的和 d2 的圓框同一個樣子。
 - labyrinth_bronze_ring：圓框和直段共用的一張 64×64 貼圖，每一種零件一組橫列，沿著弧走的細線。
 銅鏈和吊牌在 build_sky_pendants.py，色階從這裡拿。
 
@@ -133,6 +136,7 @@ def band():
 
 
 # ================================================================= the frames
+WIDE = {7: 14}                                     # another width of a size: labyrinth_brass_ring_d7w14
 WIDTH = {2: 4, 3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 8, 9: 9, 11: 10, 13: 11, 15: 12, 17: 14}        # BrassRingMath.RING_WIDTH
 RISE = 0.02                                       # neighbouring bars' crests lie this much apart, never in one plane; more shows as a dark line from low down
 STEP = 0.2                                        # what closes a leg's end lies behind the plates by so much each
@@ -146,12 +150,17 @@ ROWS = {'out': ['low', 'dark'], 'steep': ['low', 'warm'], 'flat': ['mid', 'light
         'flat_': ['mid', 'low'], 'steep_': ['low', 'dark'], 'one3_': ['mid', 'low', 'dark'], 'one2_': ['low', 'dark'], 'in': ['dark', 'deep'],
         'c2': ['mid', 'warm'], 'c3': ['dark', 'mid', 'dark'], 'c4': ['dark', 'mid', 'warm', 'dark'], 'c5': ['dark', 'warm', 'mid', 'warm', 'dark'],
         'c6': ['dark', 'warm', 'mid', 'mid', 'warm', 'dark'], 'c7': ['dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark'],
-        'c9': ['warm', 'dark', 'warm', 'mid', 'light', 'mid', 'warm', 'dark', 'warm'], 'cap': ['mid'] * 5}                                     # an end that stands open has the tone of the ring round it: a deep one looked like a black dot
+        'c9': ['low_', 'warm_', 'mid', 'mid', 'light_', 'mid', 'warm_', 'warm_', 'low_'], 'cap': ['mid'] * 5}                                     # an end that stands open has the tone of the ring round it: a deep one looked like a black dot
+# the broadest crest: (row, px along, how long, tone) where the sheen runs broader or gives out, and one patch of verdigris; a tone with _ stays as it is
+CALM = [(4, 6, 13, 'shine'), (4, 33, 9, 'shine'), (3, 2, 21, 'light'), (5, 28, 17, 'light'), (2, 25, 14, 'warm'), (6, 5, 16, 'low'), (1, 34, 12, 'low'),
+        (8, 12, 10, 'dark'), (0, 40, 11, 'dark'), (7, 22, 6, 'olive'), (8, 23, 4, 'olive')]
 AT = {k: (sum(len(v) for v in list(ROWS.values())[:i]), len(ROWS[k])) for i, k in enumerate(ROWS)}
 
 
 def strip():
-    """48 px along the arc, and 16 more that repeat its start. Over a long stretch the metal grows a tone lighter or darker; tarnish lies in the crest's grooves."""
+    """48 px along the arc, and 16 more that repeat its start. Over a long stretch the metal grows a tone lighter or darker; tarnish lies in the crest's grooves.
+    The broadest crest, of the frames 14 px wide, is quiet: five even lines on nine pixels made a wide arch look like planed wood (sheet 104). One broad sheen
+    lies along its middle, as on every narrower frame, and the edges fall off to both sides."""
     def line(seed, wide):
         n, x = 48 // wide, np.arange(48) / wide
         g, i = np.random.default_rng(seed).random(n), x.astype(int)
@@ -169,7 +178,10 @@ def strip():
                     c = 'shine'
                 if tone == 'dark' and k[0] == 'c' and k != 'cap' and stain[x] > 0.80:
                     c = 'olive'
-                t[y + j, x] = c
+                t[y + j, x] = c.rstrip('_')
+        if k == 'c9':
+            for j, x, run, tone in CALM:
+                t[y + j, (np.arange(run) + x) % 48] = tone
         t[y:y + n, 48:] = t[y:y + n, :16]
     return picture(t)
 
@@ -309,16 +321,16 @@ def sleeve(els, cx, cy, psi, reach, turns, w, s, thin, last=None):
         box(0, foot, outer_, wide / 2, 16 - foot, 15.5, {last: closed(wide, foot - 0.5)})             # (clear of the wall: the game looks where its corners are)
 
 
-def ring_cells(d):
+def ring_cells(d, w=None):
     """The cells that BrassRingMath gives copper to, (column, row from the bottom)."""
-    r, w = 8 * d, WIDTH[d]
+    r, w = 8 * d, w or WIDTH[d]
     ok = lambda x, y: (2 * (r - w)) ** 2 <= (2 * x + 1 - 2 * r) ** 2 + (2 * y + 1 - 2 * r) ** 2 < (2 * r) ** 2
     return [(a, b) for b in range(d) for a in range(d) if any(ok(a * 16 + i, b * 16 + j) for i in range(16) for j in range(16))]
 
 
-def ring_runs(d):
+def ring_runs(d, w=None):
     """[from, to, cell]: the frame's middle line, against the clock, cut where it leaves a cell."""
-    r, w, n = 8.0 * d, WIDTH[d], 7200
+    r, w, n = 8.0 * d, w or WIDTH[d], 7200
     rm, a = r - w / 2, (np.arange(n) + 0.5) * 2 * pi / n
     cx, cy = np.floor((r + rm * np.cos(a)) / 16).astype(int), np.floor((r + rm * np.sin(a)) / 16).astype(int)
     cut = [i for i in range(n) if (cx[i], cy[i]) != (cx[i - 1], cy[i - 1])]
@@ -345,7 +357,7 @@ def beyond(w, g, right, up):
     return short, min(short + 8, 12)
 
 
-def ring(d):
+def ring(d, w=None):
     """{cell: elements}, and for an odd size {(cell, way): elements}.
 
     Each run of the middle line becomes bars of equal length, an even number round the whole circle. After them a cell holds, for either end, how the ring goes on
@@ -355,13 +367,13 @@ def ring(d):
 
     way: the outermost cell on each side with its half towards 'down', 'up', 'left' or 'right' straight, for a leg that goes on there. Of an odd size the ring's
     middle runs through that cell: beyond it the ring bends in again, away from the leg."""
-    r, w, runs = 8.0 * d, WIDTH[d], ring_runs(d)
+    r, w, runs = 8.0 * d, w or WIDTH[d], ring_runs(d, w)
     rm = r - w / 2
     most = 2 * acos(1 - 0.28 / r)                                                  # a bar leaves the circle by no more than 0.28 px
     parts = [max(1, ceil((b - a) / most - 0.12)) for a, b, _ in runs]
     if sum(parts) % 2:
         parts[max(range(len(runs)), key=lambda i: (runs[i][1] - runs[i][0]) / parts[i])] += 1
-    out, halves = {c: [] for c in ring_cells(d)}, {}
+    out, halves = {c: [] for c in ring_cells(d, w)}, {}
     bars = [(a + (b - a) * (j + 0.5) / many, (b - a) / many / 2, c, [e for e, k in (('west', 0), ('east', many - 1)) if j == k]) for (a, b, c), many in zip(runs, parts) for j in range(many)]
     turns = [(bars[i - 1][1] + h, h + bars[(i + 1) % len(bars)][1]) for i, (_, h, _, _) in enumerate(bars)]        # the angle to the bar before and to the next one
 
@@ -426,6 +438,28 @@ def ring(d):
             bar(els, 16 - (r + x * cos(f) - y * sin(f) - 16 * c[0]), r + x * sin(f) + y * cos(f) - 16 * c[1], 90 - degrees(f + lean), long / 2, both, w, 1 + i % 2, (begin, -begin - long), ends)
             halves[c, name] = els
     return out, halves
+
+
+CORNERS = ((0, 0), (0, 1), (1, 1), (1, 0))                                         # LabyrinthBrassCornerBlock.TURN: lower left, upper left, upper right, lower right
+
+
+def corner(w):
+    """{(column, row): elements} of the four corners of a frame w px wide, made of the rings' own bars: a quarter turn each, a block in radius.
+    Each crest lies at a height of its own (bar(), low): round so small a bend a broad bar crosses not only the next one but the two after it too, and what lies in
+    one plane flickers. They go down and up again by no more than two steps at a time, the ends too, which meet the straight pieces (0) or another corner; the
+    backs differ in the same way."""
+    lows, backs = (1, 3, 5, 4, 2), (1, 2, 0, 3, 4)
+    many = len(lows)
+    r, rm, h, out = 16, 16 - w / 2, pi / 4 / many, {}
+    for q, c in enumerate(((1, 1), (0, 1), (0, 0), (1, 0))):
+        els = out[c] = []
+        for j in range(many):
+            f = q * pi / 2 + h * (2 * j + 1)
+            m = rm * cos(h)
+            ends, n = [e for e, k in (('west', 0), ('east', many - 1)) if j == k], len(els)
+            bar(els, 16 - (r + m * cos(f) - 16 * c[0]), r + m * sin(f) - 16 * c[1], 90 - degrees(f), rm * sin(h), (2 * h, 2 * h), w, lows[j], (rm * (f - h), -rm * (f + h)), ends)
+            els[n]['to'][2] = r3(16 - LAY * backs[j])
+    return out
 
 
 # the straight legs: turn 0 .. 3 hug the cell's lower, left, upper, right edge as one looks at the front; 'west' is their left end
@@ -516,13 +550,13 @@ def model(els):
             'elements': els}
 
 
-def icon(d):
-    """A small ring, a little broader the larger the frame is."""
+def icon(d, wide=None, at=(8, 8), ro=7.6):
+    """A small ring, a little broader the larger the frame is; at: its middle, px from the upper left."""
     t = np.full((16, 16), '', dtype=object)
-    ro, wide = 7.6, 2.1 + 0.15 * d
+    wide = wide or 2.1 + 0.15 * d
     for y in range(16):
         for x in range(16):
-            dx, dy = x + 0.5 - 8, 8 - (y + 0.5)
+            dx, dy = x + 0.5 - at[0], at[1] - (y + 0.5)
             q, lit = hypot(dx, dy), cos(atan2(dy, dx) - radians(135))
             if ro - wide <= q < ro:
                 k = (ro - q) / wide
@@ -535,22 +569,45 @@ def icon(d):
     return picture(t)
 
 
+FACINGS = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+
+
+def item(name, picture):
+    """The files of an item that shows a flat picture."""
+    return {f'items/{name}.json': {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}},
+            f'models/item/{name}.json': {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mcslime:item/{name}'}}, f'textures/item/{name}.png': picture}
+
+
 def files():
     out = band()
     out['textures/block/labyrinth_bronze_ring.png'] = strip()
-    for d in WIDTH:
-        made, halves = ring(d)
+    for d, w in [(d, None) for d in WIDTH] + list(WIDE.items()):
+        name = f'labyrinth_brass_ring_d{d}' + (f'w{w}' if w else '')
+        made, halves = ring(d, w)
         faces = [v for els in made.values() for e in els for v in e['faces'].values()]
-        print(f'd{d}: {len(made)} cells, {sum("tintindex" not in v for v in faces)} faces, {sum("tintindex" in v for v in faces)} more at the ends, {len(halves)} halves')
-        out.update({f'models/block/brass_ring/labyrinth_brass_ring_d{d}_c{x}_{y}.json': model(v) for (x, y), v in made.items()})
-        out.update({f'models/block/brass_ring/labyrinth_brass_ring_d{d}_c{x}_{y}_{way}.json': model(v) for ((x, y), way), v in halves.items()})
-        out[f'textures/item/labyrinth_brass_ring_d{d}.png'] = icon(d)
+        print(f'{name}: {len(made)} cells, {sum("tintindex" not in v for v in faces)} faces, {sum("tintindex" in v for v in faces)} more at the ends, {len(halves)} halves')
+        out.update({f'models/block/brass_ring/{name}_c{x}_{y}.json': model(v) for (x, y), v in made.items()})
+        out.update({f'models/block/brass_ring/{name}_c{x}_{y}_{way}.json': model(v) for ((x, y), way), v in halves.items()})
+        if w:                                                                      # (the block states and items of the others were written by paint_brass_frame.py)
+            out.update(item(name, icon(d, 4.6)))
+            out[f'blockstates/{name}.json'] = {'variants': {f'cell={i},facing={f}': {'model': f'mcslime:block/brass_ring/{name}_c{x}_{y}', **turn} for i, (x, y) in enumerate(ring_cells(d, w)) for f, turn in FACINGS.items()}}
+        else:
+            out[f'textures/item/{name}.png'] = icon(d)
+    states = {}
+    for width in range(4, 15):
+        w = width - 1 if width == 13 else width                                    # as below
+        if w == width:
+            made = corner(w)
+            out.update({f'models/block/brass_corner/labyrinth_brass_corner_w{w}_t{t}.json': model(made[c]) for t, c in enumerate(CORNERS)})
+        states.update({f'facing={f},turn={t},width={width}': {'model': f'mcslime:block/brass_corner/labyrinth_brass_corner_w{w}_t{t}', **turn} for t in range(4) for f, turn in FACINGS.items()})
+    out['blockstates/labyrinth_brass_corner.json'] = {'variants': states}
+    out.update(item('labyrinth_brass_corner', icon(7, 5.4, (15.2, 15.2), 14.2)))
     for width in range(4, 15):
         w = width - 1 if width == 13 else width                                    # no ring is 13 px wide: its leg is drawn like the 12 px one
         for turn in range(4):
             for shape, els in {'straight': leg(turn, w), 'inner_left': inner(turn, w, 1), 'inner_right': inner(turn, w, -1), 'outer_left': outer(turn, w, 1), 'outer_right': outer(turn, w, -1)}.items():
                 out[f'models/block/brass_band/labyrinth_brass_band_w{width}_t{turn}_{shape}.json'] = model(els)
-    far = max(abs(v - 8) for m in out.values() if isinstance(m, dict) for e in m['elements'] for v in e['from'] + e['to'])
+    far = max(abs(v - 8) for m in out.values() if isinstance(m, dict) for e in m.get('elements', ()) for v in e['from'] + e['to'])
     assert far <= 24, far
     return out
 

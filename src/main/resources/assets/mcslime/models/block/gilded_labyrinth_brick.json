@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "mcslime:block/gilded_labyrinth_brick"
-  }
+  "parent": "mcslime:block/labyrinth_brass_block"
 }

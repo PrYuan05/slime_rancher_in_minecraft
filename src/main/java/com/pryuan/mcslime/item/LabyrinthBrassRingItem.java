@@ -1,7 +1,5 @@
 package com.pryuan.mcslime.item;
 
-import java.util.List;
-
 import com.pryuan.mcslime.block.BrassFrameGeometry;
 import com.pryuan.mcslime.block.LabyrinthBrassRingBlock;
 
@@ -41,8 +39,7 @@ public class LabyrinthBrassRingItem extends BlockItem {
     protected BlockState getPlacementState(BlockPlaceContext context) {
         LabyrinthBrassRingBlock ring = ring();
         Direction facing = facingFor(context);
-        int d = ring.diameter();
-        int middle = LabyrinthBrassRingBlock.cellIndex(d, (d - 1) / 2, 0);
+        int middle = ring.indexOf((ring.diameter() - 1) / 2, 0);
         BlockState state = ring.defaultBlockState().setValue(LabyrinthBrassRingBlock.FACING, facing)
                 .setValue(ring.cellProperty(), middle);
         return canPlace(context, state) ? state : null;
@@ -54,8 +51,7 @@ public class LabyrinthBrassRingItem extends BlockItem {
         Direction facing = state.getValue(LabyrinthBrassRingBlock.FACING);
         Level level = context.getLevel();
         BlockPos origin = LabyrinthBrassRingBlock.bottomLeftFromBottomMiddle(context.getClickedPos(), facing, ring.diameter());
-        List<int[]> cells = LabyrinthBrassRingBlock.cells(ring.diameter());
-        for (int[] c : cells) {
+        for (int[] c : ring.cells()) {
             BlockPos p = BrassFrameGeometry.offset(origin, facing, c[0], c[1]);
             if (!p.equals(context.getClickedPos()) && !level.getBlockState(p).canBeReplaced()) {
                 return false;

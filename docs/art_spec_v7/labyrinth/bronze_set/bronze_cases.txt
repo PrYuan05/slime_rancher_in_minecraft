@@ -1,0 +1,60 @@
+...BX........BX..XBX.XB.BB. d0:1bc3c888 u0:c6162644 w0:69029665
+X......XBX.X.B.BB......B..B d0:e5ce7821 n0:03a7c018 s0:f670b26c w0:1bc3c888 e0:f62b8b64
+..B.........BBB.BX..B..X..B d0:69029665 n0:8f07c3ef s0:d47584ea
+B.....X....B.BBX..........B d0:550ce29a u0:550ce29a n0:d9c00cde s0:550ce29a w0:c6162644
+..B.B..X.B...B.B.BBX..X..B. d0:47783efc u0:3162856b w0:5d1f9acb e0:1db156c3
+.XB.XXB....B.B.X..BX..B.X.. d0:ad02f569 u0:c6162644 w0:e5bf4130 e0:bd19681b
+X.XXBBB...X..B.BX....X....X s0:e5ce7821 w0:f62b8b64 e0:550ce29a
+...XB...X..X.BB...BX....XBX d0:5609c859 u0:ae07dfaa s0:ad02f569 w0:d9c00cde
+BXB.BX.BX.B.XB..X.B..X..X.B s0:c6162644 e0:e5bf4130
+..XB..XX.XX..B...B..B..X... u0:550ce29a n0:550ce29a s0:e5ce7821 w0:d9c00cde e0:1bc3c888
+X.......BX..XB...BB...X.B.. d0:e5ce7821 u0:550ce29a n0:e5ce7821 e0:1bc3c888
+B....XX......BBB..B...XB.XB d0:550ce29a u0:69029665 n0:d9c00cde w0:1bc3c888
+..XBXX...BX.BB...XXX..BBBXX u0:bd19681b e0:47783efc
+BX.....X..BXBB.....BXB...X. u0:d9c00cde n0:e5bf4130 s0:bd19681b e0:c6162644
+XB...B.X...BBB.X.BBX..B...X d0:4d397968 u0:d767d0e1 n0:9eb00f6f e0:78b55ae5
+XXB.B.X.B.BBXB.XBX......B.X s0:381b96ed e0:46c311c6
+.BXXXX..XB...B...B.B.X.X.BB d0:a77ecc2c u0:e5bf4130 s0:381b96ed w0:c6162644 e0:381b96ed
+XX.X..BB..B..BXXB..X...XX.. n0:381b96ed s0:381b96ed w0:381b96ed
+B.BBBB.BB...XB.B..B.BX.BXBX d0:c6162644 u0:6893b946 s0:b566fdf9 e0:69029665
+X...B...B..XXBBX...XB..XB.. d0:5609c859 u0:f670b26c s0:550ce29a
+BXXXXXB.X.B..BBBBBXXB.BX..X w0:1db156c3
+.B..XB......XBB..B.BX.BXXBB d0:1db156c3 u0:e5bf4130
+..X.XX.B.XXX.BB..BXBBX...B. u0:ae07dfaa s0:46c311c6 w0:e5ce7821
+XX..BXX.B.BB.BXX..XBBXXB... u0:1bc3c888 w0:47783efc
+B.XespnBBeBnsBpBtnpBBBeBBpe u0:d37c2b23 n0:d6769fe1 s0:053c858e w0:1dbe209c e0:aff0ff2e
+sBssBBBn.p.teBnn.et.BXs.tsB d0:ec2a688a u0:164b3e6d s0:d25355f6 e0:26b334d6
+nBeeB.nppnX.pB.nssXBn.sntps s0:ce129771 w0:339e661f e0:b7582f8f
+p.ssesppe...XBXtBeB.n.Bs.BB d0:381b96ed n0:3e396542
+eenen.XsXstpBBn.tXX..sB.B.t u0:04eea6e6 n0:6683b173 e0:fd0a9cbb
+nBBBn...nssBBBs.peXnns.pBte d0:ec2a688a u0:7c860849 n0:475b4ff9 s0:d39894cf e0:9560d074
+eB..sBsBp.pB.t.eB..stBeBB.t d8:381b96ed n0:4f8c7181 s0:5d6dd840 w0:f0086924 e0:8372c666
+.pBnB.npt.n.XetseBpnpsn.XXB u8:67f89235 w8:892112f3 e0:6683b173
+BtBsBp.s.Bee.tnBBpBn.Bst.BB d8:f57598af s0:ce4401f1 w0:06aa72f0
+BBnnet.et.tp.e.n.eBpnXespns u0:68793263 u8:67f89235 w0:638d22ef w8:6f244779 e0:ec2a688a
+.p.snne.tBsBspBtnXptpBspB.p d0:0cc05519 u0:85a81e55 n4:94ef40aa s4:f02d721e w4:a1576fe3 e4:d145d422
+Bes.tnt.se.BpnXB.nepXBs..XB d0:abb22a92 d8:27eff38a u0:03c1bb98 n0:782e6370 s0:dba8c3dd s8:b46b27b6 w0:f129829b
+BetnXpBspBe.BenXBnnp..pp..e d0:488abb1d u8:488abb1d s0:eb4bdf27 w8:27eff38a e0:7e2e04fd
+speBXeXXtXB.Bsn.e.pXBXBn.Xs u8:64d15988 e0:076bca5c
+.BBepBBnBpn.ss..stnn.psepBn u8:47783efc n0:638d22ef e0:638d22ef
+ntpBeX.B.BpnpsBp..stnBsnX.. d0:63f05f2f u8:1db156c3 w0:638d22ef
+tn.ptn.X..tpBeB..BB.t..tpBB u0:68793263 u8:df3693b9 n0:6683b173 s0:a09b7e8b w8:519f5952
+.pBtpeBtpnn.BsnetB.BXet.sBp u8:2d068606 n0:638d22ef s0:ecd47b37 e0:39dd09cd
+pX.tB.B.BpB.tt.BpBBpp.e.nXX d8:5d1f9acb u0:1879de3b s0:8f0b1f01 e0:8372c666
+pB..X.e.enpsneee.XntXnetstn d0:c2e34ecd u0:da0389ca u8:9540b6b7 w0:f6ff824a w8:6d6ec787 e0:dba8c3dd
+ptXBps.nens.Xn.eXseepX..nBt d0:e32a1ce1 d8:d9e24323 n0:474327fc s0:65ab23d5 s8:88e39c02 e0:468da96d
+B.sBt.nBsBtnXtpB.s.snBXn.pX d8:c6162644 u0:1b98f180 e0:8372c666
+s.n..nB.ptneBpBs..ppstesnsX u0:0cc05519 n4:f02d721e s4:f02d721e w4:f02d721e e4:f02d721e
+ppnX.epntpBXBsBBXnBptnBBBXt u8:9eb00f6f n0:638d22ef
+e.p.nsnBe.ptes..nBn.X..BBp. d0:556e28a9 u8:39c6fe0e n0:b0e9d6f3 s0:943fbbe5 e0:638d22ef
+nXtn...eBt.Bnp.e.npns.BnXtB d0:0cc05519 u0:0cc05519 n4:f02d721e s4:84a0e275 w4:f02d721e e4:f02d721e
+.eBnsnXe.XenBtnsB.eB..B.B.p d8:78b55ae5 n0:d25355f6
+.Bs.eXXsn.Bntpt.tp.te.tsppp u0:0cc05519 n4:f02d721e s4:f02d721e w4:f02d721e e4:f02d721e
+nnXn.Xtn.en..tBXpBpBnBepsBe d8:ad02f569 u0:d9d3fffc n0:6f244779 s0:5d6dd840 w0:e513ddf6
+n.nenn.e.nppstpBBXB...pnB.e d8:bd19681b s0:f0086924 w0:806104eb e0:1dbe209c
+..B..tn.sBBens..sXsBeXB.BBt u8:47783efc n0:85032448 w0:f6ff824a e0:e32a1ce1
+tnpBsBnn.XssXp.ttnp.n.Bp.Xp d0:0cc05519 u0:0cc05519 n4:84a0e275 s4:f02d721e w4:84a0e275 e4:84a0e275
+Xsns.BBBB.tBsp.tBBnssX.BXpX n4:94ef40aa s4:94ef40aa w4:94ef40aa e4:94ef40aa
+eXpBnBee..B.BtXnnXptXteenpB d8:92f2efa1 u0:8a2fd3b7 s0:053c858e
+tnB.pe.epXpp.tns...nps.np.B d8:550ce29a u0:8f07c3ef n0:16d18c97 s0:4b103142 w0:40a58fec
+t.pn.ep.tBpB.pepXBetXeeptBB n4:f02d721e s4:f02d721e w4:f02d721e e4:f02d721e
