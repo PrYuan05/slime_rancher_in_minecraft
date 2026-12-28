@@ -8908,6 +8908,7 @@ public final class StageCaptureHelper {
         SHOT_SETS.put("placement_check", arg -> placementCheckShots());   // hand placement session: the map's own pieces of the blocks it changed
         SHOT_SETS.put("vault_doors_3d", arg -> vaultDoors3dShots());   // textures/models 2026-12-24: the Water Hub's vault door and the Sky's, of real bars, shut and open
         SHOT_SETS.put("placement_check25", arg -> placementCheck25Shots());   // the same for the other 25 kinds: brass rings, a bloom, a water gate walked through and taken away
+        SHOT_SETS.put("common_bronze", arg -> commonBronzeShots());   // coordinator 2026-12-29: the common bronze (sheet 104) where the map has it, the court's wooden door, a sample wall
     }
 
     /**
@@ -9033,6 +9034,71 @@ public final class StageCaptureHelper {
                 lookAt(-139.5, 86, 417.5, -139.5, 83, 446.5)};         // from the far end back to the doorway
         l1Names = new String[]{"wh_door_from_landing", "wh_through_door", "wh_hall_high", "wh_pool", "wh_east_wall",
                 "wh_west_wall", "wh_back_to_door"};
+    }
+
+    /**
+     * The Labyrinth's common bronze (MCSLIME_SHOT_SETS=common_bronze): the Waterworks hall's doorway and pool, a windmill, the Sky's two towers of gilded
+     * brick (stone now), the Strand court's wooden door and arch, and samples before a wall over the court: blocks, slabs, stairs, walls, corners, the broad ring.
+     */
+    private static void commonBronzeShots() {
+        var lay = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get();
+        java.util.List<double[]> shots = new java.util.ArrayList<>(java.util.List.of(
+                lookAt(-139.5, 81.62, 450.5, -139.5, 83.5, 440.5), lookAt(-150.5, 84, 431.5, -143.5, 79, 423.5), lookAt(-222.5, 108.62, 432.5, -251, 106, 428),
+                lookAt(-182.5, 81.62, 438.5, -182.5, 82.5, 432), lookAt(-206.5, 81.62, 413.5, -206.5, 82.5, 420),
+                lookAt(-184.5, 206, 456.5, -184.5, 204, 440), lookAt(-191.5, 204, 446.5, -193, 202, 441), lookAt(-176.5, 205, 448.5, -176.5, 204.5, 440)));
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of("cb_hall_door", "cb_hall_pool", "cb_mill_dome", "cb_wood_door", "cb_wood_arch",
+                "cb_samples", "cb_samples_blocks", "cb_samples_frames"));
+        double[][] sum = new double[2][4];
+        for (int cx = -31; cx <= 28; cx++) for (int cz = -23; cz <= 30; cz++) {
+            var cells = lay.fillChunk(cx, cz);
+            for (int i = 0; i < cells.length; i++) if (cells[i] == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.GILDED) {
+                double[] s = sum[cx * 16 + (i & 15) < 0 ? 0 : 1];
+                s[0] += cx * 16 + (i & 15); s[1] += i >> 8; s[2] += cz * 16 + (i >> 4 & 15); s[3]++;
+            }
+        }
+        for (int k = 0; k < 2; k++) if (sum[k][3] > 0) {
+            double x = sum[k][0] / sum[k][3], y = sum[k][1] / sum[k][3], z = sum[k][2] / sum[k][3];
+            McSlimeMod.LOGGER.info("[CB] gilded tower {} at {} {} {}, {} bricks", k, x, y, z, sum[k][3]);
+            shots.add(lookAt(x + 26, y + 6, z + 26, x, y, z)); names.add("cb_tower" + k + "_se");
+            shots.add(lookAt(x - 20, y + 2, z + 22, x, y, z)); names.add("cb_tower" + k + "_sw");
+        }
+        l1Shots = shots.toArray(new double[0][]);
+        l1Names = names.toArray(new String[0]);
+        ZONE_PREP.put("cb_samples", StageCaptureHelper::commonBronzeSamples);
+    }
+
+    private static void commonBronzeSamples(ServerLevel lv) {
+        var wall = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_STONE_BRICK.get().defaultBlockState();
+        var bronze = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRONZE.get().defaultBlockState();
+        var brass = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BLOCK.get().defaultBlockState();
+        for (int x = -198; x <= -170; x++) {
+            for (int y = 200; y <= 210; y++) lv.setBlock(new BlockPos(x, y, 439), wall, 2);
+            for (int z = 440; z <= 450; z++) lv.setBlock(new BlockPos(x, 199, z), wall, 2);
+        }
+        for (int i = 0; i < 7; i++) lv.setBlock(new BlockPos(-197 + i, 204, 441), i < 4 ? brass : bronze, 2);          // a gate of both old kinds
+        for (int y = 200; y < 204; y++) { lv.setBlock(new BlockPos(-197, y, 441), brass, 2); lv.setBlock(new BlockPos(-191, y, 441), bronze, 2); }
+        for (int i = 0; i < 3; i++) {
+            lv.setBlock(new BlockPos(-196 + i, 200, 443), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_SLAB.get().defaultBlockState(), 2);
+            lv.setBlock(new BlockPos(-192 + i, 200, 443), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_STAIRS.get().defaultBlockState(), 2);
+            lv.setBlock(new BlockPos(-188 + i, 200, 443), com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_WALL.get().defaultBlockState(), 3);
+        }
+        var gilded = com.pryuan.mcslime.registry.McSlimeBlocks.GILDED_LABYRINTH_BRICK.get().defaultBlockState();
+        for (int i = 0; i < 9; i++) lv.setBlock(new BlockPos(-189 + i, 207, 439), gilded, 2);                          // a strip, and lone ones under it
+        for (int[] p : new int[][]{{-189, 203}, {-186, 205}, {-186, 202}}) lv.setBlock(new BlockPos(p[0], p[1], 439), gilded, 2);
+        com.pryuan.mcslime.block.LabyrinthBrassRingBlock.place(lv, new BlockPos(-180, 201, 440), net.minecraft.core.Direction.SOUTH,
+                com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_RING_D7W14.get(), 2);
+        var band = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_BAND.get().defaultBlockState();
+        var corner = com.pryuan.mcslime.registry.McSlimeBlocks.LABYRINTH_BRASS_CORNER.get().defaultBlockState();
+        var facing = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.FACING;
+        var turn = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.TURN;
+        var width = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.WIDTH;
+        BlockPos at = new BlockPos(-172, 203, 440);                                                                        // a square frame, 4 x 4
+        for (int t = 0; t < 4; t++) {
+            var on = com.pryuan.mcslime.block.LabyrinthBrassBandBlock.leftSide(net.minecraft.core.Direction.SOUTH, t + 1);
+            lv.setBlock(at, corner.setValue(facing, net.minecraft.core.Direction.SOUTH).setValue(turn, t).setValue(width, 12), 2);
+            for (int i = 0; i < 2; i++) lv.setBlock(at = at.relative(on), band.setValue(facing, net.minecraft.core.Direction.SOUTH).setValue(turn, (t + 1) % 4).setValue(width, 12), 2);
+            at = at.relative(on);
+        }
     }
 
     /** Spawn audit F (user 「照 SR2 搬」): the Sloomber Gordo on its dais in Dream Land north, and the central island without its gate. */
