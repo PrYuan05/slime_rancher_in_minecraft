@@ -676,6 +676,11 @@
 - **零件**：直條 `labyrinth_brass_band`（4～14 px 寬）、轉角 `labyrinth_brass_corner`（自動跟隔壁的直條同寬）、圓框 `labyrinth_brass_ring_d*`、14 px 寬的 `labyrinth_brass_ring_d7w14`。`d7w14` 的上半圈接兩條 14 px 直條就是一道拱。
 - 轉角的五片，正面和背面的高度都不一樣（`corner()` 的 `lows`、`backs`），每片只差 0.02～0.04 px。轉角小，寬的條會蓋到隔兩條的鄰條，高度重複就會落在同一個平面，會閃。
 - 最寬的一組橫列（`labyrinth_bronze_ring.png`，`AT['c9']`）給 `d17`、`d7w14` 和 14 px 直條用，花紋收得比較淡。
+- **熔岩區的細條**（`labyrinth_copper_trim` 的 `bronze_*`）：花紋照世界位置鋪（`client/model/LaidQuad`），寬 4 px 以上的面兩側各一條 1 px 的邊，朝上的亮、朝下的暗（`client/model/TrimRims`，blockstate 的 `rims`）。這兩樣都不寫在零件裡，所以新蓋的房間會自己有，不用重編號。六張花紋由 `bronze_set/build_bronze_trims.py` 畫。
+  - 亮線從邊線貼著面開始，往內翹起 3/16 px。整條浮起來的話，從側面看會和本體分開，遠看像鋸齒。
+  - 亮線沿著哪個方向：零件兩端沒有面的那個方向就是接頭，沿著它走；看不出來才用長邊。所以拼弧和長條時，接頭那一側不要畫面。
+  - 直的長條要切在方塊的邊界、對齊整個像素，零件才會重複用（例：`lava_exit_tunnel_70.py` 的 `strip()`，233 種變 108 種）。
+- **符號牌** `labyrinth_symbol_plate`（`facing`、`lit`；SR2 `labyDoorSymbolDecal_bronze_Lava`）：石環、銅盤、岩漿符號，整塊畫在一個方塊裡，直徑 37 px。放在迷宮銅柵門的正上方：門是 4 格寬，中線在兩格之間，所以放人面對門時中線左邊那一格，高度是門的第一格往上 4 格。門打開時 `LabyrinthCopperGateBlock.open` 會讓它亮（往旁邊只看一格）。亮起來的顏色 SR2 沒有查到，先用岩漿橘。產生器 `bronze_set/symbol_plate.py`。
 - `labyrinth_bronze.png` 另外給水工廠的 8 個燈圈零件和 `labyrinth_wheel_door` 剪長條用，改它的時候要一起看。
 - 產生器：方塊是 `bronze_set/build_bronze_blocks.py`，零件是 `build_sky_bronze.py`。亮邊的算法有兩份（Python 的 `bronze_block.py`、Java 的 `BronzeBlockModel`），改了要重跑 `bronze_cases.py`；`BronzeBlockModelTest` 會逐像素比對。
 - 現在沒有人用、但留著的舊圖：`block/labyrinth_brass_block(.png、_ctm.png)`、`block/gilded_labyrinth_brick(.png、_ctm.png)`，和六個舊的半磚、樓梯、牆模型。備份在主專案的 `.texture_backups/2026-12-29_common_bronze/`。
