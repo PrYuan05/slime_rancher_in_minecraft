@@ -221,7 +221,9 @@ public final class LabyrinthLayout {
         TROUGH_USIDE_N, TROUGH_USIDE_E, TROUGH_USIDE_S, TROUGH_USIDE_W, TROUGH_UCORNER_N, TROUGH_UCORNER_E, TROUGH_UCORNER_S, TROUGH_UCORNER_W,
         TROUGH_UBOTTOM_N, TROUGH_UBOTTOM_E, TROUGH_UBOTTOM_S, TROUGH_UBOTTOM_W,
         // a wall nobody sees (a barrier): it holds the lava statue's lava in where stone would show in its open mouth
-        UNSEEN;
+        UNSEEN,
+        // Strand court: the wooden door of tower A and the wooden arch of tower B (user 2026-12-29: planks, not bronze)
+        WOOD_DARK;
 
         /** Soft vegetation: no collision to speak of, nothing to stand on. */
         public boolean plant() {
@@ -656,7 +658,7 @@ public final class LabyrinthLayout {
     static boolean burns(Mat m) {
         String n = m.name();
         return switch (m) {
-            case LOG, LEAVES, FLOWER_LEAVES, WISTERIA, WISTERIA_TOP, AZALEA_FLOWERING, SHORT_GRASS, FERN, MOSS, MOSS_CARPET,
+            case LOG, WOOD_DARK, LEAVES, FLOWER_LEAVES, WISTERIA, WISTERIA_TOP, AZALEA_FLOWERING, SHORT_GRASS, FERN, MOSS, MOSS_CARPET,
                  FLAME_GRASS, EMBER_FUNGUS, WART, RAINBOW_GRASS -> true;
             default -> n.startsWith("VINE_") || n.endsWith("_FLOWER") || n.startsWith("FLOWER_") || n.startsWith("SHELF_FUNGUS");
         };
@@ -5450,7 +5452,7 @@ public final class LabyrinthLayout {
             if (door == WinPart.SILL) return null;
             return door == WinPart.OPEN ? Mat.AIR : winStone(door, dx, 1, 0);
         }
-        if (dz == 4 && h >= 1 && h <= 4 && Math.abs(dx) <= 1) return Mat.BRONZE;          // the wooden leaf
+        if (dz == 4 && h >= 1 && h <= 4 && Math.abs(dx) <= 1) return Mat.WOOD_DARK;       // the wooden leaf
         int ax = Math.abs(dx);
         WinPart w = win(dz, h - 9, 1, 1);                                                    // the side windows
         if (ax == 5 && w != WinPart.OFF) return w == WinPart.OPEN ? Mat.AIR : winStone(w, dz, 0, 1);
@@ -5465,7 +5467,7 @@ public final class LabyrinthLayout {
         boolean arch = adx <= 1 && h >= 1 && h <= 3 || dx == 0 && h == 4;
         if (dz == -4 && arch) return Mat.AIR;                                    // the grille (strandGrilles)
         if (dz == -3 && arch) return Mat.AIR;                                    // dark behind it
-        if (dz == -4 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.BRONZE;   // the wooden arch
+        if (dz == -4 && (adx == 2 && h >= 1 && h <= 3 || adx == 1 && h == 4)) return Mat.WOOD_DARK;   // the wooden arch
         if (dz == -4 && dx == 0 && h == 5) return Mat.KEYSTONE;
         if (h == 21 && scBridgeDist(x, z) <= 1.5) return Mat.AIR;               // the sky bridge comes in over the crenels
         return scTowerBody(dx, h, dz, 4.5, 20);
