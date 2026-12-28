@@ -24,7 +24,7 @@ from dream_kit import G, L, SMOOTH, COURSING, PAVING, FULL, disc, span
 
 NAME = 'lava_floor_switch'
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
-RED, CAVE, COLD = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'minecraft:gray_terracotta'
+RED, CAVE, COLD = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'mcslime:ember_ash_rock'
 DARK, CLEAR, ROUND, STAIRS = L + 'dark_brick', L + 'ash_glass', L + 'sky_round_corner', L + 'sky_smooth_stairs'
 FULL.update({SMOOTH, COURSING, PAVING, RED, CAVE, COLD, DARK})
 rocks = np.load(os.path.join(kit.HERE, 'lava_floor_switch_rocks.npz'))

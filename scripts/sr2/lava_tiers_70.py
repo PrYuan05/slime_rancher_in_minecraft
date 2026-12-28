@@ -23,7 +23,7 @@ from dream_kit import G, L, SMOOTH, COURSING, FULL, disc, span
 
 NAME = 'lava_tiers'
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
-RED, CAVE, COLD = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'minecraft:gray_terracotta'
+RED, CAVE, COLD = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'mcslime:ember_ash_rock'
 FULL.update({SMOOTH, COURSING, RED, CAVE, COLD})
 rocks = np.load(os.path.join(kit.HERE, 'lava_tiers_rocks.npz'))
 LO, K = rocks['lo'], rocks['K']
