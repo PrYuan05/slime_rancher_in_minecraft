@@ -16,7 +16,7 @@ import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
-/** The common bronze's edge lies on the long sides of a bar's broad faces, close before them, and looks the way they do. */
+/** The common bronze's edge lies along the sides of a bar's broad faces, begins on their edge and looks the way they do. */
 class TrimRimsTest {
     private static final Map<String, List<String>> RIMS = Map.of("bronze_mid", List.of("lit", "dark"), "bronze_deep", List.of("lit"));
 
@@ -41,13 +41,23 @@ class TrimRimsTest {
     @Test
     void aWallsBarIsLitAboveAndDarkBelow() {
         List<TrimRims.Rim> rims = TrimRims.of(bar(new Vector3f(0, 0, 6), new Vector3f(16, 4, 14), null, "bronze_mid", Direction.SOUTH), RIMS);
-        assertEquals(List.of("0.0 0.0 14.1875 16.0 1.0 14.1875 dark", "0.0 3.0 14.1875 16.0 4.0 14.1875 lit"), rims.stream().map(TrimRimsTest::place).toList());
+        assertEquals(List.of("0.0 0.0 14.0 16.0 1.0 14.1875 dark", "0.0 3.0 14.0 16.0 4.0 14.1875 lit"), rims.stream().map(TrimRimsTest::place).toList());
     }
 
     @Test
     void aLevelFaceIsLitOnBothSides() {
         List<TrimRims.Rim> rims = TrimRims.of(bar(new Vector3f(0, 0, 6), new Vector3f(16, 4, 14), null, "bronze_mid", Direction.UP), RIMS);
-        assertEquals(List.of("0.0 4.1875 6.0 16.0 4.1875 7.0 lit", "0.0 4.1875 13.0 16.0 4.1875 14.0 lit"), rims.stream().map(TrimRimsTest::place).toList());
+        assertEquals(List.of("0.0 4.0 6.0 16.0 4.1875 7.0 lit", "0.0 4.0 13.0 16.0 4.1875 14.0 lit"), rims.stream().map(TrimRimsTest::place).toList());
+    }
+
+    /** A piece of a tall ring, higher than it is long: its missing faces tell where the next pieces go on, its lines are not to cross the ring there. */
+    @Test
+    void aShortPieceOfARingKeepsItsLines() {
+        CuboidModelElement piece = bar(new Vector3f(6, 0, 4), new Vector3f(9, 16, 12), null, "bronze_mid", Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN);
+        List<String> rims = TrimRims.of(piece, RIMS).stream().map(TrimRimsTest::place).toList();
+        assertTrue(rims.contains("9.0 0.0 4.0 9.1875 1.0 12.0 dark") && rims.contains("9.0 15.0 4.0 9.1875 16.0 12.0 lit") && rims.size() == 4, rims.toString());
+        CuboidModelElement whole = bar(new Vector3f(6, 0, 4), new Vector3f(9, 16, 12), null, "bronze_mid", Direction.values());
+        assertTrue(TrimRims.of(whole, RIMS).stream().map(TrimRimsTest::place).anyMatch("9.0 0.0 4.0 9.1875 16.0 5.0 lit"::equals), "a post of its own runs upwards");
     }
 
     @Test
@@ -70,18 +80,24 @@ class TrimRimsTest {
                     seen++;
                     List<Vector3f> back = new ArrayList<>();
                     for (Vector3f c : rim.corners()) back.add(turn.transform().transpose(new org.joml.Matrix4f()).transformDirection(new Vector3f(c).sub(turn.origin())).mul(16));
-                    int out = side.getAxis().ordinal();
+                    int out = side.getAxis().ordinal(), step = side.getAxisDirection().getStep(), low = 0;
+                    Vector3f outer = new Vector3f(), inner = new Vector3f();
                     for (Vector3f c : back) {
-                        assertEquals(half.get(out) + TrimRims.LIFT, c.get(out) * side.getAxisDirection().getStep(), 1e-3, "close before its face");
+                        float rise = c.get(out) * step - half.get(out);
+                        boolean onEdge = Math.abs(rise) < 1e-3;
+                        assertTrue(onEdge || Math.abs(rise - TrimRims.LIFT) < 1e-3, "on its face or close before it: " + rise);
+                        if (onEdge) low++;
+                        (onEdge ? outer : inner).add(c);
                         for (int k = 0; k < 3; k++) if (k != out) assertTrue(Math.abs(c.get(k)) < half.get(k) + 1e-3, "not past the bar");
                     }
-                    Vector3f normal = new Vector3f(back.get(1)).sub(back.get(0)).cross(new Vector3f(back.get(3)).sub(back.get(0)));
-                    float area = normal.length(), longest = 0;
+                    assertEquals(2, low, "one side of it lies on the face");
+                    assertTrue(outer.setComponent(out, 0).length() > inner.setComponent(out, 0).length(), "the one on the edge");
+                    float longest = 0;
                     for (int k = 0; k < 3; k++) if (k != out) longest = Math.max(longest, half.get(k) * 2);
-                    assertEquals(longest, area, 1e-2, "one pixel wide and as long as the bar");
-                    assertEquals(area, normal.get(out) * side.getAxisDirection().getStep(), 1e-2, "seen from outside");
+                    Vector3f normal = new Vector3f(back.get(1)).sub(back.get(0)).cross(new Vector3f(back.get(3)).sub(back.get(0)));
+                    assertEquals(longest, normal.get(out) * step, 1e-2, "one pixel wide, as long as the bar, seen from outside");
                     Vector3f edge = new Vector3f(rim.corners().get(0)).add(rim.corners().get(1)).add(rim.corners().get(2)).add(rim.corners().get(3)).div(4);
-                    Vector3f front = turn.transform().transformDirection(side.getUnitVec3f().get(new Vector3f())).mul((half.get(out) + TrimRims.LIFT) / 16).add(turn.origin());
+                    Vector3f front = turn.transform().transformDirection(side.getUnitVec3f().get(new Vector3f())).mul((half.get(out) + TrimRims.LIFT / 2) / 16).add(turn.origin());
                     if (Math.abs(edge.y - front.y) * 16 > 1) assertEquals(edge.y > front.y ? "lit" : "dark", rim.slot(), "lit above, dark below");
                 }
             }
