@@ -252,6 +252,7 @@ def falls(lava, top):
             spring.add((x, 114, 107))
     for z in range(86, 89):
         spring.add((212, 110, z))                                              # it comes out from under the head
+    spring |= {(214, 111, 87), (214, 112, 87)}                                 # and out of its mouth
     # basins on the ledge
     for z in (70.5, 104.5):
         for x, zz in disc((216.5, z), 4.4):
@@ -320,7 +321,7 @@ def main():
     dry = {p for p, v in G.items() if 'minecraft:lava' not in v}
     again = lava_flow.settle(dry, {p for p, v in run.items() if v == 0}, low=LO[1])
     print('lava the same after the pits are filled:', again == run)
-    G[212, 111, 87] = 'mcslime:ruin_slime_statue_laughing[pose=floor,rotation=12]{id:mcslime:ruin_slime_statue,Scale:8.0,Tilt:0}'
+    G[210, 110, 87] = 'mcslime:ruin_slime_statue_laughing[pose=floor,rotation=12]{id:mcslime:ruin_slime_statue,Scale:9.5,Tilt:22}'      # SR2's width and lean; half of it in the wall
     walk()
     mechs = {'note': '空殼（外形）。西出口、東門、兩個北側隧道口的位置見 openings；雕像、花窗、銅邊、植物、鋼管還沒放。',
              'openings': {'east': [270, HALL, 86], 'west': [211, OUT, 87], 'tunnel_a': [244, 98, 62]}}

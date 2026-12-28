@@ -24,7 +24,7 @@ public class RuinSlimeStatueSpecialRenderer implements NoDataSpecialModelRendere
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        RuinSlimeStatueRenderer.submitStatue(poseStack, collector, face, 180.0F, 0.0F, 1.0F, 1, light, false);
+        RuinSlimeStatueRenderer.submitStatue(poseStack, collector, face, 180.0F, 0.0F, 0.0F, 1.0F, 1, light, false);
         poseStack.popPose();
     }
 
