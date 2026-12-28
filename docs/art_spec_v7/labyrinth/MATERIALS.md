@@ -114,8 +114,8 @@
 | 溫室的寬條和單色銅 | `labyrinth_terrarium_bronze_band*`、`labyrinth_copper_flat_*` | 例外 | `greenhouse` `bronze_olive` | 溫室的青銅偏橘 | 使用者選的圖 112 甲 |
 | 溫室銅條的鉚接銅板和黃銅板 | `labyrinth_trim_copper_*`、`labyrinth_trim_brass_*` | 例外 | `greenhouse` `brass` | 溫室的青銅偏橘 | 使用者選的圖 112 甲的五階和單色黃銅的五階，每張在相鄰兩階之間取 7 色，平均等於原本的單色；使用者 2026-12-27：甲，銅也可以 |
 | 主世界傳送門的圈 | `portal_ring_bronze` | 例外 |  | 主世界，不是迷宮 | 主世界那組的，使用者定案 |
-| 青銅方塊 | `labyrinth_bronze`、`labyrinth_bronze_ctm` | 等使用者 |  | envLabyrinthBronzeTrim01 | 圖 51：整塊的銅方塊要不要一起換，使用者還沒回 |
-| 黃銅方塊、鍍金石磚 | `labyrinth_brass_block`、`labyrinth_brass_block_ctm`、`gilded_labyrinth_brick`、`gilded_labyrinth_brick_ctm` | 等使用者 |  | 沒有這種方塊 | 圖 51：使用者還沒回 |
+| 青銅方塊 | `labyrinth_bronze`、`labyrinth_bronze_ctm`、`labyrinth_bronze_edge_ctm` | 一致 | `bronze` `bronze_olive` | envLabyrinthBronzeTrim01 | 圖 104，使用者 2026-12-29：照建議。整塊、半磚、樓梯、牆、連成長條的鍍金磚都是這一種 |
+| 以前的黃銅方塊、鍍金石磚 | `labyrinth_brass_block`、`labyrinth_brass_block_ctm`、`gilded_labyrinth_brick`、`gilded_labyrinth_brick_ctm` | 舊圖 |  |  | 圖 104 定案：方塊改用青銅方塊那三張，單顆的鍍金磚畫成旁邊的石磚。沒有模型在用，等使用者同意才刪 |
 | 牆上的齒輪圈 | `labyrinth_wall_gear_ring` | 等使用者 |  | envLabyrinthBronzeTrim01 | 天空組在 PR 377 換成乙；377 合進來後這一列改成 bronze、一致 |
 | 圓內襯裡的銅 | `labyrinth_bronze_flat_*` | 一致 | `bronze` | envLabyrinthBronzeTrim01 |  |
 | 圓內襯裡和井圈的紫紅漆 | `labyrinth_lacquer_flat_*` | 不是金屬 |  |  |  |

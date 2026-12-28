@@ -1,4 +1,4 @@
-"""通用淡青銅方塊的樣本貼圖（圖 104 的 A）。只寫到這個資料夾，不動遊戲檔案。
+"""通用淡青銅方塊的畫法和樣本貼圖（圖 104 的 A，使用者 2026-12-29：照建議做）。這支只寫到這個資料夾；遊戲檔案由 build_bronze_blocks.py 產生。
 
 繪製前設定卡
 1. 這是什麼：迷宮建築用的青銅，整塊、半磚、樓梯、牆共用一種。取代 labyrinth_brass_block 一組和 labyrinth_bronze。
@@ -8,9 +8,9 @@
 4. 原版基準：block/copper_block（相鄰色階差很小、整片連續）、block/smooth_stone（一個面需要多少東西）。
 顏色只用 materials.json 的 bronze 和 bronze_olive；石頭用 labyrinth_pale_brick 的顏色。
 
-- gilded_labyrinth_brick 還沒決定：甲（建議）用同一種青銅；乙是 stone_with_line.png，灰磚加一條細銅線。
+- gilded_labyrinth_brick 用甲：連成長條時是同一種青銅，單獨一顆畫成旁邊的石磚（client/model/BronzeStrip）。乙是 stone_with_line.png，灰磚加一條細銅線，沒有用。
 - labyrinth_bronze.png 給水工廠 8 個燈圈零件：它們和舊方塊用同一張貼圖，剪上面五列當長條。
-- 亮邊要看旁邊有沒有同一種金屬，遊戲裡需要一個自己的模型類別（像 DoorArchModel）。還沒寫。
+- 亮邊要看旁邊有沒有同一種金屬：遊戲裡由 client/model/BronzeBlockModel 算，和這裡的 rim() 是同一個算法（bronze_cases.py 有幾十組對照答案）。
 
     python -X utf8 docs/art_spec_v7/labyrinth/bronze_set/bronze_block.py      -> 同資料夾的 png
 """
@@ -74,12 +74,9 @@ RIM = (LIGHT, MID)                                        # from the outline inw
 GLINT = runs((noise(151, 11, 8) > .60).astype(int), 5) > 0        # where along an upper edge it shines
 
 
-def face(cover, at, beside=None):
-    """One face of one block. cover: 48 x 48, True where the same metal goes on in this plane (or before it), the block itself in the middle.
-    beside: the same, and where it goes on one block further back too: a round wall is a flight of such steps, and only their upper edges stay lit.
-    at: its place in the 8 x 8 sheet. Every px within two of the outline gets the rim's tone; an outer corner is turned round."""
-    j, i = at // 8 * 16, at % 8 * 16
-    l = SHEET[j:j + 16, i:i + 16].copy()
+def rim(cover, beside=None):
+    """For each px of a face: 0 the lit edge (two px wide), 1 its fall (one px), more: the surface; and whether open air lies right above it.
+    client/model/BronzeFace.java does the same sum in the game."""
     beside = cover if beside is None else beside
     k = np.full((16, 16), 9.0)
     for dy in range(-3, 4):
@@ -88,10 +85,18 @@ def face(cover, at, beside=None):
                 off = ~(cover if dy < 0 else beside)[16 + dy:32 + dy, 16 + dx:32 + dx]
                 d = max(abs(dx), abs(dy)) - 1 if not (dx and dy) else np.hypot(dx, dy) - 1.25 + .25 * (abs(dx) == abs(dy))
                 k = np.where(off, np.minimum(k, d), k)
-    near = np.where(k < 3, np.floor(k + .01), 9).astype(int)
+    return np.where(k < 3, np.floor(k + .01), 9).astype(int), ~cover[15:31, 16:32]
+
+
+def face(cover, at, beside=None):
+    """One face of one block. cover: 48 x 48, True where the same metal goes on in this plane (or before it), the block itself in the middle.
+    beside: the same, and where it goes on one block further back too: a round wall is a flight of such steps, and only their upper edges stay lit.
+    at: its place in the 8 x 8 sheet. Every px near the outline gets the rim's tone; an outer corner is turned round."""
+    j, i = at // 8 * 16, at % 8 * 16
+    l = SHEET[j:j + 16, i:i + 16].copy()
+    near, up = rim(cover, beside)
     for r, tone in enumerate(RIM):
         l[near == r] = tone
-    up = ~cover[15:31, 16:32]
     l[(near == 0) & up & GLINT[j:j + 16, i:i + 16]] = SHINE
     return colour(l)
 

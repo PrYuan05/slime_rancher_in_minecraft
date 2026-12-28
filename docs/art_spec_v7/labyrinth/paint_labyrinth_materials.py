@@ -72,7 +72,7 @@ def cloud():
     return im
 
 if __name__ == '__main__':
-    bronze().save(OUT + 'labyrinth_bronze.png')
+    # labyrinth_bronze.png is painted by bronze_set/build_bronze_blocks.py since 2026-12-29
     steel().save(OUT + 'labyrinth_steel.png')
     cloud().save(OUT + 'labyrinth_cloud.png')
-    print('painted 3 labyrinth material textures')
+    print('painted 2 labyrinth material textures')

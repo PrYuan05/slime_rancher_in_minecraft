@@ -1,13 +1,11 @@
 {
   "variants": {
-    "type=bottom": {
-      "model": "mcslime:block/labyrinth_brass_slab"
-    },
-    "type=top": {
-      "model": "mcslime:block/labyrinth_brass_slab_top"
-    },
-    "type=double": {
-      "model": "mcslime:block/labyrinth_brass_block"
+    "": {
+      "type": "mcslime:bronze",
+      "surface": "mcslime:block/labyrinth_bronze_ctm",
+      "upper": "mcslime:block/labyrinth_bronze_edge_ctm",
+      "light": "mcslime:block/labyrinth_bronze_flat_hi",
+      "mid": "mcslime:block/labyrinth_bronze_flat_light"
     }
   }
 }

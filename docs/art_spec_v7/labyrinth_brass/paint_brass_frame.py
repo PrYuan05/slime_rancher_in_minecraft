@@ -105,7 +105,10 @@ WRITE = '--write' in sys.argv     # 預設只出預覽到 build/previews；加 -
 
 
 def moved(path: Path) -> bool:
-    """圓框和直段的貼圖、模型、圖示從 2026-12-25 起由 labyrinth/build_sky_bronze.py 產生（真的圓、淡青銅），這裡不再寫。"""
+    """圓框和直段的貼圖、模型、圖示從 2026-12-25 起由 labyrinth/build_sky_bronze.py 產生（真的圓、淡青銅），這裡不再寫。
+    整塊、半磚、樓梯、牆從 2026-12-29 起由 labyrinth/bronze_set/build_bronze_blocks.py 產生（通用淡青銅），這裡也不再寫。"""
+    if path.name.startswith(('labyrinth_brass_block', 'labyrinth_brass_slab', 'labyrinth_brass_stairs', 'labyrinth_brass_wall')) and path.parent.name in ('block', 'blockstates'):
+        return True
     return path.name.startswith(('labyrinth_brass_ring_d', 'labyrinth_brass_band_w')) and (path.suffix == '.png' or path.parent.name in ('brass_ring', 'brass_band'))
 
 

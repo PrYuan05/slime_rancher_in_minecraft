@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/template_wall_side",
   "textures": {
-    "wall": "mcslime:block/labyrinth_brass_block"
+    "wall": "mcslime:block/labyrinth_bronze"
   }
 }

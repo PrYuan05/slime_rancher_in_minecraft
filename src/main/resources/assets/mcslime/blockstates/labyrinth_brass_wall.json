@@ -1,90 +1,11 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_post"
-      },
-      "when": {
-        "up": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side",
-        "uvlock": true
-      },
-      "when": {
-        "north": "low"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side",
-        "uvlock": true,
-        "y": 90
-      },
-      "when": {
-        "east": "low"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side",
-        "uvlock": true,
-        "y": 180
-      },
-      "when": {
-        "south": "low"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side",
-        "uvlock": true,
-        "y": 270
-      },
-      "when": {
-        "west": "low"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side_tall",
-        "uvlock": true
-      },
-      "when": {
-        "north": "tall"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side_tall",
-        "uvlock": true,
-        "y": 90
-      },
-      "when": {
-        "east": "tall"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side_tall",
-        "uvlock": true,
-        "y": 180
-      },
-      "when": {
-        "south": "tall"
-      }
-    },
-    {
-      "apply": {
-        "model": "mcslime:block/labyrinth_brass_wall_side_tall",
-        "uvlock": true,
-        "y": 270
-      },
-      "when": {
-        "west": "tall"
-      }
+  "variants": {
+    "": {
+      "type": "mcslime:bronze",
+      "surface": "mcslime:block/labyrinth_bronze_ctm",
+      "upper": "mcslime:block/labyrinth_bronze_edge_ctm",
+      "light": "mcslime:block/labyrinth_bronze_flat_hi",
+      "mid": "mcslime:block/labyrinth_bronze_flat_light"
     }
-  ]
+  }
 }
