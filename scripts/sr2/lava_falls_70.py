@@ -170,7 +170,7 @@ def parting(way):
 
 
 def archway():
-    """the stone arch of the way to the bell hall, shut for now, with lava on both sides and the round grate over it"""
+    """the stone arch of the way to the bell hall, with lava on both sides and the round grate over it"""
     x0, y0, z0 = DOOR
     for x in span(x0 - 6, x0 + 9):
         for y in span(SHELF, ROOF + 6):
@@ -178,8 +178,8 @@ def archway():
                 G[x, y, z] = SMOOTH if x0 - 2 <= x <= x0 + 5 else CAVE
     for x in span(x0, x0 + 3):
         for y in span(y0, y0 + 3):
-            del G[x, y, z0]                                                    # the way itself ends behind the first row of cells
-            G[x, y, z0 - 1] = COURSING
+            for z in (z0 - 2, z0 - 1, z0):                                     # through to the bell hall (lava_bell)
+                del G[x, y, z]
         for z in (z0, z0 + 1, z0 + 2, z0 + 3):
             G[x, SHELF, z] = G[x, SHELF + 1, z] = COURSING if z > z0 else SMOOTH
             SPRINGS.discard((x, SHELF, z))
@@ -274,7 +274,7 @@ def main():
     kit.write(NAME, {
         'note': '照 SR2 場景檔蓋的熔岩瀑布廳。燈、樹、植物、暗影收集器、結晶收集器、鐵鍊、碎石、不穩定牆還沒放。',
         'interfaces': [{'to': '中熔岩隧道（lava_mid_tunnel）', 'at': [305, 93, 9], 'foot_y': 93},
-                       {'to': '鐘房 cellLavaSwitchRoom', 'at': [326, 98, -28], 'foot_y': 98, 'note': '石拱門，暫時封住'},
+                       {'to': '鐘房 cellLavaSwitchRoom', 'at': [326, 98, -28], 'foot_y': 98, 'note': '石拱門（lava_bell）'},
                        {'to': '火河 cellLFireRiver', 'at': [335, 82, -4], 'foot_y': 82, 'note': '暫時封住'},
                        {'to': '扭曲走廊 cellTwistedHallway', 'at': [304, 98, -16], 'foot_y': 98, 'note': '暫時封住'}],
         'mechs': [{'kind': 'unstable_wall（不穩定牆）', 'at': [325, 98, -28], 'sr2_node': 'Discordant Wall', 'note': '在石拱門裡，還沒放'},

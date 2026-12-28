@@ -1,0 +1,46 @@
+{
+ "building": "lava_bell",
+ "origin_mod_y100": [
+  318,
+  95,
+  -49
+ ],
+ "size": [
+  20,
+  18,
+  19
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的大鐘房。冰火花、小鐵鍊、碎石、暗影結晶點還沒放。",
+ "interfaces": [
+  {
+   "to": "熔岩瀑布廳（lava_falls）",
+   "at": [
+    326,
+    98,
+    -30
+   ],
+   "foot_y": 98,
+   "note": "石拱門；不穩定牆還沒放"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "big_bell（熔岩區的大鐘）",
+   "sr2_node": "labySwitchBell",
+   "block": "mcslime:labyrinth_big_bell[color=red,active=false,facing=south]",
+   "note": "敲響後才算數；上地圖時由程式放",
+   "struct": [
+    10,
+    3,
+    9
+   ],
+   "mod": [
+    328,
+    98,
+    -40
+   ]
+  }
+ ]
+}
