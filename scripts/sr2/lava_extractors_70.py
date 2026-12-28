@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import brass_kit
 import copper_trim as trim
 import lava_deep as deep
 import lava_kit as lk
@@ -184,9 +185,15 @@ def pane(s, x, z):
 
 
 def trims(s):
-    for mid, r, foot in TOWERS:                                                # a band round each tower, under its upper course of stone
-        n = {7.5: 48, 8.5: 48, 10.5: 64}[r]
-        lk.arc_nc(np.array([mid[0], foot - 1.45, mid[1]], float), X_AX * (r + .15), Z_AX * (r + .15), UP, 0, 360, .80, .80, 'bronze', n_seg=n)
+    for mid, r, foot in TOWERS:                                                # a hoop round each tower, under its upper course of stone: the shared band, it follows the steps of the wall
+        k, y = int(r) + 3, foot - 2
+        off = lambda m, q, x, z: np.hypot(x + .5 - m[0], z + .5 - m[1]) - q
+        wall = {(x, z) for x, z in disc(mid, r + 1.3) if G.get((x, y, z)) in (SMOOTH, COURSING)                    # it stands up to a block outside the circle;
+                and all(off(mid, r, x, z) <= off(m, q, x, z) for m, q, f in TOWERS if f > y)}                      # where two towers meet, each stone belongs to the nearer one
+        wall |= {(x, z) for x, z in disc(mid, r + 1.3) if (x, y, z) in G and sum((x + a, z + b) in wall for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) > 1}   # rock in a corner of it
+        n = brass_kit.hoop(G, lambda x, z: (x, z) in wall, y, (mid[0] - k, mid[0] + k, mid[1] - k, mid[1] + k), int(2 * r),
+                           free=lambda x, z: s.has((x, y, z)) and s.air[s.at((x, y, z))])
+        print('hoop round', mid, 'cells', n)
     for mid, foot, mouth in WELLS:
         c = np.array([mid[0], 0, mid[1]], float)
         lk.arc_nc(c + UP * (mouth + .45), X_AX * 3.1, Z_AX * 3.1, UP, 0, 360, .40, .8, 'bronze', n_seg=24)
