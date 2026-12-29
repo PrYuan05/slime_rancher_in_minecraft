@@ -1,8 +1,9 @@
-"""The lamps of the Lava Depths, where SR2 has them (lava_lamps_parts.json: labyLamp01, 02, labyLampWall03 and the lamps on chains), and none besides.
+"""The lamps of the Lava Depths, where SR2 has them (lava_lamps_parts.json: labyLamp01, 02, labyLampWall03 and the lamps on chains), and SR2's lights
+without a lamp (lava_lights_parts.json: over the lava, along its streams, and the warm ones in the caves) as the game's unseen light blocks.
 
-What lies between them is lit the way SR2 does it, by the violet ambient light of the zone (worldgen/biome/labyrinth_lava_depths.json), not by more lamps.
-Works on the finished structures; it takes its own lamps out first, so that it gives the same result when it runs again.
-Run from the root of the repo, last of all, after lava_seal_70.py: python -I -X utf8 scripts/sr2/lava_lamps_70.py
+The violet between them is the zone's own ambient light (worldgen/biome/labyrinth_lava_depths.json). SR2's cool lights, and those of flowers that do not
+stand yet, are left out. Works on the finished structures; it takes its own lamps out first, so that it gives the same result when it runs again.
+Run from the root of the repo, after lava_seal_70.py and before lava_rock_70.py: python -I -X utf8 scripts/sr2/lava_lamps_70.py
 """
 import collections
 import glob
@@ -24,8 +25,10 @@ NAMES = ['lava_' + n for n in ('plort_hall', 'entrance', 'corridor', 'main_room'
 # the wall lamps that the hall of the Plort door, the entrance and the corridor had from the start
 KEPT = {(277, 97, 84), (277, 97, 88), (282, 97, 84), (289, 97, 84), (289, 97, 88), (294, 95, 84), (295, 97, 88), (300, 97, 84), (300, 97, 88), (308,
         96, 76), (313, 96, 82), (315, 96, 90), (376, 96, 58), (382, 96, 58), (398, 99, 81), (398, 99, 90)}
-OURS = 'hanging_lamp|lamp_chain|capsule_lamp|staff_lamp|ceiling_lamp'
-CLEAR = 'lava\\[|copper_trim|round_lining|lamp|chain|pendant|stairs|slab|glass|door|gate|statue|ring|pebble|shrub|switch|plate|barrier|pipe|pillar|arch|corner'
+REACH = 8
+OURS = 'hanging_lamp|lamp_chain|capsule_lamp|staff_lamp|ceiling_lamp|light\\[level=13,'
+UNSEEN = 'minecraft:light[level=13,waterlogged=false]'                       # brighter ones lose the zone's colour: the game's block light turns white near 15
+CLEAR = 'lava\\[|copper_trim|round_lining|lamp|chain|pendant|minecraft:light|stairs|slab|glass|door|gate|statue|ring|pebble|shrub|switch|plate|barrier|pipe|pillar|arch|corner'
 
 
 class Zone:
@@ -53,7 +56,8 @@ class Zone:
     def owner(self, cells, prop):
         """the building that holds what the lamp is fixed to, else the smallest one that has room for it"""
         fit = [n for n in NAMES if all(a <= v <= b for c in cells for v, (a, b) in zip(c, self.box[n]))]
-        fit = [n for n in fit if n == self.home.get(prop)]                     # a lamp stands in the same structure as what holds it
+        if prop is not None:
+            fit = [n for n in fit if n == self.home.get(prop)]                     # a lamp stands in the same structure as what holds it
         return min(fit, key=lambda n: (n != self.home.get(prop), np.prod([b - a for a, b in self.box[n]])), default=None)
 
     def put(self, things, prop):
@@ -115,11 +119,32 @@ def on_wall(z, q):
     return p is not None and z.put({p: f'{L}capsule_lamp[facing={way}]'}, (p[0] - SIDES[way][0], p[1], p[2] - SIDES[way][1]))
 
 
+def unseen(z, q):
+    """in the air of the room, near the place it has in SR2; and as those lights reach further than the game's, once more on the floor some way off to
+    each side that no wall hides"""
+    def room(p):
+        return p not in z.home and all(any((p[0], p[1] + s * h, p[2]) in z.home for h in span(1, 40)) for s in (1, -1))
+    p, _ = near(z, q['at'], 4, room)
+    if p is None or not z.put({p: UNSEEN}, None):
+        return False
+    for a, b in SIDES.values():
+        way = [(p[0] + a * i, p[1], p[2] + b * i) for i in span(1, REACH)]
+        if any(c in z.home for c in way):
+            continue
+        x, y, d = way[-1]
+        low = next((y - h for h in span(0, 12) if (x, y - h - 1, d) in z.home), None)
+        if low is not None and room((x, low, d)):
+            z.put({(x, low + ((x, low + 1, d) not in z.home), d): UNSEEN}, None)
+    return True
+
+
 def main():
     z, log = Zone(), collections.defaultdict(list)
-    for q in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lava_lamps_parts.json'), encoding='utf-8')):
-        done = {'hang': hang, 'staff': staff, 'wall': on_wall, 'lying': staff, 'round': on_wall}[q['kind']](z, q)
-        log[('SR2 ' if done else 'no room: ') + q['kind']].append(q['at'])
+    here = os.path.dirname(os.path.abspath(__file__))
+    for file in ('lava_lamps_parts.json', 'lava_lights_parts.json'):
+        for q in json.load(open(os.path.join(here, file), encoding='utf-8')):
+            done = {'hang': hang, 'staff': staff, 'wall': on_wall, 'lying': staff, 'round': on_wall, 'lava': unseen, 'warm': unseen}[q['kind']](z, q)
+            log[('SR2 ' if done else 'no room: ') + q['kind']].append(q['at'])
     for k, v in sorted(log.items()):
         print(k, len(v), v if k.startswith('no') else '')
     for n in NAMES:
