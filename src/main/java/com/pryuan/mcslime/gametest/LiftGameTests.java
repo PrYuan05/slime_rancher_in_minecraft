@@ -47,7 +47,7 @@ final class LiftGameTests {
                     List.of(), List.of(), List.of(lift));
             Map<BlockPos, BlockState> first = RisingRouteGameTests.blocks(lift.structure(), lift.low()), round = new HashMap<>();
             first.values().removeIf(BlockState::isAir);
-            if (lift.geyser() != null) first.putAll(McSlimeBlocks.LABYRINTH_GEYSER.get().cells(lift.geyser().at()));
+            if (lift.geyser() != null) first.putAll(McSlimeBlocks.LABYRINTH_GEYSER.get().cells(lift.geyser().at(), lift.geyser().onCorner()));
             if (lift.orb() != null) {
                 first.put(lift.orb().at(), McSlimeBlocks.LIGHT_ORB.get().defaultBlockState());
                 first.put(lift.orb().at().above(), McSlimeBlocks.PRISMA_UPPER.get().defaultBlockState());
@@ -123,6 +123,12 @@ final class LiftGameTests {
         Pillars p = Pillars.of(helper, rel, RisingRoute.TERRARIUM_GOLD_PILLAR, "lift_gold", new BlockPos(384, 100, -11), new BoundingBox(374, 100, -20, 394, 154, -2), "terr_gold");
         BlockPos button = p.route.switches().getFirst().at();
         ServerLevel level = p.level;
+        BoundingBox head = BoundingBox.encapsulatingPositions(RisingRouteGameTests.blocks(p.lift.structure(), p.lift.low()).entrySet().stream().filter(e -> !e.getValue().isAir()).map(Map.Entry::getKey).toList()).orElseThrow();
+        double off = p.lift.geyser().onCorner() ? 1 : 0.5;
+        if (Math.abs(p.lift.geyser().at().getX() + off - (head.minX() + head.maxX() + 1) / 2.0) > 1.0E-6 || Math.abs(p.lift.geyser().at().getZ() + off - (head.minZ() + head.maxZ() + 1) / 2.0) > 1.0E-6) {
+            helper.fail("the geyser should stand in the middle of its pillar");
+            return;
+        }
         int way = -p.lift.by(), down = 25 + way * 4 + 6;
         Cow[] cows = new Cow[3];
         String[] wrong = {null};

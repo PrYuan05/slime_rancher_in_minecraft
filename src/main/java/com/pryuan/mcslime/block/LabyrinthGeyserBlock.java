@@ -35,6 +35,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -54,12 +55,14 @@ import java.util.Map;
 public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 24);
     public static final BooleanProperty PATINA = BooleanProperty.create("patina");
+    /** 整座往東南移半格，中心落在中心格的東南角：放在寬度是偶數格的圓台上（黃金房的圓柱）。只有大噴泉有，只由程式放，不能轉向。 */
+    public static final BooleanProperty ON_CORNER = BooleanProperty.create("on_corner");
     public static final int MIDDLE = 12;
     /** 格柵和金屬圈的頂面高度（格）。 */
     public static final double TOP = 15 / 16.0;
     /** 腳的中心離圓心多近算踩在格柵上（格）：SR2 的開口半徑 1.23。 */
     public static final double MOUTH = 1.35;
-    private static final VoxelShape[] SHAPES = shapes(5, 1.0);
+    private static final VoxelShape[] SHAPES = shapes(5, 1.0), CORNER_SHAPES = Arrays.stream(SHAPES).map(s -> s.move(0.5, 0, 0.5)).toArray(VoxelShape[]::new);
 
     public LabyrinthGeyserBlock(Properties properties) {
         super(properties
@@ -68,7 +71,8 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
                 .sound(SoundType.STONE)
                 .noOcclusion()
                 .lightLevel(s -> s.getBlock() instanceof LabyrinthGeyserBlock g && s.getValue(g.cells()) == g.middle() ? 9 : 0));
-        registerDefaultState(stateDefinition.any().setValue(cells(), middle()).setValue(PATINA, false));
+        BlockState first = stateDefinition.any().setValue(cells(), middle()).setValue(PATINA, false);
+        registerDefaultState(first.hasProperty(ON_CORNER) ? first.setValue(ON_CORNER, false) : first);
     }
 
     // --- 大小：小噴泉只換這幾個。建構時就會問到，所以是方法不是欄位 ---
@@ -85,6 +89,11 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     VoxelShape[] boxes() { return SHAPES; }
 
     public final int middle() { return wide() * wide() / 2; }
+
+    public static boolean onCorner(BlockState state) { return state.getValueOrElse(ON_CORNER, false); }
+
+    /** 圓心離中心格的西北角多遠（格），東西和南北一樣。 */
+    public static double centre(BlockState state) { return onCorner(state) ? 1.0 : 0.5; }
 
     /** 格柵的頂面高度（格）。 */
     public final double top() { return TOP * scale(); }
@@ -117,11 +126,12 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(cells(), PATINA);
+        if (wide() == 5) builder.add(ON_CORNER);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return boxes()[state.getValue(cells())];
+        return (onCorner(state) ? CORNER_SHAPES : boxes())[state.getValue(cells())];
     }
 
     @Override
@@ -148,7 +158,7 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
         if (!(entity instanceof LivingEntity living)) return;
         BlockPos mid = middle(pos, state);
         if (level.getBlockEntity(mid) instanceof LabyrinthGeyserBlockEntity geyser && geyser.asleep()) return;
-        double x = living.getX() - mid.getX() - 0.5, z = living.getZ() - mid.getZ() - 0.5;
+        double cx = mid.getX() + centre(state), cz = mid.getZ() + centre(state), x = living.getX() - cx, z = living.getZ() - cz;
         double k = scale(), mouth = MOUTH * k;
         if (living.getY() < mid.getY() + top() - 0.05 || x * x + z * z > mouth * mouth) return;
         Vec3 cur = living.getDeltaMovement();
@@ -158,8 +168,8 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
         living.fallDistance = 0.0F;
         if (level instanceof ServerLevel sl) {
             if (GeyserBlock.boostSoundReady(sl, mid)) sl.playSound(null, mid, McSlimeSounds.GEYSER_BOOST.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
-            sl.sendParticles(ParticleTypes.SPLASH, mid.getX() + 0.5, mid.getY() + 1.05 * k, mid.getZ() + 0.5, 40, 0.7 * k, 0.8, 0.7 * k, 0.2);
-            sl.sendParticles(ParticleTypes.CLOUD, mid.getX() + 0.5, mid.getY() + 1.1 * k, mid.getZ() + 0.5, 12, 0.5 * k, 0.9, 0.5 * k, 0.12);
+            sl.sendParticles(ParticleTypes.SPLASH, cx, mid.getY() + 1.05 * k, cz, 40, 0.7 * k, 0.8, 0.7 * k, 0.2);
+            sl.sendParticles(ParticleTypes.CLOUD, cx, mid.getY() + 1.1 * k, cz, 12, 0.5 * k, 0.9, 0.5 * k, 0.12);
         }
     }
 
@@ -205,18 +215,18 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
             geyser.tickJet(l);
             GeyserSounds.near(l, p, geyser);
             if (geyser.asleep()) return;
-            double q = scale();
+            double q = scale(), cx = p.getX() + centre(s), cz = p.getZ() + centre(s);
             var random = l.getRandom();
             if (geyser.height(1.0F) < 0.3F) {               // 沒在噴：偶爾冒一點熱氣
                 if (random.nextInt(12) == 0)
-                    l.addParticle(ParticleTypes.CLOUD, p.getX() + 0.5 + (random.nextDouble() - 0.5) * 1.4 * q, p.getY() + 0.9 * q, p.getZ() + 0.5 + (random.nextDouble() - 0.5) * 1.4 * q,
+                    l.addParticle(ParticleTypes.CLOUD, cx + (random.nextDouble() - 0.5) * 1.4 * q, p.getY() + 0.9 * q, cz + (random.nextDouble() - 0.5) * 1.4 * q,
                             0.0, 0.03 + random.nextDouble() * 0.03, 0.0);
                 return;
             }
             double a = random.nextDouble() * Mth.TWO_PI, r = (0.45 + random.nextDouble() * 0.7) * q;
-            l.addParticle(ParticleTypes.SPLASH, p.getX() + 0.5 + Math.cos(a) * r, p.getY() + q, p.getZ() + 0.5 + Math.sin(a) * r, 0.0, 0.3, 0.0);
+            l.addParticle(ParticleTypes.SPLASH, cx + Math.cos(a) * r, p.getY() + q, cz + Math.sin(a) * r, 0.0, 0.3, 0.0);
             if (random.nextInt(4) == 0)
-                l.addParticle(ParticleTypes.CLOUD, p.getX() + 0.5 + Math.cos(a) * 0.4 * q, p.getY() + 1.05 * q, p.getZ() + 0.5 + Math.sin(a) * 0.4 * q,
+                l.addParticle(ParticleTypes.CLOUD, cx + Math.cos(a) * 0.4 * q, p.getY() + 1.05 * q, cz + Math.sin(a) * 0.4 * q,
                         0.0, 0.2 + random.nextDouble() * 0.15, 0.0);
         };
     }
@@ -225,8 +235,14 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
 
     /** 整座的每一格，中心在 {@code mid}。 */
     public final Map<BlockPos, BlockState> cells(BlockPos mid) {
+        return cells(mid, false);
+    }
+
+    /** 同上；{@code corner}：圓心在 {@code mid} 的東南角。 */
+    public final Map<BlockPos, BlockState> cells(BlockPos mid, boolean corner) {
         Map<BlockPos, BlockState> out = new HashMap<>();
-        for (int c = 0; c < boxes().length; c++) out.put(mid.offset(dx(c), 0, dz(c)), defaultBlockState().setValue(cells(), c));
+        BlockState one = corner ? defaultBlockState().setValue(ON_CORNER, true) : defaultBlockState();
+        for (int c = 0; c < boxes().length; c++) out.put(mid.offset(dx(c), 0, dz(c)), one.setValue(cells(), c));
         return out;
     }
 

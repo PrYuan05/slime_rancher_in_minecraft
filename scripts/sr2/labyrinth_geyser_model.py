@@ -196,6 +196,15 @@ def lit(key, tex):
     return {key: tex, **{f'{key}{f}': f'{tex}_shade{f}' for f in LEVELS}}
 
 
+def corner(e):
+    """the same piece half a block further south-east: the geyser's middle on a corner of its middle block (on a pillar of even width)"""
+    go = lambda p: [round(p[0] + 8, 4), p[1], round(p[2] + 8, 4)]
+    e = {**e, 'from': go(e['from']), 'to': go(e['to'])}
+    if 'rotation' in e:
+        e['rotation'] = {**e['rotation'], 'origin': go(e['rotation']['origin'])}
+    return e
+
+
 def main():
     parts = build()
     textures()
@@ -208,12 +217,16 @@ def main():
         for dx in range(-2, 3):
             n = cell_no(dx, dz)
             els = cells.get((dx, dz), [])
-            for e in els:
+            moved = [corner(e) for e in els]
+            for e in els + moved:
                 assert all(-16 <= v <= 32 for v in e['from'] + e['to']), (dx, dz, e)
             dump(f'models/block/{NAME}/c{n}.json', {'ambientocclusion': False, 'textures': {**lit('metal', metal['false']), **lit('stone', STONE), 'water': WATER, 'particle': STONE}, 'elements': els})
             dump(f'models/block/{NAME}/c{n}_patina.json', {'parent': f'mcslime:block/{NAME}/c{n}', 'textures': lit('metal', metal['true'])})
+            dump(f'models/block/{NAME}/c{n}_corner.json', {'parent': f'mcslime:block/{NAME}/c{n}', 'elements': moved})
+            dump(f'models/block/{NAME}/c{n}_corner_patina.json', {'parent': f'mcslime:block/{NAME}/c{n}_corner', 'textures': lit('metal', metal['true'])})
             for v in metal:
-                variants[f'cell={n},patina={v}'] = {'model': f'mcslime:block/{NAME}/c{n}' + ('_patina' if v == 'true' else '')}
+                for to in ('false', 'true'):
+                    variants[f'cell={n},on_corner={to},patina={v}'] = {'model': f'mcslime:block/{NAME}/c{n}' + ('_corner' if to == 'true' else '') + ('_patina' if v == 'true' else '')}
     assert set(cells) <= {(x, z) for x in range(-2, 3) for z in range(-2, 3)}, sorted(cells)
     dump(f'blockstates/{NAME}.json', {'variants': variants})
     dump(f'models/item/{NAME}.json', {'parent': 'minecraft:block/block', 'gui_light': 'side', 'ambientocclusion': False,

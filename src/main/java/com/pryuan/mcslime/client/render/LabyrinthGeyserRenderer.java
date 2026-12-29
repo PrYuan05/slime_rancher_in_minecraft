@@ -32,6 +32,8 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
         public float height;
         /** The geyser's size against the 5-wide one's. */
         public float scale = 1.0F;
+        /** Where its middle is in its middle block. */
+        public double centre = 0.5;
     }
 
     @Override
@@ -56,6 +58,7 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, cameraPos, crumblingOverlay);
         state.time = be.getLevel() == null ? 0 : (be.getLevel().getGameTime() % 24000L) + partialTick;
         state.height = be.height(partialTick);
+        state.centre = LabyrinthGeyserBlock.centre(be.getBlockState());
         state.scale = be.getBlockState().getBlock() instanceof LabyrinthGeyserBlock geyser ? (float) geyser.scale() : 1.0F;
     }
 
@@ -64,7 +67,7 @@ public class LabyrinthGeyserRenderer implements BlockEntityRenderer<LabyrinthGey
         if (s.height < 0.02F) return;
         int light = LightCoordsUtil.lightCoordsWithEmission(s.lightCoords, 13);
         poseStack.pushPose();
-        poseStack.translate(0.5, 0.0, 0.5);
+        poseStack.translate(s.centre, 0.0, s.centre);
         collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucentCull(SlimeBodyMesh.WHITE), (pose, vc) -> {
             float dy = HEIGHT * s.height * s.scale / BANDS, wide = (0.5F + 0.5F * s.height) * s.scale;
             for (int k = 0; k < SIDES; k++) {
