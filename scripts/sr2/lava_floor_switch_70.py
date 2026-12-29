@@ -268,6 +268,8 @@ def main():
         del G[p]
     for p in [p for p in G if p[2] > 69 and p[1] < 90]:                         # the cave of lava steps begins there (lava_tiers)
         del G[p]
+    for p in [p for p in G if 307 <= p[0] <= 310 and 92 <= p[1] <= 95 and p[2] < 37]:       # the way into the tunnel in the middle (lava_mid_tunnel)
+        del G[p]
     others = set()
     folder = os.path.join(kit.HERE, '../../src/main/resources/data/mcslime/structure/sr2_bld')
     for name in ('lava_corridor', 'lava_plort_hall', 'lava_main_room', 'lava_entrance'):
@@ -293,7 +295,7 @@ def main():
     kit.write(NAME, {
         'note': '照 SR2 場景檔蓋的地板開關房和它下面的洞。銅門和開關在 nbt 裡，門關著；地板門是玻璃，也關著。石像、不穩定牆、鋼管、燈、植物、碎石還沒放。',
         'interfaces': [{'to': '小連接廳（lava_corridor）', 'at': [320, 93, 66], 'foot_y': 93, 'note': '南口，鋼門在 z=69'},
-                       {'to': '中層熔岩隧道 cellMidLavaTunnel', 'at': [304, 92, 44], 'foot_y': 92, 'note': '暫時封住'},
+                       {'to': '中層熔岩隧道 cellMidLavaTunnel', 'at': [308, 92, 37], 'foot_y': 92, 'note': 'lava_mid_tunnel'},
                        {'to': '下層岩洞 cellLowerCaveMaze_B', 'at': [298, 101, 55], 'foot_y': 101, 'note': '西邊銅門外，暫時封住'},
                        {'to': '熔岩階梯洞窟 lava_tiers', 'at': [320, 84, 70], 'foot_y': 84, 'note': '圓銅圈門在 z=71'}],
         'mechs': [{'kind': 'floor_door（玻璃地板門）', 'at': [320, 91, 53], 'radius': 4.1, 'sr2_node': 'Floor Door', 'opened_by': [300, 101, 55]},

@@ -1,0 +1,88 @@
+{
+ "building": "lava_mid_tunnel",
+ "origin_mod_y100": [
+  295,
+  90,
+  7
+ ],
+ "size": [
+  21,
+  13,
+  30
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的中熔岩隧道：地板開關房往北到熔岩瀑布廳的岩洞。暗影結晶、碎石、植物、沙瀑還沒放。",
+ "interfaces": [
+  {
+   "to": "地板開關房（lava_floor_switch）",
+   "at": [
+    308,
+    92,
+    37
+   ],
+   "foot_y": 92
+  },
+  {
+   "to": "熔岩瀑布廳 cellLavaFalls",
+   "at": [
+    305,
+    93,
+    9
+   ],
+   "foot_y": 93,
+   "note": "暫時封住（z=7、8）"
+  },
+  {
+   "to": "火河 cellLFireRiver",
+   "at": [
+    313,
+    92,
+    40
+   ],
+   "foot_y": 92,
+   "note": "在地板開關房那側的岩壁上，還沒開"
+  },
+  {
+   "to": "隱藏走廊 cellHiddenHallway",
+   "at": [
+    302,
+    90,
+    24
+   ],
+   "note": "西牆腳下，比地面低，還沒開"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "shadow_plort（暗影結晶）",
+   "sr2_node": "nodeSlimeSHADOW",
+   "note": "還沒放",
+   "struct": [
+    10,
+    8,
+    23
+   ],
+   "mod": [
+    305,
+    98,
+    30
+   ]
+  },
+  {
+   "kind": "shadow_plort（暗影結晶）",
+   "sr2_node": "nodeSlimeSHADOW",
+   "note": "還沒放",
+   "struct": [
+    12,
+    4,
+    7
+   ],
+   "mod": [
+    307,
+    94,
+    14
+   ]
+  }
+ ]
+}
