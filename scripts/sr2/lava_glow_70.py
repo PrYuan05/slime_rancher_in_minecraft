@@ -21,7 +21,7 @@ CLUMPS = {'flower': (FLOWER, PLANT), 'clump': (PLANT, GRASS, PLANT, FLOWER), 'tu
 LAVA = 'minecraft:lava[level=0]'
 # rooms that have no glowing plants in SR2: (how many clumps, how many pools)
 EXTRA = {'mid_tunnel': (7, 2), 'cave_b': (9, 3), 'tunnel_a': (7, 0), 'gold_tunnel': (9, 0), 'bell': (4, 0)}
-SOFT = 'ember_clay|cave_rock|cave_wall|ash_rock|packed_mud|boulder'
+SOFT = 'soft_rock_ember|ember_clay|cave_rock|cave_wall|ash_rock|packed_mud|boulder'
 SPACE = 5
 TERRARIUM = ((389, 100, -27), (398, 156, -1))                                   # terr_gold reaches into the box of the gold tunnel here
 
