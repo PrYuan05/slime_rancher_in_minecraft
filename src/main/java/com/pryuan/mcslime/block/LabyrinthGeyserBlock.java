@@ -35,7 +35,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -62,7 +61,7 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
     public static final double TOP = 15 / 16.0;
     /** 腳的中心離圓心多近算踩在格柵上（格）：SR2 的開口半徑 1.23。 */
     public static final double MOUTH = 1.35;
-    private static final VoxelShape[] SHAPES = shapes(5, 1.0), CORNER_SHAPES = Arrays.stream(SHAPES).map(s -> s.move(0.5, 0, 0.5)).toArray(VoxelShape[]::new);
+    private static final VoxelShape[] SHAPES = shapes(5, 1.0), CORNER_SHAPES = shapes(5, 1.0, 8);
 
     public LabyrinthGeyserBlock(Properties properties) {
         super(properties
@@ -106,16 +105,25 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
 
     /** 和模型一樣的四層圓台：金屬底座、石領外緣、石領、格柵圓盤，切成 2 px 寬的條。 */
     static VoxelShape[] shapes(int wide, double scale) {
+        return shapes(wide, scale, 0);
+    }
+
+    /**
+     * 同上，圓心往東南移 {@code off} px。每一格只管自己這格裡的，凸出整座的那一點歸東邊和南邊的格：
+     * 遊戲找碰撞時會看伸過來的正鄰格，不看斜角的，所以不能把每格的形狀直接平移。
+     */
+    static VoxelShape[] shapes(int wide, double scale, int off) {
         double[][] discs = {{39.5, 4.4}, {36.5, 7}, {35.3, 10}, {25.5, 15}};
         VoxelShape[] out = new VoxelShape[wide * wide];
         for (int c = 0; c < out.length; c++) {
             VoxelShape s = Shapes.empty();
             int dx = c % wide - wide / 2, dz = c / wide - wide / 2;
-            for (double[] d : discs) for (int x = 0; x < 16; x += 2) {
-                double mid = dx * 16 + x + 1 - 8, r = d[0] * scale;
+            int toX = dx == wide / 2 ? 16 + off : 16, toZ = dz == wide / 2 ? 16 + off : 16;
+            for (double[] d : discs) for (int x = 0; x < toX; x += 2) {
+                double mid = dx * 16 + x + 1 - 8 - off, r = d[0] * scale;
                 if (Math.abs(mid) >= r) continue;
                 double half = Math.sqrt(r * r - mid * mid);
-                double z0 = Math.max(0, 8 - half - dz * 16), z1 = Math.min(16, 8 + half - dz * 16);
+                double z0 = Math.max(0, 8 + off - half - dz * 16), z1 = Math.min(toZ, 8 + off + half - dz * 16);
                 if (z1 - z0 > 0.25) s = Shapes.joinUnoptimized(s, Block.box(x, 0, z0, x + 2, d[1] * scale, z1), BooleanOp.OR);
             }
             out[c] = s.optimize();
