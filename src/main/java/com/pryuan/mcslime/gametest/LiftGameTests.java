@@ -167,6 +167,9 @@ final class LiftGameTests {
                 player.setPos(Vec3.atBottomCenterOf(at).add(2.5, 20, 0));
                 player.fallDistance = 10;
                 if (wrong[0] == null && !geyser.catches(player)) wrong[0] = "who falls down the shaft beside it should land unhurt";
+                // where an old geyser's middle has become another cell of a new one, its jet is gone
+                BlockState side = level.getBlockState(at.north());
+                if (wrong[0] == null && (side.getTicker(level, geyser.getType()) != null || level.getBlockState(at).getTicker(level, geyser.getType()) == null)) wrong[0] = "only the middle of a geyser spouts";
                 // as the server leaves it when it stops on the way
                 p.lay(17, false);
                 RisingRoutes.forget(p.route);

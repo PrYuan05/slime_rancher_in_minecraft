@@ -89,6 +89,9 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
 
     public final int middle() { return wide() * wide() / 2; }
 
+    /** 是中心格，水柱在這一格。噴泉換位置時，舊的中心格直接變成新噴泉的別格，遊戲會留著那一格的方塊實體，所以要看狀態。 */
+    final boolean isMiddle(BlockState state) { return state.getValue(cells()) == middle(); }
+
     public static boolean onCorner(BlockState state) { return state.getValueOrElse(ON_CORNER, false); }
 
     /** 圓心離中心格的西北角多遠（格），東西和南北一樣。 */
@@ -214,7 +217,7 @@ public class LabyrinthGeyserBlock extends Block implements EntityBlock {
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (type != McSlimeBlockEntities.LABYRINTH_GEYSER.get()) return null;
+        if (type != McSlimeBlockEntities.LABYRINTH_GEYSER.get() || !isMiddle(state)) return null;
         if (!level.isClientSide()) return (l, p, s, be) -> {
             if (be instanceof LabyrinthGeyserBlockEntity geyser && geyser.lift() > 0) l.players().forEach(geyser::catches);
         };
