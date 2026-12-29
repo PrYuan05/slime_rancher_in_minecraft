@@ -1293,18 +1293,18 @@
   {
    "id": "lava_plort_door_terrarium_tunnel",
    "kind": "plort_door_small",
-   "facing": "north_south",
+   "facing": "north",
    "width": 5,
    "sr2": "objLabyrinthPlortDoor02Small_terrarium_tunnel",
    "struct": [
     19,
     15,
-    5
+    1
    ],
    "mod": [
     379,
     93,
-    57
+    53
    ]
   },
   {
