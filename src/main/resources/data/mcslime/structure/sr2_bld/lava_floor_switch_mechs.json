@@ -1,0 +1,163 @@
+{
+ "building": "lava_floor_switch",
+ "origin_mod_y100": [
+  296,
+  82,
+  27
+ ],
+ "size": [
+  58,
+  33,
+  45
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的地板開關房和它下面的洞。銅門和開關在 nbt 裡，門關著；地板門是玻璃，也關著。石像、不穩定牆、鋼管、燈、植物、碎石還沒放。",
+ "interfaces": [
+  {
+   "to": "小連接廳（lava_corridor）",
+   "at": [
+    320,
+    93,
+    66
+   ],
+   "foot_y": 93,
+   "note": "南口，鋼門在 z=69"
+  },
+  {
+   "to": "中層熔岩隧道 cellMidLavaTunnel",
+   "at": [
+    304,
+    92,
+    44
+   ],
+   "foot_y": 92,
+   "note": "暫時封住"
+  },
+  {
+   "to": "下層岩洞 cellLowerCaveMaze_B",
+   "at": [
+    298,
+    101,
+    55
+   ],
+   "foot_y": 101,
+   "note": "西邊銅門外，暫時封住"
+  },
+  {
+   "to": "下層往南 WindowSwitch_A",
+   "at": [
+    320,
+    84,
+    70
+   ],
+   "foot_y": 84,
+   "note": "暫時封住"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "floor_door（玻璃地板門）",
+   "radius": 4.1,
+   "sr2_node": "Floor Door",
+   "opened_by": [
+    300,
+    101,
+    55
+   ],
+   "struct": [
+    24,
+    9,
+    26
+   ],
+   "mod": [
+    320,
+    91,
+    53
+   ]
+  },
+  {
+   "kind": "copper_gate（符號銅門 labyDoorRunes_bronze，用迷宮銅柵門加石環和符號牌）",
+   "facing": "east",
+   "block": "mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=2]",
+   "struct": [
+    10,
+    19,
+    26
+   ],
+   "mod": [
+    306,
+    101,
+    53
+   ]
+  },
+  {
+   "kind": "portal_switch（迷宮開關）",
+   "sr2_node": "labySwitchRunes",
+   "struct": [
+    4,
+    19,
+    28
+   ],
+   "mod": [
+    300,
+    101,
+    55
+   ]
+  },
+  {
+   "kind": "unstable_wall（不穩定牆）",
+   "sr2_node": "Discordant Wall",
+   "note": "擋在三座石像前",
+   "struct": [
+    48,
+    9,
+    9
+   ],
+   "mod": [
+    344,
+    91,
+    36
+   ]
+  },
+  {
+   "kind": "ruin_slime_statue（石像）",
+   "struct": [
+    53,
+    10,
+    1
+   ],
+   "mod": [
+    349,
+    92,
+    28
+   ]
+  },
+  {
+   "kind": "ruin_slime_statue（石像）",
+   "struct": [
+    55,
+    12,
+    3
+   ],
+   "mod": [
+    351,
+    94,
+    30
+   ]
+  },
+  {
+   "kind": "ruin_slime_statue（石像）",
+   "struct": [
+    57,
+    9,
+    7
+   ],
+   "mod": [
+    353,
+    91,
+    34
+   ]
+  }
+ ]
+}

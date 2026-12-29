@@ -304,6 +304,8 @@ def main():
     print('lava', len(run), 'springs', len(SPRINGS), 'out of its place', len(out), out[:6])
     assert not out
     no = KEEP | OTHERS | set(run)
+    for p in [p for p in G if p[2] < 66]:                                      # the floor switch room begins there
+        del G[p]
     cells = trim.place(G, only=lambda c: c not in no)
     G.update(cells)
     walk()

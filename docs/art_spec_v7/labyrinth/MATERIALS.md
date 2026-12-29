@@ -125,7 +125,7 @@
 | 以前的稜鏡零件 | `prisma_*` | 舊圖 |  |  | 只剩 nullifier、energy_conduit、stabilizing_gate、shadow_sundial_door 的舊模型在用；換新模型時照色票 |
 | 還沒換新的舊模型 | `energy_conduit_*`、`stabilizing_gate`、`shadow_sundial_door`、`plort_door_closed`、`portal_switch` | 舊圖 |  |  | 亮金色是舊畫法；換新模型時照色票 |
 | 植物 | `labyrinth_amber_poppy`、`labyrinth_bell_flower`、`labyrinth_bud_grass`、`labyrinth_cobalt_grass_side`、`labyrinth_coral`、`labyrinth_crimson_ivy`、`labyrinth_ember_fungus`、`labyrinth_plume_grass`、`labyrinth_ruby_grass*`、`item/labyrinth_shelf_fungus` | 不是金屬 |  |  |  |
-| 陶罐、彩色玻璃 | `labyrinth_pot_clay`、`labyrinth_stained_glass_orange`、`labyrinth_ember_glass` | 不是金屬 |  |  |  |
+| 陶罐、彩色玻璃 | `labyrinth_pot_clay`、`labyrinth_stained_glass_orange`、`labyrinth_ember_glass`、`labyrinth_ash_glass` | 不是金屬 |  |  |  |
 | 光和記號 | `strand_beam_light`、`labyrinth_round_door_light*`、`harmonizer_sign`、`labyrinth_big_bell_sign` | 不是金屬 |  |  |  |
 | 沙流 | `labyrinth_sand_stream`、`item/labyrinth_sand_stream` | 不是金屬 |  |  |  |
 | 水裡和地上的沙堆 | `labyrinth_drift_sand` | 不是金屬 |  | zoneLabStrandEntranceMain_B 的 moundSand01b、02b、04b：材質 envReefSand01（沙） |  |
