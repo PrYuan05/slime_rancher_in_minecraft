@@ -125,7 +125,7 @@
  "not_built": "寶箱 nodeCrate 10 個、史萊姆生成點 nodeSlimeTrigger 4 個沒有放。",
  "decor": {
   "圓石柱": "labyrinth_pillar_tapered_small ×3（撐著上面那圈石環）、labyrinth_pillar_ringed_small ×5（靠牆，中段有石環）",
-  "石雕史萊姆": "ruin_slime_statue_laughing ×2、ruin_slime_statue_startled ×2，寬 3.6，低頭 30–53 度；肚子裡放 barrier 當碰撞",
+  "石雕史萊姆": "ruin_slime_statue_laughing ×2、ruin_slime_statue_startled ×2，寬 4.2，和 Twin 雕像一樣（使用者 2026-12-30），低頭 30–53 度；肚子裡放 barrier 當碰撞",
   "燈": "壁燈 4、膠囊燈 2、立燈 2、吊燈 4（labyrinth_wall_lamp、hanging_lamp、ring_lamp、staff_lamp）；天花板銅吊飾 11 串",
   "金環": "labyrinth_brass_ring_d7（y 122）、d11（y 123），朝下貼在天花板",
   "藤": "labyrinth_blue_ivy、labyrinth_crimson_ivy，外牆是 vine"

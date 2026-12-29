@@ -29,15 +29,15 @@ public final class LabyrinthSkyLighting {
     static final int CLOUD_BASE = 0xE2E9F8;
 
     /**
-     * Fog distances in the Sky: clear to NEAR, then a slow climb, so 60-100 blocks out is dimmed but keeps its shapes
-     * (a third to three fifths haze) and from about 140 out everything sinks into the haze, up to {@link #FOG_MAX_AMOUNT}.
+     * Fog distances in the Sky: clear to NEAR, a fifth haze 100 blocks out, then a climb, so that what stands some 190 blocks
+     * out, in the other zones, sinks into the haze, up to {@link #FOG_MAX_AMOUNT}.
      */
-    public static final float FOG_NEAR = 20.0F, FOG_FAR = 240.0F;
+    public static final float FOG_NEAR = 72.0F, FOG_FAR = 195.0F;
     /**
-     * The haze never quite swallows the far ring wall and towers: at most this much of it (the fog colour's alpha),
-     * so their banding and silhouettes still read faintly through it, as SR2's far buildings do (104).
+     * The most the haze covers (the fog colour's alpha). The Sky's own towers, up to some 110 blocks off, keep most of their colour, as SR2's far
+     * buildings do (104); the other zones' buildings behind them sink into it (user, 2026-12-30: the Waterworks were to be seen from the Sky).
      */
-    public static final float FOG_MAX_AMOUNT = 0.5F;
+    public static final float FOG_MAX_AMOUNT = 0.96F;
 
     /** Top of the cloud blocks ({@link LabyrinthLayout#CLOUD_MAX} + 1): the fog-free cloud floor lies just over it. */
     public static final float CLOUD_SURFACE_Y = LabyrinthLayout.CLOUD_MAX + 1.05F;

@@ -74,7 +74,8 @@ class LabyrinthNightTest {
     void unlitBlocksDimToIndigoWhileTheDreamLandsFogThins() {
         float[] day = LabyrinthSkyLighting.rgb(LabyrinthNight.AMBIENT_DAY);
         float[] night = LabyrinthNight.ambient(day, 1.0F);
-        assertTrue(LabyrinthSkyLighting.luminance(night) < 0.5F * LabyrinthSkyLighting.luminance(day), "walls darken at night");
+        float left = LabyrinthSkyLighting.luminance(night) / LabyrinthSkyLighting.luminance(day);
+        assertTrue(left > 0.6F && left < 0.8F, "walls darken at night, but one still sees the way (user, 2026-12-30: too dark at 0.46): " + left);
         assertTrue(night[2] > night[0] + 0.1F, "a cool indigo ambient");
         assertArrayEquals(day, LabyrinthNight.ambient(day, 0.0F));
         assertArrayEquals(LabyrinthSkyLighting.rgb(LabyrinthNight.AMBIENT_NIGHT), night, 1e-5F);

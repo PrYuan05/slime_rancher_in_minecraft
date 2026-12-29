@@ -17,7 +17,8 @@
     "client.HudMessageAccessor",
     "client.FruitTreeRedrawMixin",
     "client.WildLeavesFaceMixin",
-    "client.GigiTalkScreenMixin"
+    "client.GigiTalkScreenMixin",
+    "client.PartLightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
