@@ -158,7 +158,7 @@ def main():
         'note': '照 SR2 場景檔蓋的中熔岩隧道：地板開關房往北到熔岩瀑布廳的岩洞。暗影結晶、碎石、植物、沙瀑還沒放。',
         'interfaces': [{'to': '地板開關房（lava_floor_switch）', 'at': [308, 92, 37], 'foot_y': 92},
                        {'to': '熔岩瀑布廳 cellLavaFalls', 'at': [305, 93, 9], 'foot_y': 93, 'note': 'lava_falls'},
-                       {'to': '火河 cellLFireRiver', 'at': [313, 92, 40], 'foot_y': 92, 'note': '在地板開關房那側的岩壁上，還沒開'},
+                       {'to': '火河 cellLFireRiver', 'at': [313, 92, 40], 'foot_y': 92, 'note': '東牆的口（x 315，z 30..32），往下跳到火河，lava_ways_70.py 打通'},
                        {'to': '隱藏走廊 cellHiddenHallway', 'at': [302, 90, 24], 'note': '西牆腳下，比地面低，還沒開'}],
         'mechs': [{'kind': 'shadow_plort（暗影結晶）', 'at': p, 'sr2_node': 'nodeSlimeSHADOW', 'note': '還沒放'} for p in ([305, 98, 30], [307, 94, 14])]})
 
