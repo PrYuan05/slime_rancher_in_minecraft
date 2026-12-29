@@ -2,8 +2,9 @@
 without a lamp (lava_lights_parts.json: over the lava, along its streams, and the warm ones in the caves) as the game's unseen light blocks.
 
 The violet between them is the zone's own ambient light (worldgen/biome/labyrinth_lava_depths.json). SR2's cool lights, and those of flowers that do not
-stand yet, are left out. Works on the finished structures; it takes its own lamps out first, so that it gives the same result when it runs again.
-Run from the root of the repo, after lava_seal_70.py and before lava_rock_70.py: python -I -X utf8 scripts/sr2/lava_lamps_70.py
+stand yet, are left out. Works on the finished structures; it takes its own lamps, and the plants of lava_glow_70.py,
+out first, so that it gives the same result when it runs again.
+Run from the root of the repo, after lava_seal_70.py and before lava_rock_70.py and lava_glow_70.py: python -I -X utf8 scripts/sr2/lava_lamps_70.py
 """
 import collections
 import glob
@@ -26,13 +27,13 @@ NAMES = ['lava_' + n for n in ('plort_hall', 'entrance', 'corridor', 'main_room'
 KEPT = {(277, 97, 84), (277, 97, 88), (282, 97, 84), (289, 97, 84), (289, 97, 88), (294, 95, 84), (295, 97, 88), (300, 97, 84), (300, 97, 88), (308,
         96, 76), (313, 96, 82), (315, 96, 90), (376, 96, 58), (382, 96, 58), (398, 99, 81), (398, 99, 90)}
 REACH = 8
-OURS = 'hanging_lamp|lamp_chain|capsule_lamp|staff_lamp|ceiling_lamp|light\\[level=13,'
+OURS = 'hanging_lamp|lamp_chain|capsule_lamp|staff_lamp|ceiling_lamp|light\\[level=13,|lava_plant|spike_flower|ruby_grass'
 UNSEEN = 'minecraft:light[level=13,waterlogged=false]'                       # brighter ones lose the zone's colour: the game's block light turns white near 15
-CLEAR = 'lava\\[|copper_trim|round_lining|lamp|chain|pendant|minecraft:light|stairs|slab|glass|door|gate|statue|ring|pebble|shrub|switch|plate|barrier|pipe|pillar|arch|corner'
+CLEAR = 'lava\\[|copper_trim|round_lining|lamp|chain|pendant|minecraft:light|stairs|slab|glass|door|gate|statue|ring|pebble|shrub|switch|plate|barrier|pipe|pillar|arch|corner|_plant|flower|ruby_grass'
 
 
 class Zone:
-    def __init__(self):
+    def __init__(self, keep=False):
         self.rooms, self.home, self.box = {}, {}, {}
         for n in NAMES:
             m = json.load(open(os.path.join(deep.FOLDER, n + '_mechs.json'), encoding='utf-8'))
@@ -40,7 +41,7 @@ class Zone:
             self.box[n] = [(o, o + s - 1) for o, s in zip(deep.ORIGIN[n], m['size'])]
         for n in NAMES:
             W = self.rooms[n] = deep.load_building(n)
-            for p in [p for p, v in W.items() if re.search(OURS, v) and p not in KEPT]:
+            for p in [] if keep else [p for p, v in W.items() if re.search(OURS, v) and p not in KEPT]:
                 del W[p]
             for p in W:
                 self.home.setdefault(p, n)
