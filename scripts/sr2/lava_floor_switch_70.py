@@ -280,6 +280,10 @@ def main():
     assert not shared & (KEEP | SPRINGS)
     for p in shared:
         del G[p]
+    for p in [p for p in G if 314 <= p[0] <= 326 and 83 <= p[1] <= 89 and p[2] == 43 and G[p] in FULL]:           # a wall of stone around that door
+        G[p] = SMOOTH
+    for p in [p for p in G if 318 <= p[0] <= 322 and 84 <= p[1] <= 88 and 43 <= p[2] <= 47]:        # the round Plort door to the fire river stands here (it is in lava_river)
+        del G[p]
     kit.no_pits()
     run = lava_flow.settle({p for p, v in G.items() if 'copper_trim' not in v}, SPRINGS, low=int(LO[1]))
     columns = {(a, y, b) for x, z, top, pool in FALLS for a, b in span2(x, z) for y in span(pool, top)}
