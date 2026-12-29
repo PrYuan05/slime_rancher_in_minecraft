@@ -266,6 +266,8 @@ def main():
     heaps()
     for p in [p for p in G if p[2] > 65 and p[1] < 99 and 316 <= p[0] <= 323 and p[1] > 89]:   # the small hall's own passage begins here
         del G[p]
+    for p in [p for p in G if p[2] > 69 and p[1] < 90]:                         # the cave of lava steps begins there (lava_tiers)
+        del G[p]
     others = set()
     folder = os.path.join(kit.HERE, '../../src/main/resources/data/mcslime/structure/sr2_bld')
     for name in ('lava_corridor', 'lava_plort_hall', 'lava_main_room', 'lava_entrance'):
@@ -293,7 +295,7 @@ def main():
         'interfaces': [{'to': '小連接廳（lava_corridor）', 'at': [320, 93, 66], 'foot_y': 93, 'note': '南口，鋼門在 z=69'},
                        {'to': '中層熔岩隧道 cellMidLavaTunnel', 'at': [304, 92, 44], 'foot_y': 92, 'note': '暫時封住'},
                        {'to': '下層岩洞 cellLowerCaveMaze_B', 'at': [298, 101, 55], 'foot_y': 101, 'note': '西邊銅門外，暫時封住'},
-                       {'to': '下層往南 WindowSwitch_A', 'at': [320, 84, 70], 'foot_y': 84, 'note': '暫時封住'}],
+                       {'to': '熔岩階梯洞窟 lava_tiers', 'at': [320, 84, 70], 'foot_y': 84, 'note': '圓銅圈門在 z=71'}],
         'mechs': [{'kind': 'floor_door（玻璃地板門）', 'at': [320, 91, 53], 'radius': 4.1, 'sr2_node': 'Floor Door', 'opened_by': [300, 101, 55]},
                   {'kind': 'copper_gate（符號銅門 labyDoorRunes_bronze，用迷宮銅柵門加石環和符號牌）', 'at': [306, 101, 53], 'facing': 'east', 'block': 'mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=2]'},
                   {'kind': 'portal_switch（迷宮開關）', 'at': [300, 101, 55], 'sr2_node': 'labySwitchRunes'},

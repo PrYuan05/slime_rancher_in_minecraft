@@ -9028,7 +9028,21 @@ final class LabyrinthCopperTrimData {
                     + "ceffceffceffcefffffffffffffffffffff7fff7fff7fff7ccccccccccccccccff00ff00ff00ff00efffefffefffefff"
                     + "ff73ff73ff73ff73ceecceecceecceec37ff37ff37ff37ffff60ff60ff60ff60ceffceffceffceff0000000000000000"
                     + "0000000000000000000000000000000000ff00ff00ff00fffffefffefffefffe00ff00ff00ff00ff0000000000000000"
-                    + "0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffff",
+                    + "0000000000000000000000000000000000000000000000000000000000000000ffffffffffffffff0000777377737773"
+                    + "0000cceecceeccee0000eeeeeeeeeeee0000eecceecceecc00003773377337730000fee4fee4fee40000037f037f037f"
+                    + "000017ff17ff17ff0000eec0eec0eec00000eee0eee0eee00000ee20ee20ee2011331133113311337fff7fff7fff7fff"
+                    + "7fff7fff7fff7fffefffefffefffefffefffefffefffefff88cc88cc88cc88cccc88cc88cc88cc88fffefffefffefffe"
+                    + "fffefffefffefffefc00fc00fc00fc00f300f300f300f300fff7fff7fff7fff7fff7fff7fff7fff73311331133113311"
+                    + "fff7fff7fff7fff7ffe0ffe0ffe0ffe0333333333333333311331133113311337fff7fff7fff7fff7fff7fff7fff7fff",
+            ""
+                    + "efffefffefffefffefffefffefffefff88cc88cc88cc88ccccccccccccccccccff70ff70ff70ff70fffefffefffefffe"
+                    + "00000000cffecffe0000000008ce08ce000000006eff6eff00000000eeeeeeee00000000ffeeffee0000000037f737f7"
+                    + "0000000037ff37ff00000000f770f77000000000fee0fee000000000ceffceff00000000cefecefe00000000f777f777"
+                    + "00000000777777770000000067ff67ff0000000001370137000000003ff73ff78800880088008800ff00ff00ee00cc00"
+                    + "ff00000000000000ff00000000000000ff00ff00770033001100110011001100110011001100110033007700ff00ff00"
+                    + "000000000000ff00000000000000ff00cc00ee00ff00ff008800880088008800003300770077007700ff00ff00ee00cc"
+                    + "00ff00000000000000ff00000000000000ff00ff0077003300cc00cc00ee00ee00ee00ee00ee00cc0033007700ff00ff"
+                    + "00000000000000ff00000000000000ff00cc00ee00ff00ff0077007700330033",
     };
 
     private LabyrinthCopperTrimData() {}
