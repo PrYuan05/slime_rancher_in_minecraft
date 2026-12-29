@@ -1,0 +1,69 @@
+{
+ "building": "lava_maze",
+ "origin_mod_y100": [
+  251,
+  87,
+  4
+ ],
+ "size": [
+  25,
+  18,
+  34
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的下層迷宮圓塔。燈、鐵鍊、植物、花盆、碎石、水管和石像還沒放。",
+ "interfaces": [
+  {
+   "to": "熔岩抽取廠（lava_extractors）",
+   "at": [
+    267,
+    90,
+    4
+   ],
+   "foot_y": 90
+  },
+  {
+   "to": "下層岩洞 B（lava_cave_b）",
+   "at": [
+    259,
+    92,
+    33
+   ],
+   "foot_y": 92
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "bronze_door",
+   "facing": "west",
+   "block": "mcslime:labyrinth_bronze_door",
+   "sr2_node": "labyDoorSolid_bronze",
+   "struct": [
+    24,
+    5,
+    13
+   ],
+   "mod": [
+    275,
+    92,
+    17
+   ]
+  },
+  {
+   "kind": "portal_switch",
+   "sr2_node": "labySwitchSimple",
+   "note": "打開兩道青銅門（cellLostHallwaySwitches）",
+   "struct": [
+    16,
+    3,
+    10
+   ],
+   "mod": [
+    267,
+    90,
+    14
+   ]
+  }
+ ]
+}

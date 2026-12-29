@@ -851,12 +851,12 @@ def lava_pools_and_statues():
     # 3 Giant SR2 Ruin Slime Statues at exact SR2 Y heights with beefy solid rock cliff pedestals to y=79!
     # NOTE: statue 03 raised to (370, 95, 60) so (370, 94, 60) is SOLID COURSING sealing neighboring y=94 lava!
     statues = [
-        # (pos, kind, scale, turn, tilt, rad)
-        ((365, 96, 66), 'laughing', 5.2, 13, 8, 2),  # ruinSlimeStatue01 (SR2 bottom 96.15)
-        ((370, 95, 60), 'sleeping', 3.6, 13, 0, 1),  # ruinSlimeStatue03 (SR2 bottom 93.96 -> 95 solid seat seals y=94!)
-        ((369, 90, 67), 'cracked', 3.2, 12, 0, 1),   # ruinSlimeStatue06 (SR2 bottom 90.48)
+        # (pos, kind, scale, turn, tilt, roll, rad), as SR2's lean
+        ((365, 96, 66), 'laughing', 5.5, 13, 13, 10, 2),  # ruinSlimeStatue01 (SR2 bottom 96.15)
+        ((370, 95, 60), 'sleeping', 3.9, 13, 0, -12, 1),  # ruinSlimeStatue03 (SR2 bottom 93.96 -> 95 solid seat seals y=94!)
+        ((369, 90, 67), 'cracked', 3.4, 13, 0, 12, 1),   # ruinSlimeStatue06 (SR2 bottom 90.48)
     ]
-    for (sx, sy, sz), kind, scale, turn, tilt, prad in statues:
+    for (sx, sy, sz), kind, scale, turn, tilt, roll, prad in statues:
         # Solid stepped cliff pedestal plunging ALL the way down to y=79 rock bed (pure ROCK -> no black sandwich stripe!)
         for dx in span(-prad, prad):
             for dz in span(-prad, prad):
@@ -878,7 +878,7 @@ def lava_pools_and_statues():
                             LAVA_SOURCES.discard(q)
                             del G[q]
                             LAYER.pop(q, None)
-        put((sx, sy, sz), f'mcslime:ruin_slime_statue_{kind}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{scale},Tilt:{tilt}}}', 'statue')
+        put((sx, sy, sz), f'mcslime:ruin_slime_statue_{kind}[pose=floor,rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{scale},Tilt:{tilt},Roll:{roll}}}', 'statue')
     # Explicitly remove stray upper-pool fragments #39 (368..370, 94, 65..67), #42 (367, 94, 68),
     # buried bubble (367, 88, 64), & orphaned single rock (371, 94, 65)!
     for px, py, pz in (

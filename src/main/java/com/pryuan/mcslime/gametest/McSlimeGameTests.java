@@ -3926,8 +3926,12 @@ public final class McSlimeGameTests {
         var be = (com.pryuan.mcslime.block.RuinSlimeStatueBlockEntity) level.getBlockEntity(base);
         be.setScale(5.1F);
         be.setTilt(35.0F);
+        if (be.saveWithoutMetadata(level.registryAccess()).contains("Roll")) { helper.fail("an upright statue should save no Roll"); return; }
+        be.setRoll(-11.0F);
         var tag = be.saveWithoutMetadata(level.registryAccess());
-        if (tag.getFloatOr("Scale", 0) != 5.1F || tag.getFloatOr("Tilt", 0) != 35.0F) { helper.fail("size and tilt not saved: " + tag); return; }
+        if (tag.getFloatOr("Scale", 0) != 5.1F || tag.getFloatOr("Tilt", 0) != 35.0F || tag.getFloatOr("Roll", 0) != -11.0F) { helper.fail("size and lean not saved: " + tag); return; }
+        be.setScale(16.6F);
+        if (be.getScale() != 16.6F) { helper.fail("the statue over the lava extractors is 16.6 wide, not " + be.getScale()); return; }
         if (be.isGold() || tag.contains("Gold")) { helper.fail("a statue is grey stone unless told otherwise: " + tag); return; }
         be.setGold(true);
         if (!be.saveWithoutMetadata(level.registryAccess()).getBooleanOr("Gold", false)) { helper.fail("the gold colour is not saved"); return; }
