@@ -215,7 +215,7 @@ def grate(s, mid, foot, c):
         lk.bar_nc(c + UP * .04 + ray * 3.93, c + UP * .04 + ray * 4.87, UP, .84, .13, 'bronze', max_len=1.0)
 
 
-LEFT = '燈、鐵鍊、植物、花盆、碎石和暗影收集器還沒放。'
+LEFT = '鐵鍊、植物、花盆、碎石和暗影收集器還沒放。'
 ABOUT = {
     'lava_extractors': {'note': '照 SR2 場景檔蓋的熔岩抽取廠。' + LEFT,
                         'interfaces': [{'to': '下層迷宮圓塔（lava_maze）', 'at': [267, 90, 3], 'foot_y': 90}, {'to': '扭曲走廊（lava_twisted_hall）', 'at': [269, 86, -48], 'foot_y': 86}],

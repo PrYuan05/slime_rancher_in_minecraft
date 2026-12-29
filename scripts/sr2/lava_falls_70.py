@@ -274,7 +274,7 @@ def main():
     lk.ensure_trim_crlf_and_write(trim_count)
     lk.check_coplanar(G, FULL)
     kit.write(NAME, {
-        'note': '照 SR2 場景檔蓋的熔岩瀑布廳。燈、樹、植物、暗影收集器、結晶收集器、鐵鍊、碎石、不穩定牆還沒放。',
+        'note': '照 SR2 場景檔蓋的熔岩瀑布廳。樹、植物、暗影收集器、結晶收集器、鐵鍊、碎石、不穩定牆還沒放。',
         'interfaces': [{'to': '中熔岩隧道（lava_mid_tunnel）', 'at': [305, 93, 9], 'foot_y': 93},
                        {'to': '鐘房 cellLavaSwitchRoom', 'at': [326, 98, -28], 'foot_y': 98, 'note': '石拱門（lava_bell）'},
                        {'to': '火河 cellLFireRiver', 'at': [338, 82, -4], 'foot_y': 82, 'note': 'lava_river'},

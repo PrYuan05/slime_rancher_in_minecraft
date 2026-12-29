@@ -271,7 +271,7 @@ def main():
     lk.ensure_trim_crlf_and_write(trim_count)
     lk.check_coplanar(G, FULL)
     kit.write(NAME, {
-        'note': '照 SR2 場景檔蓋的火河。燈、鐵鍊、碎石、破水管、Boom 石像還沒放。',
+        'note': '照 SR2 場景檔蓋的火河。鐵鍊、碎石、破水管、Boom 石像還沒放。',
         'interfaces': [{'to': '熔岩瀑布廳（lava_falls）', 'at': [338, 82, -4], 'foot_y': 82},
                        {'to': '地板開關房地下層（lava_floor_switch）', 'at': [320, 84, 43], 'foot_y': 84, 'note': '圓結晶門，關著，放在本棟的 nbt 裡'},
                        {'to': '中熔岩隧道（lava_mid_tunnel）', 'at': [313, 92, 31], 'foot_y': 92, 'note': '高處的破平台，經石檐和斷柱往下跳，走不回去'},

@@ -103,7 +103,7 @@ def spout(s):
     lk.arc_nc(np.array([x0, y0, z0 - .06], float), X_AX * 2.75, UP * 2.75, -Z_AX, 0, 360, .5, .22, 'bronze', n_seg=24)
 
 
-LEFT = '水管、燈、長矛、植物、石蛋、碎石和暗影收集器還沒放。'
+LEFT = '水管、長矛、植物、石蛋、碎石和暗影收集器還沒放。'
 ABOUT = {
     'lava_gold_tunnel': {'note': '照 SR2 場景檔蓋的黃金房隧道。' + LEFT,
                          'interfaces': [{'to': '入口大廳北邊的 Plort 門（lava_entrance）', 'at': [379, 93, 55], 'foot_y': 93}, {'to': '黃金房東南角的破口（terr_gold）', 'at': [395, 104, -6], 'foot_y': 104}],
