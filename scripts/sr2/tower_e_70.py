@@ -14,6 +14,7 @@ The geyser, the Twin statue and the projector are not in the file: tower_e_mechs
 
 Run from the root of the repo: python -I scripts/sr2/tower_e_70.py <raw .nbt> [--out=<.nbt>] [--with-mechs=<.nbt>]
                                python -I scripts/sr2/tower_e_70.py <a finished tower_e.nbt> --fruit=only     (its fruit tree, nothing else)
+                               python -I scripts/sr2/tower_e_70.py <a finished tower_e.nbt> --heads=only     (its carved slime heads, nothing else)
 """
 import sys, os, random, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -236,18 +237,20 @@ def pillar(kind, a, b, layers, turn=None):
 
 HEADS = [('laughing', -5, -9, 15, 35), ('startled', 5, -9, 1, 52), ('startled', 5, 9, 7, 53), ('laughing', -5, 9, 9, 30)]
 
+HEAD = 4.2
+
 
 def heads():
-    """SR2's carved slime heads, 3.6 wide, half in the ledge; barriers fill the body so that nobody walks through it."""
+    """SR2's carved slime heads, as wide as the Twin statue between them (user, 2026-12-30; 70 % of SR2's are 3.6), half in the ledge; barriers fill the body so that nobody walks through it."""
     for kind, a, b, turn, tilt in HEADS:
         p = at(a, 117, b)
         assert G.get(p) is None, ('a head in a wall', p, G.get(p))
-        G[p] = f'mcslime:ruin_slime_statue_{kind}[rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:3.6,Tilt:{tilt}}}'
+        G[p] = f'mcslime:ruin_slime_statue_{kind}[rotation={turn}]{{id:mcslime:ruin_slime_statue,Scale:{HEAD},Tilt:{tilt}}}'
         for i in (-1, 0, 1):
             for h in (0, 1, 2, 3):
                 for j in (-1, 0, 1):
                     q = add(p, (i, h, j))
-                    if q not in G and i * i + (h - 1.3) ** 2 + j * j < 1.4 ** 2:
+                    if q not in G and i * i + (h - 1.3 * HEAD / 3.6) ** 2 + j * j < (1.4 * HEAD / 3.6) ** 2:
                         G[q] = 'minecraft:barrier'
                         log['barriers'] += 1
 
@@ -466,8 +469,14 @@ def main():
     random.seed(7)
     _, P, k, pal, _ = check_building.load(args[0])
     G.update({tuple(p): pal[i] for p, i in zip((P + np.array(ORIGIN)).tolist(), k.tolist())})
-    if opt.get('fruit') == 'only':
-        tree()
+    if 'only' in (opt.get('fruit'), opt.get('heads')):
+        for kind, a, b, turn, tilt in HEADS:        # always: a file that is read in has lost how large its heads are
+            x, y, z = at(a, 117, b)
+            for q in [q for q, v in G.items() if max(abs(q[0] - x), abs(q[1] - y), abs(q[2] - z)) <= 4 and ('ruin_slime_statue' in v or v == 'minecraft:barrier')]:
+                del G[q]
+        heads()
+        if opt.get('fruit') == 'only':
+            tree()
         write(opt.get('out', OUT))
         return
     leaves = {}
