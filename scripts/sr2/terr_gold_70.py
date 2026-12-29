@@ -33,6 +33,7 @@ CX, CZ = 384.0, -11.0                                                           
 ROOM = ((377, -24), (390, -24), (397, -17), (397, -6), (389, 2), (378, 2), (370, -6), (370, -17))      # the room's corners
 TOP, ROOF, IN = 153.3, 155.7, .5                                                            # where the glass walls end, the skylight's height and size
 RS, RH = 3.95, 9.0                                                                           # the shaft and the hall below
+BUTTON = {(x, FEET, z) for x in range(382, 386) for z in range(-20, -16)} | {(x, FEET + 1, z) for x in (383, 384) for z in (-19, -18)}   # the button's own cells: no trim is drawn from them, or it would go when the button is put there
 CAVE = np.radians(31)                                                                        # which way the broken side looks
 SAND = 'mcslime:ss_golden_sand'
 GRASS = 'mcslime:ev_amber_tuft'
@@ -151,14 +152,13 @@ def frames():
 
 
 def middle():
-    """the round boards round the pillar, the stone and gold step the button stands on"""
+    """the round boards round the pillar, the gold ring round the button (its stone foot is the button's own)"""
     rings(C(FEET), 4.1, 7.5, .3, wide=1.15)
     rings(C(FEET), 2.95, 4.05, .42)
     for x in (379.5, 387.5):                                                                 # the two columns by the door
         sec.pillar(x, -22.5)
     s = np.array([CX, FEET, -18.0])
     rings(s, 1.95, 2.95, .36, wide=1.0)
-    trim.arc(s + UP * .2, X * 1.42, Z * 1.42, UP, 0, 360, .95, .4, 'stone', step=1.1)
     for x in range(382, 386):
         for z in range(-20, -16):
             if np.hypot(x + .5 - CX, z + .5 + 18) < 1.2:
@@ -426,7 +426,7 @@ def build():
     wall.tidy_seams()
     for p in [p for p in G if p in built]:
         del G[p]
-    held = trim.place(G, solid=built | PATH, quarter=True)
+    held = trim.place(G, solid=built | PATH | BUTTON, quarter=True)
     G.update(held)
     log['cells of trims and panes'] = len(held)
     for x, y, z in sorted(AIR):

@@ -9152,7 +9152,9 @@ final class LabyrinthCopperTrimData {
                     + "ce73ce73ce73ce73cef7cef7cef7cef733333333333333337fec7fec7fec7fec00ff00ff00ff00ffef73ef73ef73ef73"
                     + "ef73ef73ef73ef73888888888888888837fe37fe37fe37fef000f000f000f000cef7cef7cef7cef70cee0cee0cee0cee"
                     + "eec0eec0eec0eec07730773077307730ecceecceecceecce137e137e137e137eff90ff90ff90ff908ce78ce78ce78ce7"
-                    + "73377337733773377ec87ec87ec87ec809ff09ff09ff09ffe731e731e731e731",
+                    + "73377337733773377ec87ec87ec87ec809ff09ff09ff09ffe731e731e731e731ffff000000000000ffff000000000000"
+                    + "0000000008efffff00000000017fffff000000008ccefffe000000001337fff700000000ecc8ecc800000000fe80fe80"
+                    + "00000000f710f7100000000073317331",
     };
 
     private LabyrinthCopperTrimData() {}
