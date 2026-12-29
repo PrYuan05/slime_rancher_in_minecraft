@@ -47,12 +47,11 @@ class LabyrinthSkyLightingTest {
         float near16 = LabyrinthSkyLighting.fogAmount(16, d[0], d[1]);
         float far96 = LabyrinthSkyLighting.fogAmount(96, d[0], d[1]);
         assertEquals(0.0F, near16, 0.0F, "16 blocks out stays clear");
-        // a light, soft fade (the user: "too purple, lighter"): at most half haze, so far structures stay in view
-        assertEquals(0.5F, cap, 1e-6F);
+        // a light, soft fade (the user: "too purple, lighter"): within the Sky; the other zones' buildings sink into it (user, 2026-12-30)
         float far60 = LabyrinthSkyLighting.fogAmount(60, d[0], d[1]) * cap, far190 = LabyrinthSkyLighting.fogAmount(190, d[0], d[1]) * cap;
         assertTrue(far60 < 0.12F, "60 blocks out: " + far60);
         assertTrue(far96 * cap > 0.1F && far96 * cap < 0.25F, "96 blocks out: " + far96 * cap);
-        assertTrue(far190 < 0.45F, "the far ring wall stays visible: " + far190);
+        assertTrue(far190 > 0.85F, "another zone 190 blocks out is all but gone: " + far190);
 
         // a cream wall (~0.8 luminance) 96 blocks out fades a little toward the haze, no more
         for (double y : new double[]{50, 80, 120}) {
