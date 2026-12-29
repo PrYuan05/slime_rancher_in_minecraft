@@ -1,0 +1,98 @@
+{
+ "building": "lava_corridor",
+ "origin_mod_y100": [
+  296,
+  90,
+  64
+ ],
+ "size": [
+  64,
+  18,
+  42
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔重新量、重新蓋的走廊和小連接廳。門已經在 nbt 裡，關著。底下的熔岩階梯洞窟（cellLavaTiers_PlortStatuteB）在 SR2 是另一個區，不在這一棟。植物、吊燈、鋼管還沒放。",
+ "interfaces": [
+  {
+   "to": "入口大廳",
+   "at": [
+    359,
+    92,
+    80
+   ],
+   "foot_y": 92,
+   "note": "圓管東口；合入地圖時拿掉入口大廳 x=360 的暫封"
+  },
+  {
+   "to": "Plort 門走廊",
+   "at": [
+    304,
+    95,
+    86
+   ],
+   "foot_y": 95,
+   "note": "西邊的圓門"
+  },
+  {
+   "to": "地板開關房",
+   "at": [
+    320,
+    93,
+    66
+   ],
+   "foot_y": 93,
+   "note": "鋼門後面，寬 4"
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "gem_door（Plort 圓門）",
+   "facing": "east",
+   "sr2_node": "objLabyrinthPlortDoor01Small (2)",
+   "block": "mcslime:labyrinth_tower_gem_door[facing=east,gate=shut,part=0..49]",
+   "note": "開門的雕像要由使用者定",
+   "struct": [
+    9,
+    7,
+    22
+   ],
+   "mod": [
+    305,
+    97,
+    86
+   ]
+  },
+  {
+   "kind": "steel_gate（鋼門）",
+   "sr2_node": "labyrinthDoor_simple",
+   "block": "mcslime:waterworks_gate_small[axis=x,gate=shut]",
+   "struct": [
+    24,
+    3,
+    5
+   ],
+   "mod": [
+    320,
+    93,
+    69
+   ]
+  },
+  {
+   "kind": "plort_statue（Rock）",
+   "facing": "east",
+   "sr2_node": "PlortSwitch Rock",
+   "note": "壁龕已留，雕像還沒放",
+   "struct": [
+    3,
+    4,
+    14
+   ],
+   "mod": [
+    299,
+    94,
+    78
+   ]
+  }
+ ]
+}

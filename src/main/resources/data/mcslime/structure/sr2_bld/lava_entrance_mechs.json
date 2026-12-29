@@ -1,0 +1,1349 @@
+{
+ "building": "lava_entrance",
+ "origin_mod_y100": [
+  360,
+  78,
+  52
+ ],
+ "size": [
+  47,
+  40,
+  49
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "notes": [
+  "本棟為熔岩區第 1 棟：入口大廳 cellEntranceRoom（70% 比例，zoneLabValleyEntrance.glb）。",
+  "嚴格過濾 SphereLight（直徑 53）、WobbleSphere、Shadow Caster、PortalCard、nodeSlime*、LOD01+。",
+  "copper_trim 基準維持 main 的 52865 筆絕不動；本次新增編號範圍：53069..53246（本棟實際引用 178 個新 part；BASE_TRIM_COUNT=52865）。",
+  "金屬全數使用 bronze 色系（0 labyrinth_sky_copper_band、0 greenhouse copper、0 brass）。",
+  "重要跨棟歸屬說明：暗影收集器 (398.4, 97.6, 51.3) 實測位於 cellValley_GoldRoomTunnel（第 12 棟），不屬本棟，故未重複建造。",
+  "所有 4 處關鍵點（落點 395,95,86、西出口 366,92,80、北 Plort 門 379,93,57、Boom 雕像台 374,98,55）均已實測雙向 BFS 可走通（0 單向陷阱）。",
+  "parts_complete_table 覆蓋 472/472 筆（100% 零遺漏）。尚未放進地圖。"
+ ],
+ "copper_trim_appended": {
+  "base_count": 52865,
+  "min_id": 53069,
+  "max_id": 53246,
+  "used_new_part_count": 178,
+  "total_trim_cells": 234
+ },
+ "verification_metrics": {
+  "sky_copper_band_count": 0,
+  "parts_json_coverage": "472/472",
+  "walk_reachable": 751,
+  "walk_oneway": 0,
+  "lava_blocks": 752,
+  "coplanar_trim_solid": 0,
+  "coplanar_trim_trim_diff_tex": 0,
+  "coplanar_trim_trim_same_tex": 0,
+  "coplanar_trim_vs_other": 0
+ },
+ "parts_complete_table": [
+  {
+   "mesh": "ArchHalf_16m",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "東側傳送門巨型石拱框 + bronze 飾線（傳送門面入 _mechs.json）"
+  },
+  {
+   "mesh": "ArchHalf_16m_trim",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "東側傳送門巨型石拱框 + bronze 飾線（傳送門面入 _mechs.json）"
+  },
+  {
+   "mesh": "CaveStal01",
+   "sr2_count": 11,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "CaveStal02",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "DesignHalfCircle",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "西側往第 2 棟出口拱框 (366,92,80，寬 7)"
+  },
+  {
+   "mesh": "Eyes",
+   "sr2_count": 1,
+   "status": "機關不進 NBT",
+   "detail": "Boom Plort 雕像本體寫入 _mechs.json；石台座 (374,98,55) 與可走階梯已做"
+  },
+  {
+   "mesh": "LavaDepths_EntryLavaFall",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "Statue",
+   "sr2_count": 1,
+   "status": "機關不進 NBT",
+   "detail": "Boom Plort 雕像本體寫入 _mechs.json；石台座 (374,98,55) 與可走階梯已做"
+  },
+  {
+   "mesh": "WallAngle_ArchSquare",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側傳送門巨型石拱框 + bronze 飾線（傳送門面入 _mechs.json）"
+  },
+  {
+   "mesh": "WallAngle_ArchSquare_trim",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側傳送門巨型石拱框 + bronze 飾線（傳送門面入 _mechs.json）"
+  },
+  {
+   "mesh": "areaPlane01 (16)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "平面輔助面併入地板／牆體"
+  },
+  {
+   "mesh": "areaPlane01 (8)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "平面輔助面併入地板／牆體"
+  },
+  {
+   "mesh": "caveDoor02",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "位於東牆岩石陰影內側，併入圓廳東北岩壁與牆體"
+  },
+  {
+   "mesh": "cavePillar02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "caveStal03",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "caveWallCurved02",
+   "sr2_count": 3,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "caveWallCurved04",
+   "sr2_count": 3,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase02 (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04 (7)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04 (9)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04B",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04B (182)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04B (183)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04B (2)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase04B (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase06B",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffBase06B (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "cliffCurvedIce02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "decoFieldsRock01",
+   "sr2_count": 3,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "decoFieldsRock02",
+   "sr2_count": 2,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "decoFieldsRock03",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "decoFieldsRock06",
+   "sr2_count": 4,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "decoFieldsRock07",
+   "sr2_count": 5,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "decoGorgeGrass01",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "decoGorgeGrass01 (1)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "decoGorgeGrass01 (2)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "decoMagmaGrass01A",
+   "sr2_count": 12,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "decoMagmaGrass02B",
+   "sr2_count": 4,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "decoRuinBlockPath03",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "decoRuinBlockPath03 (1)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "decoRuinBlockPath03 (2)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "decoRuinBlockPath03 (3)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "decoRuinBlockPath03 (4)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "decoRuinBlockPath03 (5)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "innerMaterial",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南側上方巨大玻璃熔岩管（dome_glass + 封死熔岩核心 + bronze 法蘭環）"
+  },
+  {
+   "mesh": "labyBlock_Arch_B_01",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入圓廳南側厚牆與拱緣外殼"
+  },
+  {
+   "mesh": "labyBlock_Arch_B_01_trim",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入圓廳南側厚牆與拱緣外殼"
+  },
+  {
+   "mesh": "labyBlock_CubeTall01",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入圓廳南側厚牆與拱緣外殼"
+  },
+  {
+   "mesh": "labyBlock_CubeTall01_trim",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入圓廳南側厚牆與拱緣外殼"
+  },
+  {
+   "mesh": "labyBlock_FloorStraight_01",
+   "sr2_count": 3,
+   "status": "已做",
+   "detail": "傳送門上下台階平台與 overhanging cornice"
+  },
+  {
+   "mesh": "labyBlock_FloorStraight_01_trim",
+   "sr2_count": 3,
+   "status": "已做",
+   "detail": "傳送門上下台階平台與 overhanging cornice"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Base",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側傳送門圓廳底座/穹頂/北側 Plort 圓台 (y=94/92/109) + bronze 頂環 trim"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Base (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側傳送門圓廳底座/穹頂/北側 Plort 圓台 (y=94/92/109) + bronze 頂環 trim"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Base (2)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側傳送門圓廳底座/穹頂/北側 Plort 圓台 (y=94/92/109) + bronze 頂環 trim"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Base (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側傳送門圓廳底座/穹頂/北側 Plort 圓台 (y=94/92/109) + bronze 頂環 trim"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Base_trim",
+   "sr2_count": 4,
+   "status": "已做",
+   "detail": "東側傳送門圓廳底座/穹頂/北側 Plort 圓台 (y=94/92/109) + bronze 頂環 trim"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Quarter_2",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南側圓弧石牆併入 rotunda 外殼"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Quarter_3",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "南側圓弧石牆併入 rotunda 外殼"
+  },
+  {
+   "mesh": "labyBuildingCylinder_Quarter_trim",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "南側圓弧石牆併入 rotunda 外殼"
+  },
+  {
+   "mesh": "labyChain01c",
+   "sr2_count": 4,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "labyChain01c (1)",
+   "sr2_count": 7,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "labyChain01c (2)",
+   "sr2_count": 3,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "labyHanging04",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyHangingChain01",
+   "sr2_count": 8,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyHangingChain01 (1)",
+   "sr2_count": 5,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyHangingChain01 (2)",
+   "sr2_count": 5,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyHangingChain01 (3)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyHangingChain01 (4)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyHangingTop",
+   "sr2_count": 5,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyLampHanging01",
+   "sr2_count": 4,
+   "status": "已做",
+   "detail": "圓廳 5 組青銅吊飾＋4 盞吊燈（copper_chain＋pendant_loop/plate，頂端全錨定）"
+  },
+  {
+   "mesh": "labyPipe01",
+   "sr2_count": 2,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe01 (1)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe01 (14)",
+   "sr2_count": 3,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe01 (15)",
+   "sr2_count": 2,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe01 (16)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe02_glass",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "南側上方巨大玻璃熔岩管（dome_glass + 封死熔岩核心 + bronze 法蘭環）"
+  },
+  {
+   "mesh": "labyPipe90_01",
+   "sr2_count": 3,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe90_01 (1)",
+   "sr2_count": 3,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe90_01 (2)",
+   "sr2_count": 3,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe90_01 (3)",
+   "sr2_count": 3,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe90_01 (4)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipe90_01 (5)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeDecoCap_01",
+   "sr2_count": 4,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeDecoCap_01 (1)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeDecoCap_01 (2)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeS_01",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeSupport_02",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeSupport_02 (1)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeZ_01",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPipeZ_01 (1)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "東西側彎曲石管與法蘭環（部分細管件併入主管道造型）"
+  },
+  {
+   "mesh": "labyPlortDoor_frame",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "北側往第 12 棟 Plort 門框 (379,93,57，寬 5) + 拱形銅石圈"
+  },
+  {
+   "mesh": "labyPlortDoor_frame_decals",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "北側往第 12 棟 Plort 門框 (379,93,57，寬 5) + 拱形銅石圈"
+  },
+  {
+   "mesh": "labyStairs_01a",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (2)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (4)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (6)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (7)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a (8)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyStairs_01a_trim",
+   "sr2_count": 8,
+   "status": "已做",
+   "detail": "東側大廳徑向弧形階梯 (y=94->93->92) 與傳送門直階梯 (y=94->96)"
+  },
+  {
+   "mesh": "labyTrim_arch03_a (5)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "labyTrim_arch03_a (6)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "labyTrim_arch03_a (7)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "labyTrim_arch03_a (8)",
+   "sr2_count": 1,
+   "status": "合併",
+   "detail": "併入大廳石構或岩殼（詳見 lava_entrance_parts.json）"
+  },
+  {
+   "mesh": "laby_grateLava01",
+   "sr2_count": 3,
+   "status": "已做（bronze 新色槽）",
+   "detail": "3 座朝向洞內之 bronze 圓形熔岩格柵噴口 + 密封熔岩瀑"
+  },
+  {
+   "mesh": "lavaVolumeCylinder",
+   "sr2_count": 8,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaClump01",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaClump02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaClump03",
+   "sr2_count": 3,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (10)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (11)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (12)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (5)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (6)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (7)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (8)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaPoolRockHot02 (9)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "magmaWaterfall01",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaWaterfall02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaWaterfall02 (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaWaterfall02 (2)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaWaterfall02 (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaWaterfall_longC",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "magmaWaterfall_short",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 層階梯密封熔岩池＋3 道玻璃封管熔岩瀑布（lava_flow.settle() 0 leak）"
+  },
+  {
+   "mesh": "mesh_labyPottery01",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "mesh_labyPottery03",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "mesh_labyPottery04",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "4 座陶土盆栽 ember_red_shrub 點綴階梯轉角"
+  },
+  {
+   "mesh": "mtnRock02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02 (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02 (2)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02 (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02 (4)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02 (5)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02 (6)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock02B",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (1)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (10)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (11)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (12)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (13)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (2)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (3)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (4)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (5)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (6)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (7)",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (8)",
+   "sr2_count": 3,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "mtnRock03 (9)",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "洞窟暗紫岩殼、懸岩鐘乳石與熔岩池壁 (ss_cave_rock / ember_ash_rock)"
+  },
+  {
+   "mesh": "nodeSlime",
+   "sr2_count": 4,
+   "status": "非建築物略過",
+   "detail": "史萊姆生成節點（非建築）"
+  },
+  {
+   "mesh": "nodeSlimeShadow",
+   "sr2_count": 20,
+   "status": "非建築物略過",
+   "detail": "史萊姆生成節點（非建築）"
+  },
+  {
+   "mesh": "objLabyrinthPlortDoor_door_mesh",
+   "sr2_count": 2,
+   "status": "機關不進 NBT",
+   "detail": "Plort 門板寫入 _mechs.json"
+  },
+  {
+   "mesh": "plort",
+   "sr2_count": 1,
+   "status": "機關不進 NBT",
+   "detail": "Boom Plort 雕像本體寫入 _mechs.json；石台座 (374,98,55) 與可走階梯已做"
+  },
+  {
+   "mesh": "rockFields07",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp01",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp01 (1)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp02",
+   "sr2_count": 2,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp02 (1)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp02 (2)",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp03",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "rockFieldsGrp04",
+   "sr2_count": 1,
+   "status": "已做／合併",
+   "detail": "terraces 邊緣紫灰碎石 (labyrinth_violet_pebbles) 與岩石凸點"
+  },
+  {
+   "mesh": "ruinBlock01",
+   "sr2_count": 4,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock01_trim",
+   "sr2_count": 4,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock03",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock03_trim",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock04",
+   "sr2_count": 3,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock04_trim",
+   "sr2_count": 3,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock05",
+   "sr2_count": 5,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlock05_trim",
+   "sr2_count": 5,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlockPile01",
+   "sr2_count": 12,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlockPile01_trim",
+   "sr2_count": 12,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlockPile03",
+   "sr2_count": 5,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlockPile03_trim",
+   "sr2_count": 5,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlockPile04",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinBlockPile04_trim",
+   "sr2_count": 2,
+   "status": "合併",
+   "detail": "併入圓廳階梯分欄石墩與破損橋緣"
+  },
+  {
+   "mesh": "ruinDoorFrame01",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "北側往第 12 棟 Plort 門框 (379,93,57，寬 5) + 拱形銅石圈"
+  },
+  {
+   "mesh": "ruinDoorFrame01_trim",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "北側往第 12 棟 Plort 門框 (379,93,57，寬 5) + 拱形銅石圈"
+  },
+  {
+   "mesh": "ruinPillar01",
+   "sr2_count": 17,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "ruinPillar01_trim",
+   "sr2_count": 17,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "ruinPillar02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "ruinPillar02_trim",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "ruinPillar03",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "ruinPillar03_trim",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳轉角巨柱與支撐橋樑直插熔岩底之石墩（無懸空）"
+  },
+  {
+   "mesh": "ruinRail01",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳西緣低矮破損欄杆"
+  },
+  {
+   "mesh": "ruinRail01_trim",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "圓廳西緣低矮破損欄杆"
+  },
+  {
+   "mesh": "ruinRail02",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "圓廳西緣低矮破損欄杆"
+  },
+  {
+   "mesh": "ruinRail02_trim",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "圓廳西緣低矮破損欄杆"
+  },
+  {
+   "mesh": "ruinSlimeStatue01_LOD0",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "3 座巨大史萊姆石雕（laughing/sleeping/cracked，置於熔岩梯田石座上）"
+  },
+  {
+   "mesh": "ruinSlimeStatue03_LOD0",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "3 座巨大史萊姆石雕（laughing/sleeping/cracked，置於熔岩梯田石座上）"
+  },
+  {
+   "mesh": "ruinSlimeStatue04_LOD0",
+   "sr2_count": 1,
+   "status": "外殼之外略過",
+   "detail": "位於北崖後方深淵 (z=43.9)，不屬於 sealed 入口大廳範圍"
+  },
+  {
+   "mesh": "ruinSlimeStatue06_LOD0",
+   "sr2_count": 1,
+   "status": "已做",
+   "detail": "3 座巨大史萊姆石雕（laughing/sleeping/cracked，置於熔岩梯田石座上）"
+  },
+  {
+   "mesh": "ruinWall02",
+   "sr2_count": 6,
+   "status": "已做",
+   "detail": "破碎石橋面與 Plort 門上方破牆過樑（含高低缺口＋wall100 淺色厚邊）"
+  },
+  {
+   "mesh": "ruinWall02_trim",
+   "sr2_count": 2,
+   "status": "已做",
+   "detail": "破碎石橋面與 Plort 門上方破牆過樑（含高低缺口＋wall100 淺色厚邊）"
+  },
+  {
+   "mesh": "ruinWall03",
+   "sr2_count": 12,
+   "status": "已做",
+   "detail": "破碎石橋面與 Plort 門上方破牆過樑（含高低缺口＋wall100 淺色厚邊）"
+  },
+  {
+   "mesh": "ruinWall03_trim",
+   "sr2_count": 6,
+   "status": "已做",
+   "detail": "破碎石橋面與 Plort 門上方破牆過樑（含高低缺口＋wall100 淺色厚邊）"
+  },
+  {
+   "mesh": "trim",
+   "sr2_count": 6,
+   "status": "合併",
+   "detail": "併入鄰近碎石／石階邊線"
+  }
+ ],
+ "interfaces": [
+  {
+   "to": "cellMainEntranceCorridor (2)",
+   "at": [
+    366,
+    92,
+    80
+   ],
+   "width": 7,
+   "foot_y": 92,
+   "note": "西側出口保持寬 7 暢通（x=360 暫封暗磚）"
+  },
+  {
+   "to": "cellValley_GoldRoomTunnel (12)",
+   "at": [
+    379,
+    93,
+    57
+   ],
+   "width": 5,
+   "foot_y": 93,
+   "note": "北側 Plort 圓門，已在 nbt 裡，關著"
+  },
+  {
+   "to": "EmberGate / portal",
+   "at": [
+    401,
+    100,
+    86
+   ],
+   "facing": "west",
+   "opening": [
+    7,
+    10
+   ],
+   "landing": [
+    395,
+    95,
+    86
+   ],
+   "note": "傳送門面不進 NBT"
+  }
+ ],
+ "mechs": [
+  {
+   "id": "lava_entry_portal",
+   "kind": "portal_arch",
+   "landing": [
+    395,
+    95,
+    86
+   ],
+   "facing": "west",
+   "width": 7,
+   "height": 10,
+   "sr2": "labyPortalArch02_0",
+   "struct": [
+    41,
+    22,
+    34
+   ],
+   "mod": [
+    401,
+    100,
+    86
+   ]
+  },
+  {
+   "id": "lava_plort_door_terrarium_tunnel",
+   "kind": "plort_door_small",
+   "facing": "north_south",
+   "width": 5,
+   "sr2": "objLabyrinthPlortDoor02Small_terrarium_tunnel",
+   "struct": [
+    19,
+    15,
+    5
+   ],
+   "mod": [
+    379,
+    93,
+    57
+   ]
+  },
+  {
+   "id": "lava_statue_boom_terrarium_tunnel",
+   "kind": "plort_statue_boom",
+   "opens": "lava_plort_door_terrarium_tunnel",
+   "sr2": "PlortSwitch_boom_terrariumtunnel",
+   "struct": [
+    14,
+    20,
+    3
+   ],
+   "mod": [
+    374,
+    98,
+    55
+   ]
+  },
+  {
+   "id": "lava_collector_external_ref",
+   "kind": "shadow_collector_ref_only",
+   "owner_cell": "cellValley_GoldRoomTunnel (12)",
+   "note": "GLB 實測歸屬第 12 棟，本棟未建",
+   "struct": [
+    38,
+    20,
+    -1
+   ],
+   "mod": [
+    398,
+    98,
+    51
+   ]
+  }
+ ],
+ "needs_models": [
+  "labyPortalArch02_0（傳送門發光膜面）",
+  "PlortSwitch_boom_terrariumtunnel（Boom 史萊姆 Plort 雕像本體，台座已建）",
+  "objLabyrinthPlortDoor02Small_terrarium_tunnel（Plort 門門板）",
+  "labyLampHanging01（SR2 豎長橢圓吊燈，目前以 copper_pendant_loop + light 替代）"
+ ]
+}

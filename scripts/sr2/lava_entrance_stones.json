@@ -1,0 +1,5 @@
+[
+{"path": "Sector/Main Nav/labyBlock_CubeTall01 (1)", "kind": "CubeTall01", "green": false, "at": [370.8673, 102.1597, 99.4919], "m": [[-0.43974, -0.72593, 0.0], [-0.0, 0.0, -0.63], [0.45114, -0.70758, -0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_Arch_B_01", "kind": "B_01", "green": false, "at": [386.5077, 92.685, 102.0052], "m": [[-0.63, 0.0, 0.0], [0.0, 0.0, -0.63], [0.0, -0.63, 0.0]]},
+{"path": "Sector/Solid Filler/labyBlock_CubeTall01", "kind": "CubeTall01", "green": false, "at": [376.9639, 102.1597, 99.821], "m": [[0.0, -0.39793, 0.0], [0.0, -0.0, -0.63], [0.63, 0.0, 0.0]]}
+]
