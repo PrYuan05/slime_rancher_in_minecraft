@@ -29,7 +29,7 @@ public final class LabyrinthNight {
     }
 
     /** The dimension's daytime ambient light (dimension_type ambient_light_color) and its midnight colour. */
-    static final int AMBIENT_DAY = 0xB4B8C8, AMBIENT_NIGHT = 0x50548A;
+    static final int AMBIENT_DAY = 0xB4B8C8, AMBIENT_NIGHT = 0x7E84B4;
     /** The Sky's own haze at midnight (= its zone night fog). */
     static final int NIGHT_SKY_FOG = 0x262C58;
 
