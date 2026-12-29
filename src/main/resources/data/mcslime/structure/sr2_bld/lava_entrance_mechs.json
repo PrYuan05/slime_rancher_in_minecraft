@@ -1310,17 +1310,20 @@
   {
    "id": "lava_statue_boom_terrarium_tunnel",
    "kind": "plort_statue_boom",
+   "facing": "east",
+   "scale": 2.5,
+   "note": "站在隧道那一側（lava_boom_70.py），熔岩區的入口大廳看不到它：這扇門第一次要從隧道打開",
    "opens": "lava_plort_door_terrarium_tunnel",
    "sr2": "PlortSwitch_boom_terrariumtunnel",
    "struct": [
     14,
     20,
-    3
+    0
    ],
    "mod": [
     374,
     98,
-    55
+    52
    ]
   },
   {
