@@ -1,0 +1,53 @@
+{
+ "building": "lava_extractors",
+ "origin_mod_y100": [
+  209,
+  73,
+  -73
+ ],
+ "size": [
+  68,
+  50,
+  85
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "note": "照 SR2 場景檔蓋的熔岩抽取廠。燈、鐵鍊、植物、花盆、碎石和暗影收集器還沒放。",
+ "interfaces": [
+  {
+   "to": "下層迷宮圓塔（lava_maze）",
+   "at": [
+    267,
+    90,
+    3
+   ],
+   "foot_y": 90
+  },
+  {
+   "to": "扭曲走廊（lava_twisted_hall）",
+   "at": [
+    269,
+    86,
+    -48
+   ],
+   "foot_y": 86
+  }
+ ],
+ "mechs": [
+  {
+   "kind": "shadow_plort_collector（暗影收集器）",
+   "sr2_node": "ShadowPlortDial",
+   "note": "還沒放",
+   "struct": [
+    10,
+    23,
+    20
+   ],
+   "mod": [
+    219,
+    96,
+    -53
+   ]
+  }
+ ]
+}
