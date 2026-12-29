@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lava_deep as deep
 import lava_kit as lk
 import lava_open_70 as opened
-from lava_deep import span, CAVE, SMOOTH, COURSING
+from lava_deep import span, CAVE, SMOOTH, COURSING, PAVING
 
 LEDGE = {(x, y, z) for x in span(372, 376) for y in span(98, 101) for z in span(52, 54)} | {(x, y, z) for x in span(372, 376) for y in (102, 103) for z in (53, 54)}
 FRONT = {(x, y, z) for z in span(49, 51) for y, x0, x1 in ((98, 373, 378), (99, 373, 378), (100, 374, 378)) for x in span(x0, x1)} - {(373, 99, 49), (374, 100, 49), (378, 100, 49)}
@@ -51,6 +51,9 @@ def hall(W):
                 if x in (376, 382) or y == 98:
                     W[x, y, z] = SMOOTH
     lk.gem_door(W, set(), DOOR, 'north')
+    for x in span(377, 381):                                                   # one floor from the tunnel to the hall
+        for z in span(52, 55):
+            W[x, 92, z] = PAVING
     for (x, y), cell in RING.items():
         W[x, y, 52] = 'mcslime:labyrinth_brass_ring_d7[cell=%d,facing=north]' % cell
 
