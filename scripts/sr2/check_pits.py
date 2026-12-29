@@ -11,7 +11,7 @@ from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_building
 
-SOFT = ('vine', 'tuft', 'short_grass', 'lantern', 'chain', 'pendant', 'wall_gear', 'carpet', 'ivy', 'petals')
+SOFT = ('vine', 'tuft', 'short_grass', 'lantern', 'chain', 'pendant', 'wall_gear', 'carpet', 'ivy', 'petals', 'labyrinth_lava_plant', 'spike_flower', 'ruby_grass')
 FLAT = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
