@@ -66,8 +66,17 @@ import java.util.stream.Stream;
 @EventBusSubscriber(modid = McSlimeMod.MODID)
 public final class RisingRoutes {
     /** The ways of the Grey Labyrinth, once their buildings are on the map: {@code RisingRoute.FROM_SWITCH_ROOM_TO_CORE.moved(...)}, {@code WATERWORKS_PIT.moved(...)}.
-     * Until then only a tryout world has one, that of the gold room: with MCSLIME_TRYOUT set in the environment. */
-    public static final List<RisingRoute> ON_THE_MAP = System.getenv("MCSLIME_TRYOUT") == null ? List.of() : List.of(RisingRoute.TERRARIUM_GOLD_PILLAR);
+     * Until then only a tryout world has one, that of the gold room: with MCSLIME_TRYOUT set in the environment. Set to "all" it is for the world that has every building, and they all work. */
+    public static final List<RisingRoute> ON_THE_MAP = onTheMap(System.getenv("MCSLIME_TRYOUT"));
+
+    private static List<RisingRoute> onTheMap(@Nullable String tryout) {
+        if (tryout == null) return List.of();
+        if (!tryout.equals("all")) return List.of(RisingRoute.TERRARIUM_GOLD_PILLAR);
+        return List.of(RisingRoute.FROM_SWITCH_ROOM_TO_CORE, RisingRoute.WATERWORKS_PIT, RisingRoute.WATERWORKS_TOWER, RisingRoute.SKY_PUZZLE_TOWER,
+                RisingRoute.DREAM_PATHWAY, RisingRoute.DREAM_GATE, RisingRoute.DREAM_LIGHTHOUSE_GATE, RisingRoute.DREAM_ROTUNDA, RisingRoute.DREAM_CENTRAL_TOWER,
+                RisingRoute.TERRARIUM_PILLARS, RisingRoute.TERRARIUM_BEAM_DOOR, RisingRoute.TERRARIUM_JUNGLE, RisingRoute.TERRARIUM_HUNTER_DOOR,
+                RisingRoute.TERRARIUM_ANGLER_DOOR, RisingRoute.TERRARIUM_GOLD_PILLAR);
+    }
 
     /** A way for a test, in the level that runs it. */
     @VisibleForTesting
