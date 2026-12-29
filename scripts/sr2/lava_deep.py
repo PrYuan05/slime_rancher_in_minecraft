@@ -23,7 +23,7 @@ import lava_kit as lk
 from dream_kit import G, SMOOTH, COURSING, PAVING, STEEL, FULL, disc, span
 
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
-RED, CAVE, SAND, COLD, STONE = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'minecraft:packed_mud', 'minecraft:gray_terracotta', 'mcslime:ember_boulder_rock'
+RED, CAVE, SAND, COLD, STONE = 'mcslime:ember_clay_red', 'mcslime:ss_cave_rock', 'minecraft:packed_mud', 'mcslime:ember_ash_rock', 'mcslime:ember_boulder_rock'
 GLASS = kit.L + 'ember_glass'
 FULL.update({SMOOTH, COURSING, PAVING, STEEL, RED, CAVE, SAND, COLD, STONE})
 ORIGIN = {'lava_corridor': (296, 90, 66), 'lava_entrance': (360, 78, 52), 'lava_plort_hall': (271, 93, 82), 'lava_main_room': (210, 83, 56), 'lava_floor_switch': (296, 82, 27),

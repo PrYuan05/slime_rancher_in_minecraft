@@ -184,21 +184,28 @@ def pane(s, x, z):
 
 
 def trims(s):
-    for i, (mid, r, foot) in enumerate(TOWERS):
+    for mid, r, foot in TOWERS:                                                # a band round each tower, under its upper course of stone
         n = {7.5: 48, 8.5: 48, 10.5: 64}[r]
-        lk.arc_nc(np.array([mid[0], foot - .75, mid[1]], float), X_AX * (r + .30), Z_AX * (r + .30), UP, 0, 360, .50, .80, 'bronze', n_seg=n)
+        lk.arc_nc(np.array([mid[0], foot - 1.45, mid[1]], float), X_AX * (r + .15), Z_AX * (r + .15), UP, 0, 360, .80, .80, 'bronze', n_seg=n)
     for mid, foot, mouth in WELLS:
         c = np.array([mid[0], 0, mid[1]], float)
-        lk.arc_nc(c + UP * (foot + .55), X_AX * 3.2, Z_AX * 3.2, UP, 0, 360, .36, .6, 'bronze', n_seg=24)
         lk.arc_nc(c + UP * (mouth + .45), X_AX * 3.1, Z_AX * 3.1, UP, 0, 360, .40, .8, 'bronze', n_seg=24)
-        for a in (45, 135, 225, 315):                                          # lava glows through the floor round the basin
-            for x, z in disc(mid, 5):
-                dx, dz = x + .5 - mid[0], z + .5 - mid[1]
-                off = (np.degrees(np.arctan2(dz, dx)) - a + 180) % 360 - 180
-                if 3.6 < np.hypot(dx, dz) < 4.9 and abs(off) < 27 and G.get((x, foot - 1, z)) == COURSING and s.air[s.at((x, foot, z))]:
-                    G[x, foot - 1, z] = GLASS
-                    s.springs.add((x, foot - 2, z))
-                    G[x, foot - 3, z] = SMOOTH
+        grate(s, mid, foot, c + UP * foot)
+
+
+def grate(s, mid, foot, c):
+    """SR2's round grate (labyGrateLava_FullCircle): it lies flat on the floor round the basin, and lava glows through its slots"""
+    for x, z in disc(mid, 5):
+        if 3.4 < np.hypot(x + .5 - mid[0], z + .5 - mid[1]) < 4.55 and G.get((x, foot - 1, z)) == COURSING and s.air[s.at((x, foot, z))]:
+            G[x, foot - 1, z] = GLASS
+            s.springs.add((x, foot - 2, z))
+            G[x, foot - 3, z] = SMOOTH
+    lk.arc_nc(c + UP * .055, X_AX * 3.5, Z_AX * 3.5, UP, 0, 360, 1.0, .23, 'bronze', n_seg=24)
+    lk.arc_nc(c + UP * .045, X_AX * 5.02, Z_AX * 5.02, UP, 0, 360, .42, .19, 'bronze', n_seg=48)
+    for i in range(24):
+        a = np.radians(15 * i + 7.5)
+        ray = np.cos(a) * X_AX + np.sin(a) * Z_AX
+        lk.bar_nc(c + UP * .04 + ray * 3.93, c + UP * .04 + ray * 4.87, UP, .84, .13, 'bronze', max_len=1.0)
 
 
 LEFT = '燈、鐵鍊、植物、花盆、碎石和暗影收集器還沒放。'
