@@ -62,11 +62,11 @@ def split(p, q, wide=1.9):
     return [p + (q - p) * (i + .5) / n for i in range(n)], np.linalg.norm(q - p) / n
 
 
-def drum(mid, r, y0, y1, out=1, mat='wall60', n=16, skip=lambda a: False):
+def drum(mid, r, y0, y1, out=1, mat='wall60', n=16, skip=lambda a: False, turn=0):
     """the round face of a drum (out: 1 seen from outside, -1 from within)"""
     side = 2 * r * np.tan(np.pi / n)
     for i in range(n):
-        d = ray((i + .5) * 2 * np.pi / n)
+        d = ray((i + .5 + turn) * 2 * np.pi / n)
         if skip((i + .5) * 360 / n):
             continue
         t = np.cross(UP, d)
@@ -148,17 +148,19 @@ def frames():
             t['m'][1] = [v * .7 for v in t['m'][1]]
     was = len(trim.WAITING)
     foyer.lay_trims(use, [(142, 143.7, FEET)], lambda t, m: np.array([0, 0, 1.1]) if m[2] < -24.2 else None)
-    trim.WAITING[was:] = [(*w[:3], 'brass' if w[3] in ('copper', trim.RIB) else w[3], w[4]) for w in trim.WAITING[was:]]
+    trim.WAITING[was:] = [(*w[:3], 'brass' if w[3] in ('copper', trim.RIB) else w[3], w[4]) for w in trim.WAITING[was:]
+                          if abs(w[0][1] - FEET) > .3 or np.hypot(w[0][0] - CX, w[0][2] + 18) > 3.1]            # none across the button's stone foot
 
 
 def middle():
     """the round boards round the pillar, the gold ring round the button (its stone foot is the button's own)"""
-    rings(C(FEET), 4.1, 7.5, .3, wide=1.15)
+    rings(C(FEET), 4.1, 5.1, .3, wide=1.15)
+    rings(C(FEET), 5.1, 7.5, 1 / 16, wide=1.2)                                               # lower than the button's stone foot, which stands across it
     rings(C(FEET), 2.95, 4.05, .42)
     for x in (379.5, 387.5):                                                                 # the two columns by the door
         sec.pillar(x, -22.5)
     s = np.array([CX, FEET, -18.0])
-    rings(s, 1.95, 2.95, .36, wide=1.0)
+    rings(s, 1.78, 2.95, 1.5 / 16, wide=1.17)
     for x in range(382, 386):
         for z in range(-20, -16):
             if np.hypot(x + .5 - CX, z + .5 + 18) < 1.2:
@@ -250,7 +252,10 @@ def shaft():
                 G.pop((x, 143, z), None)
                 AIR.add((x, 143, z))
     drum(C(0), RS, 124, 141, -1)
-    trim.arc(C(141.4), X * 3.5, Z * 3.5, UP, 0, 360, 1.0, .8, 'copper', step=1.4)            # the bronze lip under the floor
+    trim.arc(C(141.4), X * 3.5, Z * 3.5, UP, 0, 360, 1.0, .8, 'brass', step=1.4)             # the lip where the stone wall ends, and SR2's gold rim from there up to the floor: no way to see under that
+    drum(C(0), 3.12, 141.7, FEET, -1, 'brass', n=32)
+    drum(C(0), 3.24, 141.7, FEET - .1, -1, 'brass', n=32, turn=.5)                            # behind the joints of the first
+    trim.arc(C(142.9), X * 3.1, Z * 3.1, UP, 0, 360, .2, .3, 'brass', step=1.4)
     trim.arc(C(124), X * 3.75, Z * 3.75, UP, 0, 360, .4, .5, 'steel', step=1.4)
 
 
