@@ -314,7 +314,7 @@
    "mesh": "innerMaterial",
    "sr2_count": 1,
    "status": "已做",
-   "detail": "南側上方巨大玻璃熔岩管（dome_glass + 封死熔岩核心 + bronze 法蘭環）"
+   "detail": "南側上方巨大玻璃熔岩管（ember_glass + 封死熔岩核心 + bronze 法蘭環）"
   },
   {
    "mesh": "labyBlock_Arch_B_01",
@@ -500,7 +500,7 @@
    "mesh": "labyPipe02_glass",
    "sr2_count": 2,
    "status": "已做",
-   "detail": "南側上方巨大玻璃熔岩管（dome_glass + 封死熔岩核心 + bronze 法蘭環）"
+   "detail": "南側上方巨大玻璃熔岩管（ember_glass + 封死熔岩核心 + bronze 法蘭環）"
   },
   {
    "mesh": "labyPipe90_01",

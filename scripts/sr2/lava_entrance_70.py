@@ -46,7 +46,7 @@ BASE_TRIM_COUNT = 52865  # what main has: 0..52864 never change
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
 
 DARK = L + 'dark_brick'
-GLASS = L + 'dome_glass'
+GLASS = L + 'ember_glass'
 ROCK = 'mcslime:ss_cave_rock'
 ASH = 'mcslime:ember_ash_rock'
 RED = 'mcslime:ember_clay_red'
@@ -650,7 +650,7 @@ def pipes_and_lava_vents():
                     LAVA_SOURCES.add((x, y, z))
                 else:
                     put((x, y, z), GLASS, 'pipe_glass')
-        # Bronze flange collar bands hugging the dome_glass tube tightly (r=1.52, no floating halo!)
+        # Bronze flange collar bands hugging the ember_glass tube tightly (r=1.52, no floating halo!)
         if x in (373, 377, 381, 385, 388):
             lk.arc_nc(np.array([x + 0.5, 101.5, 95.5]), UP * 1.52, Z_AX * 1.52, X_AX, 0, 360, 0.18, 0.22, 'bronze', n_seg=16, jitter=0.012)
     # Stout stone end-support piers under BOTH ends of the overhead glass lava pipe (zero floating!)
@@ -757,7 +757,7 @@ def pipes_and_lava_vents():
         if LAYER.get((cx, cy, cz)) in ('shell', 'cliff', 'stalactite', 'vent_collar', 'pipe_stone', 'fall_glass'):
             del G[(cx, cy, cz)]
             LAYER.pop((cx, cy, cz), None)
-    # Ensure Vent 3 lava shaft (365, y, 75) remains glass-sealed & make backing opening (x=366, y=105..107, z=74..76) see-through dome_glass!
+    # Ensure Vent 3 lava shaft (365, y, 75) remains glass-sealed & make backing opening (x=366, y=105..107, z=74..76) see-through ember_glass!
     for y_s in span(83, 106):
         put((366, y_s, 75), GLASS if y_s < 106 else DARK, 'fall_glass', replace=False)
     for y_g in span(105, 107):
@@ -1232,7 +1232,7 @@ def _classify_mesh(nm):
     if base.startswith('laby_grateLava01'):
         return ('已做（bronze 新色槽）', '3 座朝向洞內之 bronze 圓形熔岩格柵噴口 + 密封熔岩瀑')
     if base.startswith('labyPipe02_glass') or base == 'innerMaterial':
-        return ('已做', '南側上方巨大玻璃熔岩管（dome_glass + 封死熔岩核心 + bronze 法蘭環）')
+        return ('已做', '南側上方巨大玻璃熔岩管（ember_glass + 封死熔岩核心 + bronze 法蘭環）')
     if base.startswith('labyPipe'):
         return ('已做／合併', '東西側彎曲石管與法蘭環（部分細管件併入主管道造型）')
     if base.startswith('lavaVolumeCylinder') or base.startswith('magmaWaterfall') or base == 'LavaDepths_EntryLavaFall':

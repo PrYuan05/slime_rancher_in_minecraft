@@ -239,6 +239,39 @@ def lining(section, axis):
     return sets
 
 
+def lining_x(section, pane=None):
+    """lining() along x for a section that so far runs along z alone: its models again, turned a quarter, as new parts behind all others; pane: another texture for its glass"""
+    java = os.path.join(os.path.dirname(trim.JAVA), 'LabyrinthRoundLiningData.java')
+    src = open(java, encoding='utf-8', newline='').read()
+    n = [int(v) for v in re.findall(r'-?\d+', src[src.index('int[] PARTS'):].split('{', 1)[1])]
+    name = list(round_lining_model.SECTIONS).index(section)
+    if not any(n[i:i + 2] == [name, 1] for i in range(0, len(n), 4)):
+        old = lining(section, 0)
+        path = os.path.join(trim.RES, 'blockstates', 'labyrinth_round_lining.json')
+        text = open(path, encoding='utf-8', newline='').read()
+        end = '\r\n' if '\r\n' in text else '\n'
+        book = json.loads(text)
+        shown = {int(e['when']['part']): e['apply'] for e in book['multipart']}
+        at, rows = len(n) // 4, []
+        for cells in (old[2], old[1], old[0]):                                 # turned by 90 degrees its northern end looks east
+            for (a, q), was in sorted(cells.items()):
+                model = shown[was]['model']
+                if pane:                                                       # the same model with another glass in it
+                    text = json.dumps({'parent': model, 'render_type': 'minecraft:translucent', 'textures': {'pane': pane, 'particle': pane}}, indent=1)
+                    model = 'mcslime:block/labyrinth_round_lining/p%d' % (at + len(rows))
+                    with open(os.path.join(trim.RES, 'models', 'block', 'labyrinth_round_lining', 'p%d.json' % (at + len(rows))), 'w', encoding='utf-8', newline='') as f:
+                        f.write(text + '\n')
+                book['multipart'].append({'when': {'part': str(at + len(rows))}, 'apply': {'model': model, 'y': 90}})
+                rows.append(f'{name}, 1, {a}, {q}')
+        head, tail = src[:src.rindex('\r\n    };')], src[src.rindex('\r\n    };'):]
+        with open(java, 'w', encoding='utf-8', newline='') as f:
+            f.write(head + ''.join('\r\n        ' + ', '.join(rows[i:i + 6]) + ',' for i in range(0, len(rows), 6)) + tail)
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write((json.dumps(book, indent=1, ensure_ascii=False) + '\n').replace('\n', end))
+        print('round lining: new parts', at, '..', at + len(rows) - 1)
+    return lining(section, 1)
+
+
 def gem_door(G, keep, mid, facing):
     """the mod's round Plort door (labyrinth_tower_gem_door), shut: 5 x 5 x 2 cells, mid is the middle one of its front"""
     fx, fz = {'south': (0, 1), 'north': (0, -1), 'east': (1, 0), 'west': (-1, 0)}[facing]

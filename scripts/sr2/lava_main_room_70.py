@@ -176,7 +176,7 @@ def west():
     fill((X > 211) & (X < 218) & (ring < 7.1) & (Y > OUT), SMOOTH)
     fill((X > 211) & (X < 218) & (ring < 7.1) & (SIDE > 3.9) & (Y > 95) & (Y < OUT), SMOOTH)
     clear((X > 213) & (X < 219) & (ring < 5) & (Y > OUT))
-    clear((X > LO[0]) & (X < 214) & (SIDE < 2.6) & (Y > OUT) & (Y < OUT + 5))          # the tunnel behind is 5 wide
+    clear((X > LO[0]) & (X < 214) & (ring < 5) & (Y > OUT))                           # the tunnel behind is as wide
     for n, x in enumerate(range(222, 217, -1)):
         for z in range(85, 90):
             for y in range(GALLERY, GALLERY + n):

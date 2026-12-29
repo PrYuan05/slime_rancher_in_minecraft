@@ -6,7 +6,7 @@ Built on shared `lava_kit.py` and the new `bronze` material slot in `copper_trim
        - West ornate medallions (laby_grateLava_ornate01): 2.02 x 2.97 x 0.23 tall vertical oval + top/bottom
          interlocked small rings hugging flat SMOOTH walls z=84/89 around wall lamps (277,97,85/88).
        - South lava window (laby_grateLava01): 5 vertical bronze bars + upper ornate circular medallion +
-         tapered arch crown strictly INSIDE the 3x7 stone window frame (z=97 grate, z=98 dome_glass,
+         tapered arch crown strictly INSIDE the 3x7 stone window frame (z=97 grate, z=98 ember_glass,
          z=99 sealed 24-block lava shaft, z=100 dark_brick, z=101 ss_cave_rock).
   3. Upgrades broken ruin walls (ruinWall04 x2, ruinWall01 upper lintel) with larger height contrast,
      diagonal sloped drops, and prominent pale thick broken-edge coping rims (wall100).
@@ -35,7 +35,7 @@ BASE_TRIM_COUNT = 52865  # what main has: 0..52864 never change
 UP, X_AX, Z_AX = lk.UP, lk.X_AX, lk.Z_AX
 
 DARK = L + 'dark_brick'
-GLASS = L + 'dome_glass'
+GLASS = L + 'ember_glass'
 ROCK = 'mcslime:ss_cave_rock'
 PEBBLES = L + 'violet_pebbles'
 LAMP = L + 'capsule_lamp'
@@ -57,7 +57,7 @@ WALL_TOP_Y = 99
 # South alcove bounds (back to tight SR2 z=97..101 layout!)
 AX0, AX1 = 280, 284
 AW_W, AW_E = 279, 285
-AZ_OUT = 97  # z=97 bronze grate + stone arch, z=98 dome_glass, z=99 lava shaft, z=100 dark_brick, z=101 rock
+AZ_OUT = 97  # z=97 bronze grate + stone arch, z=98 ember_glass, z=99 lava shaft, z=100 dark_brick, z=101 rock
 
 STEP_FRAMES = (
     (273.02, 273.72, 'west_extended'),
@@ -244,14 +244,14 @@ def south_alcove():
     log['ruin_block01'] = 2
 
     # Review #2b: TRUE `bronze` copper_trim lava window grate (5 vertical bars + ornate ring + tapered arch!)
-    # Strictly inside the 3x7 stone window opening (z=97), backed by z=98 dome_glass & z=99 sealed lava shaft!
+    # Strictly inside the 3x7 stone window opening (z=97), backed by z=98 ember_glass & z=99 sealed lava shaft!
     lk.draw_lava_bronze_grate(282.5, 94.96, 97.48, -Z_AX, width=2.76, mat='bronze')
     # Outer stone arch frame around window opening (strictly < 102.00 north-face midpoints -> 0 black lv=0 strip!)
     lk.arc_nc((282.5, 100.06, 97.46), X_AX * 1.78, UP * 1.76, Z_AX, 0, 180, 0.38, 0.78, 'wall70', step=0.44)
     for sx in (281.02, 283.98):
         lk.box_nc((sx, 101.05, 97.50), UP, X_AX, Z_AX, (0.60, 0.14, 0.34), 'wall70')
 
-    # Single-layer dome_glass (z=98)
+    # Single-layer ember_glass (z=98)
     for y in span(95, 101):
         for x in span(281, 283):
             put((x, y, 98), GLASS, 'window')
@@ -453,7 +453,7 @@ MESH_MAP = {
     'labyLamp01c': ('已做（替代）', '(294,94,85) 平地 sky_paving，(294,95,85) 直立替代燈；石座 trim 存於鄰格 (295,95,85)；缺橫放模型記 needs_models'),
     'labyPlortDoor_frame': ('已做', '2 座雙層圓拱直邊 Plort 門框 (x=272 FinalDoor, x=285 中門)'),
     'labyPlortDoor_frame_decals': ('合併', '併入 2 座 Plort 門框石階線腳'),
-    'laby_grateLava01': ('已做（bronze 新色槽）', 'z=97 整片 bronze copper_trim（5 根直條＋上窄拱冠＋雙環花紋圓環，22.5° 一段，全片收在石窗框內）＋ z=98 單層 dome_glass ＋ z=99 密封 24 格岩漿井'),
+    'laby_grateLava01': ('已做（bronze 新色槽）', 'z=97 整片 bronze copper_trim（5 根直條＋上窄拱冠＋雙環花紋圓環，22.5° 一段，全片收在石窗框內）＋ z=98 單層 ember_glass ＋ z=99 密封 24 格岩漿井'),
     'laby_grateLava_ornate01': ('已做（bronze 新色槽）', '2 座平牆 bronze copper_trim（寬 2.02 × 高 2.97 × 厚 0.23，直立長圓環＋上下套小環，22.5° 一段）正中套壁燈'),
     'labyrinthFountain01C_LOD0': ('已做', '半圓 3 層階梯石雕噴泉盆（含沉地 y=94.96 擋光襯裙與端頭芯封）'),
     'lavaVolumeCylinder (4)': ('已做', '沉 1 格靜止熔岩池 3 格 (y=94, z=96) + 封死垂直熔岩井 24 格 (y=94..101, z=99)'),
@@ -478,7 +478,7 @@ def build_mechs(trim_info, parts_table, parts_covered):
             'copper_trim.py 已新增 bronze 色槽（引用既有的 labyrinth_bronze_flat_{deep,dark,mid,light,hi}.png，materials.json 登記為 bronze 色票）；0 溫室橘、0 金黃銅。',
             f'copper_trim 基準維持 main 的 {BASE_TRIM_COUNT} 筆絕不動；本次新增編號範圍：{trim_str}。',
             '西側花窗（laby_grateLava_ornate01）改以 bronze copper_trim 實做（寬 2.02 × 高 2.97 × 厚 0.23，直立長圓環＋上下套小環，22.5° 一段），貼平牆套壁燈。',
-            '南熔岩窗（laby_grateLava01）改以 bronze copper_trim 實做（5 根直條＋花紋圓環＋上窄拱冠，22.5° 一段），嚴格收在石窗框內；z=97 格柵、z=98 單層 dome_glass、z=99 密封 24 格岩漿井、z=100 dark_brick、z=101 ss_cave_rock。',
+            '南熔岩窗（laby_grateLava01）改以 bronze copper_trim 實做（5 根直條＋花紋圓環＋上窄拱冠，22.5° 一段），嚴格收在石窗框內；z=97 格柵、z=98 單層 ember_glass、z=99 密封 24 格岩漿井、z=100 dark_brick、z=101 ss_cave_rock。',
             '破牆（ruinWall04 ×2、ruinWall01 上楣）拉大高低差並補上斜接與淺一階 wall100 斷邊厚石條。',
             '走廊淨寬 5（z 84..88，中線 86.5），半圓拱頂；7 道石拱照 SR2 的位置。',
             '兩扇圓 Plort 門（labyrinth_tower_gem_door，關著）放在 nbt 裡：正面 x=272、x=286，中心 (97, 86.5)，朝東。',
