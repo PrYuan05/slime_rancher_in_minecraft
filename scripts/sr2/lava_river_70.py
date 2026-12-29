@@ -276,7 +276,7 @@ def main():
                        {'to': '地板開關房地下層（lava_floor_switch）', 'at': [320, 84, 43], 'foot_y': 84, 'note': '圓結晶門，關著，放在本棟的 nbt 裡'},
                        {'to': '中熔岩隧道（lava_mid_tunnel）', 'at': [313, 92, 31], 'foot_y': 92, 'note': '高處的破平台，經石檐和斷柱往下跳，走不回去'},
                        {'to': '地板開關房上層（lava_floor_switch）', 'at': [345, 94, 36], 'note': 'SR2 是不穩定牆，還沒開'},
-                       {'to': '隱藏走廊 cellHiddenHallway', 'at': [313, 81, 25], 'note': '實心雙扇門，還沒開'},
+                       {'to': '隱藏走廊 cellHiddenHallway', 'at': [313, 81, 25], 'note': '青銅門在隱藏走廊那棟裡，由圓塔的開關打開；門後的口 lava_ways_70.py 打通'},
                        {'to': '黃金房隧道', 'at': [392, 83, 12], 'note': '位置不確定，還沒開'}],
         'mechs': [{'kind': 'plort_door（圓結晶門）', 'at': list(DOOR), 'facing': 'north', 'block': 'mcslime:labyrinth_tower_gem_door', 'sr2_node': 'objLabyrinthPlortDoor_Underground'},
                   {'kind': 'plort_statue_boom（Boom 石像）', 'at': [386, 82, 13], 'sr2_node': 'PlortSwitch_Underground', 'note': '餵 Boom 結晶後打開地板開關房地下層的結晶門；還沒放'}]})

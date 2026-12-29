@@ -65,8 +65,9 @@ import java.util.stream.Stream;
  */
 @EventBusSubscriber(modid = McSlimeMod.MODID)
 public final class RisingRoutes {
-    /** The ways of the Grey Labyrinth, once their buildings are on the map: {@code RisingRoute.FROM_SWITCH_ROOM_TO_CORE.moved(...)}, {@code WATERWORKS_PIT.moved(...)}. */
-    public static final List<RisingRoute> ON_THE_MAP = List.of();
+    /** The ways of the Grey Labyrinth, once their buildings are on the map: {@code RisingRoute.FROM_SWITCH_ROOM_TO_CORE.moved(...)}, {@code WATERWORKS_PIT.moved(...)}.
+     * Until then only a tryout world has one, that of the gold room: with MCSLIME_TRYOUT set in the environment. */
+    public static final List<RisingRoute> ON_THE_MAP = System.getenv("MCSLIME_TRYOUT") == null ? List.of() : List.of(RisingRoute.TERRARIUM_GOLD_PILLAR);
 
     /** A way for a test, in the level that runs it. */
     @VisibleForTesting
