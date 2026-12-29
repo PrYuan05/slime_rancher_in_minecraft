@@ -62,6 +62,7 @@ final class Sinking {
     private final @Nullable BlockPos geyser;
     /** The kind of geyser, how far it throws one up if that is not as usual, and the light orb that goes along. */
     private final LabyrinthGeyserBlock spout;
+    private final boolean onCorner;
     private final int push;
     private final @Nullable Orb orb;
     /** The way it goes, and the structure's own box: nothing of it is to be seen outside that. */
@@ -89,11 +90,12 @@ final class Sinking {
         whole = way instanceof Lift;
         spout = (whole ? McSlimeBlocks.LABYRINTH_GEYSER : McSlimeBlocks.LABYRINTH_GEYSER_SMALL).get();
         push = way instanceof Lift l && l.geyser() != null ? l.geyser().push() : 0;
+        onCorner = way instanceof Lift l && l.geyser() != null && l.geyser().onCorner();
         orb = way instanceof Lift l ? l.orb() : null;
         var template = level.getServer().getStructureTemplateManager().get(structure);
         if (template.isEmpty()) McSlimeMod.LOGGER.error("[RisingRoute] no structure {}", structure);
         else read(template.get().save(new CompoundTag()));
-        if (geyser != null) up.putAll(spout.cells(geyser));
+        if (geyser != null) up.putAll(spout.cells(geyser, onCorner));
         if (orb != null) {
             up.put(orb.at(), McSlimeBlocks.LIGHT_ORB.get().defaultBlockState());
             up.put(orb.at().above(), McSlimeBlocks.PRISMA_UPPER.get().defaultBlockState());
@@ -277,7 +279,7 @@ final class Sinking {
     private void geyser(ServerLevel level, int k, boolean awake) {
         if (geyser == null) return;
         BlockPos middle = geyser.relative(towards, k);
-        if (!(level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity)) spout.cells(middle).forEach((p, s) -> level.setBlock(p, s, QUIET));
+        if (!(level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity)) spout.cells(middle, onCorner).forEach((p, s) -> level.setBlock(p, s, QUIET));
         if (!(level.getBlockEntity(middle) instanceof LabyrinthGeyserBlockEntity be)) return;
         if (push > 0 && be.lift() != push) be.setLift(push);
         be.setAsleep(!awake);

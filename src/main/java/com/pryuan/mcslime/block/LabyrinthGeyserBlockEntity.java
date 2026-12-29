@@ -75,12 +75,12 @@ public class LabyrinthGeyserBlockEntity extends BlockEntity implements GeyserSou
     /** 用戶端的聲音（{@link GeyserSounds}）：水柱看得到的時候才有噴水聲。 */
     @Override
     public boolean spouting() {
-        return !isRemoved() && height > 0.3F;
+        return !isRemoved() && height(1.0F) > 0.3F;
     }
 
-    /** 水柱現在的高度，0 到 1。 */
+    /** 水柱現在的高度，0 到 1。不在中心格的（{@link LabyrinthGeyserBlock#isMiddle}）沒有水柱。 */
     public float height(float partialTick) {
-        return Mth.lerp(partialTick, heightO, height);
+        return getBlockState().getBlock() instanceof LabyrinthGeyserBlock geyser && !geyser.isMiddle(getBlockState()) ? 0 : Mth.lerp(partialTick, heightO, height);
     }
 
     // --- 睡著：不噴水也不推人，只是一塊地板。會降下來的圓台上的小噴泉，降到定位才醒（RisingRoute.Sink） ---

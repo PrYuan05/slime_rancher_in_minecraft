@@ -59,8 +59,9 @@ public class RuinSlimeStatueRenderer implements BlockEntityRenderer<RuinSlimeSta
         BlockPos p = be.getBlockPos();
         int light = LightCoordsUtil.getLightCoords(be.getLevel(), p.above());
         for (double y : new double[]{0.2, mid, state.scale}) {
-            int l = LightCoordsUtil.getLightCoords(be.getLevel(), BlockPos.containing(p.getX() + 0.5 - Math.sin(a) * out, p.getY() + y, p.getZ() + 0.5 + Math.cos(a) * out));
-            light = LightCoordsUtil.max(light, l);
+            BlockPos at = BlockPos.containing(p.getX() + 0.5 - Math.sin(a) * out, p.getY() + y, p.getZ() + 0.5 + Math.cos(a) * out);
+            if (be.getLevel().getFluidState(at).is(net.minecraft.tags.FluidTags.LAVA)) continue;     // lava's own cell is 15: nearly white
+            light = LightCoordsUtil.max(light, LightCoordsUtil.getLightCoords(be.getLevel(), at));
         }
         state.lightCoords = light;
     }

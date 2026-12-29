@@ -27,6 +27,7 @@ NAMES = ['lava_' + n for n in ('plort_hall', 'entrance', 'corridor', 'main_room'
 KEPT = {(277, 97, 84), (277, 97, 88), (282, 97, 84), (289, 97, 84), (289, 97, 88), (294, 95, 84), (295, 97, 88), (300, 97, 84), (300, 97, 88), (308,
         96, 76), (313, 96, 82), (315, 96, 90), (376, 96, 58), (382, 96, 58), (398, 99, 81), (398, 99, 90)}
 REACH = 8
+FACES = ((231, 96, -44),)                                                     # before the face of the extractors' smaller stone slime, which no lamp reaches
 OURS = 'hanging_lamp|lamp_chain|capsule_lamp|staff_lamp|ceiling_lamp|light\\[level=13,|lava_plant|spike_flower|ruby_grass'
 UNSEEN = 'minecraft:light[level=13,waterlogged=false]'                       # brighter ones lose the zone's colour: the game's block light turns white near 15
 CLEAR = 'lava\\[|copper_trim|round_lining|lamp|chain|pendant|minecraft:light|stairs|slab|glass|door|gate|statue|ring|pebble|shrub|switch|plate|barrier|pipe|pillar|arch|corner|_plant|flower|ruby_grass'
@@ -146,6 +147,8 @@ def main():
         for q in json.load(open(os.path.join(here, file), encoding='utf-8')):
             done = {'hang': hang, 'staff': staff, 'wall': on_wall, 'lying': staff, 'round': on_wall, 'lava': unseen, 'warm': unseen}[q['kind']](z, q)
             log[('SR2 ' if done else 'no room: ') + q['kind']].append(q['at'])
+    for p in FACES:
+        log['face' if p in z.home or z.put({p: UNSEEN}, None) else 'no room: face'].append(p)
     for k, v in sorted(log.items()):
         print(k, len(v), v if k.startswith('no') else '')
     for n in NAMES:

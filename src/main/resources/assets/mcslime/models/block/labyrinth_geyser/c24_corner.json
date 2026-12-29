@@ -1,0 +1,186 @@
+{
+ "parent": "mcslime:block/labyrinth_geyser/c24",
+ "elements": [
+  {
+   "from": [
+    0.962,
+    3.8,
+    4.719
+   ],
+   "to": [
+    16.677,
+    4.4,
+    12.919
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      10,
+      15.715,
+      10.6
+     ],
+     "texture": "#metal70"
+    },
+    "up": {
+     "uv": [
+      0,
+      7,
+      15.715,
+      15.2
+     ],
+     "texture": "#metal"
+    },
+    "east": {
+     "uv": [
+      2,
+      14,
+      10.2,
+      14.6
+     ],
+     "texture": "#metal"
+    },
+    "west": {
+     "uv": [
+      2,
+      14,
+      10.2,
+      14.6
+     ],
+     "texture": "#metal"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.819,
+     4.1,
+     8.819
+    ],
+    "axis": "y",
+    "angle": 45.0
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    0.962,
+    0.0,
+    4.719
+   ],
+   "to": [
+    16.677,
+    3.8,
+    12.919
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      0,
+      10,
+      15.715,
+      13.8
+     ],
+     "texture": "#metal70"
+    },
+    "down": {
+     "uv": [
+      0,
+      4,
+      15.715,
+      12.2
+     ],
+     "texture": "#metal50"
+    },
+    "east": {
+     "uv": [
+      2,
+      11,
+      10.2,
+      14.8
+     ],
+     "texture": "#metal70"
+    },
+    "west": {
+     "uv": [
+      2,
+      11,
+      10.2,
+      14.8
+     ],
+     "texture": "#metal70"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.819,
+     1.9,
+     8.819
+    ],
+    "axis": "y",
+    "angle": 45.0
+   },
+   "shade_direction_override": "up"
+  },
+  {
+   "from": [
+    1.497,
+    7.922,
+    7.287
+   ],
+   "to": [
+    16.477,
+    8.922,
+    10.687
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1,
+      6,
+      15.98,
+      9.4
+     ],
+     "texture": "#stone80"
+    },
+    "east": {
+     "uv": [
+      12.2,
+      1.2,
+      12.8,
+      1.8
+     ],
+     "texture": "#stone80"
+    },
+    "west": {
+     "uv": [
+      12.2,
+      1.2,
+      12.8,
+      1.8
+     ],
+     "texture": "#stone80"
+    },
+    "north": {
+     "uv": [
+      1,
+      14,
+      15.98,
+      15.0
+     ],
+     "texture": "#stone90"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.987,
+     8.422,
+     8.987
+    ],
+    "x": 60,
+    "y": 45.0,
+    "z": 0
+   },
+   "shade_direction_override": "up"
+  }
+ ]
+}

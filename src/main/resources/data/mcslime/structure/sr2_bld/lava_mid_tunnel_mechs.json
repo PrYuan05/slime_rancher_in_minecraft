@@ -41,7 +41,7 @@
     40
    ],
    "foot_y": 92,
-   "note": "在地板開關房那側的岩壁上，還沒開"
+   "note": "東牆的口（x 315，z 30..32），往下跳到火河，lava_ways_70.py 打通"
   },
   {
    "to": "隱藏走廊 cellHiddenHallway",

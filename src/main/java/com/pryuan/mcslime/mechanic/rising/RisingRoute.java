@@ -129,8 +129,8 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
      */
     public record Lift(Identifier structure, BlockPos low, int by, @Nullable Geyser geyser, @Nullable Orb orb, String flag) {}
 
-    /** A great geyser: the middle of it, and how many blocks it throws one up. */
-    public record Geyser(BlockPos at, int push) {}
+    /** A great geyser: its middle block, how many blocks it throws one up, and whether its middle is that block's south-east corner (on a pillar of even width). */
+    public record Geyser(BlockPos at, int push, boolean onCorner) {}
 
     /** A light orb: its lower half, and what it unlocks (GateId). */
     public record Orb(BlockPos at, String gate) {}
@@ -260,7 +260,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
 
     /** The golden room's button lets the pillar in the middle down its shaft, 40 blocks, to the cave under it. The geyser on it throws one back up. */
     public static final RisingRoute TERRARIUM_GOLD_PILLAR = lifting(List.of(new Switch(new BlockPos(384, 144, -18), "switch:terr_gold_pillar")),
-            new Lift(McSlimeMod.id("sr2_bld/terr_gold_pillar"), new BlockPos(381, 143, -14), -40, new Geyser(new BlockPos(384, 149, -11), 42), null, "switch:terr_gold_pillar"));
+            new Lift(McSlimeMod.id("sr2_bld/terr_gold_pillar"), new BlockPos(381, 143, -14), -40, new Geyser(new BlockPos(383, 149, -12), 42, true), null, "switch:terr_gold_pillar"));
 
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(
@@ -275,7 +275,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 slides.stream().map(s -> new Slide(s.structure, s.low.offset(by), s.towards, s.steps, s.flag)).toList(),
                 all,
                 leaves.stream().map(l -> new Leaf(l.structure, l.low.offset(by), l.flag)).toList(),
-                lifts.stream().map(l -> new Lift(l.structure, l.low.offset(by), l.by, l.geyser == null ? null : new Geyser(l.geyser.at.offset(by), l.geyser.push),
+                lifts.stream().map(l -> new Lift(l.structure, l.low.offset(by), l.by, l.geyser == null ? null : new Geyser(l.geyser.at.offset(by), l.geyser.push, l.geyser.onCorner),
                         l.orb == null ? null : new Orb(l.orb.at.offset(by), l.orb.gate), l.flag)).toList(),
                 aims.stream().map(a -> new Aim(a.source.offset(by), a.at.offset(by), a.flag)).toList());
     }
