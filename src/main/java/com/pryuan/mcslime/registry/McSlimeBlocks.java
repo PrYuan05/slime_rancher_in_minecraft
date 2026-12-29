@@ -940,6 +940,9 @@ public final class McSlimeBlocks {
     /** The rounded corner of a square frame, between two bands and as wide as they are. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthBrassCornerBlock> LABYRINTH_BRASS_CORNER = BLOCKS.registerBlock("labyrinth_brass_corner",
             p -> new com.pryuan.mcslime.block.LabyrinthBrassCornerBlock(p.mapColor(MapColor.GOLD).strength(-1.0F, 3600000.0F).sound(SoundType.COPPER).noOcclusion()));
+    /** The round plate with the sign of lava over a bronze gate; it glows once the gate is open (sheet 104). */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSymbolPlateBlock> LABYRINTH_SYMBOL_PLATE = BLOCKS.registerBlock("labyrinth_symbol_plate",
+            p -> new com.pryuan.mcslime.block.LabyrinthSymbolPlateBlock(p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion()));
 
     /** The round bronze plate with a sleeping slime's face, frame and all, one block per cell; no item of its own. */
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthSlimeFaceBlock> LABYRINTH_SLIME_FACE = BLOCKS.registerBlock("labyrinth_slime_face",

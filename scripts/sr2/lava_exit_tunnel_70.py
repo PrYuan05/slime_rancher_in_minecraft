@@ -7,6 +7,7 @@ switch, and the round bronze door to the Sky area.
 Run from the root of the repo, after the lava corridor's script: python -I -X utf8 scripts/sr2/lava_exit_tunnel_70.py
 """
 import itertools
+import math
 import os
 import re
 import sys
@@ -101,6 +102,22 @@ def channels():
                 lk.bar_nc((x, 101.05, z + .19), (x, 101.05, z + .81), UP, .13, .07, 'bronze', max_len=.9)
 
 
+def strip(x0, x1, s, y, d, ends=(0, 0), under=0):
+    """a straight strip along the tunnel on its side s; y: from and to above the floor, d: from and to away from the middle line, in pixels. It lies on whole pixels and
+    is cut where the blocks are, so that all its cells are one and the same part. ends: which of its two are seen; under: is it seen from below"""
+    cuts = [x0, *range(math.floor(x0) + 1, math.ceil(x1)), x1]
+    for a, b in zip(cuts, cuts[1:]):
+        trim.box(((a + b) / 2, FEET + sum(y) / 32, Z + .5 + s * sum(d) / 32), X_AX, UP, -Z_AX * s, ((b - a) / 2, (y[1] - y[0]) / 32, (d[1] - d[0]) / 32), 'bronze',
+                 (int(ends[0] and a == x0), int(ends[1] and b == x1), under, 1, int(d[0] < 50), 1))
+
+
+def across(x, z0, z1):
+    """a band over the floor from side to side, between two of those along it"""
+    cuts = [z0, *range(math.floor(z0) + 1, math.ceil(z1)), z1]
+    for a, b in zip(cuts, cuts[1:]):
+        trim.box((x, FEET + 1 / 32, (a + b) / 2), Z_AX, X_AX, UP, ((b - a) / 2, 1 / 4, 1 / 32), 'bronze', (0, 0, 1, 1, 0, 1))
+
+
 def bronze():
     m = np.array([0, float(Y), Z + .5])
     hoop = lambda x, r, wide, deep, j=0.: lk.arc_nc(m + X_AX * x, Z_AX * r, UP * r, X_AX, 0, 180, wide, deep, 'bronze', step=1.0, jitter=.01 + j)
@@ -112,17 +129,18 @@ def bronze():
     for x in (174.6, 188.8):
         hoop(x, 4.02, .52, .66)
         legs(x, 4.02, .52, .66)
-        lk.bar_nc((x, 101.035, 84.1), (x, 101.035, 90.9), UP, .5, .05, 'bronze', max_len=.95)
     for x, r, wide, deep in ((197.35, 3.86, .84, 1.10), (198.5, 3.98, .60, 1.12), (209.35, 3.92, .72, 1.20)):
         hoop(x, r, wide, deep)
         legs(x, r, wide, deep)
-    hoops = ((168.5, 174.2), (175.0, 188.4), (189.2, 196.7), (199.2, 208.6))
-    for x0, x1 in hoops:
-        for s in (-1, 1):
-            z = Z + .5
-            lk.bar_nc((x0, 101.14, z + s * 4.12), (x1, 101.14, z + s * 4.12), -Z_AX * s, .27, .52, 'bronze', max_len=.98)          # the kerb
-            lk.bar_nc((x0, 101.98, z + s * 4.24), (x1, 101.98, z + s * 4.24), -Z_AX * s, .72, .26, 'bronze', max_len=.98)          # the rail
-            lk.bar_nc((x0, 101.045, z + s * 1.76), (x1, 101.045, z + s * 1.76), UP, .42, .055, 'bronze', max_len=.98)                # the band in the floor
+    across(174 + 9 / 16, 83.75, 86)                                            # to the edge of the switch, and on behind it
+    across(174 + 9 / 16, 89, 91.25)
+    across(188.75, 83.75, 91.25)
+    for s in (-1, 1):
+        for x0, x1 in ((168, 197), (198.5, 209)):                              # from the door's wall under the arches, and out to the hall
+            strip(x0, x1, s, (0, 4), (62, 70))                                 # the kerb
+            strip(x0, x1, s, (10, 22), (66, 70), under=1)                      # the rail
+        for x0, x1, *ends in ((168.25, 174 + 5 / 16, 0, 0), (174 + 13 / 16, 188.5, 0, 0), (189, 197, 0, 1), (199, 209, 1, 1)):
+            strip(x0, x1, s, (0, 1), (25, 32), ends)                           # the band in the floor
 
 
 def walk():

@@ -49,6 +49,8 @@ TOWERS = (((312.5, 40.5), 4.7, 84), ((318.5, 43.5), 4.7, 84), ((326.0, 42.5), 4.
 LOOK = ((313, 92, 31), (316, 92, 31))                                          # the broken platform under the tunnel's opening
 HOLE = ((319, 323), (84, 95), (28, 32))                                        # past its edge one jumps down: a ledge of the old wall, the top of a broken pillar, a stone
 DOOR = (320, 86, 43)                                                           # the round Plort door to the cave under the floor switch
+ARCH = {(0, 3): 15, (0, 4): 17, (0, 5): 21, (1, 5): 22, (1, 6): 27, (2, 6): 28, (3, 6): 29, (4, 6): 30, (5, 6): 31, (5, 5): 25, (6, 5): 26, (6, 4): 20, (6, 3): 16}
+#       column, row -> cell: what draws the upper half of labyrinth_brass_ring_d7w14 (its other cells draw nothing there)
 LEDGE = ((315, 320), 88, (28, 29))
 FALL = (339, 24)                                                               # the corner of the 2 x 2 cells of the big fall
 SPOUT = ((316, 90, 31), (317, 90, 31))                                                          # a thin fall from under the broken platform
@@ -149,11 +151,19 @@ def towers(air):
         lk.arc_nc(np.array([mid[0], RIVER + 1.29 + .06 * i, mid[1]]), X_AX * (r + .42), Z_AX * (r + .42), UP, 0, 360, .40, .50, 'bronze', n_seg=32)
 
 
-def door_ring():
-    """a round bronze frame before the Plort door"""
+def door_wall():
     for p in [p for p in G if 311 < p[0] < 327 and 83 < p[1] < 90 and 41 < p[2] < 45 and G[p] in (RED, CAVE)]:
-        G[p] = SMOOTH                                                          # the wall it stands in is of stone
-    lk.arc_nc(np.array([DOOR[0] + .5, DOOR[1] + .5, DOOR[2] - .25]), X_AX * 2.85, UP * 2.85, Z_AX, -58, 238, .45, .40, 'bronze', n_seg=24)
+        G[p] = SMOOTH                                                          # the wall that the Plort door stands in is of stone
+
+
+def door_arch():
+    """the bronze arch before the Plort door, SR2's shape: the upper half of the broad round frame, and straight down to the ground on both sides"""
+    x, y, z = DOOR[0] + 3, DOOR[1] - 3, DOOR[2] - 1                            # the frame's cell 0, 0: it looks north, so its columns run west
+    for (cx, cy), cell in ARCH.items():
+        G[x - cx, y + cy, z] = f'mcslime:labyrinth_brass_ring_d7w14[cell={cell},facing=north]'
+    for h in (y + 1, y + 2):
+        G[x, h, z] = 'mcslime:labyrinth_brass_band[facing=north,shape=straight,turn=1,width=14]'
+        G[x - 6, h, z] = 'mcslime:labyrinth_brass_band[facing=north,shape=straight,turn=3,width=14]'
 
 
 def platform(look):
@@ -235,7 +245,7 @@ def main():
     towers(air)
     platform(look)
     big_fall()
-    door_ring()
+    door_wall()
     for p in others & set(G):
         del G[p]
     for p in [p for p in G if p[0] < 338 and p[1] < 87 and p[2] < 2]:          # not into the hall of falls, under its roof
@@ -254,6 +264,7 @@ def main():
     door = set()
     lk.gem_door(G, door, DOOR, 'north')                                        # shut; the Boom statue in the east opens it
     assert not door & others, sorted(door & others)[:4]
+    door_arch()
     no = set(run) | others | door
     G.update(trim.place(G, only=lambda c: c not in no and air[at(c)]))
     walk(others)

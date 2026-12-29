@@ -490,6 +490,7 @@ public final class McSlimeCreativeTabs {
                         out.accept(McSlimeItems.WATERWORKS_GREY_STEEL_GRATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_SKY_COPPER_BAND_SLAB_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_COPPER_GATE_ITEM.get());
+                        out.accept(McSlimeItems.LABYRINTH_SYMBOL_PLATE_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_ROUND_DOOR_ITEM.get());
                         out.accept(McSlimeItems.LABYRINTH_BRONZE_DOOR_ITEM.get());
 

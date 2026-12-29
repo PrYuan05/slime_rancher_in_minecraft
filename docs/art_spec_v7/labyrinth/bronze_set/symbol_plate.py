@@ -1,4 +1,4 @@
-"""青銅門上的符號牌樣本（圖 104 的 C）：一圈石頭圓環，裡面一塊銅盤，盤上是發亮的岩漿符號。只寫到這個資料夾，不動遊戲檔案。
+"""青銅門上的符號牌（圖 104 的 C，方塊 labyrinth_symbol_plate）：一圈石頭圓環，裡面一塊銅盤，盤上是岩漿符號。
 
 繪製前設定卡
 1. 這是什麼：SR2 labyrinthDoor_* 拱頂前面的牌子，告訴玩家這扇門由哪一種機關控制。熔岩開關房的是岩漿。
@@ -13,7 +13,7 @@
   浮雕照使用者錄影裡溫室的花朵門（同一款門，terrarium_flower_door.jpg）。
   亮起來的顏色不確定：SR2 檔案裡符號是紅綠藍的遮罩色，錄影沒有拍到亮的，這裡沿用現在的岩漿橘。
 
-    python -X utf8 docs/art_spec_v7/labyrinth/bronze_set/symbol_plate.py      -> symbol_plate.json、symbol_plate_disc.png、symbol_plate_lava.png、symbol_plate_lava_off.png
+    python -X utf8 docs/art_spec_v7/labyrinth/bronze_set/symbol_plate.py      寫進遊戲：方塊狀態、關著和亮著的模型、三張貼圖、物品圖
 """
 import json
 import sys
@@ -23,6 +23,8 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
+ASSETS = HERE.parents[3] / 'src/main/resources/assets/mcslime'
+TEX = ASSETS / 'textures'
 sys.path.insert(0, str(HERE))
 import bronze_block as bb  # noqa: E402
 
@@ -94,6 +96,23 @@ def ring(r0, r1, depth, odd):
     return out
 
 
+def icon():
+    """16 x 16: the same plate from the front, its sign lit"""
+    y, x = np.mgrid[:16, :16] - 7.5
+    r, lit = np.hypot(x, y), x + y < 0
+    stone = [np.asarray(Image.open(TEX / f'block/labyrinth_sky_smooth_shade{k}.png').convert('RGB')).reshape(-1, 3).mean(0).round() for k in (60, 70, 80, 90)]
+    a = np.zeros((16, 16, 4), np.uint8)
+    for m, c in ((r < 8, stone[2]), ((r < 8) & (r > 7) & ~lit, stone[0]), ((r < 7) & (r > 6) & lit, stone[3]), ((r < 6.2) & ~lit, stone[1]), ((r < 6.2) & lit, stone[1])):
+        a[m] = (*c, 255)
+    a[r < 5.7] = (*bb.colour(np.array([[bb.GROOVE]]))[0, 0], 255)
+    a[(r < 4.9) | (r < 5.7) & ~lit] = (*bb.colour(np.array([[bb.DARK]]))[0, 0], 255)
+    for j, row in enumerate(('..####..', '..#..#..', '..####..', '#..##..#', '.######.', '..####..', '.##..##.', '.#....#.')):
+        for i, c in enumerate(row):
+            if c == '#':
+                a[4 + j, 4 + i] = (*LAVA[2 if 1 < i < 6 and j in (0, 4) else 0 if j == 7 else 1], 255)
+    return a
+
+
 def model():
     els = ring(IN, OUT, 8, 0) + ring(IN + 1, OUT - 1, 10, 4)
     els.append({'from': [7, Y - 13, -13], 'to': [7, Y + 13, 13], 'shade_direction_override': 'up', 'faces': {'east': {'uv': [0, 0, 13, 13], 'texture': '#disc'}}})
@@ -101,10 +120,23 @@ def model():
     return {'textures': {'particle': 'mcslime:block/labyrinth_sky_smooth', **{f'stone{k}': f'mcslime:block/labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'disc': 'mcslime:block/symbol_plate_disc', 'sign': 'mcslime:block/symbol_plate_lava'}, 'elements': els}
 
 
+def write(path, data):
+    path.write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8', newline='\n')
+
+
 if __name__ == '__main__':
-    m = model()
-    (HERE / 'symbol_plate.json').write_text(json.dumps(m, indent=1) + '\n', encoding='utf-8', newline='\n')
-    Image.fromarray(sign()).save(HERE / 'symbol_plate_lava.png')
-    Image.fromarray(sign(False)).save(HERE / 'symbol_plate_lava_off.png')
-    Image.fromarray(disc()).save(HERE / 'symbol_plate_disc.png')
-    print('symbol plate:', len(m['elements']), 'elements,', sum(len(e['faces']) for e in m['elements']), 'faces')
+    m, name = model(), 'labyrinth_symbol_plate'
+    m['ambientocclusion'] = False                                                  # like the arch of trims round the gate
+    m['textures'].update(disc=f'mcslime:block/{name}_disc', sign=f'mcslime:block/{name}_lava_off')
+    lit = json.loads(json.dumps(m))
+    lit['textures']['sign'] = f'mcslime:block/{name}_lava'
+    del m['elements'][-1]['light_emission']                                        # the sign shines only when the gate has opened
+    write(ASSETS / f'models/block/{name}.json', m)
+    write(ASSETS / f'models/block/{name}_lit.json', lit)
+    write(ASSETS / f'blockstates/{name}.json', {'variants': {f'facing={f},lit={str(on).lower()}': {'model': f'mcslime:block/{name}' + '_lit' * on, **({'y': y} if y else {})}
+                                                             for f, y in (('east', 0), ('south', 90), ('west', 180), ('north', 270)) for on in (False, True)}})
+    write(ASSETS / f'items/{name}.json', {'model': {'type': 'minecraft:model', 'model': f'mcslime:item/{name}'}})
+    write(ASSETS / f'models/item/{name}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'mcslime:item/{name}'}})
+    for path, im in ((f'block/{name}_lava', sign()), (f'block/{name}_lava_off', sign(False)), (f'block/{name}_disc', disc()), (f'item/{name}', icon())):
+        Image.fromarray(im).save(TEX / (path + '.png'))
+    print(name, len(m['elements']), 'elements,', sum(len(e['faces']) for e in m['elements']), 'faces')
