@@ -205,7 +205,7 @@ def stand_door(s, keep, mid, facing):
     deep.bronze_door(keep, mid, facing)
 
 
-LEFT = '燈、鐵鍊、植物、花盆、碎石、水管和石像還沒放。'
+LEFT = '鐵鍊、植物、花盆、碎石、水管和石像還沒放。'
 ABOUT = {
     'lava_hidden_hall': {'note': '照 SR2 場景檔蓋的隱藏走廊。' + LEFT,
                          'interfaces': [{'to': '火河（lava_river）', 'at': [309, 82, 24], 'foot_y': 82, 'note': '實心青銅門，關著，在本棟的 nbt 裡'},

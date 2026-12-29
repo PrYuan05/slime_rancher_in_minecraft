@@ -313,7 +313,7 @@ def main():
     lk.check_coplanar(G, FULL)
     kit.write(NAME, {
         'note': '照 SR2 場景檔重新量、重新蓋的走廊和小連接廳。門已經在 nbt 裡，關著。底下的熔岩階梯洞窟（cellLavaTiers_PlortStatuteB）在 SR2 是另一個區，不在這一棟。'
-                '植物、吊燈、鋼管還沒放。',
+                '植物、鋼管還沒放。',
         'interfaces': [{'to': '入口大廳', 'at': [359, 92, 80], 'foot_y': 92, 'note': '圓管東口；合入地圖時拿掉入口大廳 x=360 的暫封'},
                        {'to': 'Plort 門走廊', 'at': [304, 95, 86], 'foot_y': 95, 'note': '西邊的圓門'},
                        {'to': '地板開關房', 'at': [320, 93, 66], 'foot_y': 93, 'note': '鋼門後面，寬 4'}],

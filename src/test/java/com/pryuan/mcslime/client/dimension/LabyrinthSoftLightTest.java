@@ -34,18 +34,19 @@ class LabyrinthSoftLightTest {
     @Test
     void lavaLightIsWarmButItsShadeStaysCool() {
         LabyrinthSoftLight.Profile lava = LabyrinthSoftLight.profile(LabyrinthZone.LAVA);
-        assertTrue(lava.shadowDesaturate() >= 0.3F && lava.shadowDesaturate() <= 0.35F);
         assertEquals(1.0F, lava.saturation(), 1e-6F);   // SR2's warm bright orange-pink kept
-        for (LabyrinthZone zn : LabyrinthZone.values()) if (zn != LabyrinthZone.LAVA) assertEquals(0.0F, LabyrinthSoftLight.profile(zn).shadowDesaturate(), zn.name());
-        // the hub's dark red rock and ruins in true shadow (measured in the #104 capture: about 112 / 32 / 49): red over
-        // blue down from about 2.3 to under 2, cooler but still the zone's own, about as bright as before
-        float[][] shades = {{112 / 255F, 32 / 255F, 49 / 255F}, {90 / 255F, 30 / 255F, 40 / 255F}, {137 / 255F, 47 / 255F, 55 / 255F}};
+        for (LabyrinthZone zn : LabyrinthZone.values()) assertEquals(0.0F, LabyrinthSoftLight.profile(zn).shadowDesaturate(), zn.name());
+        // pale rock and pale stone in the zone's violet ambient light alone: they stay violet, about as bright as before
+        float[][] shades = {{58 / 255F, 34 / 255F, 97 / 255F}, {76 / 255F, 43 / 255F, 117 / 255F}};
         for (float[] shade : shades) {
             float[] g = LabyrinthSoftLight.grade(shade, lava);
-            assertTrue(g[2] - g[0] > shade[2] - shade[0] + 0.05F, "lava shade leans grey-violet");
-            assertTrue(g[0] / g[2] < 2.0F && g[0] / g[2] > 1.4F, "cooler, not grey: " + java.util.Arrays.toString(g));
+            assertTrue(g[2] > g[0] + 0.1F && g[0] > g[1] + 0.04F, "lava shade stays violet: " + java.util.Arrays.toString(g));
             assertEquals(lum(shade), lum(g), 0.04F);
         }
+        // the same rock some way from the lava keeps the warmth that its light gives (SR2: about 126 / 63 / 90)
+        float[] warm = {107 / 255F, 56 / 255F, 102 / 255F};
+        float[] warmG = LabyrinthSoftLight.grade(warm, lava);
+        assertTrue(warmG[0] - warmG[1] >= warm[0] - warm[1] - 0.05F, "far lava light stays warm: " + java.util.Arrays.toString(warmG));
         // lit rock and the mid-tones keep their warm pink: no desaturation above the shadows
         float[][] lits = {{178 / 255F, 77 / 255F, 71 / 255F}, {200 / 255F, 110 / 255F, 120 / 255F}, {220 / 255F, 140 / 255F, 160 / 255F}};
         for (float[] litPink : lits) {
@@ -61,7 +62,7 @@ class LabyrinthSoftLightTest {
         float[] lit = {0.84F, 0.62F, 0.50F};     // a lit sandstone face
         float[] litG = LabyrinthSoftLight.grade(lit, lava);
         assertTrue(litG[0] - litG[2] >= lit[0] - lit[2] - 0.01F, "lit faces keep their warmth");
-        // night keeps the cool shade
+        // night takes nothing out of the shade either
         assertEquals(lava.shadowDesaturate(), LabyrinthSoftLight.blendAt(LabyrinthZone.LAVA.centreX(), LabyrinthZone.LAVA.centreZ(), 1.0F).shadowDesaturate(), 1e-5F);
     }
 

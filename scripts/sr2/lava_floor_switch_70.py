@@ -296,7 +296,7 @@ def main():
     lk.ensure_trim_crlf_and_write(trim_count)
     lk.check_coplanar(G, FULL)
     kit.write(NAME, {
-        'note': '照 SR2 場景檔蓋的地板開關房和它下面的洞。銅門和開關在 nbt 裡，門關著；地板門是玻璃，也關著。石像、不穩定牆、鋼管、燈、植物、碎石還沒放。',
+        'note': '照 SR2 場景檔蓋的地板開關房和它下面的洞。銅門和開關在 nbt 裡，門關著；地板門是玻璃，也關著。石像、不穩定牆、鋼管、植物、碎石還沒放。',
         'interfaces': [{'to': '小連接廳（lava_corridor）', 'at': [320, 93, 66], 'foot_y': 93, 'note': '南口，鋼門在 z=69'},
                        {'to': '中層熔岩隧道 cellMidLavaTunnel', 'at': [308, 92, 37], 'foot_y': 92, 'note': 'lava_mid_tunnel'},
                        {'to': '下層岩洞 cellLowerCaveMaze_B', 'at': [298, 101, 55], 'foot_y': 101, 'note': '西邊銅門外，暫時封住'},

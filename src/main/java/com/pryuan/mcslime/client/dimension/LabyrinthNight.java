@@ -93,7 +93,7 @@ public final class LabyrinthNight {
     /**
      * The blocks' unlit ambient light at night: {@code day} (the zone biome's own ambient colour) scaled per channel by
      * {@link #AMBIENT_NIGHT} / {@link #AMBIENT_DAY} at midnight, so it only ever darkens and cools - the Lava Depths'
-     * already dark wine ambient (#2C1634) must not be lifted toward a fixed indigo.
+     * violet ambient (#5E3A80) must not be lifted toward a fixed indigo.
      */
     public static float[] ambient(float[] day, float night) {
         float n = Math.min(1.0F, Math.max(0.0F, night));

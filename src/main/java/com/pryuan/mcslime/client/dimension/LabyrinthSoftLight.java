@@ -27,8 +27,8 @@ public final class LabyrinthSoftLight {
      * @param bloom           0..1, strength of the soft glow around the brightest pixels
      * @param bloomThreshold  0..1, luminance where the glow starts
      * @param vignette        0..1, darkening toward the corners
-     * @param shadowDesaturate 0..1, how much of the shadows' own colour is taken out before the tint (the Lava Depths:
-     *                        dark red rock reads cool grey-violet, whatever its block light, while the lava stays hot)
+     * @param shadowDesaturate 0..1, how much of the shadows' own colour is taken out before the tint (no zone does it now:
+     *                        the Lava Depths' shade is violet from their own ambient light)
      */
     public record Profile(int shadowTint, float shadowAmount, int highlightTint, float highlightAmount,
                           float contrast, float saturation, float bloom, float bloomThreshold, float vignette,
@@ -42,10 +42,9 @@ public final class LabyrinthSoftLight {
         PROFILES.put(LabyrinthZone.SKY, new Profile(0x6A80C8, 0.14F, 0xFFCCA4, 0.10F, 0.08F, 1.04F, 0.20F, 0.80F, 0.10F, 0.0F));
         // Prisma Core: bright and clear, pale teal shade, a faint prismatic softness that never blows out
         PROFILES.put(LabyrinthZone.CORE, new Profile(0x5E9AB0, 0.12F, 0xFFF8F0, 0.06F, 0.06F, 1.02F, 0.24F, 0.76F, 0.08F, 0.0F));
-        // lava: SR2's warm bright orange-pink kept on the lit rock and the mid-tones, orange-gold on the lit faces; only the
-        // true shadows (luma under ~0.35) lose a third of their red before the cool grey-violet tint, so rock and ruins read
-        // cool on their shadow sides however brightly the lava lights them
-        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x6A5E9C, 0.15F, 0xFFC060, 0.10F, 0.08F, 1.00F, 0.26F, 0.74F, 0.12F, 0.35F));
+        // lava: SR2's warm orange-pink kept wherever the lava's light falls, orange-gold on the lit faces. The shade is violet
+        // from the zone's own ambient light (worldgen/biome/labyrinth_lava_depths.json), so nothing is taken out of it here
+        PROFILES.put(LabyrinthZone.LAVA, new Profile(0x6A5E9C, 0.15F, 0xFFC060, 0.10F, 0.08F, 1.00F, 0.26F, 0.74F, 0.12F, 0.0F));
         // waterworks: cool teal-grey shade, faint warm gold on the lit faces (the amber wall lamps)
         PROFILES.put(LabyrinthZone.WATER, new Profile(0x4E8494, 0.14F, 0xFFD68A, 0.08F, 0.08F, 1.02F, 0.24F, 0.74F, 0.12F, 0.0F));
         // dream: soft peach light by day, cool lavender-blue shade
