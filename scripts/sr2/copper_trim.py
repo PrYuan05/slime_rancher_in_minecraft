@@ -389,17 +389,28 @@ def moulded(els):
             out.append(e)
             continue
         h = size(e) if rib is None else np.maximum(size(e), size(els[rib]))
-        l = int(np.argmax(h))
+        open_ = [q for q in range(3) if sum(FACES[f][0] == q for f in e['faces']) < 2]
+        none = [q for q in range(3) if not any(FACES[f][0] == q for f in e['faces'])]
+        if len(none) == 1:                                                 # a piece out of the middle of a line has no ends
+            l = none[0]
+        elif rib is not None:                                              # across the bar the second box is narrower, towards one who looks at it higher
+            r = size(els[rib]) / size(e)
+            l = 3 - int(np.argmin(r)) - int(np.argmax(r)) if r.min() < .9 and r.max() > 1.02 else -1
+        else:
+            l = open_[0] if len(open_) == 1 else int(np.argmax(h)) if not open_ and sorted(h)[2] > 1.6 * sorted(h)[1] else -1
+        if l < 0:
+            out.append(e)
+            continue
         w, k = (q for q in range(3) if q != l)
         if h[w] < h[k]:
             w, k = k, w
         both = {**e['faces'], **(els[rib]['faces'] if rib is not None else {})}
         shut = {f: v for f, v in both.items() if FACES[f][0] == l}
         mat = min(kind(e))
-        if len([f for f in both if FACES[f][0] == k]) < 2 or h[k] < 1.2 or h[l] < 1.15 * h[w] and len(shut) == 2 or h[w] > 2.6 * h[k] and rib is None:      # a plate, a stud, a wire
+        if any(len([f for f in both if FACES[f][0] == q]) < 2 for q in (w, k)) or h[k] < 1.2 or h[w] > 2.6 * h[k] and rib is None:      # a plate, a stud, a wire
             out.append(e)
             continue
-        start = len(out)
+        start, front = len(out), w if rib is not None and size(els[rib])[w] > size(e)[w] + .01 else k
         if rib is not None:
             done.add(rib)
         R, mid = spin(e), np.array(e['rotation']['origin'] if 'rotation' in e else (np.array(e['to']) + e['from']) / 2)
@@ -424,18 +435,17 @@ def moulded(els):
                     continue
                 if f in both or about:
                     n = TONES.index(tone(T[:, x] * g, mat))
-                    t['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': f'#{mat}_' + TONES[min(4, n + 1) if bright and x == k else n]}
+                    t['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': f'#{mat}_' + TONES[max(0, n - 1) if about else min(4, n + 1) if bright and (x == front or rib is None) else n]}
             if t['faces']:
                 out.append(t)
 
         lean = math.atan2(h[k] - a, h[w] - b)
         long = math.hypot(h[k] - a, h[w] - b) / 2
         far = math.hypot((h[w] + b) / 2, (h[k] + a) / 2)
-        put((h[w], a))
-        sign = 1 if (w, k) in ((0, 1), (1, 2), (2, 0)) else -1             # w, k and l right or left handed
+        put((h[w], a), bright=front == w or rib is None)
         for g in (1, -1):
-            put((long, far), about=-g * sign * (math.pi / 2 - lean), long=.999)
-        if b > .75 * h[w]:
+            put((long, far), about=g * lean, long=.999)
+        if b > .75 * h[w] and front == k:
             put((b, h[k] - .25), long=.998)
             put((.5 * h[w], h[k]), bright=True, long=.997)
         else:
