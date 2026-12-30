@@ -30,7 +30,7 @@ def constant(c, name):
             return SHARED.get(name)
     while c:
         t = text(c)
-        m = re.search(r'\b' + name + r'\s*=\s*([^;]+);', t)
+        m = re.search(r'\b' + re.escape(name) + r'\s*=\s*([^;]+);', t)
         if m:
             s = re.search(r'\.create\(\s*"(\w+)"', m[1])
             return s[1] if s else constant(c, m[1].strip()) if re.fullmatch(r'[\w.]+', m[1].strip()) else None

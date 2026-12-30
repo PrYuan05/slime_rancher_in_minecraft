@@ -1085,6 +1085,8 @@ def crowns():
 
 def write(name, mechs):
     crowns()
+    for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lids.json'), encoding='utf-8')).get(name, ()):     # see lids.py
+        G.setdefault(tuple(p), SMOOTH)
     over = [p for p in G if p[1] > 255]                          # the world ends at y 255
     for p in over:
         del G[p]
