@@ -65,7 +65,7 @@ public final class LabyrinthSkyAndFogRenderer {
         // the Dream Land's fog thins at night, so its lamps and purple grass carry
         float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.z, LabyrinthNight.current());
         event.setNearPlaneDistance(dists[0] * stretch);
-        event.setFarPlaneDistance(dists[1] * stretch);
+        event.setFarPlaneDistance(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.z)) * stretch);
         // the Sky's haze stops short of full, so far walls keep a trace of their own colour (other zones: alpha untouched)
         if (skyShare > 0.0F) {
             float cover = LabyrinthAtmosphereState.cloudCoverWeight(camY, skyShare) / 0.92F;   // in the clouds: full fog again
