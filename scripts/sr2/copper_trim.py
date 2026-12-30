@@ -373,6 +373,78 @@ def state(cell, pieces):
     return f'mcslime:{NAME}[part={book.at[text]}]'
 
 
+def moulded(els):
+    """the copper and brass bars of a part as they are drawn: every edge along a bar cut off at a slant, a bright band along its middle, like the round frames
+    (labyrinth_brass_band), where the book has one or two square boxes. What stands in the book, and so every number in a structure, stays"""
+    out, done = [], set()
+    kind = lambda e: {f['texture'][1:].rsplit('_', 1)[0] for f in e['faces'].values()} if 'from' in e else set()
+    metal = lambda e: kind(e) in ({'copper'}, {'brass'})
+    turn = lambda e: json.dumps(e.get('rotation', {}).get('origin') or [round((a + b) / 2, 3) for a, b in zip(e['from'], e['to'])]) + json.dumps([e.get('rotation', {}).get(k, 0) for k in 'xyz'])
+    size = lambda e: (np.array(e['to']) - e['from']) / 2
+    for i, e in enumerate(els):
+        if i in done:
+            continue
+        rib = next((j for j, r in enumerate(els) if j != i and j not in done and metal(e) and kind(e) == kind(r) and turn(e) == turn(r)), None)
+        if not metal(e):
+            out.append(e)
+            continue
+        h = size(e) if rib is None else np.maximum(size(e), size(els[rib]))
+        l = int(np.argmax(h))
+        w, k = (q for q in range(3) if q != l)
+        if h[w] < h[k]:
+            w, k = k, w
+        both = {**e['faces'], **(els[rib]['faces'] if rib is not None else {})}
+        shut = {f: v for f, v in both.items() if FACES[f][0] == l}
+        mat = min(kind(e))
+        if len([f for f in both if FACES[f][0] == k]) < 2 or h[k] < 1.2 or h[l] < 1.15 * h[w] and len(shut) == 2 or h[w] > 2.6 * h[k] and rib is None:      # a plate, a stud, a wire
+            out.append(e)
+            continue
+        start = len(out)
+        if rib is not None:
+            done.add(rib)
+        R, mid = spin(e), np.array(e['rotation']['origin'] if 'rotation' in e else (np.array(e['to']) + e['from']) / 2)
+        a = .5 * h[k]                                                      # the slant runs from (h[w], a) to (b, h[k]): both as far from the middle
+        b = math.sqrt(h[w] ** 2 + a * a - h[k] ** 2)
+
+        def put(half, about=0., bright=False, long=1.):
+            q, n3 = np.zeros(3), np.eye(3)
+            q[l], q[w], q[k] = h[l] * long, *half
+            c, s_, u, v = math.cos(about), math.sin(about), (l + 1) % 3, (l + 2) % 3
+            n3[u, u] = n3[v, v] = c
+            n3[u, v], n3[v, u] = -s_, s_
+            T = R @ n3
+            t = {'from': (mid - q).round(3).tolist(), 'to': (mid + q).round(3).tolist()}
+            ang = [round(math.degrees(x), 2) + 0. for x in (math.atan2(T[2, 1], T[2, 2]), math.asin(np.clip(-T[2, 0], -1, 1)), math.atan2(T[1, 0], T[0, 0]))]
+            if any(ang):
+                t['rotation'] = {'origin': mid.round(3).tolist(), **dict(zip('xyz', ang))}
+            t['shade_direction_override'] = 'up'
+            t['faces'] = dict(shut)
+            for f, (x, g) in FACES.items():
+                if x == l or about and x != k:
+                    continue
+                if f in both or about:
+                    n = TONES.index(tone(T[:, x] * g, mat))
+                    t['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': f'#{mat}_' + TONES[min(4, n + 1) if bright and x == k else n]}
+            if t['faces']:
+                out.append(t)
+
+        lean = math.atan2(h[k] - a, h[w] - b)
+        long = math.hypot(h[k] - a, h[w] - b) / 2
+        far = math.hypot((h[w] + b) / 2, (h[k] + a) / 2)
+        put((h[w], a))
+        sign = 1 if (w, k) in ((0, 1), (1, 2), (2, 0)) else -1             # w, k and l right or left handed
+        for g in (1, -1):
+            put((long, far), about=-g * sign * (math.pi / 2 - lean), long=.999)
+        if b > .75 * h[w]:
+            put((b, h[k] - .25), long=.998)
+            put((.5 * h[w], h[k]), bright=True, long=.997)
+        else:
+            put((b, h[k]), bright=True, long=.998)
+        if any(min(t['from']) < -16 or max(t['to']) > 32 for t in out[start:]):       # further than a cell may draw: as it was
+            out[start:] = [e] + ([els[rib]] if rib is not None else [])
+    return out
+
+
 def write():
     b = book()
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
@@ -386,7 +458,7 @@ def write():
         was = json.load(open(state, encoding='utf-8'))['textures']
         tex = {k: tex.get(k, v) for k, v in was.items()} | tex
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
-    seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
+    seen = [json.dumps(moulded([e for e in json.loads(t) if e['faces']]), separators=(',', ':')) for t in b]    # the game refuses an element of no faces
     with open(state, 'w', encoding='utf-8', newline='\n') as f:
         f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"laid": ' + json.dumps([f'{m}_{t}' for m in LAID for t in TONES] + ['bronze_shine']) + ',\n"rims": ' + json.dumps(RIMS) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]

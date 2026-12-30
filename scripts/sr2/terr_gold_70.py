@@ -320,17 +320,24 @@ def below():
 
 
 def grating(a):
-    """laby_grateLava01: bronze bars as tall as the wall, a round flower at their top"""
+    """laby_grateLava01, as SR2 has it (terrarium_gold_room.jpg; the user chose it on sheet 127): two posts whose frame goes up at a slant over the middle, under it the
+    lower half of a big ring from shoulder to shoulder, a small arch that stands in it, and three bars from the floor up to the ring"""
     d = ray(a)
-    t, m = np.cross(UP, d), C(0) + ray(a) * (RH - .42)
-    for k in (-1.4, 1.4):
-        trim.bar(m + t * k + UP * LOW, m + t * k + UP * 112, -d, .34, .4, 'copper', step=1.6)
-    for k in (-.7, 0, .7):
-        trim.bar(m + t * k + UP * LOW, m + t * k + UP * 110.2, -d, .22, .3, 'copper', step=1.55)
-    for y in (LOW + .2, 110.2):
-        trim.bar(m - t * 1.4 + UP * y, m + t * 1.4 + UP * y, -d, .34, .36, 'copper', step=1.5)
-    trim.arc(m + UP * 112, t * 1.4, UP * .75, -d, 0, 180, .34, .4, 'copper', step=.8)
-    trim.arc(m + UP * 111.2, t * .55, UP * .5, -d, 0, 360, .18, .26, 'copper', step=.5)
+    t, m, u = np.cross(UP, d), C(0) + ray(a) * (RH - .42), 1.4 / 27          # u: a pixel of the sheet
+    at = lambda x, y: m + t * x * u + UP * y
+    top = 112.4
+    sh, ring = top - 9 * u, top - 14 * u
+    r = 22 * u
+    frame = [(-27, LOW), (-27, sh), (-19, sh), (-10, top), (10, top), (19, sh), (27, sh), (27, LOW)]
+    for (x0, y0), (x1, y1) in zip(frame, frame[1:]):
+        p, q = at(x0, y0), at(x1, y1)
+        e = (q - p) / np.linalg.norm(q - p) * .12                              # into the next one, so the corners are full
+        trim.bar(p - e * (y0 != LOW), q + e * (y1 != LOW), -d, .34, .5, 'copper', step=1.6)
+    trim.arc(m + UP * ring, t * r, -UP * r, -d, -8, 188, .21, .38, 'copper', step=.42)
+    trim.arc(m + UP * (ring - 15 * u), t * 9.5 * u, UP * 9.5 * u, -d, -22, 202, .2, .34, 'copper', step=.3)
+    trim.bar(at(0, ring - 6 * u), at(0, top - .1), -d, .2, .36, 'copper', step=1.5)
+    for x in (-13, 0, 13):
+        trim.bar(at(x, LOW), at(x, ring - u * np.sqrt(22 ** 2 - x * x)), -d, .22, .3, 'copper', step=1.55)
     for y0, y1 in ((104.01, 105.95), (105.95, 107.95), (107.95, 109.9), (109.9, 111.85)):
         trim.box(m + d * .2 + UP * (y0 + y1) / 2, t, UP, -d, (.95, (y1 - y0) / 2, .04), 'steel', (0, 0, 0, 0, 0, 1))
 
