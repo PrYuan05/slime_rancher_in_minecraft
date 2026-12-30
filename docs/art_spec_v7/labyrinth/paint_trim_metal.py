@@ -63,6 +63,34 @@ def sheet(seed):
     return a
 
 
+def steel(seed):
+    """the blue-green steel: brushed along, long plates that meet in a faint seam, a slow gleam; no rivets, its bars are too narrow for them"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[:N, :N]
+    a = .10 * runs(rng, 4, 11) + .10 * soft(rng, 10, 6)
+    for px, py in ((0, 0), (32, 32)):
+        u, v = (x - px) % N, (y - py) % N
+        on = v < 32
+        gleam = (u + v + rng.integers(-5, 6)) % 32
+        a += on * (np.where((gleam > 6) & (gleam < 14), .17, 0) + np.where((gleam > 17) & (gleam < 20), .14, 0))
+        a += on * (np.where(u == 0, .26, 0) - np.where(u == 63, .44, 0))
+    return a
+
+
+def stone(seed):
+    """the white stone: blocks 2 wide and 1 high, each row half a block further, soft joints, worn in short level runs like labyrinth_sky_smooth"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[:N, :N]
+    a = .13 * runs(rng, 3, 8) + .13 * soft(rng, 8, 6)
+    for row in range(4):
+        for col in range(2):
+            u, v = (x - 32 * col - 16 * (row % 2)) % N, (y - 16 * row) % N
+            on = (u < 32) & (v < 16)
+            a += on * .07 * rng.normal()
+            a += on * (np.where((v == 0) | (u == 0), .24, 0) - np.where((v == 15) | (u == 31), .58, 0))
+    return a
+
+
 def paint(metal, k, a):
     c = [np.array(Image.open(T / f'labyrinth_{metal}_flat_{t}.png').convert('RGB'))[0, 0].astype(float) for t in TONES]
     down = c[k - 1] if k else c[0] - (c[1] - c[0]) * .7
@@ -77,9 +105,9 @@ def paint(metal, k, a):
 
 
 def main():
-    for m, metal in enumerate(('copper', 'brass')):
+    for m, metal in enumerate(('copper', 'brass', 'steel', 'stone')):
         for k, t in enumerate(TONES):
-            im, plain = paint(metal, k, sheet(40 + 5 * m + k))
+            im, plain = paint(metal, k, {'steel': steel, 'stone': stone}.get(metal, sheet)(40 + 5 * m + k))
             Image.fromarray(np.tile(im, (2, 2, 1))).save(T / f'labyrinth_trim_{metal}_{t}.png')     # twice over: a face as long as 64 px needs no cut (LaidQuad)
             print(metal, t, 'plain', plain.astype(int).tolist(), 'mean', im.mean((0, 1)).round(1).tolist(), 'colours', len(np.unique(im.reshape(-1, 3), axis=0)))
 
