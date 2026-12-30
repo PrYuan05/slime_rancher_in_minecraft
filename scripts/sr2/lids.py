@@ -1,6 +1,7 @@
 """One layer of stone in hollow towers and in gaps between roofs that are deeper than the jetpack's 12 blocks, so that whoever falls in gets out.
 
-lids.json holds the cells by building, in the mod's coordinates. dream_kit.write puts them in when a building is built anew; this puts them into
+The two panes missing from the greenhouse hall's roof too. lids.json holds the cells by building, in the mod's coordinates, with the block where it
+is not smooth stone. dream_kit.write puts them in when a building is built anew; this puts them into
 finished files and leaves everything else in them as it is (terr_museum and terr_tower no longer come out of their scripts the same).
 Run from the root of the repo: python -I scripts/sr2/lids.py
 """
@@ -12,7 +13,7 @@ import struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLD = os.path.join(HERE, '../../src/main/resources/data/mcslime/structure/sr2_bld')
-SMOOTH = b'mcslime:labyrinth_sky_smooth'
+SMOOTH = 'mcslime:labyrinth_sky_smooth'
 
 
 def named(tag, name, body):
@@ -29,10 +30,10 @@ def add(name, cells):
     assert len(names) == count, (name, len(names), count)
     head = raw.index(named(9, b'blocks', b'\n')) + 10
     n = struct.unpack('>i', raw[head:head + 4])[0]
-    at = lambda p: named(9, b'pos', b'\x03' + struct.pack('>i3i', 3, *(a - b for a, b in zip(p, origin))))
+    at = lambda p: named(9, b'pos', b'\x03' + struct.pack('>i3i', 3, *(a - b for a, b in zip(p[:3], origin))))
     new = [p for p in cells if at(p) not in raw]
-    state = named(3, b'state', struct.pack('>i', names.index(SMOOTH)))
-    raw = raw[:head] + struct.pack('>i', n + len(new)) + b''.join(state + at(p) + b'\0' for p in new) + raw[head + 4:]
+    state = lambda p: named(3, b'state', struct.pack('>i', names.index((*p, SMOOTH)[3].encode())))
+    raw = raw[:head] + struct.pack('>i', n + len(new)) + b''.join(state(p) + at(p) + b'\0' for p in new) + raw[head + 4:]
     if new:
         open(path, 'wb').write(gzip.compress(raw, 9, mtime=0))
     print(name, len(new), 'of', len(cells))
