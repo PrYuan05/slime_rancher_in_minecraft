@@ -43,6 +43,9 @@ RIMS = {'bronze_deep': ('bronze_flat_dark',), 'bronze_dark': ('bronze_flat_mid',
 EDGES = {**{f'bronze_flat_{t}': f'mcslime:block/labyrinth_bronze_flat_{t}' for t in TONES}, 'bronze_low': 'mcslime:block/labyrinth_trim_bronze_low', 'bronze_shine': 'mcslime:block/labyrinth_trim_bronze_shine'}
 MOULD = ('steel', 'stone')                                             # bars of these with slanted edges (moulded) have no drawn edge besides: their faces go by names of their own
 for _m in MOULD:
+    if _m == 'stone':                                                    # wide white bands are laid of several boxes: an edge round each would cross them
+        EDGES |= {f'{_m}x_{t}': f'mcslime:block/labyrinth_trim_{_m}_{t}' for t in TONES}
+        continue
     RIMS |= {f'{_m}_deep': (f'{_m}_flat_dark',), f'{_m}_dark': (f'{_m}_flat_light', f'{_m}_flat_deep'), f'{_m}_mid': (f'{_m}_flat_hi', f'{_m}_flat_dark'),
              f'{_m}_light': (f'{_m}_flat_hi', f'{_m}_flat_dark'), f'{_m}_hi': (f'{_m}_flat_hi', f'{_m}_flat_mid')}
     EDGES |= {f'{_m}_flat_{t}': f'mcslime:block/labyrinth_{_m}_flat_{t}' for t in TONES} | {f'{_m}x_{t}': f'mcslime:block/labyrinth_trim_{_m}_{t}' for t in TONES}
@@ -462,7 +465,11 @@ def moulded(els):
             out[start:] = [e] + ([els[rib]] if rib is not None else [])
     if out == els:
         return els
-    return apart([e for e in out if 'from' in e], .006) + [e for e in out if 'corners' in e]
+    wide = [min(size(e)) for e in out if 'from' in e]
+    done = apart([e for e in out if 'from' in e], .006)
+    if any(min(size(e)) < .3 < .55 < w for e, w in zip(done, wide)):       # too crowded a cell: nothing left of a bar once all are apart
+        return els
+    return done + [e for e in out if 'corners' in e]
 
 
 def write():
