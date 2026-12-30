@@ -44,6 +44,11 @@ public final class LabyrinthDimension {
         return level != null && LEVEL.equals(level.dimension());
     }
 
+    /** Whether {@code anchorId} is one of the two ways in from the overworld. */
+    public static boolean isEntryAnchor(String anchorId) {
+        return "portal:labyrinth_water_dim".equalsIgnoreCase(anchorId) || "portal:labyrinth_lava_dim".equalsIgnoreCase(anchorId);
+    }
+
     public static BlockPos entryPosForAnchor(String anchorId) {
         if ("portal:labyrinth_water_dim".equalsIgnoreCase(anchorId)) {
             return WATER_ENTRY_POS;
