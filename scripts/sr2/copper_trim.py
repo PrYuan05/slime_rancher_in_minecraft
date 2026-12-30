@@ -452,7 +452,9 @@ def moulded(els):
             put((b, h[k]), bright=True, long=.998)
         if any(min(t['from']) < -16 or max(t['to']) > 32 for t in out[start:]):       # further than a cell may draw: as it was
             out[start:] = [e] + ([els[rib]] if rib is not None else [])
-    return out
+    if out == els:
+        return els
+    return apart([e for e in out if 'from' in e]) + [e for e in out if 'corners' in e]
 
 
 def write():
