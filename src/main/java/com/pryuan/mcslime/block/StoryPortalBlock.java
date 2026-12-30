@@ -79,6 +79,9 @@ public class StoryPortalBlock extends Block implements EntityBlock {
     /** Optional hook installed by LabyrinthDimension (M3) for cross-dimension chunk preloading. */
     public static volatile @Nullable BiConsumer<ServerPlayer, String> LABYRINTH_TELEPORT_HOOK = null;
 
+    /** A target link that starts with this is a way out of the labyrinth, not another pad. */
+    public static final String EXIT = "exit:";
+
     public StoryPortalBlock(BlockBehaviour.Properties properties) {
         super(properties
                 .mapColor(MapColor.COLOR_CYAN)
@@ -155,7 +158,9 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         // SR2 portal whoosh where the player leaves (heard by anyone nearby); the arrival plays where they land
         sl.playSound(null, pos.above(), com.pryuan.mcslime.registry.McSlimeSounds.PORTAL_DEPART.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
 
-        if ("mcslime:grey_labyrinth".equals(targetDim) && LABYRINTH_TELEPORT_HOOK != null) {
+        // the two ways in from the overworld; a link between two pads inside the labyrinth travels like any other below
+        if ("mcslime:grey_labyrinth".equals(targetDim) && LABYRINTH_TELEPORT_HOOK != null
+                && (targetLink.isEmpty() || com.pryuan.mcslime.dimension.LabyrinthDimension.isEntryAnchor(targetLink))) {
             LABYRINTH_TELEPORT_HOOK.accept(sp, targetLink);
             PortalNetwork.arrived(sp, now);
             return;
@@ -165,12 +170,16 @@ public class StoryPortalBlock extends Block implements EntityBlock {
         ServerLevel dest = sl.getServer().getLevel(dimKey);
         if (dest == null) dest = sl.getServer().overworld();
 
+        // a way out of the labyrinth ("exit:" + a LabyrinthLayout.Warp exit): lands where the old map's gates do
+        LabyrinthWarpPadBlock.Landing out = targetLink.startsWith(EXIT) ? LabyrinthWarpPadBlock.landing(sl.getServer(), targetLink.substring(EXIT.length())) : null;
+        if (out != null) dest = out.level();
+
         BlockPos fallback = be.getFallbackTargetPos();
         BlockPos plateau = com.pryuan.mcslime.world.archipelago.SpawnPlateau.padSpot(targetLink);
         if (plateau != null) fallback = plateau;
         final ServerLevel destLevel = dest;
         final BlockPos fb = fallback;
-        BlockPos destPos = (!targetLink.isEmpty()
+        BlockPos destPos = out != null ? out.floor().above() : (!targetLink.isEmpty()
                 ? ProgressionSavedData.get(sl).getAnchor(targetLink).map(net.minecraft.core.GlobalPos::pos)
                 : java.util.Optional.<BlockPos>empty())
                 .orElseGet(() -> findPad(destLevel, fb, targetLink));

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * compact SR2 cards.
  */
 public final class VacpackEquipClient {
-    private static double jetpackTakeoffY = Double.NaN;
+    private static final com.pryuan.mcslime.vacpack.JetpackClimb JETPACK_CLIMB = new com.pryuan.mcslime.vacpack.JetpackClimb();
     /** Climb cap: 12 blocks, 24 with the Refinery's jetpack booster (route A tiers, blueprint 7-a). */
     private static double jetpackMaxHeight() {
         var p = Minecraft.getInstance().player;
@@ -35,8 +35,8 @@ public final class VacpackEquipClient {
     /** 1.0 = full climb remaining, 0.0 = reached the climb ceiling (12 blocks, 24 boosted). */
     public static float jetpackRemainingFrac() {
         var p = Minecraft.getInstance().player;
-        if (p == null || p.onGround() || p.isInWater() || Double.isNaN(jetpackTakeoffY)) return 1.0F;
-        double climbed = Math.max(0.0D, p.getY() - jetpackTakeoffY);
+        if (p == null || p.onGround() || p.isInWater()) return 1.0F;
+        double climbed = JETPACK_CLIMB.climbed(p.getY());
         return (float) Math.max(0.0D, Math.min(1.0D, 1.0D - climbed / jetpackMaxHeight()));
     }
 
@@ -81,9 +81,7 @@ public final class VacpackEquipClient {
         } else {
             holdShootCooldown = 0;
         }
-        if (player.onGround() || player.isInWater() || Double.isNaN(jetpackTakeoffY)) {
-            jetpackTakeoffY = player.getY();
-        }
+        JETPACK_CLIMB.tick(player.getY(), player.getDeltaMovement().y, player.onGround() || player.isInWater());
         if (mc.gui.screen() != null || player.getAbilities().flying) {
             stopJetpackAudio(mc, player);
             return;
@@ -111,11 +109,14 @@ public final class VacpackEquipClient {
             return;
         }
 
-        double climbed = player.getY() - jetpackTakeoffY;
         var dm = player.getDeltaMovement();
-        if (climbed < jetpackMaxHeight()) {
-            double newY = Math.min(0.42D, Math.max(0.16D, dm.y + 0.12D));
-            player.setDeltaMovement(dm.x, newY, dm.z);
+        if (JETPACK_CLIMB.carried(dm.y)) {                                   // a geyser throws the player up faster than the jetpack flies: it starts when that is spent
+            stopJetpackAudio(mc, player);
+            return;
+        }
+        if (JETPACK_CLIMB.climbed(player.getY()) < jetpackMaxHeight()) {
+            JETPACK_CLIMB.push();
+            player.setDeltaMovement(dm.x, com.pryuan.mcslime.vacpack.JetpackClimb.pushed(dm.y), dm.z);
             player.resetFallDistance();
             send(6);
             if (!jetpackingNow) {

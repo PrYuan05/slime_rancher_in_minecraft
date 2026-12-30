@@ -1213,6 +1213,7 @@ public final class McSlimeGameTests {
         event.registerTest(McSlimeMod.id("portal_flow_switch"), new FunctionGameTestInstance(FN_PORTAL_FLOW_SWITCH.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 340, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         register(event, env, emptyStructure, "portal_rise_same_end", FN_PORTAL_RISE_SAME_END.key());
+        register(event, env, emptyStructure, "portal_inside_labyrinth", FN_PORTAL_INSIDE_LABYRINTH.key());
         event.registerTest(McSlimeMod.id("portal_flow_return"), new FunctionGameTestInstance(FN_PORTAL_FLOW_RETURN.key(),
                 new TestData<>(env, Level.OVERWORLD, emptyStructure, 320, 0, true, Rotation.NONE, false, 1, 1, false, 16)));
         // the waterfall vault's floor seal (VaultIceCave): the statues' gate sinks it into the ice cave
@@ -2737,6 +2738,36 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("portal_flow_return", () -> McSlimeGameTests::testPortalFlowReturn);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_RISE_SAME_END =
             TEST_FUNCTIONS.register("portal_rise_same_end", () -> McSlimeGameTests::testPortalRiseSameEnd);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PORTAL_INSIDE_LABYRINTH =
+            TEST_FUNCTIONS.register("portal_inside_labyrinth", () -> McSlimeGameTests::testPortalInsideLabyrinth);
+
+    /**
+     * Two pads that both name the labyrinth as their target (the long road and the core hall) lead to each other, not to
+     * the Lava entry as every labyrinth target once did; and an "exit:" pad lands where that way out of the labyrinth does.
+     */
+    private static void testPortalInsideLabyrinth(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String tag = Long.toHexString(level.getRandom().nextLong()), a = "portal:gametest_road_" + tag, b = "portal:gametest_hall_" + tag;
+        BlockPos p = new BlockPos(3, 1, 3), q = new BlockPos(13, 1, 13);
+        portalFlowPad(helper, p, a, "", b, q, false);
+        portalFlowPad(helper, q, b, "", a, p, false);
+        var sp = new net.neoforged.neoforge.common.util.FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TestPortalInside"));
+        BlockPos pa = helper.absolutePos(p), qa = helper.absolutePos(q);
+        var road = (com.pryuan.mcslime.block.StoryPortalBlockEntity) level.getBlockEntity(pa);
+        var hall = (com.pryuan.mcslime.block.StoryPortalBlockEntity) level.getBlockEntity(qa);
+        // the test server has no labyrinth level, so its name falls back to this one
+        road.configure(a, "", b, "mcslime:grey_labyrinth", qa.above());
+        hall.configure(b, "", a, "mcslime:grey_labyrinth", pa.above());
+        com.pryuan.mcslime.block.StoryPortalBlock.send(level, pa, road, sp);
+        if (!sp.blockPosition().equals(qa.above())) { helper.fail("the road's portal led to " + sp.blockPosition() + ", not the hall's " + qa.above()); return; }
+        com.pryuan.mcslime.block.StoryPortalBlock.send(level, qa, hall, sp);
+        if (!sp.blockPosition().equals(pa.above())) { helper.fail("the hall's portal led to " + sp.blockPosition() + ", not the road's " + pa.above()); return; }
+        road.configure(a, "", "exit:ranch", "minecraft:overworld", BlockPos.ZERO);
+        com.pryuan.mcslime.block.StoryPortalBlock.send(level, pa, road, sp);
+        BlockPos ranch = com.pryuan.mcslime.block.LabyrinthWarpPadBlock.landing(level.getServer(), "ranch").floor().above();
+        if (!sp.blockPosition().equals(ranch)) { helper.fail("the way out led to " + sp.blockPosition() + ", not the ranch's " + ranch); return; }
+        helper.succeed();
+    }
 
     /**
      * The animated rise (a return portal coming up out of its Gordo's dais over RISE_TICKS) must end in exactly the
