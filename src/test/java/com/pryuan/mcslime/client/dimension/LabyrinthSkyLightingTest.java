@@ -37,6 +37,17 @@ class LabyrinthSkyLightingTest {
     }
 
     @Test
+    void theOtherZonesAreHiddenFromTheWaterworksLavaAndTerrariumOnly() {
+        for (LabyrinthZone zone : LabyrinthZone.values()) {
+            float[] all = new float[LabyrinthZone.values().length];
+            all[zone.ordinal()] = 1.0F;
+            boolean hides = zone == LabyrinthZone.WATER || zone == LabyrinthZone.LAVA || zone == LabyrinthZone.TERRARIUM;
+            assertEquals(hides ? LabyrinthAtmosphereState.OTHER_ZONES : 243.0F, LabyrinthAtmosphereState.hideOtherZones(243.0F, all), 1e-3F, zone.name());
+            assertEquals(120.0F, LabyrinthAtmosphereState.hideOtherZones(120.0F, all), 1e-3F, "a short view stays: " + zone);
+        }
+    }
+
+    @Test
     void distantWallsFadeIntoADarkerHazeThanTheSky() {
         float[] d = LabyrinthAtmosphereState.computeFogDistances(256.0F, 90.0D, 0.0F, 1.0F);   // 16 chunks
         assertEquals(LabyrinthSkyLighting.FOG_NEAR, d[0], 1e-4F);

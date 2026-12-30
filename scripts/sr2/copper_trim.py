@@ -36,11 +36,19 @@ FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south'
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth', 'cold': 'ember_ash_rock',
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
-LAID = ('copper', 'brass', 'bronze')                                      # metal plates whose picture lies on the world (docs/art_spec_v7/labyrinth/paint_trim_metal.py; bronze: bronze_set/build_bronze_trims.py)
+LAID = ('copper', 'brass', 'bronze', 'steel', 'stone')                                      # metal plates whose picture lies on the world (docs/art_spec_v7/labyrinth/paint_trim_metal.py; bronze: bronze_set/build_bronze_trims.py)
 #       the common bronze's edge, which the game draws on every face at least 4 px broad (client/model/TrimRims): along its upper edge, along its lower one
 RIMS = {'bronze_deep': ('bronze_flat_dark',), 'bronze_dark': ('bronze_flat_mid', 'bronze_flat_deep'), 'bronze_mid': ('bronze_flat_hi', 'bronze_low'),
         'bronze_light': ('bronze_shine', 'bronze_flat_mid'), 'bronze_hi': ('bronze_shine', 'bronze_flat_light')}
 EDGES = {**{f'bronze_flat_{t}': f'mcslime:block/labyrinth_bronze_flat_{t}' for t in TONES}, 'bronze_low': 'mcslime:block/labyrinth_trim_bronze_low', 'bronze_shine': 'mcslime:block/labyrinth_trim_bronze_shine'}
+MOULD = ('steel', 'stone')                                             # bars of these with slanted edges (moulded) have no drawn edge besides: their faces go by names of their own
+for _m in MOULD:
+    if _m == 'stone':                                                    # wide white bands are laid of several boxes: an edge round each would cross them
+        EDGES |= {f'{_m}x_{t}': f'mcslime:block/labyrinth_trim_{_m}_{t}' for t in TONES}
+        continue
+    RIMS |= {f'{_m}_deep': (f'{_m}_flat_dark',), f'{_m}_dark': (f'{_m}_flat_light', f'{_m}_flat_deep'), f'{_m}_mid': (f'{_m}_flat_hi', f'{_m}_flat_dark'),
+             f'{_m}_light': (f'{_m}_flat_hi', f'{_m}_flat_dark'), f'{_m}_hi': (f'{_m}_flat_hi', f'{_m}_flat_mid')}
+    EDGES |= {f'{_m}_flat_{t}': f'mcslime:block/labyrinth_{_m}_flat_{t}' for t in TONES} | {f'{_m}x_{t}': f'mcslime:block/labyrinth_trim_{_m}_{t}' for t in TONES}
 PLAIN = {'lamp': 'labyrinth_brass_flat_hi', 'petal': 'labyrinth_petal_flat', 'mauve': 'labyrinth_mauve_flat', 'glow': 'labyrinth_glow_flat', 'cyan': 'labyrinth_cyan_flat', 'violet': 'labyrinth_violet_flat', 'ember': 'labyrinth_ember_flat', 'reef_edge': 'labyrinth_reef_flat_hi', 'anemone': 'labyrinth_anemone_flat', 'anemone_hi': 'labyrinth_anemone_hi_flat'}                              # one colour whichever way it looks
 WAITING = []                                                          # (middle, axes, half sizes, material, faces to draw)
 
@@ -322,7 +330,7 @@ def spin(e):
     return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
 
 
-def apart(els):
+def apart(els, near=.002):
     """no two faces in one plane, or they flicker: one of two bars is made a quarter pixel thinner there. Two bars of one colour may share a
     plane, but not in a cell with glass in it, where the game draws everything as glass"""
     clear = [any(f['texture'].startswith('#glass') for f in e['faces'].values()) for e in els]
@@ -339,10 +347,13 @@ def apart(els):
                 n = R[:, k] * w
                 at, tex = n @ mid + half[k], e['faces'][f]['texture']
                 for j, m, d, t in seen:
-                    same = abs(n - m).max() < .002 and abs(at - d) < .15
-                    back = abs(n + m).max() < .002 and abs(at + d) < .15
+                    same = abs(n - m).max() < near and abs(at - d) < .15
+                    back = abs(n + m).max() < near and abs(at + d) < .15
                     if i != j and not (clear[i] and clear[j]) and (same and (any(clear) or t != tex) or back and any(clear)):
                         thin = (j if clear[i] else i, k if not clear[i] else next(q for q in range(3) if abs(abs(spin(els[j])[:, q] @ n) - 1) < .01))
+                        if thin in left:                                   # that one is as thin as it can be: the other then
+                            o = i if thin[0] == j else j
+                            thin = o, next((q for q in range(3) if abs(abs(spin(els[o])[:, q] @ n) - 1) < .01), k)
                         if thin not in left:
                             hit = thin
                             break
@@ -373,6 +384,94 @@ def state(cell, pieces):
     return f'mcslime:{NAME}[part={book.at[text]}]'
 
 
+def moulded(els):
+    """the copper, brass, steel and white stone bars of a part as they are drawn: every edge along a bar cut off at a slant, a bright band along its middle, like the round frames
+    (labyrinth_brass_band), where the book has one or two square boxes. What stands in the book, and so every number in a structure, stays"""
+    out, done = [], set()
+    kind = lambda e: {f['texture'][1:].rsplit('_', 1)[0] for f in e['faces'].values()} if 'from' in e else set()
+    metal = lambda e: kind(e) in ({'copper'}, {'brass'}, {'steel'}, {'stone'})
+    turn = lambda e: json.dumps(e.get('rotation', {}).get('origin') or [round((a + b) / 2, 3) for a, b in zip(e['from'], e['to'])]) + json.dumps([e.get('rotation', {}).get(k, 0) for k in 'xyz'])
+    size = lambda e: (np.array(e['to']) - e['from']) / 2
+    for i, e in enumerate(els):
+        if i in done:
+            continue
+        rib = next((j for j, r in enumerate(els) if j != i and j not in done and metal(e) and kind(e) == kind(r) and turn(e) == turn(r)), None)
+        if not metal(e):
+            out.append(e)
+            continue
+        h = size(e) if rib is None else np.maximum(size(e), size(els[rib]))
+        open_ = [q for q in range(3) if sum(FACES[f][0] == q for f in e['faces']) < 2]
+        none = [q for q in range(3) if not any(FACES[f][0] == q for f in e['faces'])]
+        if len(none) == 1:                                                 # a piece out of the middle of a line has no ends
+            l = none[0]
+        elif rib is not None:                                              # across the bar the second box is narrower, towards one who looks at it higher
+            r = size(els[rib]) / size(e)
+            l = 3 - int(np.argmin(r)) - int(np.argmax(r)) if r.min() < .9 and r.max() > 1.02 else -1
+        else:
+            l = open_[0] if len(open_) == 1 else int(np.argmax(h)) if not open_ and sorted(h)[2] > 1.6 * sorted(h)[1] else -1
+        if l < 0 or h[l] < .8:                                             # no telling which way it runs, or a mere slice
+            out.append(e)
+            continue
+        w, k = (q for q in range(3) if q != l)
+        if h[w] < h[k]:
+            w, k = k, w
+        both = {**e['faces'], **(els[rib]['faces'] if rib is not None else {})}
+        shut = {f: v for f, v in both.items() if FACES[f][0] == l}
+        mat = min(kind(e))
+        if any(len([f for f in both if FACES[f][0] == q]) < 2 for q in (w, k)) or h[k] < 1.2 or h[w] > 2.6 * h[k] and rib is None:      # a plate, a stud, a wire
+            out.append(e)
+            continue
+        start, front = len(out), w if rib is not None and size(els[rib])[w] > size(e)[w] + .01 else k
+        if rib is not None:
+            done.add(rib)
+        R, mid = spin(e), np.array(e['rotation']['origin'] if 'rotation' in e else (np.array(e['to']) + e['from']) / 2)
+        a = .5 * h[k]                                                      # the slant runs from (h[w], a) to (b, h[k]): both as far from the middle
+        b = math.sqrt(h[w] ** 2 + a * a - h[k] ** 2)
+
+        def put(half, about=0., bright=False, long=1.):
+            q, n3 = np.zeros(3), np.eye(3)
+            q[l], q[w], q[k] = h[l] * long, *half
+            c, s_, u, v = math.cos(about), math.sin(about), (l + 1) % 3, (l + 2) % 3
+            n3[u, u] = n3[v, v] = c
+            n3[u, v], n3[v, u] = -s_, s_
+            T = R @ n3
+            t = {'from': (mid - q).round(3).tolist(), 'to': (mid + q).round(3).tolist()}
+            ang = [round(math.degrees(x), 2) + 0. for x in (math.atan2(T[2, 1], T[2, 2]), math.asin(np.clip(-T[2, 0], -1, 1)), math.atan2(T[1, 0], T[0, 0]))]
+            if any(ang):
+                t['rotation'] = {'origin': mid.round(3).tolist(), **dict(zip('xyz', ang))}
+            t['shade_direction_override'] = 'up'
+            t['faces'] = dict(shut)
+            for f, (x, g) in FACES.items():
+                if x == l or about and x != k:
+                    continue
+                if f in both or about:
+                    n = TONES.index(tone(T[:, x] * g, mat))
+                    t['faces'][f] = {'uv': [4, 4, 12, 12], 'texture': f'#{mat}{"x" if mat in MOULD else ""}_' + TONES[max(0, n - 1) if about else min(4, n + 1) if bright and (x == front or rib is None) else n]}
+            if t['faces']:
+                out.append(t)
+
+        lean = math.atan2(h[k] - a, h[w] - b)
+        long = math.hypot(h[k] - a, h[w] - b) / 2
+        far = math.hypot((h[w] + b) / 2, (h[k] + a) / 2)
+        put((h[w], a), bright=front == w or rib is None)
+        for g in (1, -1):
+            put((long, far), about=g * lean, long=.999)
+        if b > .75 * h[w] and front == k:
+            put((b, h[k] - .25), long=.998)
+            put((.5 * h[w], h[k]), bright=True, long=.997)
+        else:
+            put((b, h[k]), bright=True, long=.998)
+        if any(min(t['from']) < -16 or max(t['to']) > 32 for t in out[start:]):       # further than a cell may draw: as it was
+            out[start:] = [e] + ([els[rib]] if rib is not None else [])
+    if out == els:
+        return els
+    wide = [min(size(e)) for e in out if 'from' in e]
+    done = apart([e for e in out if 'from' in e], .006)
+    if any(min(size(e)) < .3 < .55 < w for e, w in zip(done, wide)):       # too crowded a cell: nothing left of a bar once all are apart
+        return els
+    return done + [e for e in out if 'corners' in e]
+
+
 def write():
     b = book()
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
@@ -386,9 +485,9 @@ def write():
         was = json.load(open(state, encoding='utf-8'))['textures']
         tex = {k: tex.get(k, v) for k, v in was.items()} | tex
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
-    seen = [json.dumps([e for e in json.loads(t) if e['faces']], separators=(',', ':')) for t in b]    # the game refuses an element of no faces
+    seen = [json.dumps(moulded([e for e in json.loads(t) if e['faces']]), separators=(',', ':')) for t in b]    # the game refuses an element of no faces
     with open(state, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"laid": ' + json.dumps([f'{m}_{t}' for m in LAID for t in TONES] + ['bronze_shine']) + ',\n"rims": ' + json.dumps(RIMS) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
+        f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"laid": ' + json.dumps([f'{m}_{t}' for m in LAID + tuple(m + 'x' for m in MOULD) for t in TONES] + ['bronze_shine']) + ',\n"rims": ' + json.dumps(RIMS) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
     full = 300                                                           # rows to a string: Java takes 65535 characters in one
     text = ['package com.pryuan.mcslime.block;', '', '/** Written by scripts/sr2/copper_trim.py: what each part of {@link LabyrinthCopperTrimBlock} fills. */', 'final class LabyrinthCopperTrimData {',

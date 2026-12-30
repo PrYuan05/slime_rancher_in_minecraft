@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+from scipy import ndimage
 import copper_trim as trim
 import dream_kit as kit
 import terr_hall_70 as hall
@@ -80,12 +81,7 @@ def shell():
     inside = np.zeros(g.shape[:3], bool)
     for d in [(a, b, c) for a in (.03, .5, .97) for b in (.03, .5, .97) for c in (.03, .5, .97)]:
         inside |= ~shut(*(g[..., i] + d[i] for i in range(3)))
-    near = inside.copy()
-    for _ in range(2):
-        s = near.copy()
-        for k in range(3):
-            s |= np.roll(near, 1, k) | np.roll(near, -1, k)
-        near = s
+    near = ndimage.binary_dilation(inside, iterations=2)                     # np.roll brought the east wall in again at the west end
     for p in g[near & ~inside].tolist():
         G[tuple(p)] = SMOOTH
 

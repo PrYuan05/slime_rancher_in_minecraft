@@ -1,5 +1,6 @@
 package com.pryuan.mcslime.client.dimension;
 
+import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -168,5 +169,19 @@ public final class LabyrinthAtmosphereState {
             far = Mth.lerp(s, far, 22.0F);
         }
         return new float[]{near, far};
+    }
+
+    /** From here on the fog is full in the Waterworks, the Lava Depths and the Terrarium. */
+    static final float OTHER_ZONES = 190.0F;
+
+    /**
+     * The far fog plane, drawn in so that one does not see the other zones' buildings from the Waterworks, the Lava Depths or the Terrarium
+     * (user, 2026-12-30). The Sky has its own haze; the Dream Land and the Core keep theirs, for their far hills and the great sphere.
+     *
+     * @param weights how much of each zone there is at the eye, by its ordinal
+     */
+    static float hideOtherZones(float far, float[] weights) {
+        float share = weights[LabyrinthZone.WATER.ordinal()] + weights[LabyrinthZone.LAVA.ordinal()] + weights[LabyrinthZone.TERRARIUM.ordinal()];
+        return Mth.lerp(Mth.clamp(share, 0.0F, 1.0F), far, Math.min(far, OTHER_ZONES));
     }
 }
