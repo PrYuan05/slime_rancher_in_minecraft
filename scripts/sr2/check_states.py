@@ -34,7 +34,7 @@ def constant(c, name):
         if m:
             s = re.search(r'\.create\(\s*"(\w+)"', m[1])
             return s[1] if s else constant(c, m[1].strip()) if re.fullmatch(r'[\w.]+', m[1].strip()) else None
-        m = re.search(r'class ' + c + r'\b[^{]*?\bextends\s+([\w.]+)', t)
+        m = re.search(r'class ' + re.escape(c) + r'\b[^{]*?\bextends\s+([\w.]+)', t)
         c = m[1].split('.')[-1] if m else None
 
 
@@ -52,7 +52,7 @@ def properties(c):
                     out.add(constant(c, a) or '?' + a)
             if 'super.createBlockStateDefinition' not in m[1]:
                 return out
-        m = re.search(r'class ' + c + r'\b[^{]*?\bextends\s+([\w.]+)', t)
+        m = re.search(r'class ' + re.escape(c) + r'\b[^{]*?\bextends\s+([\w.]+)', t)
         c = m[1].split('.')[-1] if m else None
     return out
 
