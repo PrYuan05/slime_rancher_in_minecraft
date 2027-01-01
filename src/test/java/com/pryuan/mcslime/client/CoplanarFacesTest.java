@@ -283,6 +283,7 @@ public class CoplanarFacesTest {
                     // vanilla tint layer (grass_block's side overlay): a tinted face on an opaque untinted one, same corners
                     if (a.tint() != b.tint() && (a.tint() ? b : a).opaque() && sameCorners(a.pts(), b.pts())) continue;
                 }
+                if (!same && a.dir().equals("triangle") && b.dir().equals("triangle") && sameCorners(a.pts(), b.pts())) continue;   // one pane of glass, drawn once for each side: the other one is always culled
                 if (overlap(a, b))
                     bad.add(a.model() + "#" + a.el() + " " + a.dir() + " / " + b.model() + "#" + b.el() + " " + b.dir());
             }

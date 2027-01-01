@@ -457,10 +457,12 @@ def refit():
 
 
 def mend(cell, was, pieces):
-    """the number of the part that holds both"""
+    """the number of the part that holds both; pieces may also be ('block', its name without properties): a whole block comes there"""
     book = trim.book()
     if pieces is None:                                                     # nothing is left in the cell
         return -1
+    if isinstance(pieces, tuple) and pieces[0] == 'block':
+        return pieces[1]
     if isinstance(pieces, str):
         if pieces not in trim.book.at:
             trim.book.at[pieces] = len(book)
@@ -493,7 +495,8 @@ def patch(name, cells):
     for _, now in cells.values():
         if called(now) not in states:
             states[called(now)] = len(states)
-            more += string(b'Name', TRIM if now >= 0 else 'minecraft:air') + (named(10, b'Properties', string(b'part', str(now)) + b'\0') if now >= 0 else b'') + b'\0'
+            part = not isinstance(now, str) and now >= 0
+            more += string(b'Name', TRIM if part else called(now)) + (named(10, b'Properties', string(b'part', str(now)) + b'\0') if part else b'') + b'\0'
     head = raw.index(named(9, b'blocks', b'\n')) + 10
     end = palette_end(raw, pal + 4, count)
     blocks, n = bytearray(raw[head + 4:]), struct.unpack('>i', raw[head:head + 4])[0]
@@ -511,7 +514,7 @@ def patch(name, cells):
     new = b''
     for c, (was, now) in left.items():
         assert was == -1, (name, c, was, now)
-        if now >= 0:
+        if called(now) != 'minecraft:air':
             new += named(3, b'state', struct.pack('>i', states[called(now)])) + named(9, b'pos', b'\x03' + struct.pack('>i3i', 3, *(a - b for a, b in zip(c, at)))) + b'\0'
             n += 1
     raw = raw[:pal] + struct.pack('>i', len(states)) + raw[pal + 4:end] + more + raw[end:head] + struct.pack('>i', n) + new + bytes(blocks)
@@ -545,14 +548,15 @@ def again(name, extra):
     if not mends:
         return extra
     extra, kept = dict(extra or {}), 0
+    called = lambda k: k if isinstance(k, str) else f'{TRIM}[part={k}]' if k >= 0 else 'minecraft:air'
     for x, y, z, was, now in mends:
         if isinstance(was, str):                                           # a stone taken out
-            extra[x, y, z] = f'{TRIM}[part={now}]' if now >= 0 else 'minecraft:air'
+            extra[x, y, z] = called(now)
             kept += 1
             continue
         here = extra.get((x, y, z), 'minecraft:air')
-        if here == (f'{TRIM}[part={was}]' if was >= 0 else 'minecraft:air'):
-            extra[x, y, z] = f'{TRIM}[part={now}]' if now >= 0 else 'minecraft:air'
+        if here == called(was):
+            extra[x, y, z] = called(now)
             kept += 1
     print('mended bars put back:', kept, 'of', len(mends))
     return extra
