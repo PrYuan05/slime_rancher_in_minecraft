@@ -152,7 +152,8 @@ def pool_faults(mechs, at, water):
         weak = [q for q in rim | floor if q not in at or (any(w in at[q].split(':')[1] for w in THIN) and 'labyrinth_pipe_' not in at[q])]
         if weak:
             bad.append(f"{pool['name']}: rim or floor not a full block at {sorted(weak)[:4]}")
-        lip = min((y + (2 if (x, y + 1, z) in at else 1) for x, y, z in rim), default=0)   # as built, not as written down
+        top = {(x + dx, y, z + dz) for x, y, z in cells if (x, y + 1, z) not in cells for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))}   # round the surface, not round deeper layers
+        lip = min((y + (2 if (x, y + 1, z) in at else 1) for x, y, z in rim & top), default=0)   # as built, not as written down
         if any(abs(y + 0.89 - pool['surface_y']) > 0.01 for x, y, z in cells if (x, y + 1, z) not in cells) or lip != pool['rim_top_y'] or lip <= pool['surface_y']:
             bad.append(f"{pool['name']}: water {pool['surface_y']}, lowest rim {lip}, written down {pool['rim_top_y']}")
         print(f"pool {pool['name']}: {len(cells)} water, surface {pool['surface_y']}, lowest rim {lip}, {len(rim)} rim blocks")
