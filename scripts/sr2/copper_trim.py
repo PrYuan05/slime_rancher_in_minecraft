@@ -34,6 +34,7 @@ TONES = ('deep', 'dark', 'mid', 'light', 'hi')
 RIB = 'copper_rib'                                                    # the raised middle of a copper band: the metal, its broad faces a tone brighter
 FACES = {'east': (0, 1), 'west': (0, -1), 'up': (1, 1), 'down': (1, -1), 'south': (2, 1), 'north': (2, -1)}
 GLASS = {'glass': 'labyrinth_dome_glass',                             # whole textures, a block of them to a block
+         'glass_plain': 'labyrinth_dome_glass_plain',                  # the same without its rim: bent windows in one skin (glass_weld)
          **{f'wall{k}': f'labyrinth_sky_smooth_shade{k}' for k in (60, 70, 80, 90)}, 'wall100': 'labyrinth_sky_smooth', 'cold': 'ember_ash_rock',
          **{f'glass_{c}': f'labyrinth_stained_glass_{c}' for c in ('pink', 'magenta', 'light_blue', 'yellow', 'orange', 'lime')}}   # the maze's smooth stone as the game shades it on each side
 LAID = ('copper', 'brass', 'bronze', 'steel', 'stone')                                      # metal plates whose picture lies on the world (docs/art_spec_v7/labyrinth/paint_trim_metal.py; bronze: bronze_set/build_bronze_trims.py)
@@ -296,7 +297,9 @@ def mask(els):
             a, b, c = np.array(e['corners'])
             n = unit(np.cross(b - a, c - a))
             side = [unit(np.cross(n, q - p)) @ (g - p).T for p, q in ((a, b), (b, c), (c, a))]
-            on |= (np.abs((g - a) @ n) < 1.2) & (np.min(side, 0) > -1.2)
+            ice = e['faces'] and e['faces']['up']['texture'].startswith('#ice')
+            m = 1.2 if ice else 2.05                                     # a pane (glass_weld) is flat: nobody may slip through between two points
+            on |= (np.abs((g - a) @ n) < m) & (np.min(side, 0) > -m)
             continue
         lo, hi = np.array(e['from']), np.array(e['to'])
         r = e.get('rotation')
