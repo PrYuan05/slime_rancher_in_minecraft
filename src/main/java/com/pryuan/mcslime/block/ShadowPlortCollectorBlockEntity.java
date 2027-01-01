@@ -113,6 +113,8 @@ public class ShadowPlortCollectorBlockEntity extends BlockEntity {
             ItemEntity e = new ItemEntity(level, x, y, z, stack);
             e.setDeltaMovement(f.getStepX() * 0.15, 0.3, f.getStepZ() * 0.15);
             e.setDefaultPickUpDelay();
+            e.setPermanentlyInvulnerable(true);   // some hang over lava, and a reward comes only once
+            e.setUnlimitedLifetime();
             level.addFreshEntity(e);
         }
     }

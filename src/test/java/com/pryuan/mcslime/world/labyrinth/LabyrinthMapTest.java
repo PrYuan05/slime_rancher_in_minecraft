@@ -234,6 +234,20 @@ public class LabyrinthMapTest {
         return false;
     }
 
+    /** The light goes in and out at the upper half of a device: the generator lays what the map says and nothing more, so the map must have it too. */
+    @Test
+    void whatIsTwoHighHasItsUpperHalf() {
+        Set<BlockPos> lifted = new HashSet<>();   // a light orb on a pillar that goes up gets it from there
+        for (RisingRoute r : RisingRoutes.ON_THE_MAP) for (RisingRoute.Lift l : r.lifts()) if (l.orb() != null) lifted.add(l.orb().at());
+        List<String> without = new ArrayList<>();
+        for (LabyrinthMap.Placed p : map.placed()) {
+            if (!(p.state().getBlock() instanceof com.pryuan.mcslime.block.TallPrismaDevice) || lifted.contains(p.at())) continue;
+            BlockState above = at(p.at().getX(), p.at().getY() + 1, p.at().getZ());
+            if (!(above.getBlock() instanceof com.pryuan.mcslime.block.PrismaUpperBlock)) without.add(p.state() + " at " + p.at().toShortString() + " under " + above);
+        }
+        assertTrue(without.isEmpty(), without.toString());
+    }
+
     /** What is not in the buildings' files does not stand in their walls: only air, water and what hangs on walls makes way for it. */
     @Test
     void nothingStandsInAWall() {

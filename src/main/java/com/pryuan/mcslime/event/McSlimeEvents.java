@@ -40,7 +40,7 @@ public final class McSlimeEvents {
                 || !com.pryuan.mcslime.dimension.LabyrinthDimension.isLabyrinth(level)) return;
         if (!"candied_hen".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntityType()).getPath())) return;
         if (!com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.CANDIED_HEN_SUBZONES.contains(
-                com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.SubZone.at(event.getPos().getX(), event.getPos().getZ()))) {
+                com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.SubZone.at(event.getPos()))) {
             event.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
         }
     }

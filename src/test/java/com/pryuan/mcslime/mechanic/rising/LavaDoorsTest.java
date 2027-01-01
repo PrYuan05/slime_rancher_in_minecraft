@@ -54,6 +54,18 @@ class LavaDoorsTest {
         assertEquals(2, route.doors().size());
     }
 
+    /** Whoever walks up to the steel door meets its box before they meet the door, from both sides. */
+    @Test
+    void theSteelDoorOpensForWhoeverComesNear() throws IOException {
+        RisingRoute route = RisingRoute.LAVA_STEEL_DOOR;
+        RisingRoute.Door door = route.doors().getFirst();
+        var box = route.targets().getFirst();
+        assertEquals("mcslime:waterworks_gate_small", building("lava_corridor").get(door.at()));
+        assertEquals(door.flag(), box.flag());
+        for (int side : new int[] {-5, 5}) assertTrue(box.box().contains(net.minecraft.world.phys.Vec3.atCenterOf(door.at().offset(0, 1, side))), "on the side " + side);
+        assertTrue(RisingRoutes.ON_THE_MAP.contains(route));
+    }
+
     @Test
     void theMazeSwitchHasBothBronzeDoors() throws IOException {
         stands(RisingRoute.LAVA_MAZE, List.of("lava_maze", "lava_hidden_hall"), "mcslime:labyrinth_bronze_door", 50);

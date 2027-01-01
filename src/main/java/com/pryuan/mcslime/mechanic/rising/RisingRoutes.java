@@ -72,7 +72,7 @@ public final class RisingRoutes {
      * Until then only a tryout world has one, that of the gold room: with MCSLIME_TRYOUT set in the environment. Set to "all" it is for the world that has every building, and they all work. */
     public static final List<RisingRoute> ON_THE_MAP = List.of(RisingRoute.FROM_SWITCH_ROOM_TO_CORE, RisingRoute.WATERWORKS_PIT, RisingRoute.WATERWORKS_TOWER, RisingRoute.SKY_PUZZLE_TOWER,
             RisingRoute.DREAM_PATHWAY, RisingRoute.DREAM_GATE, RisingRoute.DREAM_LIGHTHOUSE_GATE, RisingRoute.DREAM_ROTUNDA, RisingRoute.DREAM_CENTRAL_TOWER,
-            RisingRoute.LAVA_MAZE, RisingRoute.LAVA_FLOOR_SWITCH,
+            RisingRoute.LAVA_MAZE, RisingRoute.LAVA_FLOOR_SWITCH, RisingRoute.LAVA_STEEL_DOOR,
             RisingRoute.TERRARIUM_PILLARS, RisingRoute.TERRARIUM_BEAM_DOOR, RisingRoute.TERRARIUM_JUNGLE, RisingRoute.TERRARIUM_HUNTER_DOOR,
             RisingRoute.TERRARIUM_ANGLER_DOOR, RisingRoute.TERRARIUM_GOLD_PILLAR);
 

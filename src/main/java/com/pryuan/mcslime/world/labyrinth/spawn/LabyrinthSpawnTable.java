@@ -66,9 +66,9 @@ public final class LabyrinthSpawnTable {
             };
         }
 
-        /** The sub-zone at block column (x, z), from L1's layout. */
-        public static SubZone at(int x, int z) {
-            return of(com.pryuan.mcslime.world.labyrinth.LabyrinthZone.subzoneAt(x, z));
+        /** The sub-zone there on the map. */
+        public static SubZone at(net.minecraft.core.BlockPos p) {
+            return of(com.pryuan.mcslime.world.labyrinth.LabyrinthZones.subzoneAt(p.getX(), p.getY(), p.getZ()));
         }
     }
 

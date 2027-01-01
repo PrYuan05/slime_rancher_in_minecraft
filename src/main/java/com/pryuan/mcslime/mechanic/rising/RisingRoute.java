@@ -216,6 +216,13 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             List.of(new Door(new BlockPos(306, 102, 55), "switch:lava_floor_switch"), new Door(new BlockPos(320, 85, 71), "switch:lava_floor_switch")));
 
     /**
+     * The steel door of the lava corridor opens as soon as somebody comes near it, from either side, and stays open (user 2026-12-29: 「走進自動開」; how
+     * SR2 opens it is not known). The box is the corridor, five blocks before the door and behind it.
+     */
+    public static final RisingRoute LAVA_STEEL_DOOR = new RisingRoute(List.of(), List.of(new Target(new AABB(318, 93, 64, 322, 97, 75), "switch:lava_steel_door")), List.of(),
+            List.of(new Door(new BlockPos(320, 93, 69), "switch:lava_steel_door")), List.of(), List.of());
+
+    /**
      * The Dreamland's gate: the pillar with the light source sinks from 147 to 138 (feet), where its light can be led to the gate. The orb of the
      * pathway does that too: SR2's files do not say, but in the recording the pillar comes down nine seconds after it, with nothing else in between
      * (user 2026-12-25: as SR2 has it). The light source is placed with the gate's other mechanisms, at the top. dream_gate.nbt's own coordinates.
