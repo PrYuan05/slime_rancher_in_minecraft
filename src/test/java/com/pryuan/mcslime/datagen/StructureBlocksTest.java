@@ -61,4 +61,32 @@ class StructureBlocksTest {
         assertTrue(files > 100, "only " + files + " structure files found");
         assertEquals(Map.of(), lost, "blocks that do not exist");
     }
+
+    /** A palette one entry longer than it says puts every later block one off, and the game reads on without a word (lava_entrance, 2027-01-02). */
+    @Test
+    void everyStructureIsWhole() throws IOException {
+        Set<String> known = Set.of("DataVersion", "size", "palette", "palettes", "blocks", "entities", "author"), wrong = new TreeSet<>();
+        for (String root : List.of("src/main/resources", "src/generated/resources")) {
+            Path dir = project().resolve(root).resolve("data/mcslime/structure");
+            if (!Files.isDirectory(dir)) continue;
+            List<Path> all;
+            try (Stream<Path> s = Files.walk(dir)) { all = s.filter(p -> p.toString().endsWith(".nbt")).toList(); }
+            for (Path p : all) {
+                CompoundTag tag = NbtIo.readCompressed(p, NbtAccounter.unlimitedHeap());
+                String name = p.getFileName().toString();
+                for (String key : tag.keySet()) if (!known.contains(key)) wrong.add(name + " has a loose " + key);
+                int states = tag.getListOrEmpty("palette").size();
+                ListTag blocks = tag.getListOrEmpty("blocks"), size = tag.getListOrEmpty("size");
+                if (blocks.isEmpty()) wrong.add(name + " has no blocks");
+                for (int i = 0; i < blocks.size(); i++) {
+                    CompoundTag b = blocks.getCompoundOrEmpty(i);
+                    int state = b.getIntOr("state", -1);
+                    if (state < 0 || states > 0 && state >= states) wrong.add(name + " has a block of no state");
+                    ListTag at = b.getListOrEmpty("pos");
+                    for (int k = 0; k < 3; k++) if (at.getIntOr(k, -1) < 0 || at.getIntOr(k, -1) >= size.getIntOr(k, 0)) wrong.add(name + " has a block outside its size");
+                }
+            }
+        }
+        assertEquals(Set.of(), wrong);
+    }
 }

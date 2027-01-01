@@ -104,6 +104,7 @@ final class LabyrinthBuilding {
                 String name = in.readUTF();
                 if (type == LIST && name.equals("palette")) palette();
                 else if (type == LIST && name.equals("blocks")) blocks();
+                else if (name.equals("Name") || name.equalsIgnoreCase("properties")) throw new IOException("its palette holds more blocks than it says");
                 else skip(type);
             }
             LabyrinthBuilding b = new LabyrinthBuilding(palette);
