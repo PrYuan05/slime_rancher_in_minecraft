@@ -307,7 +307,9 @@ def mask(els):
             Ry = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
             Rz = np.array([[math.cos(z), -math.sin(z), 0], [math.sin(z), math.cos(z), 0], [0, 0, 1]])
             q = (g - r['origin']) @ (Rz @ Ry @ Rx) + r['origin']
-        on |= ((q > lo - 1.2) & (q < hi + 1.2)).all(1)
+        pane = any(f['texture'][1:] in GLASS for f in e['faces'].values())     # a pane is thinner than the way from one point to the next: it may not slip through
+        m = np.where(hi - lo < 1.7, 2.05 - (hi - lo) / 2, 1.2) if pane else 1.2
+        on |= ((q > lo - m) & (q < hi + m)).all(1)
     return sum(1 << int(x // 4 + 4 * (z // 4) + 16 * (y // 4)) for (x, y, z), o in zip(g, on) if o)
 
 
