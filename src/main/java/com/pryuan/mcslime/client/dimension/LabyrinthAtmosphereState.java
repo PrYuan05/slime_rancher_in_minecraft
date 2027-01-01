@@ -83,10 +83,10 @@ public final class LabyrinthAtmosphereState {
     /**
      * The zone's own fog / sky colour at the camera column (spec 2 colour table: pale lilac-grey sky, dark wine lava,
      * indigo waterworks, pink-violet dream, mint-grey terrarium, a cycling rainbow over the Prisma Core), blended
-     * across zone borders by {@link com.pryuan.mcslime.world.labyrinth.LabyrinthZone#fogRgbAt}.
+     * across zone borders by {@link com.pryuan.mcslime.world.labyrinth.LabyrinthZones#fogRgbAt}.
      */
-    public static float[] zoneFogRgb(double camX, double camZ, float phase01) {
-        return com.pryuan.mcslime.world.labyrinth.LabyrinthZone.fogRgbAt(camX, camZ, phase01);
+    public static float[] zoneFogRgb(double camX, double camY, double camZ, float phase01) {
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthZones.fogRgbAt(camX, camY, camZ, phase01);
     }
 
     /** Cloud-sea altitude cover weight: 0 above Y=50, rising smoothly to 0.92 at Y<=28. */

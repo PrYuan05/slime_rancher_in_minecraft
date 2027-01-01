@@ -1621,6 +1621,7 @@
   "screen.mcslime.region_map.wing.2": "水道",
   "screen.mcslime.region_map.wing.3": "夢境之地",
   "screen.mcslime.region_map.wing.4": "生態溫室",
+  "screen.mcslime.region_map.wing.5": "虛幻天穹",
   "hud.mcslime.exploration_nodes": "地圖節點：%s / %s",
   "hud.mcslime.next_objective": "下一個信標：%s（%s 格）",
   "hud.mcslime.beacon_distance": "%s 格",

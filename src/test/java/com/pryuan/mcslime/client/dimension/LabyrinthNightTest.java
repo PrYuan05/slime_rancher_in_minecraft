@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMapTest;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import org.junit.jupiter.api.Test;
 
@@ -37,8 +38,8 @@ class LabyrinthNightTest {
             assertTrue(night[2] > night[0] && night[2] > night[1], zn + " midnight fog is a cool indigo");
         }
         float[] day = {0.8F, 0.75F, 0.7F};
-        assertArrayEquals(day, LabyrinthNight.fog(day, 245, -150, 0.0F));
-        assertArrayEquals(LabyrinthNight.nightFogRgbAt(245, -150), LabyrinthNight.fog(day, 245, -150, 1.0F), 1e-5F);
+        assertArrayEquals(day, LabyrinthNight.fog(day, 245, 130, -150, 0.0F));
+        assertArrayEquals(LabyrinthNight.nightFogRgbAt(245, 130, -150), LabyrinthNight.fog(day, 245, 130, -150, 1.0F), 1e-5F);
     }
 
     @Test
@@ -47,7 +48,7 @@ class LabyrinthNightTest {
         float[] base = LabyrinthSkyLighting.fogRgb(30, 1.0F);
         float[] dive = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], 30.0D, 0.0F, 0.0F, 1.0F);
         assertTrue(LabyrinthSkyLighting.luminance(LabyrinthAtmosphereState.computeFogRgb(0.6F, 0.6F, 0.7F, 30.0D, 0.0F, 0.0F, 1.0F)) > 0.8F);
-        float[] midnight = LabyrinthNight.fog(dive, 10, 15, 1.0F);
+        float[] midnight = LabyrinthNight.fog(dive, 10, 30, 15, 1.0F);
         assertTrue(LabyrinthSkyLighting.luminance(midnight) < 0.22F, "midnight cloud mist: " + LabyrinthSkyLighting.luminance(midnight));
         assertTrue(midnight[2] > midnight[0]);
     }
@@ -86,9 +87,9 @@ class LabyrinthNightTest {
             assertTrue(n[2] / Math.max(1e-3F, n[0]) >= a[2] / Math.max(1e-3F, a[0]), Integer.toHexString(hex) + " leans bluer");
         }
 
-        LabyrinthZone dream = LabyrinthZone.DREAM;
-        assertEquals(1.0F + LabyrinthNight.DREAM_NIGHT_FOG_STRETCH, LabyrinthNight.fogStretch(dream.centreX(), dream.centreZ(), 1.0F), 1e-5F);
-        assertEquals(1.0F, LabyrinthNight.fogStretch(dream.centreX(), dream.centreZ(), 0.0F), 0.0F);
-        assertEquals(1.0F, LabyrinthNight.fogStretch(10, 15, 1.0F), 1e-5F);   // the Sky's haze is not thinned
+        double[] dream = LabyrinthMapTest.deepIn(LabyrinthZone.DREAM), sky = LabyrinthMapTest.deepIn(LabyrinthZone.SKY);
+        assertEquals(1.0F + LabyrinthNight.DREAM_NIGHT_FOG_STRETCH, LabyrinthNight.fogStretch(dream[0], dream[1], dream[2], 1.0F), 1e-3F);
+        assertEquals(1.0F, LabyrinthNight.fogStretch(dream[0], dream[1], dream[2], 0.0F), 0.0F);
+        assertEquals(1.0F, LabyrinthNight.fogStretch(sky[0], sky[1], sky[2], 1.0F), 1e-3F);   // the Sky's haze is not thinned
     }
 }

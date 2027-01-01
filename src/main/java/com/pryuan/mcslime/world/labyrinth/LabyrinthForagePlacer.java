@@ -28,15 +28,16 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.List;
 
-/** Lays {@link LabyrinthForage}'s plan down with each chunk (the chunk generator's decoration step). */
+/** Lays the ores, food and hens of {@link LabyrinthMap#forage} with each chunk (the chunk generator's decoration step). */
 public final class LabyrinthForagePlacer {
     private LabyrinthForagePlacer() {}
 
     public static void decorate(WorldGenLevel level, int cx, int cz) {
         int x0 = cx << 4, z0 = cz << 4;
-        for (Spot sp : LabyrinthForage.get()) {
+        for (Spot sp : LabyrinthMap.get().forage()) {
             if (sp.x() < x0 || sp.x() > x0 + 15 || sp.z() < z0 || sp.z() > z0 + 15) continue;
             BlockPos pos = new BlockPos(sp.x(), sp.y(), sp.z());
+            clearPlants(level, pos, sp.kind().r);
             if (!level.getBlockState(pos).isAir()) continue;   // something else got there first
             RandomSource rng = RandomSource.create(((long) sp.x() << 32) ^ sp.z() ^ 0xF04A6EL);
             try {
@@ -44,6 +45,15 @@ public final class LabyrinthForagePlacer {
             } catch (RuntimeException e) {
                 McSlimeMod.LOGGER.warn("[LabyrinthForage] could not place {} at {}: {}", sp.what(), pos.toShortString(), e.toString());
             }
+        }
+    }
+
+    /** Tufts and flowers the buildings have on the ground make way. */
+    private static void clearPlants(WorldGenLevel level, BlockPos pos, int r) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, 0, -r), pos.offset(r, 1, r))) {
+            BlockState s = level.getBlockState(p);
+            if (!s.isAir() && !s.is(Blocks.LIGHT) && s.getFluidState().isEmpty() && !s.hasBlockEntity() && s.getCollisionShape(level, p).isEmpty())
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
         }
     }
 

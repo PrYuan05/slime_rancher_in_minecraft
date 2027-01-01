@@ -20,11 +20,8 @@ import java.util.Set;
  * the server and the client. Heights are SR2's.
  */
 public final class FlameWalls {
-    /**
-     * The buildings that stand in the Labyrinth's map now. Neither tower_c nor ww_courtyard does yet; the batch that puts one there
-     * adds it here, and its flames burn from then on.
-     */
-    public static final Set<String> ON_THE_MAP = Set.of();
+    /** The buildings of the file that stand on the Labyrinth's map. */
+    public static final Set<String> ON_THE_MAP = Set.of("tower_c", "ww_courtyard");
 
     record Place(String building, Identifier zone, FlameWall wall) {}
 

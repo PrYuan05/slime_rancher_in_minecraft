@@ -1,7 +1,7 @@
 package com.pryuan.mcslime.world.labyrinth.spawn;
 
 import com.pryuan.mcslime.slime.SlimeSpecies;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import com.pryuan.mcslime.world.labyrinth.SpawnAnchor;
 import org.junit.jupiter.api.Test;
@@ -16,9 +16,15 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** L2 on top of L1: spawn points come from {@link LabyrinthLayout}'s anchors (spec 5.1, 5.2). */
+/** L2 on top of L1: spawn points come from {@link LabyrinthMap}'s anchors (spec 5.1, 5.2). */
 class AnchorPointSourceTest {
-    private static final AnchorPointSource SOURCE = new AnchorPointSource(LabyrinthLayout.get());
+    private static final AnchorPointSource SOURCE = new AnchorPointSource();
+
+    @org.junit.jupiter.api.BeforeAll
+    static void bootstrapMinecraft() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
 
     private static Path root() {
         Path r = Path.of("").toAbsolutePath();
@@ -41,7 +47,7 @@ class AnchorPointSourceTest {
     @Test
     void anchorsKeepTheirZoneAndDreamSubzone() {
         int dreamNorthOrWest = 0;
-        for (SpawnAnchor a : LabyrinthLayout.get().spawnAnchors()) {
+        for (SpawnAnchor a : LabyrinthMap.get().anchors()) {
             SpawnPointSource.SpawnPoint p = SOURCE.toPoint(a);
             assertEquals(a.x(), p.pos().getX());
             assertEquals(a.y(), p.pos().getY());
@@ -70,11 +76,11 @@ class AnchorPointSourceTest {
         }
         for (LabyrinthZone z : LabyrinthZone.values()) {
             if (z == LabyrinthZone.CORE) { assertNull(perZone.get(z), "no Yolky in the Prismacore"); continue; }
-            if (LabyrinthLayout.get().spawnAnchors(z).isEmpty()) continue;
+            if (LabyrinthMap.get().anchors().stream().noneMatch(a -> a.zone() == z)) continue;
             int n = perZone.getOrDefault(z, 0);
             assertTrue(n >= 1 && n <= 2, z + " has " + n + " Yolky points");
         }
-        assertEquals(yolky, new AnchorPointSource(LabyrinthLayout.get()).yolkyPoints(), "Yolky points must be the same every run");
+        assertEquals(yolky, new AnchorPointSource().yolkyPoints(), "Yolky points must be the same every run");
         assertTrue(LabyrinthSpawnTable.allSpecies().contains(SlimeSpecies.YOLKY));
     }
 

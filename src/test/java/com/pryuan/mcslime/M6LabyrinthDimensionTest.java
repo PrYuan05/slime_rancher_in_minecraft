@@ -31,16 +31,15 @@ class M6LabyrinthDimensionTest {
 
     @Test
     void sixLabyrinthSubzonesAreMutuallyExclusiveAndCoverAllHubs() {
-        // Grey Labyrinth L1 layout: Sky centre, Prismacore north, Lava east, Waterworks south,
-        // Dream west, Terrarium north-east (chunk centres = cx*16+8, cz*16+8).
-        assertEquals(RainbowIslandBiomes.LABYRINTH_PRISMACORE, LabyrinthBiomeSource.subzoneAtChunk(0, -14, 60));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY, LabyrinthBiomeSource.subzoneAtChunk(0, 1, 80));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS, LabyrinthBiomeSource.subzoneAtChunk(18, 2, 61));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_WATERWORKS, LabyrinthBiomeSource.subzoneAtChunk(-9, 16, 75));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND, LabyrinthBiomeSource.subzoneAtChunk(-16, 0, 92));
-        assertEquals(RainbowIslandBiomes.LABYRINTH_TERRARIUM, LabyrinthBiomeSource.subzoneAtChunk(13, -12, 86));
+        // the rebuilt labyrinth: a zone is where its buildings stand, and zones also lie above one another
+        assertEquals(RainbowIslandBiomes.LABYRINTH_PRISMACORE, LabyrinthBiomeSource.subzoneAtChunk(3, -34, 120));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_IMPOSSIBLE_SKY, LabyrinthBiomeSource.subzoneAtChunk(0, 3, 96));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS, LabyrinthBiomeSource.subzoneAtChunk(24, 5, 96));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_WATERWORKS, LabyrinthBiomeSource.subzoneAtChunk(-18, 4, 92));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND, LabyrinthBiomeSource.subzoneAtChunk(-20, 4, 136));
+        assertEquals(RainbowIslandBiomes.LABYRINTH_TERRARIUM, LabyrinthBiomeSource.subzoneAtChunk(21, -11, 155));
 
-        // Dual entry halls (zone extensions) and Prisma Core always have a deck altitude
+        // the old layout, kept for the worlds that were made with it, has its decks where it had them
         assertEquals(61, LabyrinthChunkGenerator.deckYForChunk(18, 15));
         assertEquals(75, LabyrinthChunkGenerator.deckYForChunk(-9, 28));
         assertEquals(59, LabyrinthChunkGenerator.deckYForChunk(0, -14));

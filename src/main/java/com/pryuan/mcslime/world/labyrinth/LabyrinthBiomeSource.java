@@ -43,14 +43,9 @@ public final class LabyrinthBiomeSource extends BiomeSource {
         this.prismacore = prismacore;
     }
 
-    /**
-     * Pure deterministic subzone resolver for chunk coordinates {@code (cx, cz)}: the {@link LabyrinthZone} owning the
-     * chunk's centre column (spec section 2 layout: Impossible Sky in the middle, Prisma Core north, Lava Depths east,
-     * Waterworks south and south-west, Dream Land west and north-west, Terrarium north-east). {@code blockY} is kept
-     * for older callers; the zones are columns.
-     */
+    /** The biome in the middle of chunk {@code (cx, cz)} at this height: the zones lie over one another ({@link LabyrinthZones}). */
     public static ResourceKey<Biome> subzoneAtChunk(int cx, int cz, int blockY) {
-        return biomeKey(LabyrinthZone.at(cx * 16 + 8, cz * 16 + 8));
+        return biomeKey(LabyrinthZones.at(cx * 16 + 8, blockY, cz * 16 + 8));
     }
 
     public static ResourceKey<Biome> biomeKey(LabyrinthZone zone) {
@@ -76,17 +71,13 @@ public final class LabyrinthBiomeSource extends BiomeSource {
 
     @Override
     public BiomeResolver createResolver(Climate.Sampler sampler) {
-        return (quartX, quartY, quartZ) -> {
-            int cx = quartX >> 2;
-            int cz = quartZ >> 2;
-            int by = quartY << 2;
-            ResourceKey<Biome> key = subzoneAtChunk(cx, cz, by);
-            if (key.equals(RainbowIslandBiomes.LABYRINTH_PRISMACORE)) return prismacore;
-            if (key.equals(RainbowIslandBiomes.LABYRINTH_WATERWORKS)) return waterworks;
-            if (key.equals(RainbowIslandBiomes.LABYRINTH_LAVA_DEPTHS)) return lavaDepths;
-            if (key.equals(RainbowIslandBiomes.LABYRINTH_DREAM_LAND)) return dreamLand;
-            if (key.equals(RainbowIslandBiomes.LABYRINTH_TERRARIUM)) return terrarium;
-            return impossibleSky;
+        return (quartX, quartY, quartZ) -> switch (LabyrinthZones.atQuart(quartX, quartY, quartZ)) {
+            case SKY -> impossibleSky;
+            case CORE -> prismacore;
+            case LAVA -> lavaDepths;
+            case WATER -> waterworks;
+            case DREAM -> dreamLand;
+            case TERRARIUM -> terrarium;
         };
     }
 }

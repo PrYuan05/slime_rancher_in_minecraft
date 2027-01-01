@@ -2,6 +2,7 @@ package com.pryuan.mcslime.world.labyrinth;
 
 import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.block.HarmonizerBlock;
+import com.pryuan.mcslime.block.LabyrinthBigBellBlock;
 import com.pryuan.mcslime.block.PlortStatueBlock;
 import com.pryuan.mcslime.block.StabilizingGateBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
@@ -15,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,25 +38,22 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Lays the Grey Labyrinth again in a world that was made with an older map (user 2026-12-23: 「寫重置迷宮功能」). The labyrinth is one fixed
- * map laid chunk by chunk as players see it, so after a change to {@link LabyrinthLayout} a half-explored world would hold old chunks beside
+ * map laid chunk by chunk as players see it, so after a change to {@link LabyrinthMap} a half-explored world would hold old chunks beside
  * new ones: ways that end at a cliff, doors and Gordos twice or not at all. When such a world is opened its labyrinth is set aside whole
  * ({@link LabyrinthMapFiles}: moved into the world's backup folder, nothing deleted) and made afresh from today's map.
  * <p>
  * What has been unlocked lives with the overworld and stays. This class makes the new labyrinth agree with it: a Gordo that has burst does not
  * come back over its open portal, fed statues and rung harmonizers look it, the stabilizing gates of a stabilized labyrinth are gone. Players
- * who logged out inside are put at the way in nearest to where they were. Raise {@link LabyrinthLayout#MAP_VERSION} to do it again.
+ * who logged out inside are put at the way in nearest to where they were. Raise {@link LabyrinthMap#MAP_VERSION} to do it again.
  */
 public final class LabyrinthMapUpdate {
     private static final LabyrinthMapFiles.Outcome NONE = new LabyrinthMapFiles.Outcome(LabyrinthMapFiles.Result.LEFT, null);
     private static LabyrinthMapFiles.Outcome outcome = NONE;
     /** The mechanisms that show progress in their own blocks; null until the labyrinth is first visited. */
-    private static List<LabyrinthLayout.Mech> shown;
-    /** The map being made ready away from the game's own thread: it takes seconds, and a labyrinth that is all saved has not needed it yet. */
-    private static CompletableFuture<LabyrinthLayout> layout;
+    private static List<LabyrinthMap.Placed> shown;
 
     private LabyrinthMapUpdate() {}
 
@@ -75,19 +72,19 @@ public final class LabyrinthMapUpdate {
         Path world = event.getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
         Path labyrinth = DimensionType.getStorageFolder(LabyrinthDimension.LEVEL, world);
         try {
-            outcome = LabyrinthMapFiles.bring(world, labyrinth, LabyrinthLayout.MAP_VERSION, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")));
+            outcome = LabyrinthMapFiles.bring(world, labyrinth, LabyrinthMap.MAP_VERSION, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")));
         } catch (Exception e) {
             outcome = new LabyrinthMapFiles.Outcome(LabyrinthMapFiles.Result.FAILED, null);
             McSlimeMod.LOGGER.error("The Grey Labyrinth of this world was laid with an older map and could not be set aside; it is left as it is", e);
         }
-        McSlimeMod.LOGGER.info("Grey Labyrinth map {}: {}{}", LabyrinthLayout.MAP_VERSION, outcome.result(), outcome.backup() == null ? "" : ", the map before it is in " + outcome.backup());
+        McSlimeMod.LOGGER.info("Grey Labyrinth map {}: {}{}", LabyrinthMap.MAP_VERSION, outcome.result(), outcome.backup() == null ? "" : ", the map before it is in " + outcome.backup());
     }
 
     private static void onStarted(ServerStartedEvent event) {
         if (!outcome.current()) return;
         // teleporter pads that stood in the old labyrinth are gone with it: their partners must not send anyone there
         ServerLevel overworld = event.getServer().overworld();
-        int pads = TeleporterSavedData.get(overworld).labyrinthIsOn(LabyrinthLayout.MAP_VERSION, outcome.replaced(), LabyrinthDimension.LEVEL.identifier().toString());
+        int pads = TeleporterSavedData.get(overworld).labyrinthIsOn(LabyrinthMap.MAP_VERSION, outcome.replaced(), LabyrinthDimension.LEVEL.identifier().toString());
         if (pads == 0) return;
         overworld.getDataStorage().saveAndJoin();   // now, not at the next autosave: a pad set in the new labyrinth must not be forgotten if the game is cut off
         McSlimeMod.LOGGER.info("Forgot {} teleporter pads of the old Grey Labyrinth", pads);
@@ -103,8 +100,8 @@ public final class LabyrinthMapUpdate {
         }
         if (!outcome.current()) return;
         int seen = player.getData(McSlimeAttachments.LABYRINTH_MAP_SEEN);
-        if (seen >= LabyrinthLayout.MAP_VERSION) return;
-        player.setData(McSlimeAttachments.LABYRINTH_MAP_SEEN, LabyrinthLayout.MAP_VERSION);
+        if (seen >= LabyrinthMap.MAP_VERSION) return;
+        player.setData(McSlimeAttachments.LABYRINTH_MAP_SEEN, LabyrinthMap.MAP_VERSION);
         if (!outcome.replaced()) return;
         boolean inside = LabyrinthDimension.isLabyrinth(player.level());
         if (inside) {   // where they stood may be a wall or nothing at all now
@@ -144,12 +141,11 @@ public final class LabyrinthMapUpdate {
                 || level.players().isEmpty() || level.getGameTime() % 20 != 0) return;
         ProgressionSavedData data = ProgressionSavedData.get(level);
         if (shown == null) {
-            if (layout == null) layout = CompletableFuture.supplyAsync(LabyrinthLayout::get, Util.backgroundExecutor());
-            if (!layout.isDone()) return;
-            shown = shownOf(layout.join().mechs(), data);
+            shown = shownOf(LabyrinthMap.get().placed(), data);
+            if (data.isPurificationActive()) data.setPurificationState(false, 0);   // the battle of the old map's core cannot be fought to its end in the new one
         }
-        for (LabyrinthLayout.Mech m : shown) {
-            BlockPos pos = new BlockPos(m.x(), m.y(), m.z());
+        for (LabyrinthMap.Placed m : shown) {
+            BlockPos pos = m.at();
             if (!level.isLoaded(pos)) continue;
             BlockState now = level.getBlockState(pos), want = shows(m, now, data);
             if (want != now) level.setBlock(pos, want, Block.UPDATE_ALL);
@@ -157,33 +153,41 @@ public final class LabyrinthMapUpdate {
     }
 
     /** Picks those mechanisms, and drops the fed statues of a door whose statues are others now (their count would be wrong). */
-    static List<LabyrinthLayout.Mech> shownOf(List<LabyrinthLayout.Mech> mechs, ProgressionSavedData data) {
-        List<LabyrinthLayout.Mech> out = new ArrayList<>();
+    static List<LabyrinthMap.Placed> shownOf(List<LabyrinthMap.Placed> mechs, ProgressionSavedData data) {
+        List<LabyrinthMap.Placed> out = new ArrayList<>();
         Map<String, Set<String>> parts = new HashMap<>();
-        for (LabyrinthLayout.Mech m : mechs) {
-            boolean statue = m.kind() == LabyrinthLayout.MechKind.PLORT_STATUE && !m.id().isEmpty();
-            if (statue) parts.computeIfAbsent(m.id(), k -> new HashSet<>()).add(part(m));
-            if (statue || m.kind() == LabyrinthLayout.MechKind.HARMONIZER || m.kind() == LabyrinthLayout.MechKind.STABILIZING_GATE) out.add(m);
+        for (LabyrinthMap.Placed m : mechs) {
+            Block block = m.state().getBlock();
+            boolean statue = block instanceof PlortStatueBlock && !gate(m).isEmpty();
+            if (statue) parts.computeIfAbsent(gate(m), k -> new HashSet<>()).add(part(m));
+            if (statue || block instanceof LabyrinthBigBellBlock || block instanceof HarmonizerBlock || block instanceof StabilizingGateBlock) out.add(m);
         }
         parts.forEach(data::retainGateParts);
         return out;
     }
 
-    /** A statue's part of its door, from its data "species|part|all parts". */
-    private static String part(LabyrinthLayout.Mech statue) {
-        String[] d = statue.data().split("\\|", -1);
-        return d.length > 1 ? d[1] : d[0];
+    /** The door a statue opens, and its part of it. */
+    private static String gate(LabyrinthMap.Placed statue) {
+        return statue.data() == null ? "" : statue.data().getStringOr("GateId", "");
+    }
+
+    private static String part(LabyrinthMap.Placed statue) {
+        return statue.data() == null ? "" : statue.data().getStringOr("PartId", statue.data().getStringOr("RequiredSpecies", ""));
     }
 
     /** The block a mechanism should be with this progress; {@code now} itself when it is right, or is no longer the mechanism. */
-    public static BlockState shows(LabyrinthLayout.Mech m, BlockState now, ProgressionSavedData data) {
-        return switch (m.kind()) {
-            case PLORT_STATUE -> now.getBlock() instanceof PlortStatueBlock && !now.getValue(PlortStatueBlock.ACTIVATED)
-                    && (data.isFlagUnlocked(m.id()) || data.getGateParts(m.id()).contains(part(m))) ? now.setValue(PlortStatueBlock.ACTIVATED, true) : now;
-            case HARMONIZER -> now.getBlock() instanceof HarmonizerBlock && !now.getValue(HarmonizerBlock.ACTIVE)
-                    && data.isFlagUnlocked(PurificationBattleManager.harmonizerFlag(m.id())) ? now.setValue(HarmonizerBlock.ACTIVE, true) : now;
-            case STABILIZING_GATE -> now.getBlock() instanceof StabilizingGateBlock && data.isLabyrinthStabilized() ? Blocks.AIR.defaultBlockState() : now;
+    public static BlockState shows(LabyrinthMap.Placed m, BlockState now, ProgressionSavedData data) {
+        if (now.getBlock() != m.state().getBlock()) return now;
+        return switch (now.getBlock()) {
+            case PlortStatueBlock b when !now.getValue(PlortStatueBlock.ACTIVATED) && (data.isFlagUnlocked(gate(m)) || data.getGateParts(gate(m)).contains(part(m))) -> now.setValue(PlortStatueBlock.ACTIVATED, true);
+            case LabyrinthBigBellBlock b when !now.getValue(LabyrinthBigBellBlock.ACTIVE) && rung(now.getValue(LabyrinthBigBellBlock.COLOR).getSerializedName(), data) -> now.setValue(LabyrinthBigBellBlock.ACTIVE, true);
+            case HarmonizerBlock b when !now.getValue(HarmonizerBlock.ACTIVE) && rung(b.getColorId(), data) -> now.setValue(HarmonizerBlock.ACTIVE, true);
+            case StabilizingGateBlock b when data.isLabyrinthStabilized() -> Blocks.AIR.defaultBlockState();
             default -> now;
         };
+    }
+
+    private static boolean rung(String color, ProgressionSavedData data) {
+        return data.isFlagUnlocked(PurificationBattleManager.harmonizerFlag(color));
     }
 }

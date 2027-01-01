@@ -9,7 +9,8 @@ import com.pryuan.mcslime.progression.MapNodeTracker;
 import com.pryuan.mcslime.progression.RegionMap;
 import com.pryuan.mcslime.world.archipelago.PortalNetwork;
 import com.pryuan.mcslime.world.archipelago.SpawnPlateau;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -177,9 +178,15 @@ public class RegionMapScreen extends Screen {
             return Component.empty();
         }
         if (labyrinth) {
-            int x = (int) (LabyrinthLayout.CX - RegionMapClient.LAB_HALF + mx * RegionMapClient.LAB_SCALE);
-            int z = (int) (LabyrinthLayout.CZ - RegionMapClient.LAB_HALF + my * RegionMapClient.LAB_SCALE);
-            return Component.translatable("screen.mcslime.region_map.wing." + RegionMapClient.labWing(x, z));
+            LabyrinthZone zone = RegionMapClient.labZone((int) mx, (int) my);
+            return Component.translatable("screen.mcslime.region_map.wing." + switch (zone == null ? LabyrinthZone.SKY : zone) {
+                case CORE -> 0;
+                case LAVA -> 1;
+                case WATER -> 2;
+                case DREAM -> 3;
+                case TERRARIUM -> 4;
+                case SKY -> 5;
+            });
         }
         int i = (int) mx, j = (int) my;
         int zone = RegionMapClient.zoneAt(i, j);
@@ -269,11 +276,11 @@ public class RegionMapScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         Set<String> flags = ExplorationClientState.getUnlockedFlags();
         if (labyrinth) {
-            icon(gui, PORTAL, mapX(LabyrinthLayout.LAVA_ENTRY[0]), mapZ(LabyrinthLayout.LAVA_ENTRY[2]));
-            icon(gui, PORTAL, mapX(LabyrinthLayout.WATER_ENTRY[0]), mapZ(LabyrinthLayout.WATER_ENTRY[2]));
-            // L6: the Twin Gordo's return pad, once the Gordo has burst and the pad has risen
-            if (flags.contains(LabyrinthLayout.TWIN_RETURN_FLAG))
-                icon(gui, PORTAL, mapX(LabyrinthLayout.TWIN_PAD[0]), mapZ(LabyrinthLayout.TWIN_PAD[2]));
+            icon(gui, PORTAL, mapX(LabyrinthDimension.LAVA_ENTRY_POS.getX()), mapZ(LabyrinthDimension.LAVA_ENTRY_POS.getZ()));
+            icon(gui, PORTAL, mapX(LabyrinthDimension.WATER_ENTRY_POS.getX()), mapZ(LabyrinthDimension.WATER_ENTRY_POS.getZ()));
+            // the portals home that rise once their Gordo has burst
+            for (LabyrinthMap.Gordo g : LabyrinthMap.get().gordos())
+                if (!g.link().isEmpty() && flags.contains(g.link())) icon(gui, PORTAL, mapX(g.at().getX()), mapZ(g.at().getZ()));
         } else {
             icon(gui, RANCH, mapX(0), mapZ(0));
             // the switch portals' far ends (#79 dropped the old SHORTCUT_SITES list; the Gordo return pads are placed

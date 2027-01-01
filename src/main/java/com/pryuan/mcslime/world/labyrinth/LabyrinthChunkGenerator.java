@@ -18,6 +18,7 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mech;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FlowerBedBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -40,6 +42,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -695,6 +698,15 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
             WorldGenRegion region, Set<Holder<Biome>> biomes
     ) {
         ChunkPos cp = chunk.getPos();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        LabyrinthMap.get().blocks(cp.x(), cp.z(), (x, y, z, state) -> chunk.setBlockState(pos.set(x, y, z), state));
+        Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
+        return CompletableFuture.completedFuture(chunk);
+    }
+
+    /** Lays a chunk of the map before {@link LabyrinthMap}, {@link LabyrinthLayout}'s. No world is laid with it any more. */
+    static void layLayout(ChunkAccess chunk) {
+        ChunkPos cp = chunk.getPos();
         Mat[] mats = LabyrinthLayout.get().fillChunk(cp.x(), cp.z());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int bx = cp.x() << 4, bz = cp.z() << 4;
@@ -727,7 +739,6 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
         LabyrinthWaterGatePlacer.place(chunk, bx, bz);   // the water gates (光影 session)
         dropFloatingPlants(chunk, mats, bx, bz);
         Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
-        return CompletableFuture.completedFuture(chunk);
     }
 
     // ------------------------------------------------------------------ round 9 (L6): cloud tones, the Sky's stone gradient
@@ -886,15 +897,40 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         super.applyBiomeDecoration(level, chunk, structureManager);
         ChunkPos cp = chunk.getPos();
-        int x0 = cp.x() << 4, z0 = cp.z() << 4;
-        // the arch kit dresses the layout's galleries, bridges and fragments first; mechanisms go in after it
-        LabyrinthArch.decorate(level, cp.x(), cp.z());
-        for (Mech m : LabyrinthLayout.get().mechs()) {
-            if (m.x() < x0 || m.x() > x0 + 15 || m.z() < z0 || m.z() > z0 + 15) continue;
-            placeMech(level, new BlockPos(m.x(), m.y(), m.z()), m, false);
-        }
-        // resource nodes, food and chickens (LabyrinthForage: against the walls, clear of doors, rooms and anchors)
+        blockEntities(chunk);
+        for (LabyrinthMap.Gordo g : LabyrinthMap.get().gordos())
+            if (g.at().getX() >> 4 == cp.x() && g.at().getZ() >> 4 == cp.z()) spawnGordo(level, g.at(), g.species(), g.link(), g.facing());
+        // ores, food and hens where SR2 has them
         LabyrinthForagePlacer.decorate(level, cp.x(), cp.z());
+    }
+
+    /**
+     * The block entities of what {@link #buildTerrain} laid: laying a block into a chunk in the making does not make one, and without it the block
+     * neither shows nor does anything until somebody happens to ask for it.
+     */
+    private static void blockEntities(ChunkAccess chunk) {
+        int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
+        var sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            var section = sections[i];
+            if (section.hasOnlyAir() || !section.maybeHas(BlockState::hasBlockEntity)) continue;
+            int by = chunk.getSectionYFromSectionIndex(i) << 4;
+            for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++)
+                if (section.getBlockState(x, y, z).hasBlockEntity()) chunk.setBlockEntityNbt(entityTag("DUMMY", bx + x, by + y, bz + z, new CompoundTag()));   // as WorldGenRegion: made when the chunk is done
+        }
+        LabyrinthMap.get().data(chunk.getPos().x(), chunk.getPos().z(), (at, data) -> {
+            BlockState state = chunk.getBlockState(at);   // a later building may have taken its place
+            BlockEntity be = state.getBlock() instanceof EntityBlock b ? b.newBlockEntity(at, state) : null;
+            if (be != null) chunk.setBlockEntityNbt(entityTag(String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType())), at.getX(), at.getY(), at.getZ(), data.copy()));
+        });
+    }
+
+    private static CompoundTag entityTag(String id, int x, int y, int z, CompoundTag tag) {
+        tag.putString("id", id);
+        tag.putInt("x", x);
+        tag.putInt("y", y);
+        tag.putInt("z", z);
+        return tag;
     }
 
     /**
@@ -983,12 +1019,16 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
 
     /** The Gordo sitting on a hidden return pad (L6): spawned with its chunk, its species and link set, facing its way in. */
     private static void spawnGordo(LevelAccessor level, BlockPos pos, Mech m) {
+        spawnGordo(level, pos, com.pryuan.mcslime.slime.SlimeSpecies.byId(m.data()), m.id(), dir(m.facing()));
+    }
+
+    private static void spawnGordo(LevelAccessor level, BlockPos pos, com.pryuan.mcslime.slime.SlimeSpecies species, String link, Direction facing) {
         if (!(level instanceof net.minecraft.world.level.ServerLevelAccessor sla)) return;
         var g = com.pryuan.mcslime.registry.McSlimeEntities.GORDO_SLIME.get().create(sla.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
         if (g == null) return;
-        g.setSpecies(com.pryuan.mcslime.slime.SlimeSpecies.byId(m.data()));
-        g.setLinkId(m.id());
-        float yaw = dir(m.facing()).toYRot();
+        g.setSpecies(species);
+        g.setLinkId(link);
+        float yaw = facing.toYRot();
         g.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         g.setYRot(yaw);
         g.setYBodyRot(yaw);
@@ -1027,25 +1067,28 @@ public final class LabyrinthChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
-        Mat[] col = LabyrinthLayout.get().column(x, z);
-        for (int y = GEN_DEPTH - 1; y >= 0; y--) {
-            if (col[y] != null && type.isOpaque().test(state(col[y], LabyrinthLayout.blockZone(x, z)))) return y + 1;
-        }
+        BlockState[] col = column(x, z);
+        for (int y = GEN_DEPTH - 1; y >= 0; y--) if (type.isOpaque().test(col[y])) return y + 1;
         return MIN_Y;
     }
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-        Mat[] col = LabyrinthLayout.get().column(x, z);
-        BlockState[] states = new BlockState[GEN_DEPTH];
-        LabyrinthZone zn = LabyrinthLayout.blockZone(x, z);
-        for (int y = 0; y < GEN_DEPTH; y++) states[y] = col[y] == null ? Blocks.AIR.defaultBlockState() : state(col[y], zn);
-        return new NoiseColumn(MIN_Y, states);
+        return new NoiseColumn(MIN_Y, column(x, z));
+    }
+
+    private static BlockState[] column(int x, int z) {
+        BlockState[] out = new BlockState[GEN_DEPTH];
+        java.util.Arrays.fill(out, Blocks.AIR.defaultBlockState());
+        LabyrinthMap.get().blocks(x >> 4, z >> 4, (bx, y, bz, state) -> {
+            if (bx == x && bz == z) out[y] = state;
+        });
+        return out;
     }
 
     @Override
     public void addDebugScreenInfo(List<String> info, RandomState random, BlockPos pos, SamplerContext context) {
-        ResourceKey<Biome> z = LabyrinthBiomeSource.subzoneAtChunk(pos.getX() >> 4, pos.getZ() >> 4, pos.getY());
+        ResourceKey<Biome> z = LabyrinthBiomeSource.biomeKey(LabyrinthZones.at(pos.getX(), pos.getY(), pos.getZ()));
         info.add("Grey Labyrinth Subzone: " + z.identifier().getPath());
     }
 }

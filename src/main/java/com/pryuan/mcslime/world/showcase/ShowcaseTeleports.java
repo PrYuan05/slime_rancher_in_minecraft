@@ -7,7 +7,7 @@ import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.pryuan.mcslime.world.archipelago.PortalNetwork;
 import com.pryuan.mcslime.world.archipelago.SpawnPlateau;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -102,7 +102,7 @@ public final class ShowcaseTeleports {
         out.add(new Dest("lab/prisma_core", "Labyrinth", Component.literal("Prisma Core"),
                 info("Gigi hologram,", "console, trophy")));
         for (LabyrinthZone z : LabyrinthZone.values()) {
-            String biome = labyrinthBiome(z);
+            String biome = LabyrinthMap.biome(z);
             Holder<Biome> h = biome == null ? null
                     : biomes.get(ResourceKey.create(Registries.BIOME, McSlimeMod.id(biome))).map(r -> (Holder<Biome>) r).orElse(null);
             out.add(new Dest("lab/zone_" + z.name().toLowerCase(Locale.ROOT), "Labyrinth",
@@ -257,29 +257,22 @@ public final class ShowcaseTeleports {
     private static BlockPos labyrinthSpot(String name) {
         int[] a = switch (name) {
             case "prisma_core" -> new int[]{LabyrinthDimension.PRISMACORE_POS.getX(), LabyrinthDimension.PRISMACORE_POS.getY(), LabyrinthDimension.PRISMACORE_POS.getZ()};
-            case "sloomber_pad" -> new int[]{LabyrinthLayout.SLOOMBER_PAD[0], LabyrinthLayout.SLOOMBER_PAD[1] + 1, LabyrinthLayout.SLOOMBER_PAD[2]};
-            case "twin_pad" -> new int[]{LabyrinthLayout.TWIN_PAD[0], LabyrinthLayout.TWIN_PAD[1] + 1, LabyrinthLayout.TWIN_PAD[2]};
+            case "sloomber_pad" -> gordo(com.pryuan.mcslime.slime.SlimeSpecies.SLOOMBER);
+            case "twin_pad" -> gordo(com.pryuan.mcslime.slime.SlimeSpecies.TWIN);
             default -> null;
         };
         if (a != null) return new BlockPos(a[0], a[1], a[2]);
         if (name.startsWith("zone_")) {
             for (LabyrinthZone z : LabyrinthZone.values())
                 if (("zone_" + z.name().toLowerCase(Locale.ROOT)).equals(name))
-                    return new BlockPos((z.x0 + z.x1) / 2, z.floor + 1, (z.z0 + z.z1) / 2);
+                    return LabyrinthMap.get().anchors().stream().filter(p -> p.zone() == z).findFirst().map(p -> new BlockPos(p.x(), p.y(), p.z())).orElse(LabyrinthDimension.PRISMACORE_POS);
         }
         return null;
     }
 
-    /** The labyrinth biome path of a labyrinth zone. */
-    static String labyrinthBiome(LabyrinthZone z) {
-        return switch (z) {
-            case SKY -> "labyrinth_impossible_sky";
-            case CORE -> "labyrinth_prismacore";
-            case LAVA -> "labyrinth_lava_depths";
-            case WATER -> "labyrinth_waterworks";
-            case DREAM -> "labyrinth_dream_land";
-            case TERRARIUM -> "labyrinth_terrarium";
-        };
+    private static int[] gordo(com.pryuan.mcslime.slime.SlimeSpecies species) {
+        for (LabyrinthMap.Gordo g : LabyrinthMap.get().gordos()) if (g.species() == species) return new int[]{g.at().getX(), g.at().getY(), g.at().getZ()};
+        return null;
     }
 
     /** Lands on the top block of column (x, z), loading (generating) its chunk first. */

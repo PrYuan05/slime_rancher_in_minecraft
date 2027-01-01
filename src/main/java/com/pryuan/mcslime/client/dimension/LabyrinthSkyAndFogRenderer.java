@@ -35,19 +35,19 @@ public final class LabyrinthSkyAndFogRenderer {
         float phase = (LabyrinthAtmosphereState.getAnimTicks() % 240L) / 240.0F;
         // each zone has its own sky colour (spec 2), blended across zone borders; the Prisma Core cycles a rainbow
         float corePhase = (LabyrinthAtmosphereState.getAnimTicks() % 600L) / 600.0F;
-        float[] zone = LabyrinthAtmosphereState.zoneFogRgb(camPos.x, camPos.z, corePhase);
+        float[] zone = LabyrinthAtmosphereState.zoneFogRgb(camPos.x, camPos.y, camPos.z, corePhase);
         float[] base = {
                 Mth.lerp(0.75F, event.getRed(), zone[0]),
                 Mth.lerp(0.75F, event.getGreen(), zone[1]),
                 Mth.lerp(0.75F, event.getBlue(), zone[2])
         };
         // the Impossible Sky's deeper blue-violet haze, lavender up high (0 in every other zone: their fog is untouched)
-        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
+        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.y, camPos.z);
         base = LabyrinthSkyLighting.blendFog(base, camY, skyShare);
         float[] rgb = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], camY, blend, phase, skyShare);
         // night (the Rainbow Island clock): every zone's fog, its plain sky and the cloud-dive mist cool to its indigo;
         // a Prisma disruption keeps half its rainbow
-        rgb = LabyrinthNight.fog(rgb, camPos.x, camPos.z, LabyrinthNight.current() * (1.0F - 0.5F * blend));
+        rgb = LabyrinthNight.fog(rgb, camPos.x, camPos.y, camPos.z, LabyrinthNight.current() * (1.0F - 0.5F * blend));
         rgb = LabyrinthRoadClouds.fog(rgb, camPos, LabyrinthNight.current());
         event.setRed(rgb[0]);
         event.setGreen(rgb[1]);
@@ -61,12 +61,12 @@ public final class LabyrinthSkyAndFogRenderer {
         var camPos = event.getCamera().position();
         double camY = camPos.y;
         float renderDist = Math.max(32.0F, event.getFarPlaneDistance());
-        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
+        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.y, camPos.z);
         float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(), skyShare);
         // the Dream Land's fog thins at night, so its lamps and purple grass carry
-        float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.z, LabyrinthNight.current());
+        float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.y, camPos.z, LabyrinthNight.current());
         event.setNearPlaneDistance(LabyrinthRoadClouds.near(dists[0] * stretch, camPos));
-        event.setFarPlaneDistance(LabyrinthRoadClouds.far(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.z)) * stretch, camPos));
+        event.setFarPlaneDistance(LabyrinthRoadClouds.far(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.y, camPos.z)) * stretch, camPos));
         // the Sky's haze stops short of full, so far walls keep a trace of their own colour (other zones: alpha untouched)
         if (skyShare > 0.0F) {
             float cover = LabyrinthAtmosphereState.cloudCoverWeight(camY, skyShare) / 0.92F;   // in the clouds: full fog again
@@ -91,7 +91,7 @@ public final class LabyrinthSkyAndFogRenderer {
         // 1. Dual-layer parallax cloud sea (8x8 grid with quadratic radial fade from 55% to 100%). Over the Impossible
         // Sky it is drawn without the world fog (its deep haze would turn the whole sea violet) and fades toward a light
         // blue-violet instead; skyShare 0 (every other zone) keeps the plain fogged layers.
-        float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
+        float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.y, cam.z);
         if (skyShare > 0.0F) renderSkyCloudFloor(collector, poseStack, cam.x, cam.y, cam.z, skyShare * (1.0F - blend));
         // over the Sky's floor a stack of thin lit slices makes soft, rounded puffs (LabyrinthCloudLight); every other
         // zone keeps its two plain layers at 28 and 31.5

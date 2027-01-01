@@ -1621,6 +1621,7 @@
   "screen.mcslime.region_map.wing.2": "Waterworks",
   "screen.mcslime.region_map.wing.3": "Dream Land",
   "screen.mcslime.region_map.wing.4": "Terrarium",
+  "screen.mcslime.region_map.wing.5": "Impossible Sky",
   "hud.mcslime.exploration_nodes": "Map Nodes: %s / %s",
   "hud.mcslime.next_objective": "Next Beacon: %s (%sm)",
   "hud.mcslime.beacon_distance": "%s m",

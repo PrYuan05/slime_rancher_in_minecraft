@@ -10,7 +10,7 @@ import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
  *
  * <p>Everything is weighted by {@link #skyShare}: the Sky's share of the zone blend at the camera column. It is 0 in
  * every other zone, so their sky and fog are untouched, and it eases in over the same 48-block border blend as the
- * zone colours in {@link LabyrinthZone#fogRgbAt}. Pure Java, so the palette and the distances are unit-tested.
+ * zone colours in {@link com.pryuan.mcslime.world.labyrinth.LabyrinthZones#fogRgbAt}. Pure Java, so the palette and the distances are unit-tested.
  */
 public final class LabyrinthSkyLighting {
     /** Height band of the tint: below LOW_Y the low palette, above HIGH_Y the high one, smoothstep between. */
@@ -46,22 +46,9 @@ public final class LabyrinthSkyLighting {
 
     private LabyrinthSkyLighting() {}
 
-    /**
-     * The Sky's share of the zone blend at (x, z), with the weights of {@link LabyrinthZone#fogRgbAt}: 1 deep in the
-     * Sky (and over the open clouds beyond every zone), 0 inside any other zone, eased across the 48-block border.
-     */
-    public static float skyShare(double x, double z) {
-        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
-        double sky = 0, total = 0;
-        for (LabyrinthZone zn : LabyrinthZone.values()) {
-            double w = Math.max(0, 1 - zn.distance(bx, bz) / 48.0);
-            if (w <= 0) continue;
-            w = w * w * w;
-            total += w;
-            if (zn == LabyrinthZone.SKY) sky += w;
-        }
-        if (total <= 0) return 1.0F;
-        return (float) (sky / total);
+    /** The Sky's share of the blend of the zones at a place: 1 deep in the Sky and in the open air beyond every zone, 0 inside any other zone, eased between them. */
+    public static float skyShare(double x, double y, double z) {
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthZones.weights(x, y, z)[LabyrinthZone.SKY.ordinal()];
     }
 
     /** 0 at or below {@link #LOW_Y}, 1 at or above {@link #HIGH_Y}, smoothstep between. */

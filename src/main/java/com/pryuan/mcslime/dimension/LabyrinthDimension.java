@@ -28,15 +28,15 @@ public final class LabyrinthDimension {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, McSlimeMod.id("grey_labyrinth"));
     public static final ResourceKey<DimensionType> DIMENSION_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, McSlimeMod.id("grey_labyrinth"));
 
-    /** Ember Valley Boom gate -> Lava Depths arrival cave, on its bridge over the lava river (spec 2, east). */
-    public static final BlockPos LAVA_ENTRY_POS = new BlockPos(300, 72, 240);
+    /** Ember Valley's Boom gate -> the Lava Depths' entrance hall, before its portal arch. The arrivals of map.json say the same, and which way one looks. */
+    public static final BlockPos LAVA_ENTRY_POS = new BlockPos(395, 95, 86);
     /**
-     * Starlight Strand Flutter rift -> Waterworks arrival cave (spec 2, south). As in SR2 neither entry lands in the
-     * Impossible Sky: it is walked into from either zone through its plort statue door.
+     * Starlight Strand's Flutter rift -> the Waterworks' outer court, before its portal arch. As in SR2 neither entry lands in the
+     * Impossible Sky: it is walked into from either zone.
      */
-    public static final BlockPos WATER_ENTRY_POS = new BlockPos(-140, 80, 450);
-    /** Prisma Core arena centre, north of the Impossible Sky. */
-    public static final BlockPos PRISMACORE_POS = new BlockPos(0, 60, -215);
+    public static final BlockPos WATER_ENTRY_POS = new BlockPos(-275, 92, 77);
+    /** The middle of the Prisma Core's hall, on its floor. */
+    public static final BlockPos PRISMACORE_POS = new BlockPos(60, 112, -540);
 
     private LabyrinthDimension() {}
 
@@ -70,21 +70,22 @@ public final class LabyrinthDimension {
         }
         BlockPos floorCenter = landingPos.below();
         BlockState floorState = labLevel.getBlockState(floorCenter);
-        if (!floorState.isSolidRender()) {
+        if (floorState.getCollisionShape(labLevel, floorCenter).isEmpty()) {
             // #103 (user: 「傳送門方塊種也請用它下方方塊或是這個生態系主要的方塊」): the fallback deck is the zone's own
             // floor stone, flush, no gilded border
-            var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(floorCenter.getX(), floorCenter.getZ());
+            var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZones.at(floorCenter.getX(), floorCenter.getY(), floorCenter.getZ());
             BlockState stone = com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.state(
                     com.pryuan.mcslime.world.labyrinth.ZonePalette.of(zone).floor(), zone);
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
-                    labLevel.setBlock(floorCenter.offset(dx, 0, dz), stone, 3);
+                    BlockPos p = floorCenter.offset(dx, 0, dz);
+                    if (labLevel.getBlockState(p).getCollisionShape(labLevel, p).isEmpty()) labLevel.setBlock(p, stone, 3);
                 }
             }
         }
         for (int dy = 0; dy <= 2; dy++) {
             BlockPos clear = landingPos.above(dy);
-            if (!labLevel.getBlockState(clear).isAir()) {
+            if (!labLevel.getBlockState(clear).getCollisionShape(labLevel, clear).isEmpty()) {
                 labLevel.removeBlock(clear, false);
             }
         }
@@ -120,7 +121,7 @@ public final class LabyrinthDimension {
         player.setDeltaMovement(Vec3.ZERO);
 
         if (player.connection != null && !player.isFakePlayer()) {
-            player.teleportTo(labLevel, destVec.x, destVec.y, destVec.z, Set.of(), player.getYRot(), player.getXRot(), false);
+            player.teleportTo(labLevel, destVec.x, destVec.y, destVec.z, Set.of(), arrival(anchorId).yaw(), 0.0F, false);
         } else {
             player.setPos(destVec.x, destVec.y, destVec.z);
         }
@@ -129,18 +130,19 @@ public final class LabyrinthDimension {
         return true;
     }
 
+    private static com.pryuan.mcslime.world.labyrinth.LabyrinthMap.Arrival arrival(String anchorId) {
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().arrival("portal:labyrinth_water_dim".equalsIgnoreCase(anchorId) ? "water" : "lava");
+    }
+
     // ------------------------------------------------------------------ 光影 session: the Grey Labyrinth Portal gadget
 
-    /** Where the player-built Grey Labyrinth Portal sets you down: over the Sky's portal landing (its floor block + 1). */
+    /** Where the player-built Grey Labyrinth Portal sets you down, in the Impossible Sky. */
     public static BlockPos skyLandingPos() {
-        int[] l = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PORTAL_LANDING;
-        return new BlockPos(l[0], l[1] + 1, l[2]);
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().arrival("sky").at();
     }
 
     /**
-     * SR2's Grey Labyrinth Portal (one-way, player only): to the platform beside bridge 4 in the Impossible Sky
-     * ({@link com.pryuan.mcslime.world.labyrinth.LabyrinthLayout#PORTAL_LANDING}). The way back is the labyrinth's
-     * own exits, as in SR2.
+     * SR2's Grey Labyrinth Portal (one-way, player only): to the Impossible Sky. The way back is the labyrinth's own exits, as in SR2.
      */
     public static boolean teleportToSkyLanding(ServerPlayer player) {
         if (player == null || player.level().getServer() == null) return false;
@@ -155,7 +157,7 @@ public final class LabyrinthDimension {
         player.fallDistance = 0.0F;
         player.setDeltaMovement(Vec3.ZERO);
         if (player.connection != null && !player.isFakePlayer()) {
-            player.teleportTo(labLevel, destVec.x, destVec.y, destVec.z, Set.of(), player.getYRot(), player.getXRot(), false);
+            player.teleportTo(labLevel, destVec.x, destVec.y, destVec.z, Set.of(), com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().arrival("sky").yaw(), 0.0F, false);
         } else {
             player.setPos(destVec.x, destVec.y, destVec.z);
         }
