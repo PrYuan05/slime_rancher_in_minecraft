@@ -1,32 +1,30 @@
 {
  "ambientocclusion": false,
  "textures": {
-  "particle": "mcslime:block/labyrinth_bronze_flat_dark",
-  "b_dark": "mcslime:block/labyrinth_bronze_flat_dark",
+  "particle": "mcslime:block/labyrinth_bronze_flat_mid",
   "b_mid": "mcslime:block/labyrinth_bronze_flat_mid",
-  "b_light": "mcslime:block/labyrinth_bronze_flat_light",
-  "b_hi": "mcslime:block/labyrinth_bronze_flat_hi"
+  "b_light": "mcslime:block/labyrinth_bronze_flat_light"
  },
  "elements": [
   {
    "from": [
-    7.732,
-    -10.007,
-    -11.006
+    9.755,
+    -4.236,
+    2.275
    ],
    "to": [
-    16.692,
-    5.673,
-    4.25
+    18.715,
+    11.019,
+    17.955
    ],
    "rotation": {
     "origin": [
-     12.212,
-     -2.167,
-     -3.378
+     14.235,
+     3.391,
+     10.115
     ],
-    "x": -30.37,
-    "y": -11.3,
+    "x": 11.037,
+    "y": -37.8,
     "z": 0.0
    },
    "shade_direction_override": "north",
@@ -49,45 +47,45 @@
      ],
      "texture": "#b_mid"
     },
-    "up": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_hi"
+     "texture": "#b_mid"
     },
-    "down": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_dark"
+     "texture": "#b_mid"
     }
    }
   },
   {
    "from": [
-    6.307,
-    -7.149,
-    -10.949
+    8.411,
+    -4.07,
+    4.871
    ],
    "to": [
-    18.147,
-    3.091,
-    4.035
+    20.251,
+    10.914,
+    15.111
    ],
    "rotation": {
     "origin": [
-     12.227,
-     -2.029,
-     -3.457
+     14.331,
+     3.422,
+     9.991
     ],
-    "x": -30.37,
-    "y": -11.3,
+    "x": 11.037,
+    "y": -37.8,
     "z": 0.0
    },
    "shade_direction_override": "north",
@@ -110,45 +108,45 @@
      ],
      "texture": "#b_light"
     },
-    "up": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_hi"
+     "texture": "#b_light"
     },
-    "down": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_dark"
+     "texture": "#b_light"
     }
    }
   },
   {
    "from": [
-    5.035,
-    -4.28,
-    -10.844
+    7.179,
+    -3.91,
+    7.609
    ],
    "to": [
-    19.435,
-    0.36,
-    3.851
+    21.579,
+    10.785,
+    12.249
    ],
    "rotation": {
     "origin": [
-     12.235,
-     -1.96,
-     -3.497
+     14.379,
+     3.437,
+     9.929
     ],
-    "x": -30.37,
-    "y": -11.3,
+    "x": 11.037,
+    "y": -37.8,
     "z": 0.0
    },
    "shade_direction_override": "north",
@@ -171,45 +169,45 @@
      ],
      "texture": "#b_mid"
     },
-    "up": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_hi"
+     "texture": "#b_mid"
     },
-    "down": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_dark"
+     "texture": "#b_mid"
     }
    }
   },
   {
    "from": [
-    5.119,
-    -3.58,
-    1.43
+    7.499,
+    9.61,
+    4.89
    ],
    "to": [
-    14.335,
-    12.356,
-    16.685
+    16.715,
+    24.866,
+    20.826
    ],
    "rotation": {
     "origin": [
-     9.727,
-     4.388,
-     9.058
+     12.107,
+     17.238,
+     12.858
     ],
-    "x": -24.296,
-    "y": -11.3,
+    "x": 17.111,
+    "y": -37.8,
     "z": 0.0
    },
    "shade_direction_override": "north",
@@ -232,45 +230,45 @@
      ],
      "texture": "#b_mid"
     },
-    "up": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_hi"
+     "texture": "#b_mid"
     },
-    "down": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_dark"
+     "texture": "#b_mid"
     }
    }
   },
   {
    "from": [
-    3.692,
-    -0.714,
-    1.501
+    6.153,
+    9.793,
+    7.49
    ],
    "to": [
-    15.788,
-    9.782,
-    16.485
+    18.249,
+    24.777,
+    17.986
    ],
    "rotation": {
     "origin": [
-     9.74,
-     4.534,
-     8.993
+     12.201,
+     17.285,
+     12.738
     ],
-    "x": -24.296,
-    "y": -11.3,
+    "x": 17.111,
+    "y": -37.8,
     "z": 0.0
    },
    "shade_direction_override": "north",
@@ -293,45 +291,45 @@
      ],
      "texture": "#b_light"
     },
-    "up": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_hi"
+     "texture": "#b_light"
     },
-    "down": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_dark"
+     "texture": "#b_light"
     }
    }
   },
   {
    "from": [
-    2.418,
-    2.159,
-    1.613
+    4.92,
+    9.961,
+    10.229
    ],
    "to": [
-    17.074,
-    7.055,
-    16.308
+    19.576,
+    24.656,
+    15.125
    ],
    "rotation": {
     "origin": [
-     9.746,
-     4.607,
-     8.961
+     12.248,
+     17.309,
+     12.677
     ],
-    "x": -24.296,
-    "y": -11.3,
+    "x": 17.111,
+    "y": -37.8,
     "z": 0.0
    },
    "shade_direction_override": "north",
@@ -354,23 +352,23 @@
      ],
      "texture": "#b_mid"
     },
-    "up": {
+    "south": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_hi"
+     "texture": "#b_mid"
     },
-    "down": {
+    "north": {
      "uv": [
       0,
       0,
       16,
       16
      ],
-     "texture": "#b_dark"
+     "texture": "#b_mid"
     }
    }
   }

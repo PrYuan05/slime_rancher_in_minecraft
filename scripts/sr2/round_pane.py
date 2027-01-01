@@ -216,33 +216,22 @@ class Panes:
             flat = lambda tone: {'uv': [0, 0, round(min(16, q), 2), round(min(16, wide), 2)], 'texture': '#b_' + tone}
             self.cells[p][2][4].append({**e, 'faces': {'up': flat(tone), 'down': flat(tone), self.names(axis, side)[0][1]: flat(face)}})
 
-    def roof(self, G, centre, r, y, high, a, b, ribs, keep=lambda p: True):
+    def roof(self, G, centre, r, y, high, a, b, ribs, keep=lambda p: True, later=()):
         """Half a tube of glass (its middle line at height y, r from the point centre = (x, z), high: its own radius) from bearing a to b, 0 east and 90 north,
-        in turned panes of a block at most, each with the glass's whole picture. ribs: the bearings where a bronze rib runs over it; keep(point): what is
-        wanted. Four panes are drawn by the one free cell in their middle; the other cells the glass passes through hold a part that draws nothing, so
-        that nobody falls through"""
+        ribs: the bearings where a bronze rib runs over it; keep(point): what is wanted; later: cells that
+        something else needs. The glass is one skin of triangles that share their corners and are
+        of one colour (copper_trim.triangle), or it looks like tiles (the user, 2027-01-01: 「玻璃盡量大片不要有一塊一塊的感覺」). The other cells the glass passes
+        through hold a part that draws nothing, so that nobody falls through"""
         up = np.array((0, 1., 0))
         out = lambda t: np.array((math.cos(math.radians(t)), 0, -math.sin(math.radians(t))))
         spot = lambda t, phi, q: np.array((centre[0], y, centre[1])) + out(t) * (r + q * math.cos(phi)) + up * q * math.sin(phi)
         low = math.radians(8)                                           # its feet stand in the beams
-        rows, cols = math.ceil((math.pi - 2 * low) * high), math.ceil(math.radians(b - a) * (r + high))
-        dp, dt = (math.pi - 2 * low) / rows, (b - a) / cols
         groups = {}
 
         def lay(kind, group, mid, axes, half, paint):
             if keep(mid):
                 groups.setdefault((kind, *group), []).append((mid, axes, half, paint))
 
-        for i in range(rows):
-            phi = low + (i + .5) * dp
-            for j in range(cols):
-                t = a + (j + .5) * dt
-                n = out(t) * math.cos(phi) + up * math.sin(phi)
-                along = np.cross(up, out(t))
-                mid = spot(t, phi, high * math.cos(dp / 2) + j % 2 * .006)     # up there two neighbours would lie in one plane
-                wide = np.linalg.norm(mid[[0, 2]] - centre) * math.radians(dt)
-                lay('glass', (i // 2, j // 2), mid, (along, np.cross(n, along), n), (wide / 2 + .003, high * math.sin(dp / 2) + .003, .015),
-                    lambda k, n: {'uv': [0, 0, 16, 16], 'texture': '#pane'} if k == 2 else None)
         for t in ribs:
             k = math.ceil((math.pi - 2 * low) * high / .9)
             along = np.cross(up, out(t))
@@ -267,6 +256,7 @@ class Panes:
                 todo += [(rib, [p]) for p in pieces]
             else:
                 taken += 1                                              # inside the walls or the beams
+        skin = self.skin({**G, **dict.fromkeys(later, 'later')}, held, spot, keep, low, (a, b), high, math.radians(b - a) * (r + high))
         through = {}
         for t in np.arange(a, b, .2):
             for phi in np.arange(low, math.pi - low, .025):
@@ -274,11 +264,39 @@ class Panes:
                 if keep(p):
                     c = tuple(np.floor(p).astype(int).tolist())
                     through[c] = through.get(c, 0) + 1
-        through = {c for c, n in through.items() if n >= 6 and c not in G}
+        through = {c for c, n in through.items() if n >= 6 and c not in G and c not in skin}
+        G.update(skin)
         for c in sorted(through | set(held)):
-            glass, rib = held.get(c, ([], []))
-            self.put(G, c, 'z', 0xffff if c in through else 0, [], glass, rib)
-        return {'cells': len(through | set(held)), 'that draw': len(held), 'pieces inside the walls': taken}
+            self.put(G, c, 'z', 0xffff if c in through else 0, [], *held.get(c, ([], [])))
+        return {'cells': len(through | set(held) | set(skin)), 'that draw': len(held) + len(skin), 'pieces inside the walls': taken}
+
+    @staticmethod
+    def skin(G, ribs, spot, keep, low, ends, high, long, size=1.3):
+        """the bent glass of a roof: {cell: the trim that draws it}. Where keep() ends, the glass is cut off straight"""
+        rows, cols = math.ceil((math.pi - 2 * low) * high / size), math.ceil(long / size)
+        at = lambda j, i: spot(ends[0] + (ends[1] - ends[0]) * j / cols, low + (math.pi - 2 * low) * i / rows, high)
+
+        def border(p, q):
+            """the point between p, which is kept, and q, which is not"""
+            lo, hi = 0., 1.
+            for _ in range(40):
+                lo, hi = ((lo + hi) / 2, hi) if keep(p + (q - p) * (lo + hi) / 2) else (lo, (lo + hi) / 2)
+            return p + (q - p) * lo
+
+        for j in range(cols):
+            for i in range(rows):
+                four = [at(j, i), at(j + 1, i), at(j + 1, i + 1), at(j, i + 1)]
+                way, left = [keep(p) for p in four], []
+                for k in range(4):
+                    if way[k]:
+                        left.append(four[k])
+                    if way[k] != way[(k + 1) % 4]:
+                        p, q = (four[k], four[(k + 1) % 4]) if way[k] else (four[(k + 1) % 4], four[k])
+                        left.append(border(p, q))
+                for k in range(1, len(left) - 1):
+                    copper_trim.triangle([left[0], left[k], left[k + 1]], 'glass_plain')
+                    copper_trim.triangle([left[0], left[k + 1], left[k]], 'glass_plain')
+        return copper_trim.place({**G, **ribs})
 
     @staticmethod
     def piece(cell, mid, axes, half, paint):

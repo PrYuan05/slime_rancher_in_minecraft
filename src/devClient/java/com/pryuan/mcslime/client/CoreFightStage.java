@@ -532,7 +532,8 @@ final class CoreFightStage {
             if (t == 560) {
                 var plants = com.pryuan.mcslime.mechanic.corefight.CoreFightHall.plants(level, arena.at(com.pryuan.mcslime.mechanic.corefight.CoreFightHall.HEART), arena.facing(Direction.EAST));
                 long there = plants.stream().filter(q -> level.getBlockState(q.at()).is(q.state().getBlock())).count();
-                check(plants.size() > 2900 && there >= plants.size() - 5, "the hall has come into leaf: " + there + " of " + plants.size());
+                check(plants.size() > 2900 && there >= plants.size() - 5, "the hall has come into leaf: " + there + " of " + plants.size() + plants.stream().filter(q -> !level.getBlockState(q.at()).is(q.state().getBlock())).limit(12)
+                        .map(q -> "; " + q.at().subtract(arena.middle()).toShortString() + " " + q.state().getBlock().getDescriptionId() + " not " + level.getBlockState(q.at()).getBlock().getDescriptionId()).collect(java.util.stream.Collectors.joining()));
                 shot("21c_in_leaf");
                 stand(new BlockPos(-20, 7, -12), Vec3.atCenterOf(arena.at(new BlockPos(0, 8, 4))));
             }

@@ -69,6 +69,13 @@ def bells(full):
     return {(-262, 167, -305): ('block', STONE)}, []
 
 
+def snap(q, glass, near=.02):
+    """the corner of the glass that is there already, where one lies that near: a hair's breadth between two panes shows as a dark line (seen in the game)"""
+    q = np.round(np.asarray(q, float) * 512) / 512
+    d = np.linalg.norm(glass - q, axis=1) if len(glass) else np.array([near])
+    return glass[d.argmin()] if d.min() < near else q
+
+
 def made(name, plan):
     _, _, P, C, pal = trim_mend.building(name)
     full = {tuple(p): pal[c] for p, c in zip(P.tolist(), C.tolist()) if not pal[c].endswith(':air')}
@@ -93,8 +100,9 @@ def made(name, plan):
             continue
         c = min(who, key=lambda c: (clear(c), np.linalg.norm(np.array(c) + .5 - mid)))
         els[c].append(trim.element(np.array(c), piece))
+    glass = np.array([np.array(q) / 16 + c for c, k in part.items() if panes and 'glass' in book[k] for e in json.loads(book[k]) if 'corners' in e and e['faces'] for q in e['corners']])
     for p in panes:
-        W = {i: np.round(np.asarray(q, float) * 512) / 512 for i, q in enumerate(p)}
+        W = {i: snap(q, glass) for i, q in enumerate(p)}
         way = trim.unit(np.cross(W[1] - W[0], W[2] - W[0]))
         for t in weld.triangles(list(W), W, way):
             on = weld.crossed(t)

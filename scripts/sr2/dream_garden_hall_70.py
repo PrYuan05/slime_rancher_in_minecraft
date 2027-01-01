@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import copper_trim
 import dream_kit as kit
 import round_pane
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, COURSING, COPPER, LILAC, COBALT, GLASS, FULL, add, box, span, disc, lay, parts, spot
@@ -99,7 +100,8 @@ def arches():
 
 def roof():
     """half a tube of glass that follows the bend, round as SR2's: turned panes, turned ribs"""
-    log['roof'] = PANES.roof(G, CENTRE, MIDDLE, SPRING - .4, 8.45, 5.2, 81, RIBS, keep=lambda p: p[2] < -243.1)
+    log['roof'] = PANES.roof(G, CENTRE, MIDDLE, SPRING - .4, 8.45, 5.2, 81, RIBS, keep=lambda p: p[2] < -243.1,
+                             later=[(x, WINDOW[1] + v - 6, WINDOW[2] + u - 6) for x in (WINDOW[0] - 1, WINDOW[0] + 1) for u, v in kit.ring_cells(13)])
 
 
 def window():
@@ -240,6 +242,7 @@ def main():
     check()
     print(dict(log))
     print(PANES.write())
+    copper_trim.write()
     kit.out()
     kit.write(NAME, lists())
 
