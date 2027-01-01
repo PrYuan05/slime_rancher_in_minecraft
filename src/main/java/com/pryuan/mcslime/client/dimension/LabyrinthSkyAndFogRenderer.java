@@ -97,8 +97,8 @@ public final class LabyrinthSkyAndFogRenderer {
         // zone keeps its two plain layers at 28 and 31.5
         if (skyShare < 1.0F) {
             float plain = 1.0F - skyShare;
-            renderCloudLayer(collector, poseStack, cam.x, cam.z, 28.0F, 240.0F, 96.0F, 0.90F * plain, timeSec * 0.012F, timeSec * 0.008F, blend);
-            renderCloudLayer(collector, poseStack, cam.x, cam.z, 31.5F, 220.0F, 64.0F, 0.48F * plain, -timeSec * 0.018F, timeSec * 0.011F, blend);
+            renderCloudLayer(collector, plainCloudOrder(LOW_CLOUDS, cam.y), poseStack, cam.x, cam.z, LOW_CLOUDS, 240.0F, 96.0F, 0.90F * plain, timeSec * 0.012F, timeSec * 0.008F, blend);
+            renderCloudLayer(collector, plainCloudOrder(HIGH_CLOUDS, cam.y), poseStack, cam.x, cam.z, HIGH_CLOUDS, 220.0F, 64.0F, 0.48F * plain, -timeSec * 0.018F, timeSec * 0.011F, blend);
         }
         if (skyShare > 0.0F) {
             if (!NO_SHEETS) {
@@ -160,7 +160,17 @@ public final class LabyrinthSkyAndFogRenderer {
      * The orders of the rainbow band in the sky and of the plain clouds. They write depth and everything else see-through is nearer than they are,
      * so they come before all of it: sharing order 0 with gates and geysers, they came before them or after them, differently each time the game starts.
      */
-    static final int SKY_BAND = -6, PLAIN_CLOUDS = -5;
+    static final int SKY_BAND = -7, FAR_CLOUDS = -6, NEAR_CLOUDS = -5;
+    static final float LOW_CLOUDS = 28.0F, HIGH_CLOUDS = 31.5F;
+
+    /**
+     * The layer farther from the eye comes first, each with an order of its own. In one order the game sorts the cells of both by distance, and as the
+     * cells differ in size some of the nearer layer came first there and, writing depth, cut strips out of the farther one: a grid of lines on the sea.
+     */
+    static int plainCloudOrder(float y, double eyeY) {
+        return (y == LOW_CLOUDS) == (eyeY > (LOW_CLOUDS + HIGH_CLOUDS) / 2) ? FAR_CLOUDS : NEAR_CLOUDS;
+    }
+
     /** The orders of what {@link #submitAfterTerrain} queues: the cloud sea, then the radiant beams over it. Particles are at 0, after them. */
     static final int FLOOR = -4, SLICES = -3, BEAMS = -2, BEAM_SPOTS = -1;
 
@@ -252,7 +262,7 @@ public final class LabyrinthSkyAndFogRenderer {
         return tint;
     }
 
-    static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
+    static void renderCloudLayer(SubmitNodeCollector collector, int order, PoseStack poseStack,
                                          double cx, double cz, float y, float radius, float tileSize,
                                          float maxAlpha, float uScroll, float vScroll, float blend) {
         float[] tint = cloudTint(uScroll, blend);   // white (dim blue-violet at night), a rainbow touch in a disruption
@@ -262,7 +272,7 @@ public final class LabyrinthSkyAndFogRenderer {
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
 
-        collector.order(PLAIN_CLOUDS).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
+        collector.order(order).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
             for (int gx = 0; gx < grid; gx++) {
                 for (int gz = 0; gz < grid; gz++) {
                     float xa = x0 + gx * step;

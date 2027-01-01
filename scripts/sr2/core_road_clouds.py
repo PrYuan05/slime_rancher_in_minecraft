@@ -78,7 +78,10 @@ def main():
         here=(h>UNDER+2)&~nd.binary_dilation(own,iterations=2); l,n=nd.label(here); here&=np.bincount(l.ravel())[l]>400
         # where SR2's clouds end they go down here like the edge of a heap; so they do round the other buildings. At the edge of the map itself they just go on
         rim=nd.distance_transform_edt(np.pad(here,1,mode='edge'))[1:-1,1:-1]*STEP+ragged; t=np.clip(rim/26,0,1)
-        y=UNDER+(nd.gaussian_filter(np.where(here,h,UNDER),.8)+puff+slow-UNDER)*np.sqrt(np.clip(1-(1-t)**2,0,1))
+        # where the other buildings leave only a narrow rest of a high heap it is no higher than the clouds beside it (two needles stood there, 100 blocks high)
+        l,n=nd.label(here&(h>UNDER+65)); wide=nd.maximum(nd.distance_transform_edt(np.pad(l>0,1,mode='edge'))[1:-1,1:-1]*STEP,l,np.arange(n+1)); high=nd.maximum(h,l,np.arange(n+1)); h=np.where((l>0)&(wide[l]<24)&(high[l]>UNDER+90),UNDER+52,h)
+        foot=np.clip(t/.35,0,1); foot*=foot*(3-2*foot)   # and every edge rises softly out of the clouds below
+        y=UNDER+(nd.gaussian_filter(np.where(here,h,UNDER),.8)+puff+slow-UNDER)*np.sqrt(np.clip(1-(1-t)**2,0,1))*foot
         g=np.hypot(*np.gradient(y,STEP)); w=np.clip((nd.maximum_filter(g,3)-1.3)/1.2,0,1); y=y*(1-w)+nd.gaussian_filter(y,1.6)*w   # a steep bank hangs down smooth: the heads' rims would comb it
         if not is_still: y=np.where(t>=1,np.maximum(y,np.minimum(h,nd.maximum_filter(top,3)+1.3)),y)   # where SR2's clouds lie over the road the hollows between our heads do so too
         if is_still: m=(top>60)&(still<top)&(top<moving+30); m=nd.maximum_filter(np.where(m,1,0),3)>0; low=nd.minimum_filter(np.where(top>0,top,999),3); y=np.where(m,np.minimum(y,low-1.5),y)   # never over the ground one walks on

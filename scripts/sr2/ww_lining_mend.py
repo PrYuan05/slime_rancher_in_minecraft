@@ -137,18 +137,22 @@ def sunk(job):
                 us, vs = (np.append(np.arange(lo[k], hi[k] - 1e-6), hi[k]) for k in (u, v))
                 C, N, U, V = (np.array([g[i] for g in near]) for i in range(4))
                 inset = .03
-                def over(pu, pv, deep=0.):
+                def over(pu, pv, deep=0., near=NEAR):
                     P = np.zeros((len(us) - 1, len(vs) - 1, 3))
                     P[..., ax] = plane - sg * deep
                     P[..., u] = (us[:-1] + (us[1:] - us[:-1]) * pu)[:, None] / 16 + c[u]
                     P[..., v] = (vs[:-1] + (vs[1:] - vs[:-1]) * pv)[None] / 16 + c[v]
                     D = P[..., None, :] - C
-                    return (D * N).sum(-1), (np.abs((D * U).sum(-1)) <= (U * U).sum(1) * 1.002) & (np.abs((D * V).sum(-1)) <= (V * V).sum(1) * 1.002)
+                    du, dv = (np.abs((D * W).sum(-1)) / np.sqrt((W * W).sum(1)) - np.sqrt((W * W).sum(1)) for W in (U, V))      # how far past the brick's edge
+                    dn = (D * N).sum(-1)
+                    near_ = (du <= 1 / 16) & (dv <= 1 / 16) & (dn < near) & (dn > -FAR)
+                    return dn, (du <= 1e-4) & (dv <= 1e-4) | near_ & (near_.sum(-1, keepdims=True) > 1)                         # in the corner where two bricks meet: hidden by both
                 all_, out_ = np.ones((len(us) - 1, len(vs) - 1), bool), np.zeros((len(us) - 1, len(vs) - 1), bool)
                 for pu, pv in ((.5, .5), (inset, inset), (inset, 1 - inset), (1 - inset, inset), (1 - inset, 1 - inset)):
-                    dn, on = over(pu, pv)
-                    deep = over(pu, pv, 1.5 / 16)[1]                  # the brick goes on behind the sheet's plane: no slit beside its edge
-                    all_ &= (on & deep & (dn < NEAR) & (dn > -FAR)).any(-1)
+                    far = NEAR if pu == .5 else 2 * NEAR              # on a slope one corner of a px stands out further than its middle
+                    dn, on = over(pu, pv, near=far)
+                    deep = over(pu, pv, 1.5 / 16, near=far)[1]        # the brick goes on behind the sheet's plane: no slit beside its edge
+                    all_ &= (on & deep & (dn < far) & (dn > -FAR)).any(-1)
                     out_ |= (on & (dn > .0005) & (dn < NEAR)).any(-1)
                 off = all_ & out_
                 if not off.any() or face.get('rotation') and not off.all():
