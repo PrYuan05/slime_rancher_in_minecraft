@@ -6,15 +6,18 @@ SR2's cave is an open shell of single walls: here it is a hollow in one long lum
 Feet: 153 at the door, 141 in the room, 131 at the hole.
 Run from the root of the repo, after dream_maze_70.py: python -I scripts/sr2/dream_maze_secret_70.py
 """
+import json
 import os
 import random
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import copper_trim as trim
 import dream_kit as kit
 import maze_drop as drop
-from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, ROCK, LILAC, COBALT, STEEL, FULL, add, box, span, disc, far, lay, parts, spot
+from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, ROCK, LILAC, COBALT, FULL, add, box, span, disc, far, lay, parts, spot
 
 NAME = 'dream_maze_secret'
 CORNER, SLAB, SHOULDER = L + 'sky_round_corner', SMOOTH + '_slab[type=bottom]', L + 'sky_arch_corner[turn=%d]'
@@ -107,7 +110,6 @@ def cave():
         for x, z in drop.HOLE:
             G.pop((x, y, z), None)
             room[x, y, z] = None
-    lay(drop.RING, (drop.FEET - 1,), STEEL)
     return room
 
 
@@ -227,6 +229,20 @@ def glow(room):
         log['unseen lights'] += 1
 
 
+def frame():
+    """the round frame on the floor about the hole, and the steel lining under it"""
+    known = len(trim.book())
+    drop.rim(trim)
+    held = trim.place(G)
+    G.update(held)
+    log['cells of the frame round the hole'] = len(held)
+    for v in held.values():
+        for e in json.loads(trim.book()[int(re.search(r'part=(\d+)', v)[1])]):
+            assert min(e['from']) >= -16 and max(e['to']) <= 32, e                       # the game stops at a bar that reaches further
+    if len(trim.book()) > known:
+        trim.write()
+
+
 # --- all of it, checks, files ---
 
 def build():
@@ -283,13 +299,14 @@ def lists():
                    'SR2 怎麼接': '同一個地方：洞穴最後一間的地板是一根斜的鋼管（粗約 21），穿過外庭天花板的洞通到西北岩台上方，兩端有間歇泉，可以來回（zoneLabStrandEntrance 的 labyPipe01、caveCeilingHole01、labyGeyser (1)、labyGeyser (2)）。使用者決定改成單向，所以做成直的豎井。使用者的錄影只走到洞穴，沒有拍到鋼管。'},
         'mechs': [],
         'not_built': {'寶箱 nodeCrate': node('nodeCrate')[:4], 'Gigi 的投影機 nodeProjector（還沒有方塊）': sorted({mid(p) for p in kit.PARTS if 'GigiProjector' in p['mesh']})},
-        'decor': {'改過的': ['SR2 的洞穴是一片一片單面的牆，外面看得到破口；這裡做成一整塊岩石挖空。', '石拱在 SR2 是斜的，這裡轉正，八道。', '小神龕轉正，朝西對著石室。', '碎石塊沒有做。', '小神龕在 SR2 外面看得到它的石背；這裡也包在岩石裡。', '最後的圓石室在 SR2 屬於水工廠那個場景（caveWallCurved02、caveRoof01），這裡和洞穴做成同一塊岩石。', '豎井口的一圈鋼是 SR2 鋼管口的鋼圈。', '洞口外面東南方一塊飄在半空的岩石沒有做。']}}
+        'decor': {'改過的': ['SR2 的洞穴是一片一片單面的牆，外面看得到破口；這裡做成一整塊岩石挖空。', '石拱在 SR2 是斜的，這裡轉正，八道。', '小神龕轉正，朝西對著石室。', '碎石塊沒有做。', '小神龕在 SR2 外面看得到它的石背；這裡也包在岩石裡。', '最後的圓石室在 SR2 屬於水工廠那個場景（caveWallCurved02、caveRoof01），這裡和洞穴做成同一塊岩石。', '豎井口的圓框：SR2 在這裡有一圈四段的鋼弧（labyTrim_arch03_b），鋼管下端也有外緣削斜的凸緣，都只有鋼。使用者要好看的邊框，所以分三層，內高外低：青銅凸緣、青鋼平帶和八顆鉚釘、細青銅邊；框下面兩格是青鋼圓襯裡。青銅、鉚釘和襯裡是我們加的。尺寸在 scripts/sr2/maze_drop.py。', '洞口外面東南方一塊飄在半空的岩石沒有做。']}}
 
 
 def main():
     build()
     check()
     glow(ROOM)
+    frame()
     print({k: v for k, v in log.items() if v})
     kit.out()
     kit.write(NAME, lists())
