@@ -204,6 +204,17 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public static final RisingRoute DREAM_ROTUNDA = doors(List.of(new Switch(new BlockPos(-349, 154, -121), "switch:dream_rotunda")),
             List.of(new Door(new BlockPos(-339, 151, -75), "switch:dream_rotunda")));
 
+    /** The lower maze's one switch opens both bronze doors of the hidden hallway (SR2's cellLostHallwaySwitches); the far one is 42 blocks off. In the coordinates the buildings share. */
+    public static final RisingRoute LAVA_MAZE = doors(List.of(new Switch(new BlockPos(267, 90, 14), "switch:lava_maze")),
+            List.of(new Door(new BlockPos(275, 92, 17), "switch:lava_maze"), new Door(new BlockPos(309, 84, 24), "switch:lava_maze")));
+
+    /**
+     * The switch beside the glass floor opens the barred gate next to it, and the one in the copper ring at the bottom of the hole under that floor, 29 blocks
+     * off, or whoever jumps down could not go on. That the lower one is this switch's too is a guess: SR2's files name none for it.
+     */
+    public static final RisingRoute LAVA_FLOOR_SWITCH = doors(List.of(new Switch(new BlockPos(300, 101, 55), "switch:lava_floor_switch")),
+            List.of(new Door(new BlockPos(306, 102, 55), "switch:lava_floor_switch"), new Door(new BlockPos(320, 85, 71), "switch:lava_floor_switch")));
+
     /**
      * The Dreamland's gate: the pillar with the light source sinks from 147 to 138 (feet), where its light can be led to the gate. The orb of the
      * pathway does that too: SR2's files do not say, but in the recording the pillar comes down nine seconds after it, with nothing else in between

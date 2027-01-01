@@ -77,6 +77,7 @@ public final class RisingRoutes {
         if (!tryout.equals("all")) return List.of(RisingRoute.TERRARIUM_GOLD_PILLAR);
         return List.of(RisingRoute.FROM_SWITCH_ROOM_TO_CORE, RisingRoute.WATERWORKS_PIT, RisingRoute.WATERWORKS_TOWER, RisingRoute.SKY_PUZZLE_TOWER,
                 RisingRoute.DREAM_PATHWAY, RisingRoute.DREAM_GATE, RisingRoute.DREAM_LIGHTHOUSE_GATE, RisingRoute.DREAM_ROTUNDA, RisingRoute.DREAM_CENTRAL_TOWER,
+                RisingRoute.LAVA_MAZE, RisingRoute.LAVA_FLOOR_SWITCH,
                 RisingRoute.TERRARIUM_PILLARS, RisingRoute.TERRARIUM_BEAM_DOOR, RisingRoute.TERRARIUM_JUNGLE, RisingRoute.TERRARIUM_HUNTER_DOOR,
                 RisingRoute.TERRARIUM_ANGLER_DOOR, RisingRoute.TERRARIUM_GOLD_PILLAR);
     }

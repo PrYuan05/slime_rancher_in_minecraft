@@ -116,7 +116,7 @@ JOINTS = [
     ('dream_lost_lighthouse', 'dream_stabilizer_b', 'fly', (-419, 170, -204), (-410, 170, -215), None, ''),
     ('dream_rotunda', 'dream_maze', 'walk', (-368, 153, -31), None, None, ''),
     ('dream_maze', 'dream_maze_secret', 'walk', (-377, 153, 27), None, '迷宮暗影寶石門', ''),
-    ('dream_maze_secret', 'ww_strand', 'walk', (-313, 131, 77), None, None, '夢境回水工廠的路；SR2 這一格到洞口為止'),
+    ('dream_maze_secret', 'ww_strand', 'drop', (-308, 131, 77), (-303, 83, 72), None, '夢境回水工廠的豎井，單向跳進水裡（使用者 2027-01-01）'),
     ('dream_huge_windmill', 'dream_pathway', 'fly', (-146, 95, -12), (-130, 113, -14), None, '噴泉送回東門'),
     # the Terrarium
     ('sky_puzzle_tower', 'terr_pillars_up', 'fly', (117, 115, -29), (127, 116, -78), '謎題塔銅門', ''),
@@ -179,12 +179,12 @@ DOORS = {
     'Plort 門走廊中門': dict(of='lava_plort_hall', box=(285, 95, 84, 286, 99, 88), rule='feed', by=[('Rock 雕像（熔岩階梯）', (303, 84, 96))]),
     'Plort 門走廊西門': dict(of='lava_plort_hall', box=(271, 95, 84, 272, 99, 88), rule='feed', by=[('Rock 雕像（主廳）', (266, 104, 86))]),
     '熔岩出口圓門': dict(of='lava_exit_tunnel', box=(166, 101, 85, 167, 105, 89), rule=24, by=[('迷宮開關', (174, 101, 87))]),
-    '地板開關房銅柵門': dict(of='lava_floor_switch', box=(306, 101, 53, 306, 104, 56), rule=24, by=[('迷宮開關', (300, 101, 55))]),
-    '熔岩階梯圓銅圈柵門': dict(of='lava_tiers', box=(319, 84, 71, 322, 87, 71), rule=24, by=[('迷宮開關', (300, 101, 55))]),
+    '地板開關房銅柵門': dict(of='lava_floor_switch', box=(306, 101, 53, 306, 104, 56), rule='link', by=[('迷宮開關', (300, 101, 55))]),
+    '熔岩階梯圓銅圈柵門': dict(of='lava_tiers', box=(319, 84, 71, 322, 87, 71), rule='link', by=[('迷宮開關', (300, 101, 55))]),
     '火河圓結晶門': dict(of='lava_river', box=(318, 84, 43, 322, 88, 44), rule='feed', by=[('Boom 雕像（火河東端）', (386, 83, 13))]),
     '熔岩鐘房不穩定牆': dict(of='lava_falls', box=(322, 98, -28, 330, 106, -28), rule='null', by=[]),
-    '迷宮往隱藏走廊青銅門': dict(of='lava_hidden_hall', box=(275, 90, 15, 276, 94, 19), rule=24, by=[('迷宮開關', (267, 90, 14))]),
-    '隱藏走廊往火河青銅門': dict(of='lava_hidden_hall', box=(308, 82, 22, 309, 86, 26), rule=24, by=[('迷宮開關', (267, 90, 14))]),
+    '迷宮往隱藏走廊青銅門': dict(of='lava_hidden_hall', box=(275, 90, 15, 276, 94, 19), rule='link', by=[('迷宮開關', (267, 90, 14))]),
+    '隱藏走廊往火河青銅門': dict(of='lava_hidden_hall', box=(308, 82, 22, 309, 86, 26), rule='link', by=[('迷宮開關', (267, 90, 14))]),
     '夢境大門光束門': dict(of='dream_gate', box=(-79, 138, -82, -75, 142, -82), rule='feed', by=[('受光球', (-68, 139, -73)), ('光源', (-91, 138, -61))]),
     '夢境花園光束門': dict(of='dream_garden_entrance', box=(-206, 143, -204, -202, 147, -204), rule='feed', by=[('受光球', (-197, 143, -208)), ('光源', (-216, 143, -227))]),
     '風車田光束門': dict(of='dream_windfarm', box=(-442, 189, -423, -442, 193, -419), rule='feed', by=[('受光球', (-435, 179, -415)), ('光源', (-400, 175, -394))]),
@@ -255,7 +255,8 @@ ROUTES = [
 ]
 
 # legs of a route that go one way only, and how one comes back
-ONE_WAY = {('井底平台', '橋 1 南端'): '本來就是往下跳的單程，回程從長路南端走到下層中庭 A'}
+ONE_WAY = {('井底平台', '橋 1 南端'): '本來就是往下跳的單程，回程從長路南端走到下層中庭 A',
+           ('密室南洞口', '水工廠外庭入口'): '豎井是單向的，回程從水工廠走到天空'}
 
 # walls that are in the files only until the buildings stand on the map
 TEMPORARY = [

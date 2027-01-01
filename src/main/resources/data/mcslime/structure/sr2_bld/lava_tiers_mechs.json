@@ -40,7 +40,7 @@
    "facing": "north",
    "sr2_node": "laby_grateLava01",
    "block": "mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=0]",
-   "note": "由哪個開關打開還不確定（SR2 有 WindowSwitch_A）",
+   "note": "由地板開關房的迷宮開關 (300, 101, 55) 一起打開（RisingRoute.LAVA_FLOOR_SWITCH）。是推測：SR2 的檔案沒有寫是哪個開關（有 WindowSwitch_A）",
    "struct": [
     22,
     6,
