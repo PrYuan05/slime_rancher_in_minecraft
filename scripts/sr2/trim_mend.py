@@ -16,6 +16,7 @@ import collections
 import functools
 import glob
 import gzip
+import itertools
 import json
 import os
 import pickle
@@ -36,6 +37,7 @@ BLD = os.path.join(HERE, '../../src/main/resources/data/mcslime/structure/sr2_bl
 RES = os.path.join(HERE, '../../src/main/resources/assets/mcslime')
 MENDS = os.path.join(HERE, 'trim_mends.json')
 TRIM = f'mcslime:{trim.NAME}'
+FIRST = 54923                                                          # the parts before this one are on main and never change
 CLEAR = re.compile('glass|slab|stairs|wall$|fence|light|water|lava$|leaves|grass|flower|fern|vine|ivy|moss_carpet|pane|bars|chain|lantern|torch|snow$|air$|button|plate|door|ring|trim|lamp|plant|tuft|pot|'
                    'statue|daisy|poppy|curtain|pipe|rail|banner|carpet|coral|kelp|seagrass|pebble|shrub|bush|sapling|barrier|void')
 
@@ -353,6 +355,19 @@ def settle(name, out):
     print(name, 'pairs in one plane, by turn', told, 'cells changed', len(text))
 
 
+PANE = {'#' + g for g in trim.GLASS}                                   # whole pictures, a block of them to a block
+
+
+def inked(e):
+    """a pane's picture as large as the pane, up to a block"""
+    for n, v in e['faces'].items():
+        if v['texture'] in PANE and 'uv' in v:
+            k = trim.FACES[n][0]
+            w, h = (abs(e['to'][q] - e['from'][q]) for q in ((2, 1) if k == 0 else (0, 2) if k == 1 else (0, 1)))
+            v['uv'] = [0, 0, round(min(w, 16), 2), round(min(h, 16), 2)]
+    return e
+
+
 def fit(e):
     """the game stops at a bar that reaches past 16 px outside its cell, even one that is turned back in: such a one in two, each turned about its own middle"""
     if 'from' not in e or min(e['from'] + e['to']) >= -16 and max(e['from'] + e['to']) <= 32:
@@ -372,17 +387,64 @@ def fit(e):
     return out
 
 
+def abut(els):
+    """panes whose faces lie in one plane and lap over each other by a hair: one of them ends where the other begins, or they flicker; of two that are
+    turned differently the smaller one draws back a little"""
+    panes = [e for e in els if 'from' in e and any(v['texture'] in PANE for v in e['faces'].values())]
+    turn = lambda e: [e.get('rotation', {}).get(c, 0) for c in 'xyz']
+
+    def one():
+        for i, a in enumerate(panes):
+            for b in panes[i + 1:]:
+                A, B = (((R := trim.spin(e)), (o := np.array((e.get('rotation') or {'origin': (0, 0, 0)})['origin'], float)), o + R @ ((np.array(e['from'], float) + e['to']) / 2 - o),
+                         (np.array(e['to'], float) - e['from']) / 2) for e in (a, b))
+                R, d = A[0], B[2] - A[2]
+                for n, v in a['faces'].items():
+                    for n2, v2 in b['faces'].items():
+                        (k, w), (k2, w2) = trim.FACES[n], trim.FACES[n2]
+                        N = A[0][:, k] * w
+                        if v['texture'] not in PANE or v2['texture'] not in PANE or N @ B[0][:, k2] * w2 < .9999 or abs(N @ d + B[3][k2] - A[3][k]) > .012:
+                            continue
+                        side = [(Z[0][:, q], Z[3][q]) for Z, kk in ((A, k), (B, k2)) for q in range(3) if q != kk]
+                        if any(sum(abs(s @ x) * h for s, h in side) - abs(d @ x) < .004 for x, _ in side):
+                            continue
+                        if turn(a) != turn(b):
+                            e, kk, ww = (a, k, w) if A[3].prod() < B[3].prod() else (b, k2, w2)
+                            end = 'to' if ww > 0 else 'from'
+                            e[end][kk] = round(float(e[end][kk] - ww * .12), 3)
+                            return True
+                        c = R.T @ d
+                        la, ha, lb, hb = -A[3], A[3], c - B[3], c + B[3]
+                        lap = np.minimum(ha, hb) - np.maximum(la, lb)
+                        for q, o in sorted((t for t in itertools.permutations(range(3), 2) if k not in t), key=lambda t: lap[t[0]]):
+                            for e, le, he, lf, hf in ((a, la, ha, lb, hb), (b, lb, hb, la, ha)):      # the strip across q goes from the one that the other covers all along o
+                                if lf[o] <= le[o] + .02 and hf[o] >= he[o] - .02 and lap[q] < .9 * (he - le)[q]:
+                                    end, by = ('to', -lap[q]) if he[q] <= hf[q] else ('from', lap[q])
+                                    e[end][q] = round(float(e[end][q] + by), 3)
+                                    inked(e)
+                                    return True
+        return False
+
+    for _ in range(40):
+        if not one():
+            break
+    return els
+
+
 def refit():
-    """the parts already in the book that reach too far"""
+    """the parts already in the book that reach too far or lap over themselves; those that other branches have too stay as they are"""
     b, n = trim.book(), 0
     for i, t in enumerate(b):
+        if i < FIRST:
+            continue
         els = json.loads(t)
-        new = [f for e in els for f in fit(e)]
-        if len(new) != len(els):
+        new = abut([f for e in els for f in fit(e)])
+        if new != json.loads(t):
             n += 1
             b[i] = '[' + ','.join(sorted(json.dumps(e, separators=(',', ':')) for e in new)) + ']'
     print(n, 'parts cut')
-    trim.write()
+    if '--dry' not in sys.argv:
+        trim.write()
 
 
 def mend(cell, was, pieces):
@@ -395,7 +457,8 @@ def mend(cell, was, pieces):
         return trim.book.at[pieces]
     els = json.loads(book[was]) if was >= 0 else []
     add = [trim.element(np.array(cell), p) for p in pieces]
-    els = sorted(json.dumps(f, separators=(',', ':')) for e in trim.apart([e for e in els if 'from' in e] + add) + [e for e in els if 'corners' in e] for f in fit(e))
+    els = abut([f for e in trim.apart([e for e in els if 'from' in e] + add) + [e for e in els if 'corners' in e] for f in fit(e)])
+    els = sorted(json.dumps(f, separators=(',', ':')) for f in els)
     text = '[' + ','.join(els) + ']'
     if text not in trim.book.at:
         trim.book.at[text] = len(book)
