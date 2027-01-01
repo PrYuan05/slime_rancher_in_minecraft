@@ -346,11 +346,43 @@ def settle(name, out):
         look_ = {tuple(np.add(d[0], q) - 3) for d in done for q in np.ndindex(7, 7, 7)} & set(now)
     text = {}
     for p in moved:
-        t = '[' + ','.join(sorted(json.dumps(e, separators=(',', ':')) for e in els[p])) + ']'
+        t = '[' + ','.join(sorted(json.dumps(f, separators=(',', ':')) for e in els[p] for f in fit(e))) + ']'
         if t != book[part[p]]:
             text[p] = t
     pickle.dump((name, {p: part[p] for p in text}, text), open(out, 'wb'))
     print(name, 'pairs in one plane, by turn', told, 'cells changed', len(text))
+
+
+def fit(e):
+    """the game stops at a bar that reaches past 16 px outside its cell, even one that is turned back in: such a one in two, each turned about its own middle"""
+    if 'from' not in e or min(e['from'] + e['to']) >= -16 and max(e['from'] + e['to']) <= 32:
+        return [e]
+    lo, hi = np.array(e['from'], float), np.array(e['to'], float)
+    k = int(np.argmax(hi - lo))
+    R, o = trim.spin(e), np.array((e.get('rotation') or {'origin': (lo + hi) / 2})['origin'], float)
+    out = []
+    for w in (0, 1):
+        a, b = lo.copy(), hi.copy()
+        (b if w == 0 else a)[k] = (lo[k] + hi[k]) / 2
+        h, m = (b - a) / 2, (o + R @ ((a + b) / 2 - o)).round(3)
+        f = {**e, 'from': (m - h).round(3).tolist(), 'to': (m + h).round(3).tolist(), 'faces': {n: v for n, v in e['faces'].items() if trim.FACES[n] != (k, 1 - 2 * w)}}
+        if 'rotation' in e:
+            f['rotation'] = {**e['rotation'], 'origin': m.tolist()}
+        out += fit(f) if f['faces'] else []
+    return out
+
+
+def refit():
+    """the parts already in the book that reach too far"""
+    b, n = trim.book(), 0
+    for i, t in enumerate(b):
+        els = json.loads(t)
+        new = [f for e in els for f in fit(e)]
+        if len(new) != len(els):
+            n += 1
+            b[i] = '[' + ','.join(sorted(json.dumps(e, separators=(',', ':')) for e in new)) + ']'
+    print(n, 'parts cut')
+    trim.write()
 
 
 def mend(cell, was, pieces):
@@ -363,7 +395,7 @@ def mend(cell, was, pieces):
         return trim.book.at[pieces]
     els = json.loads(book[was]) if was >= 0 else []
     add = [trim.element(np.array(cell), p) for p in pieces]
-    els = sorted(json.dumps(e, separators=(',', ':')) for e in trim.apart([e for e in els if 'from' in e] + add) + [e for e in els if 'corners' in e])
+    els = sorted(json.dumps(f, separators=(',', ':')) for e in trim.apart([e for e in els if 'from' in e] + add) + [e for e in els if 'corners' in e] for f in fit(e))
     text = '[' + ','.join(els) + ']'
     if text not in trim.book.at:
         trim.book.at[text] = len(book)
@@ -466,4 +498,4 @@ def put(files):
 
 
 if __name__ == '__main__':
-    {'drop': drop, 'look': look, 'settle': settle, 'put': lambda *a: put(a)}[sys.argv[1]](*sys.argv[2:])
+    {'drop': drop, 'look': look, 'settle': settle, 'put': lambda *a: put(a), 'refit': refit}[sys.argv[1]](*sys.argv[2:])
