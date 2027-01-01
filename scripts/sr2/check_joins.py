@@ -28,7 +28,7 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import check_building
-from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY
+from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY, NO_GAP
 
 BLD = check_building.BLD
 CLIMB = 12                                                          # JetpackClimb.BASE_CLIMB
@@ -44,6 +44,7 @@ THROUGH = re.compile(r'tuft|ivy$|short_grass|tall_grass|blue_grass|broad_grass|b
                      r'|medallion|symbol_plate|slime_face|brass_ring|brass_band|floor_button|portal_switch|beam_door|water_gate|water_disc|fungus|glow_vine|_kelp|crack$|moondew|pipe_support|tower_gem_(twin|sloomber|shadow)')
 STRIPS = re.compile(r'lining|copper_trim|medallion|symbol_plate|slime_face|brass_ring|brass_band|gear_ring|moon_ring|curl_plant|lamp$')
 SEE_THROUGH = re.compile(r'glass|_grate|gate|pane|window|barrier|ice$')
+LOOSE = re.compile(r'leaves|canopy|cypress_tree|umbrella_tree|redwood_tree|violet_boulder|pot$|planter')     # stands before a wall, is none
 GROUP = (('木葉', r'leaves|canopy|shrub|moss|grass_block'), ('銅', r'copper|bronze|brass|steel'), ('玻璃', r'glass|pane|window'))
 
 
@@ -1214,6 +1215,7 @@ class Look:
     RAYS, FAR, STEP = 1500, 55, .34
 
     def __init__(self, world, row, zone=12):
+        self.world = world
         self.j = j = Joint(world, row, 40, 30)
         self.kind, self.own, self.sid = world.view(j.lo, j.hi)
         s = j.space()
@@ -1380,6 +1382,11 @@ def seam_floor(world, look):
     k = np.flatnonzero(d <= d.min() + .01)
     u, v = look.a[k], look.b[i[k]]
     step = np.abs(u[:, 1] - v[:, 1])
+    if d.min() > 1.01 or step.min() > 1:                            # the nearest two places may be a plinth or the side of a stair: can one walk across beside them
+        s = j.space()
+        a, b = j.sides(s)
+        if len(a) and len(b) and s.walk_from(a)[b].any() and s.walk_from(b)[a].any():
+            return out
     if d.min() > 1.01:
         out.append((BAD if d.min() > 2 else DIM, f'兩邊的地面沒有碰到，最近的 {at(u[0])} 和 {at(v[0])} 水平相隔 {d.min():.0f} 格', '補地板'))
     elif step.min() >= 1:
@@ -1392,7 +1399,8 @@ def seam_slit(look):
     """One-block gaps between a block of the one building and a block of the other that one can look into"""
     kind, own, j = look.kind, look.own, look.j
     hard, free = HARD[kind], (kind == AIR) | (kind == SOFT)
-    A, B = hard & (own == j.ia), hard & (own == j.ib)
+    wall = hard & ~np.array([bool(LOOSE.search(n)) for n in look.world.short])[look.sid]
+    A, B = wall & (own == j.ia), wall & (own == j.ib)
     slit = np.zeros(kind.shape, bool)
     for k in (0, 1, 2):
         slit |= free & (moved(A, 1, k) & moved(B, -1, k) | moved(B, 1, k) & moved(A, -1, k))
@@ -1408,7 +1416,9 @@ def seam_slit(look):
     seen[tuple(q[n].T)] = True
     out = []
     for c in groups(slit):
-        if len(c) >= 3 and seen[tuple(c.T)].sum() >= 2:
+        P = c[:, [2, 0, 1]] + j.lo
+        known = [g for g in NO_GAP if {j.a, j.b} == set(g['of']) and ((P >= g['box'][:3]) & (P <= g['box'][3:])).all()]
+        if not known and (kind[tuple(c.T)] == AIR).sum() >= 3 and seen[tuple(c.T)].sum() >= 2:       # ivy or a tuft in it hides it
             out.append(f'{box_of(c[:, [2, 0, 1]] + j.lo)}（{len(c)} 格）')
     return [(BAD, f'兩棟之間有 1 格寬的縫，{len(out)} 處：' + '、'.join(out[:8]), '填起來')] if out else []
 

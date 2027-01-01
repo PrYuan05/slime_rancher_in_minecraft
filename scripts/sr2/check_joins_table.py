@@ -262,3 +262,13 @@ TEMPORARY = [
     dict(name='熔岩入口暫封牆', of='lava_entrance', box=(360, 88, 72, 360, 103, 91), block='dark_brick', why='熔岩區先單獨放的時候封住西邊，試玩世界已經拿掉'),
     dict(name='涼亭往冰廳的牆', of='terr_gazebo', box=(534, 157, -123, 539, 162, -123), block='sky_smooth', why='Angler 圓門前面，冰廳蓋好以後要打開'),
 ]
+
+# one-block gaps that were looked at one by one and are part of the design: the two buildings, the box, why
+NO_GAP = (
+    dict(of=('dream_gate', 'dream_entry_court'), box=(-84, 138, -84, -70, 148, -84), why='光束門和金環嵌在這個凹槽裡'),
+    dict(of=('terr_museum', 'terr_foyer'), box=(452, 164, -169, 452, 164, -167), why='銅框和牆之間的凹槽'),
+    dict(of=('terr_museum', 'terr_weeds'), box=(398, 151, -126, 400, 152, -124), why='Hunter 圓門的位置，門還沒擺'),
+    dict(of=('terr_gazebo', 'terr_bell'), box=(508, 162, -207, 511, 166, -207), why='圓門銅框和牆之間的凹槽'),
+    dict(of=('terr_glacier', 'terr_lab'), box=(472, 160, -47, 472, 162, -46), why='冰和銅框之間的凹槽'),
+    dict(of=('terr_lab', 'terr_lookout'), box=(400, 157, -11, 400, 159, -11), why='銅框和牆之間的凹槽'),
+)
