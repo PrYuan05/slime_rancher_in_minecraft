@@ -477,6 +477,18 @@ def moulded(els):
     return done + [e for e in out if 'corners' in e]
 
 
+BACKS = os.path.join(HERE, 'copper_trim_backs.json')    # {part: [[element, side]]}: SR2 draws its walls from one side; these can be seen from the other, and one looked through them (user 2027-01-01: no holes)
+
+
+def both_sides(els, backs):
+    """the part's elements with the sides that list names drawn as well, each like the side across from it. The book itself stays as the buildings' scripts write it"""
+    across = {'east': 'west', 'west': 'east', 'up': 'down', 'down': 'up', 'south': 'north', 'north': 'south'}
+    for i, side in backs:
+        if i < len(els) and side not in els[i].get('faces', {side}) and across[side] in els[i]['faces']:
+            els[i]['faces'][side] = els[i]['faces'][across[side]]
+    return els
+
+
 def write():
     b = book()
     with open(BOOK, 'w', encoding='utf-8', newline='\n') as f:
@@ -490,7 +502,8 @@ def write():
         was = json.load(open(state, encoding='utf-8'))['textures']
         tex = {k: tex.get(k, v) for k, v in was.items()} | tex
     # all the models in the one blockstate file (client/model/PartsBlockDefinition): 15,000 files took the game 16 seconds more to load
-    seen = [json.dumps(moulded([e for e in json.loads(t) if e['faces']]), separators=(',', ':')) for t in b]    # the game refuses an element of no faces
+    backs = json.load(open(BACKS, encoding='utf-8')) if os.path.exists(BACKS) else {}
+    seen = [json.dumps(moulded([e for e in both_sides(json.loads(t), backs.get(str(i), ())) if e['faces']]), separators=(',', ':')) for i, t in enumerate(b)]    # the game refuses an element of no faces
     with open(state, 'w', encoding='utf-8', newline='\n') as f:
         f.write('{"neoforge:definition_type": "mcslime:parts", "property": "part",\n"textures": ' + json.dumps(tex) + ',\n"laid": ' + json.dumps([f'{m}_{t}' for m in LAID + tuple(m + 'x' for m in MOULD) for t in TONES] + ['bronze_shine']) + ',\n"rims": ' + json.dumps(RIMS) + ',\n"parts": [\n' + ',\n'.join('"' + t.replace('"', "'") + '"' for t in seen) + '\n]}\n')
     rows = [''.join(f'{m:016x}' for m in masks[i:i + 6]) for i in range(0, len(masks), 6)]
