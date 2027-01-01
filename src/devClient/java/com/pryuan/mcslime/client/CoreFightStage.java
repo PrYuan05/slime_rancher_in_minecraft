@@ -187,6 +187,11 @@ final class CoreFightStage {
             ready();
             return true;
         });
+        if ("leaf".equals(System.getenv("MCSLIME_CORE_FIGHT_HALL"))) {   // no battle, only what comes after it
+            once("purified", 5, () -> data().setLabyrinthStabilized(true));
+            leaf();
+            return;
+        }
         fightAll();
     }
 
@@ -262,20 +267,7 @@ final class CoreFightStage {
             if (t == 40) shot("21_way_out");
             return t > 80;
         });
-        if (IN_HALL) then("in leaf", 900, t -> {
-            if (t == 0) stand(new BlockPos(28, 12, 2), Vec3.atCenterOf(arena.at(new BlockPos(0, 6, 0))));
-            if (t == 20) shot("21b_growing");
-            if (t < 560) return false;
-            if (t == 560) {
-                var plants = com.pryuan.mcslime.mechanic.corefight.CoreFightHall.plants(level, arena.at(com.pryuan.mcslime.mechanic.corefight.CoreFightHall.HEART), arena.facing(Direction.EAST));
-                long there = plants.stream().filter(q -> level.getBlockState(q.at()).is(q.state().getBlock())).count();
-                check(plants.size() > 2900 && there >= plants.size() - 5, "the hall has come into leaf: " + there + " of " + plants.size());
-                shot("21c_in_leaf");
-                stand(new BlockPos(-20, 7, -12), Vec3.atCenterOf(arena.at(new BlockPos(0, 8, 4))));
-            }
-            if (t == 590) shot("21d_in_leaf");
-            return t > 620;
-        });
+        if (IN_HALL) leaf();
         // --- one more, for nothing
         once("to Gigi", 40, CoreFightStage::toGigi);
         ask("22_ready_again", "again after the win");
@@ -530,6 +522,24 @@ final class CoreFightStage {
     }
 
     private static void hold(boolean left, boolean right) { mc.execute(() -> { mc.options.keyAttack.setDown(left); mc.options.keyUse.setDown(right); }); }
+
+    /** Purified, the hall comes into leaf. */
+    private static void leaf() {
+        then("in leaf", 900, t -> {
+            if (t == 0) stand(new BlockPos(28, 12, 2), Vec3.atCenterOf(arena.at(new BlockPos(0, 6, 0))));
+            if (t == 20) shot("21b_growing");
+            if (t < 560) return false;
+            if (t == 560) {
+                var plants = com.pryuan.mcslime.mechanic.corefight.CoreFightHall.plants(level, arena.at(com.pryuan.mcslime.mechanic.corefight.CoreFightHall.HEART), arena.facing(Direction.EAST));
+                long there = plants.stream().filter(q -> level.getBlockState(q.at()).is(q.state().getBlock())).count();
+                check(plants.size() > 2900 && there >= plants.size() - 5, "the hall has come into leaf: " + there + " of " + plants.size());
+                shot("21c_in_leaf");
+                stand(new BlockPos(-20, 7, -12), Vec3.atCenterOf(arena.at(new BlockPos(0, 8, 4))));
+            }
+            if (t == 590) shot("21d_in_leaf");
+            return t > 620;
+        });
+    }
 
     private static void toGigi() {
         GigiEntity g = gigi();

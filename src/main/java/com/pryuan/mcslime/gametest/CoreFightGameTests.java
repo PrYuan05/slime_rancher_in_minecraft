@@ -561,6 +561,11 @@ final class CoreFightGameTests {
 
                 List<CoreFightHall.Plant> plants = CoreFightHall.plants(level, heart, front);
                 helper.assertTrue(plants.size() > 2900, "plants for a purified hall: " + plants.size());
+                Set<BlockPos> lawn = new java.util.HashSet<>(), drawn = new java.util.HashSet<>();   // the grass as the file has it, which stands with its lowest corner at 62, -2, -56 of the hall and looks south
+                level.getStructureTemplateManager().get(com.pryuan.mcslime.McSlimeMod.id("sr2_bld/core_hall_after")).orElseThrow().filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), McSlimeBlocks.RAINBOW_GRASS_BLOCK.get())
+                        .forEach(c -> drawn.add(hall.at(new BlockPos(c.pos().getZ() - 56, c.pos().getY() - 2, 62 - c.pos().getX()))));
+                for (CoreFightHall.Plant q : plants) if (q.state().is(McSlimeBlocks.RAINBOW_GRASS_BLOCK.get())) lawn.add(q.at());
+                helper.assertTrue(lawn.equals(drawn), "the grass comes in another place than where the hall has its beds, looking " + front);
                 Set<BlockPos> taken = new java.util.HashSet<>(com.pryuan.mcslime.mechanic.corefight.CoreFightGround.machinesAt(hall).keySet());
                 for (BlockPos g : CoreFightPlaces.HALL.growths()) taken.addAll(McSlimeBlocks.CORE_TARR_GROWTH.get().cells(hall.at(g), 0, false).keySet());
                 for (CoreFightHall.Plant q : plants) helper.assertTrue(!taken.contains(q.at()) && hall.holds(CoreFightPlaces.HALL.hall(), Vec3.atBottomCenterOf(q.at())), q + " is in the way, or outside");

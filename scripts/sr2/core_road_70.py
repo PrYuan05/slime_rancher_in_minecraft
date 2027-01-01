@@ -676,4 +676,4 @@ if __name__=='__main__':
         {'kind':'大球（圓滑的大模型，使用者決定）','mod':[58,149,-540],'block':'缺','centre_mod':[58.5,149.5,-540],'radius':102}],
         prisms={'note':'漂浮的彩色碎晶：[x, y, z, 大小]，還沒有模型，沒有放進 nbt','at':FREE})
     write('core_road_scenery',scen,cell,'路兩邊的大水晶和遠處的石橋、斷柱。只看不走。')
-    for n,b in B.items(): write('core_road_'+n,b,cell,'石橋，按下開關房井底出口外的彩虹球開關才升起來（使用者決定：只有兩座石橋會升，島本來就在）。')
+    for n,b in B.items(): write('core_road_'+n,b,cell,'石橋，按下開關房井底出口外的彩虹球開關才升起來；同時雲海沉下去，整條路才露出來（使用者 2027-01-01：按之前只有廢墟和雲海）。')

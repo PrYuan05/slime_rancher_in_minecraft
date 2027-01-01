@@ -1,6 +1,7 @@
 package com.pryuan.mcslime.mechanic.corefight;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.PrismaCoreBlock;
 import com.pryuan.mcslime.entity.npc.GigiEntity;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
@@ -117,8 +118,13 @@ public final class CoreFightHall {
         StructureTemplate core = level.getStructureTemplateManager().get(McSlimeMod.id("sr2_bld/core_hall_core")).orElse(null), grown = level.getStructureTemplateManager().get(GROWN).orElse(null);
         List<Plant> out = new ArrayList<>();
         if (core == null || grown == null) return out;
-        StructurePlaceSettings turned = new StructurePlaceSettings().setRotation(of(heart, front).turn());
-        var hearts = core.filterBlocks(BlockPos.ZERO, turned, McSlimeBlocks.PRISMA_CORE.get());
+        StructurePlaceSettings turned = new StructurePlaceSettings();
+        List<StructureTemplate.StructureBlockInfo> hearts = List.of();
+        for (Rotation turn : Rotation.values()) {   // the files have a front of their own, so it is the one in them that has to be brought round, not the hall's east
+            turned.setRotation(turn);
+            hearts = core.filterBlocks(BlockPos.ZERO, turned, McSlimeBlocks.PRISMA_CORE.get());
+            if (hearts.isEmpty() || hearts.getFirst().state().getValue(PrismaCoreBlock.FACING) == front) break;
+        }
         if (hearts.isEmpty()) return out;
         BlockPos corner = heart.subtract(hearts.getFirst().pos());
         for (Block kind : List.of(McSlimeBlocks.RAINBOW_GRASS_BLOCK.get(), McSlimeBlocks.RAINBOW_SHORT_GRASS.get(), McSlimeBlocks.RAINBOW_TALL_GRASS.get(), McSlimeBlocks.LABYRINTH_VIOLET_GRASS.get(),
