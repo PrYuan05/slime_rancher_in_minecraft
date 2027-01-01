@@ -245,6 +245,7 @@ public class CoplanarFacesTest {
     void curledPlantsHaveNone() throws IOException {
         JsonObject root = JsonParser.parseString(Files.readString(ASSETS.resolve("blockstates/labyrinth_curl_plant.json"))).getAsJsonObject();
         JsonArray parts = root.getAsJsonArray("parts");
+        if (root.has("laid")) root.getAsJsonArray("laid").forEach(slot -> LAID.add(root.getAsJsonObject("textures").get(slot.getAsString()).getAsString()));   // the same, whichever test runs first
         List<String> bad = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) {
             JsonObject m = new JsonObject();
