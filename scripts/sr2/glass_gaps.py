@@ -69,6 +69,13 @@ def bells(full):
     return {(-262, 167, -305): ('block', STONE)}, []
 
 
+def bell(full):
+    """terr_bell: the piece of the round window that only the curled plant's own part had; curl_plants.py draws no glass any more, or there were two panes where the plant goes through"""
+    y = 157.334, 159, 160.666, 162.334
+    l, r = (506.5527, -235.0879), (507.2266, -235.8652)
+    return {}, [[(l[0], a, l[1]), (r[0], a, r[1]), (r[0], b, r[1]), (l[0], b, l[1])] for a, b in zip(y, y[1:])]
+
+
 def snap(q, glass, near=.02):
     """the corner of the glass that is there already, where one lies that near: a hair's breadth between two panes shows as a dark line (seen in the game)"""
     q = np.round(np.asarray(q, float) * 512) / 512

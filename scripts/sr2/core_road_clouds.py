@@ -80,6 +80,7 @@ def main():
         rim=nd.distance_transform_edt(np.pad(here,1,mode='edge'))[1:-1,1:-1]*STEP+ragged; t=np.clip(rim/26,0,1)
         y=UNDER+(nd.gaussian_filter(np.where(here,h,UNDER),.8)+puff+slow-UNDER)*np.sqrt(np.clip(1-(1-t)**2,0,1))
         g=np.hypot(*np.gradient(y,STEP)); w=np.clip((nd.maximum_filter(g,3)-1.3)/1.2,0,1); y=y*(1-w)+nd.gaussian_filter(y,1.6)*w   # a steep bank hangs down smooth: the heads' rims would comb it
+        if not is_still: y=np.where(t>=1,np.maximum(y,np.minimum(h,nd.maximum_filter(top,3)+1.3)),y)   # where SR2's clouds lie over the road the hollows between our heads do so too
         if is_still: m=(top>60)&(still<top)&(top<moving+30); m=nd.maximum_filter(np.where(m,1,0),3)>0; low=nd.minimum_filter(np.where(top>0,top,999),3); y=np.where(m,np.minimum(y,low-1.5),y)   # never over the ground one walks on
         out.append(np.where(here,np.maximum(y,UNDER),0))
     def light(h):
