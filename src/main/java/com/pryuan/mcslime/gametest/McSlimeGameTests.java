@@ -1438,6 +1438,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_behaviour_roll_corral", FN_SLIME_BEHAVIOUR_ROLL_CORRAL.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_kept", FN_SLIME_BEHAVIOUR_PLORTS_KEPT.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_collected", FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED.key());
+        register(event, env, emptyStructure, "gordo_eats_chickens", FN_GORDO_EATS_CHICKENS.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_used", FN_SLIME_BEHAVIOUR_PLORTS_USED.key());
 
         // The sky buildings' lamps and the stones that go from square to round (textures/models, 2026-12-23)
@@ -4365,6 +4366,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED =
             TEST_FUNCTIONS.register("slime_behaviour_plorts_collected", () -> SlimeBehaviourGameTests::plortsCollected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_EATS_CHICKENS =
+            TEST_FUNCTIONS.register("gordo_eats_chickens", () -> SlimeBehaviourGameTests::meatGordoEatsChickens);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_USED =
             TEST_FUNCTIONS.register("slime_behaviour_plorts_used", () -> SlimeBehaviourGameTests::plortsUsed);

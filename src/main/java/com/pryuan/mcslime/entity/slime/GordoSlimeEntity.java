@@ -1,9 +1,11 @@
 package com.pryuan.mcslime.entity.slime;
 
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.entity.chicken.SRChickenEntity;
 import com.pryuan.mcslime.registry.McSlimeEntities;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.registry.McSlimeSounds;
+import com.pryuan.mcslime.slime.SlimeDiet;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import com.pryuan.mcslime.slime.SlimeSpecies;
 import net.minecraft.core.particles.ParticleTypes;
@@ -180,8 +182,15 @@ public class GordoSlimeEntity extends Mob {
             if (tryFeed(itemEntity.getItem(), null)) {
                 itemEntity.getItem().shrink(1);
                 if (itemEntity.getItem().isEmpty()) itemEntity.discard();
-                break;
+                return;
             }
+        }
+        // One that eats meat takes the chickens themselves: there are none as items, the Vacpack shoots them alive. Chicks are spared, as by the small slimes
+        if (!getSpecies().getDiet().acceptsFoodCategory(SlimeDiet.MEAT) || isPetrified() || isFull()) return;
+        for (SRChickenEntity chicken : this.level().getEntitiesOfClass(SRChickenEntity.class, foodReach(), c -> c.isAlive() && !c.isBabyChickadoo())) {
+            chicken.discard();
+            feedAmount(getSpecies().isFavoriteFood(chicken.getVariant()) ? 2 : 1, null);
+            return;
         }
     }
 
