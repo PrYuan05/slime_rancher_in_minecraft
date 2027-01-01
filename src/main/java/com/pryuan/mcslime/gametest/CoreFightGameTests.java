@@ -17,6 +17,7 @@ import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.mechanic.corefight.CoreFight;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena;
+import com.pryuan.mcslime.mechanic.corefight.CoreFightHall;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightPlaces;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightRules;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightScore.Part;
@@ -295,6 +296,15 @@ final class CoreFightGameTests {
             SlimeSpecies want = g.fight.score().want();
             helper.assertTrue(g.lit(0) && g.lit(1) && g.gauge(0) == 0 && g.gauge(1) == 0, "both intakes wait for plorts");
             helper.assertTrue(want != null && g.screen(0) == want && g.screen(1) == want, "both screens show " + want + ": " + g.screen(0) + ", " + g.screen(1));
+            Vec3 away = g.arena.facing(Direction.WEST).getUnitVec3();
+            p.setDeltaMovement(Vec3.ZERO);
+            p.setPos(Vec3.atBottomCenterOf(g.at(new BlockPos(0, 2, 0))).add(away.scale(0.6D)));
+            g.steps(1);
+            helper.assertTrue(p.getDeltaMovement().dot(away) > 0.4D, "the barrier must throw out who is in it, moves " + p.getDeltaMovement());
+            p.setDeltaMovement(Vec3.ZERO);
+            p.setPos(Vec3.atBottomCenterOf(g.at(new BlockPos(2, 2, 2))));
+            g.steps(1);
+            helper.assertTrue(p.getDeltaMovement().equals(Vec3.ZERO), "but nobody beside it, moves " + p.getDeltaMovement());
             g.sprayBarrier(20);
             helper.assertTrue(g.fight.score().bar() == 1.0F, "a shut barrier must not be hurt");
 
@@ -330,14 +340,15 @@ final class CoreFightGameTests {
             helper.assertTrue(own > 0 && own <= CoreFightRules.SLIMES_AT_ONCE, "slimes of the hall: " + own);
 
             helper.assertTrue(trophies(p) == 0 && !data.isLabyrinthStabilized(), "won too early");
+            FakePlayer friend = g.joins("CoreFriend");
             g.win();
             g.isOver("won");
-            helper.assertTrue(data.isLabyrinthStabilized() && trophies(p) == 1, "a win stabilizes the labyrinth and gives one trophy, got " + trophies(p));
+            helper.assertTrue(data.isLabyrinthStabilized() && trophies(p) == 1 && trophies(friend) == 1, "a win stabilizes the labyrinth and gives one trophy to each who is there, got " + trophies(p) + " and " + trophies(friend));
 
             g.start(data);
             g.win();
             g.isOver("won again");
-            helper.assertTrue(data.isLabyrinthStabilized() && trophies(p) == 1, "no second trophy, got " + trophies(p));
+            helper.assertTrue(data.isLabyrinthStabilized() && trophies(p) == 1 && trophies(friend) == 1, "no second trophy, got " + trophies(p) + " and " + trophies(friend));
         });
     }
 
@@ -521,6 +532,49 @@ final class CoreFightGameTests {
         helper.succeed();
     }
 
+    /** A hall that stands in the world makes itself known by its core: a battle can be fought there, Gigi is in her room and talks through its window. */
+    static void theHallItself(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (Direction front : Direction.Plane.HORIZONTAL) {
+            BlockPos heart = helper.absolutePos(new BlockPos(2, 220, 2));
+            Arena hall = CoreFightHall.of(heart, front);
+            helper.assertTrue(hall.at(CoreFightHall.HEART).equals(heart) && hall.facing(Direction.EAST) == front, "the hall of a core that looks " + front + ": " + hall);
+            BlockPos sprinkler = hall.at(CoreFightPlaces.HALL.sprinkler()), gigi = hall.at(CoreFightHall.GIGI), pane = hall.at(new BlockPos(1, 8, 32)), frame = hall.at(new BlockPos(3, 8, 31));
+            try {
+                AABB box = new AABB(hall.middle()).inflate(46, 0, 46);
+                for (int x = (int) box.minX >> 4; x <= (int) box.maxX >> 4; x++) for (int z = (int) box.minZ >> 4; z <= (int) box.maxZ >> 4; z++) level.getChunk(x, z);
+                helper.assertFalse(CoreFightHall.settle(level, heart, front), "a core without its hall is no hall");
+                level.setBlock(sprinkler, McSlimeBlocks.CORE_SPRINKLER.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+                helper.assertTrue(CoreFightHall.settle(level, heart, front) && CoreFightArenas.get(level).arenas().contains(hall), "the hall is not known");
+                helper.assertTrue(CoreFightHall.settle(level, heart, front), "nor is it a second time");
+                List<com.pryuan.mcslime.entity.npc.GigiEntity> her = level.getEntitiesOfClass(com.pryuan.mcslime.entity.npc.GigiEntity.class, new AABB(gigi).inflate(6));
+                helper.assertTrue(her.size() == 1 && her.getFirst().blockPosition().equals(gigi), "one Gigi in her room, there are " + her.size());
+
+                level.setBlock(pane, McSlimeBlocks.LABYRINTH_DOME_GLASS.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+                level.setBlock(frame, McSlimeBlocks.LABYRINTH_GIGI_WINDOW.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+                Direction out = hall.facing(Direction.NORTH);
+                for (BlockPos glass : List.of(pane, frame)) {
+                    helper.assertTrue(CoreFightHall.behind(level, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(glass), out, glass, false)) == her.getFirst(), "she must hear a click on " + level.getBlockState(glass));
+                    helper.assertTrue(CoreFightHall.behind(level, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(glass), out.getOpposite(), glass, false)) == null, "nobody stands on the other side");
+                }
+                helper.assertTrue(CoreFightHall.behind(level, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(sprinkler), out, sprinkler, false)) == null, "she hears no click on a machine");
+
+                List<CoreFightHall.Plant> plants = CoreFightHall.plants(level, heart, front);
+                helper.assertTrue(plants.size() > 2900, "plants for a purified hall: " + plants.size());
+                Set<BlockPos> taken = new java.util.HashSet<>(com.pryuan.mcslime.mechanic.corefight.CoreFightGround.machinesAt(hall).keySet());
+                for (BlockPos g : CoreFightPlaces.HALL.growths()) taken.addAll(McSlimeBlocks.CORE_TARR_GROWTH.get().cells(hall.at(g), 0, false).keySet());
+                for (CoreFightHall.Plant q : plants) helper.assertTrue(!taken.contains(q.at()) && hall.holds(CoreFightPlaces.HALL.hall(), Vec3.atBottomCenterOf(q.at())), q + " is in the way, or outside");
+                CoreFightHall.leave(level, heart, front);
+                helper.assertFalse(CoreFightArenas.get(level).arenas().contains(hall), "without its core it is no hall any more");
+            } finally {
+                CoreFightArenas.get(level).remove(hall);
+                level.getEntitiesOfClass(com.pryuan.mcslime.entity.npc.GigiEntity.class, new AABB(gigi).inflate(6)).forEach(Entity::discard);
+                for (BlockPos b : List.of(sprinkler, pane, frame)) level.setBlock(b, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        helper.succeed();
+    }
+
     /** With the Vacpack itself: water washes a growth, the stand and its ball of water fill the tank, a plort that is shot goes into the intake. */
     static void withTheVacpack(GameTestHelper helper) {
         BlockPos rel = new BlockPos(2, VACPACK, 2);
@@ -541,6 +595,9 @@ final class CoreFightGameTests {
                 int before = vac.getWaterAmount();
                 VacpackItem.vacuumPulse(g.level, p, false);
                 helper.assertTrue(vac.getWaterAmount() > before, "the stand must fill the tank, still " + vac.getWaterAmount());
+                g.level.setBlock(stand.above(1), Blocks.SHORT_GRASS.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);   // as the purified hall grows it
+                helper.assertTrue(VacpackItem.waterAhead(g.level, p, p.getEyePosition(), p.getEyePosition().add(0, -6, 0)), "grass before the stand must not hold the water back");
+                g.level.setBlock(stand.above(1), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 Vec3 ball = Vec3.atBottomCenterOf(stand).add(0, 1.9D, 0);
                 helper.assertTrue(CoreWaterStandBlock.ballBetween(g.level, ball.add(4, 0, 0), ball.add(-4, 0, 0)), "it fills at the ball of water too");
                 helper.assertFalse(CoreWaterStandBlock.ballBetween(g.level, ball.add(4, 1, 0), ball.add(-4, 1, 0)), "but not over it");

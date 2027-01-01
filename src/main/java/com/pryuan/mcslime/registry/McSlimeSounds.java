@@ -486,6 +486,9 @@ public final class McSlimeSounds {
     /** The core road's two stone bridges (thud at 2.2 seconds) and the Waterworks' walkway (3.1): one sound for the whole way up. */
     public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_BRIDGE_RISE =
             register("block.mcslime.labyrinth_bridge.rise");
+    /** The sea of clouds over the core road goes down: SR2's own sound for it, 16 seconds. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_CLOUDS_SINK =
+            register("block.mcslime.labyrinth_clouds.sink");
     public static final DeferredHolder<SoundEvent, SoundEvent> LABYRINTH_WALKWAY_RISE =
             register("block.mcslime.labyrinth_walkway.rise");
     /** The last battle: a growth comes, and is sprayed ({@link #TARR_GROWTH_WASH} once it bursts, and for each spray that hurts the barrier). */
@@ -704,6 +707,7 @@ public final class McSlimeSounds {
         ZONE_MUSIC.put("weather_rain", register("music.mcslime.weather.rain"));
         ZONE_MUSIC.put("weather_thunder", register("music.mcslime.weather.thunder"));
         ZONE_MUSIC.put("weather_wind", register("music.mcslime.weather.wind"));
+        ZONE_MUSIC.put("core_fight", register("music.mcslime.core_fight"));
     }
 
     /** The zone theme for a track key, or null if unknown. */

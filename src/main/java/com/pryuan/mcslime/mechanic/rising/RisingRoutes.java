@@ -11,6 +11,7 @@ import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Aim;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.All;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Ball;
+import com.pryuan.mcslime.mechanic.rising.RisingRoute.Clouds;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Door;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Gate;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Leaf;
@@ -20,7 +21,9 @@ import com.pryuan.mcslime.mechanic.rising.RisingRoute.Sink;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Slide;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Switch;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute.Target;
+import com.pryuan.mcslime.mechanic.safety.CloudSeaSafetyHandler;
 import com.pryuan.mcslime.progression.LinkNodeManager;
+import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
@@ -117,6 +120,11 @@ public final class RisingRoutes {
             for (Lift l : route.lifts()) if (l.flag().equals(flag)) Sinking.of(level, l).start(level);
             for (Gate g : route.gates()) if (g.flag().equals(flag) && level.isLoaded(g.at())) LabyrinthTowerGateBlock.open(level, g.at());
             for (Door d : route.doors()) if (d.flag().equals(flag)) open(level, d);
+            for (Clouds c : route.clouds()) if (c.flag().equals(flag)) {
+                com.pryuan.mcslime.network.SyncProgressionPayload.syncToAll(level);   // each player's own game draws them and lets them down
+                for (Switch s : route.switches()) if (s.flag().equals(flag))          // heard all over the road
+                    level.playSound(null, s.at(), McSlimeSounds.LABYRINTH_CLOUDS_SINK.get(), SoundSource.BLOCKS, 8.0F, 1.0F);
+            }
             for (All a : route.all()) if (a.of().contains(flag)) together(level, a);
         }
     }
@@ -152,6 +160,13 @@ public final class RisingRoutes {
         route.slides().forEach(Sinking::forget);
         route.leaves().forEach(Sinking::forget);
         route.lifts().forEach(Sinking::forget);
+    }
+
+    /** The sea of clouds of the labyrinth, for the client; null if the map has none. */
+    public static @Nullable Clouds clouds() {
+        for (RisingRoute route : ON_THE_MAP) if (!route.clouds().isEmpty()) return route.clouds().getFirst();
+        for (Trial t : TEST) if (LabyrinthDimension.isLabyrinth(t.level()) && !t.route().clouds().isEmpty()) return t.route().clouds().getFirst();
+        return null;
     }
 
     private static List<RisingRoute> in(ServerLevel level) {
@@ -235,6 +250,7 @@ public final class RisingRoutes {
         for (ServerPlayer p : level.players()) touched(level, p);
         for (RisingRoute route : routes) {
             for (ServerPlayer p : level.players()) soften(route, p);
+            for (Clouds c : route.clouds()) if (!LinkNodeManager.isUnlocked(level, c.flag())) for (ServerPlayer p : List.copyOf(level.players())) lostIn(level, c, p);
             for (Rise r : route.rises()) if (LinkNodeManager.isUnlocked(level, r.flag())) rise(level, r, look);
             for (Sink s : route.sinks()) {
                 Sinking.of(level, s).tick(level, LinkNodeManager.isUnlocked(level, s.flag()), look);
@@ -262,6 +278,14 @@ public final class RisingRoutes {
             return true;
         }
         return false;
+    }
+
+    /** Whoever sinks into a sea of clouds that still hides its way is brought back to where they last stood, as from the clouds under the labyrinth. */
+    @VisibleForTesting
+    public static boolean lostIn(ServerLevel level, Clouds c, ServerPlayer p) {
+        if (p.isSpectator() || p.isCreative() || !p.isAlive() || !CloudSea.CORE_ROAD.swallows(p.getX() - c.by().getX(), p.getY() - c.by().getY(), p.getZ() - c.by().getZ())) return false;
+        CloudSeaSafetyHandler.rescueFromCloudSea(level, p, p.getData(McSlimeAttachments.SAFE_ANCHOR));
+        return true;
     }
 
     /** Shut there until its flag is unlocked. Unlocked while it was not loaded it opens when it is. */
@@ -298,7 +322,7 @@ public final class RisingRoutes {
             boolean first = now.row == 0;
             BoundingBox row = row(all, r.towards(), now.row++);
             if (row != null) {
-                if (first) sound(level, AABB.of(all).getCenter(), up);
+                if (first && in(level).stream().flatMap(o -> o.clouds().stream()).noneMatch(c -> c.flag().equals(r.flag()))) sound(level, AABB.of(all).getCenter(), up);   // under clouds the clouds are what one hears
                 chunks(row).filter(c -> level.hasChunk(c.x(), c.z())).forEach(c -> put(level, template.get(), r.low(), within(row, c)));
                 if (up) lift(level, row);
                 return;

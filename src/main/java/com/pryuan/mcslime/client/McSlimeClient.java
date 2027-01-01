@@ -191,6 +191,7 @@ public class McSlimeClient {
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.ArchipelagoFog::onRenderFog);   // route A island haze (terrain session)
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.CameraShakeView::onComputeCameraAngles);   // a great bell shakes the view of everybody near it
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyAndFogRenderer::onSubmitCustomGeometry);
+        NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthRoadClouds::onSubmitCustomGeometry);
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.RadiantBeamRenderer::onSubmitCustomGeometry);
         // Grey Labyrinth soft light: per-zone grading, soft bloom and vignette as a post effect (MCSLIME_SOFT_LIGHT=0 turns it off)
         NeoForge.EVENT_BUS.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSoftLightRenderer::onRenderFramePre);
@@ -204,6 +205,7 @@ public class McSlimeClient {
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassBladePipeline::onRegisterPipelines);
         // the Impossible Sky's gradient sky dome (Grey Labyrinth custom skybox; draws nothing in the other zones)
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterPipelines);
+        modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthRoadClouds::onRegisterPipelines);
         modEventBus.addListener(com.pryuan.mcslime.client.dimension.LabyrinthSkyDome::onRegisterRenderers);
         modEventBus.addListener(com.pryuan.mcslime.client.render.grass.GrassTuftModels::onModifyBakingResult);
         modEventBus.addListener(com.pryuan.mcslime.client.render.PortalRingModels::onModifyBakingResult);
@@ -632,6 +634,7 @@ public class McSlimeClient {
         VacpackHandAnimator.onClientTick();
         com.pryuan.mcslime.client.toy.ResourceDetectorClient.onClientTick(mc);
         com.pryuan.mcslime.client.dimension.LabyrinthAtmosphereState.clientTick();
+        com.pryuan.mcslime.client.dimension.LabyrinthRoadClouds.clientTick();
         WeatherSkyClient.onClientTick();
         WeatherAudioClient.onClientTick();
         ZoneAmbienceClient.onClientTick();

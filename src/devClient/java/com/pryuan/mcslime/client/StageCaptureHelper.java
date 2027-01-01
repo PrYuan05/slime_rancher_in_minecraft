@@ -83,6 +83,7 @@ public final class StageCaptureHelper {
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
+                    || "core_road".equals(CAPTURE_STAGE) /* the long road under its sea of clouds, and after */
                     || "core_body".equals(CAPTURE_STAGE) /* the Prisma Core itself, before and after */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -243,6 +244,7 @@ public final class StageCaptureHelper {
                     || "stabilizing_gate_small".equals(CAPTURE_STAGE) /* the small one */
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
+                    || "core_road".equals(CAPTURE_STAGE) /* the long road under its sea of clouds, and after */
                     || "core_body".equals(CAPTURE_STAGE) /* the Prisma Core itself, before and after */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -742,6 +744,8 @@ public final class StageCaptureHelper {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("core_hall".equals(CAPTURE_STAGE)) {
             CoreHallStage.tick(mc, server, t);   // the core's hall, Gigi's window near by (MCSLIME_CAPTURE_STAGE=core_hall)
+        } else if ("core_road".equals(CAPTURE_STAGE)) {
+            CoreRoadStage.tick(mc, server, t);   // the long road to the core and its sea of clouds (MCSLIME_CAPTURE_STAGE=core_road)
         } else if ("core_body".equals(CAPTURE_STAGE)) {
             CoreBodyStage.tick(mc, server, t);   // the Prisma Core before and after, and what it costs (MCSLIME_CAPTURE_STAGE=core_body)
         } else if ("slime_face".equals(CAPTURE_STAGE)) {

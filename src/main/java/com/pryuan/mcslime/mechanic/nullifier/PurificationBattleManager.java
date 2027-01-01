@@ -29,6 +29,9 @@ public final class PurificationBattleManager {
     public static final List<String> HARMONIZER_COLORS = List.of("gold", "blue", "red", "violet", "emerald");
     public static final int TARGET_CLEARS = 18;
     public static final int SPAWN_INTERVAL_TICKS = 100;
+    /** Growths come only while somebody is this near the core, and no more than so many stand there at once. */
+    private static final double NEAR = 48.0D;
+    private static final int GROWTHS_AT_ONCE = 8, REACH = 7;
 
     private PurificationBattleManager() {}
 
@@ -56,7 +59,9 @@ public final class PurificationBattleManager {
         return true;
     }
 
+    /** Not in the middle of one: that would throw away what has been cleared. */
     public static void restartChallenge(ServerLevel level, ProgressionSavedData data) {
+        if (data.isPurificationActive()) return;
         data.setPurificationState(true, 0);
         broadcast(level, Component.translatable("message.mcslime.purification_restarted", TARGET_CLEARS));
     }
@@ -69,9 +74,10 @@ public final class PurificationBattleManager {
 
         RandomSource rng = level.getRandom();
         BlockPos center = LabyrinthDimension.PRISMACORE_POS;
+        if (level.getNearestPlayer(center.getX() + 0.5D, center.getY(), center.getZ() + 0.5D, NEAR, p -> !p.isSpectator() && p.isAlive()) == null || growths(level).size() >= GROWTHS_AT_ONCE) return;
         for (int tries = 0; tries < 8; tries++) {
-            int dx = rng.nextInt(15) - 7;
-            int dz = rng.nextInt(15) - 7;
+            int dx = rng.nextInt(2 * REACH + 1) - REACH;
+            int dz = rng.nextInt(2 * REACH + 1) - REACH;
             BlockPos p = center.offset(dx, 0, dz);
             if (!level.hasChunkAt(p)) continue;
             if (level.getBlockState(p).isAir() && level.getBlockState(p.below()).isSolidRender()) {
@@ -80,6 +86,12 @@ public final class PurificationBattleManager {
                 break;
             }
         }
+    }
+
+    /** Those that stand round the core now. */
+    private static List<BlockPos> growths(ServerLevel level) {
+        BlockPos center = LabyrinthDimension.PRISMACORE_POS;
+        return BlockPos.betweenClosedStream(center.offset(-REACH, 0, -REACH), center.offset(REACH, 0, REACH)).filter(p -> level.hasChunkAt(p) && level.getBlockState(p).is(McSlimeBlocks.TARR_GROWTH.get())).map(BlockPos::immutable).toList();
     }
 
     /**
@@ -97,13 +109,15 @@ public final class PurificationBattleManager {
         int clears = data.getPurificationClears() + 1;
         data.setPurificationState(true, clears);
         if (clears >= TARGET_CLEARS) {
-            completePurification(level, actor, data);
+            if (LabyrinthDimension.isLabyrinth(level)) growths(level).forEach(p -> level.removeBlock(p, false));
+            completePurification(level, actor == null ? List.of() : List.of(actor), data);
         }
         return true;
     }
 
-    /** The labyrinth is stable from now on. Also the end of the last battle in a new core hall ({@code CoreFight}); only ever for the first win. */
-    public static void completePurification(ServerLevel level, ServerPlayer actor, ProgressionSavedData data) {
+    /** The labyrinth is stable from now on. Also the end of the last battle in a new core hall ({@code CoreFight}). Only the first win gives its winners a trophy each. */
+    public static void completePurification(ServerLevel level, List<ServerPlayer> winners, ProgressionSavedData data) {
+        boolean first = !data.isLabyrinthStabilized();
         data.setPurificationState(false, TARGET_CLEARS);
         data.setLabyrinthStabilized(true);
         // the gate vaults open too (user 2026-12-19): StabilizingGateBlock.tick
@@ -111,7 +125,7 @@ public final class PurificationBattleManager {
             data.setDisruptionState(false, ProgressionSavedData.NO_ZONE, 12000);
             SyncDisruptionPayload.broadcastToLabyrinth(level);
         }
-        if (actor != null) {
+        for (ServerPlayer actor : first ? winners : List.<ServerPlayer>of()) {
             ItemStack trophy = new ItemStack(McSlimeItems.PRISMA_CORE_TROPHY_ITEM.get(), 1);
             if (!actor.addItem(trophy)) {
                 level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, actor.getX(), actor.getY() + 0.5, actor.getZ(), trophy));

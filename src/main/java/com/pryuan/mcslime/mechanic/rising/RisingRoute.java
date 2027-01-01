@@ -27,8 +27,13 @@ import java.util.List;
  * @param leaves   leaves of doors that are built of blocks, shut until their flag is unlocked
  * @param lifts    pillars that go up or down whole when their flag is unlocked
  * @param aims     light sources that shine somewhere else once their flag is unlocked
+ * @param clouds   a sea of clouds over a way, which goes down with its flag
  */
-public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts, List<Aim> aims) {
+public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts, List<Aim> aims, List<Clouds> clouds) {
+    public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts, List<Aim> aims) {
+        this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, all, leaves, lifts, aims, List.of());
+    }
+
     public RisingRoute(List<Switch> switches, List<Target> targets, List<Ball> balls, List<Door> doors, List<Rise> rises, List<AABB> soft, List<Sink> sinks, List<Gate> gates, List<Slide> slides, List<All> all, List<Leaf> leaves, List<Lift> lifts) {
         this(switches, targets, balls, doors, rises, soft, sinks, gates, slides, all, leaves, lifts, List.of());
     }
@@ -135,15 +140,23 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     /** A light orb: its lower half, and what it unlocks (GateId). */
     public record Orb(BlockPos at, String gate) {}
 
+    /**
+     * {@link CloudSea#CORE_ROAD}, {@code by} so much beside where its own coordinates have it. Whoever falls into it before {@code flag} is unlocked is
+     * brought back to where they stood: the way below is not to be had yet.
+     */
+    public record Clouds(BlockPos by, String flag) {}
+
     /** The button in the switch room: its round door and the bronze door at the bottom of the well open, and the rainbow ball comes up. */
     public static final String SWITCH_ROOM = "link:laby_switch_room";
-    /** The rainbow ball: the road's two stone bridges. The story portal at the road's end takes this flag too, both ends of it. */
+    /** The rainbow ball: the clouds go down from the road, and its two stone bridges stand. The story portal at the road's end takes this flag too, both ends of it. */
     public static final String CORE_ROAD = "switch:laby_core_road";
 
     /**
      * From the switch room to the core (docs/collab/ARCHITECTURE.md). SR2's order, from the user's recording of 2026-12-20: the button,
-     * the well, the ball on the platform outside, the jump down to the islands. In the buildings' own coordinates ({@code origin_mod_y100}
-     * in their files); {@link #moved} puts it where the map has them.
+     * the well, the ball on the platform outside, the jump down to the islands. Before the ball is pressed the road lies under the sea of clouds and only
+     * ruins are to be seen (user 2027-01-01). In SR2 the bridges are always there; here they come up in the first two seconds, while the clouds still hide
+     * them, so that the road is not to be had before. In the buildings' own coordinates ({@code origin_mod_y100} in their files); {@link #moved} puts it
+     * where the map has them.
      */
     public static final RisingRoute FROM_SWITCH_ROOM_TO_CORE = new RisingRoute(
             List.of(new Switch(new BlockPos(63, 149, -66), SWITCH_ROOM), new Switch(new BlockPos(63, 118, -115), CORE_ROAD)),
@@ -154,7 +167,8 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             List.of(new Rise(McSlimeMod.id("sr2_bld/core_road_bridge1"), new BlockPos(61, 68, -233), CORE_ROAD, Direction.NORTH),
                     new Rise(McSlimeMod.id("sr2_bld/core_road_bridge2"), new BlockPos(59, 70, -309), CORE_ROAD, Direction.NORTH)),
             // from the edge of the platform, 45 blocks over the islands, as far as a running jump carries
-            List.of(new AABB(48, 66, -145, 80, 118, -117)));
+            List.of(new AABB(48, 66, -145, 80, 118, -117)),
+            List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(new Clouds(BlockPos.ZERO, CORE_ROAD)));
 
     /**
      * The Waterworks' lower tunnel B: a dark deep pit without a way across, until the button in the middle of the great round lamp over it is
@@ -277,6 +291,7 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
                 leaves.stream().map(l -> new Leaf(l.structure, l.low.offset(by), l.flag)).toList(),
                 lifts.stream().map(l -> new Lift(l.structure, l.low.offset(by), l.by, l.geyser == null ? null : new Geyser(l.geyser.at.offset(by), l.geyser.push, l.geyser.onCorner),
                         l.orb == null ? null : new Orb(l.orb.at.offset(by), l.orb.gate), l.flag)).toList(),
-                aims.stream().map(a -> new Aim(a.source.offset(by), a.at.offset(by), a.flag)).toList());
+                aims.stream().map(a -> new Aim(a.source.offset(by), a.at.offset(by), a.flag)).toList(),
+                clouds.stream().map(c -> new Clouds(c.by.offset(by), c.flag)).toList());
     }
 }

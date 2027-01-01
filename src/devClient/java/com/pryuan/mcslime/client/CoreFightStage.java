@@ -10,6 +10,7 @@ import com.pryuan.mcslime.item.VacpackItem;
 import com.pryuan.mcslime.mechanic.corefight.CoreFight;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena;
+import com.pryuan.mcslime.mechanic.corefight.CoreFightGround;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightPlaces;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightRules;
 import com.pryuan.mcslime.mechanic.corefight.CoreFightScore.Part;
@@ -54,12 +55,15 @@ import java.util.Set;
  * MCSLIME_CAPTURE_STAGE=core_fight: the last battle, played through on its test ground, which counts as the real hall here: who may not start it,
  * a lost one, a won one and its trophy, and one more that gives none. The player is put before each target, but aims, shoots, sucks and answers
  * Gigi as one does: with the mouse buttons held down and her own dialog. Shots core_fight_*.png, log lines [CORE FIGHT], each check PASS or FAIL.
+ * With MCSLIME_CORE_FIGHT_HALL=1 it is played in the Prisma Core hall itself ({@link CoreHallStage}), which has to make itself known, bring Gigi, and
+ * come into leaf after the win; she is talked to by a click on her window.
  */
 final class CoreFightStage {
     private CoreFightStage() {}
 
     private static final CoreFightPlaces HALL = CoreFightPlaces.HALL;
     private static final int WATER = 4;
+    private static final boolean IN_HALL = System.getenv("MCSLIME_CORE_FIGHT_HALL") != null;
 
     private interface Step { boolean done(int t); }
 
@@ -93,9 +97,12 @@ final class CoreFightStage {
     }
 
     private static long clock;
+    private static int lastTick = -1;
 
     private static void run() {
-        if (over) return;
+        int tick = p == null ? -1 : level.getServer().getTickCount();
+        if (over || tick == lastTick) return;   // while the server is behind, the window's ticks wait in a row: once for each of its own is enough
+        lastTick = tick;
         now++;
         long at = System.nanoTime(), gap = (at - clock) / 1_000_000L;
         if (clock != 0 && gap > 1500) check(false, "the game stood still for " + gap + " ms in step " + step + ", " + since + " ticks into it");
@@ -150,7 +157,8 @@ final class CoreFightStage {
         for (String c : new String[] {"time set 6000", "weather clear", "difficulty normal", "gamerule spawn_mobs false", "gamerule doMobSpawning false", "gamerule advance_time false"})
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), c);
         p.getInventory().clearContent();
-        p.teleportTo(level, 0.5D, 100, 600.5D, Set.of(), 90, 0, true);
+        if (IN_HALL) CoreHallStage.look(server, new Vec3(60.5, 120, -520), new Vec3(60.5, 118, -545));
+        else p.teleportTo(level, 0.5D, 100, 600.5D, Set.of(), 90, 0, true);
         p.setGameMode(GameType.CREATIVE);
         p.getAbilities().flying = true;
         p.onUpdateAbilities();
@@ -160,6 +168,15 @@ final class CoreFightStage {
     private static void course() {
         then("ground", 200, t -> {
             if (t < 60) return false;
+            if (IN_HALL) {
+                if (t == 60) { level = p.level(); CoreHallStage.build((IntegratedServer) level.getServer()); }
+                arena = CoreFightArenas.get(level).at(p.position());
+                if (t < 140 || arena == null) return false;
+                check(!arena.practice() && level.getEntitiesOfClass(GigiEntity.class, new AABB(arena.middle()).inflate(44, 47, 44)).size() == 1, "the hall makes itself known, with one Gigi in it: " + arena);
+                check(CoreFightGround.machinesAt(arena).entrySet().stream().allMatch(e -> level.getBlockState(e.getKey()) == e.getValue()), "its machines stand where the battle looks for them");
+                ready();
+                return true;
+            }
             if (t == 60) level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withEntity(p).withPosition(p.position()).withLevel(level), "mcslime corefight build");
             if (t < 100) return false;
             Arena built = CoreFightArenas.get(level).at(p.position());
@@ -167,19 +184,27 @@ final class CoreFightStage {
             CoreFightArenas.get(level).remove(built);   // from here on it is the hall itself: bells, trophy and all
             arena = new Arena(built.middle(), Rotation.NONE, false);
             CoreFightArenas.get(level).add(arena);
-            p.setGameMode(GameType.SURVIVAL);
-            VacpackInventoryModel vac = vac();
-            vac.setHasWaterTank(false);
-            p.getInventory().setItem(0, new ItemStack(McSlimeItems.VACPACK.get()));
-            p.getInventory().setSelectedSlot(0);
-            p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(0));
-            VacpackItem.toggleEquip(p);
-            LinkNodeManager.unlock(level, GigiEntity.FLAG_MET);
-            LinkNodeManager.unlock(level, GigiEntity.FLAG_NULLIFIER_UNLOCKED);   // her other lines are not what this is about
-            check(PurificationBattleManager.missingHarmonizers(data()).size() == 5 && !data().isLabyrinthStabilized(), "a new world: no bell rung, not purified");
-            toGigi();
+            ready();
             return true;
         });
+        fightAll();
+    }
+
+    private static void ready() {
+        p.setGameMode(GameType.SURVIVAL);
+        VacpackInventoryModel vac = vac();
+        vac.setHasWaterTank(false);
+        p.getInventory().setItem(0, new ItemStack(McSlimeItems.VACPACK.get()));
+        p.getInventory().setSelectedSlot(0);
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(0));
+        VacpackItem.toggleEquip(p);
+        LinkNodeManager.unlock(level, GigiEntity.FLAG_MET);
+        LinkNodeManager.unlock(level, GigiEntity.FLAG_NULLIFIER_UNLOCKED);   // her other lines are not what this is about
+        check(PurificationBattleManager.missingHarmonizers(data()).size() == 5 && !data().isLabyrinthStabilized(), "a new world: no bell rung, not purified");
+        toGigi();
+    }
+
+    private static void fightAll() {
         // --- who may not start it
         once("no bells", 30, () -> later(15, CoreFightStage::talk));
         once("no bells, seen", 12, () -> { shot("01_no_bells"); refused("without a bell rung"); });
@@ -236,6 +261,20 @@ final class CoreFightStage {
             if (t == 20) stand(new BlockPos(20, 2, 1), Vec3.atCenterOf(arena.at(new BlockPos(28, 5, 0))));
             if (t == 40) shot("21_way_out");
             return t > 80;
+        });
+        if (IN_HALL) then("in leaf", 900, t -> {
+            if (t == 0) stand(new BlockPos(28, 12, 2), Vec3.atCenterOf(arena.at(new BlockPos(0, 6, 0))));
+            if (t == 20) shot("21b_growing");
+            if (t < 560) return false;
+            if (t == 560) {
+                var plants = com.pryuan.mcslime.mechanic.corefight.CoreFightHall.plants(level, arena.at(com.pryuan.mcslime.mechanic.corefight.CoreFightHall.HEART), arena.facing(Direction.EAST));
+                long there = plants.stream().filter(q -> level.getBlockState(q.at()).is(q.state().getBlock())).count();
+                check(plants.size() > 2900 && there >= plants.size() - 5, "the hall has come into leaf: " + there + " of " + plants.size());
+                shot("21c_in_leaf");
+                stand(new BlockPos(-20, 7, -12), Vec3.atCenterOf(arena.at(new BlockPos(0, 8, 4))));
+            }
+            if (t == 590) shot("21d_in_leaf");
+            return t > 620;
         });
         // --- one more, for nothing
         once("to Gigi", 40, CoreFightStage::toGigi);
@@ -494,12 +533,21 @@ final class CoreFightStage {
 
     private static void toGigi() {
         GigiEntity g = gigi();
-        stand(g.position().add(-3, 0, -1.5), g.position().add(0, 1.1, 0));
+        if (IN_HALL) stand(new BlockPos(1, 7, 29), g.position().add(0, 1.1, 0));
+        else stand(g.position().add(-3, 0, -1.5), g.position().add(0, 1.1, 0));
     }
 
     private static GigiEntity gigi() { return level.getEntitiesOfClass(GigiEntity.class, new AABB(arena.middle()).inflate(44, 47, 44)).getFirst(); }
 
-    private static void talk() { GigiEntity g = gigi(); p.interactOn(g, net.minecraft.world.InteractionHand.MAIN_HAND, g.position()); }
+    private static void talk() {
+        GigiEntity g = gigi();
+        if (!IN_HALL) { p.interactOn(g, net.minecraft.world.InteractionHand.MAIN_HAND, g.position()); return; }
+        // as the right button does, on what the crosshair is on: her window
+        mc.execute(() -> {
+            if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && mc.hitResult.getType() == HitResult.Type.BLOCK) mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            else McSlimeMod.LOGGER.info("[CORE FIGHT] no window before the player but {}", mc.hitResult);
+        });
+    }
 
     /** On a free spot from which {@code at} is seen, so far from it. False if there is none. */
     private static boolean near(Vec3 at, double from, double to) {
@@ -510,7 +558,7 @@ final class CoreFightStage {
             double d = Math.abs(eye.distanceTo(at) - (from + to) / 2) + Math.abs(eye.y - 1.2 - at.y) * 0.5;
             if (d >= least || eye.distanceTo(at) < from || eye.distanceTo(at) > to) continue;
             if (Math.hypot(b.getX() - arena.middle().getX(), b.getZ() - arena.middle().getZ()) > 32) continue;
-            if (level.getBrightness(net.minecraft.world.level.LightLayer.SKY, b) == 0) continue;   // the ground is hollow under its platforms
+            if (!IN_HALL && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, b) == 0) continue;   // the ground is hollow under its platforms
             if (!level.getBlockState(b).isAir() || !level.getBlockState(b.above()).isAir() || !level.getBlockState(b.below()).isCollisionShapeFullBlock(level, b.below())) continue;
             var hit = level.clip(new ClipContext(eye, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             if (hit.getType() != HitResult.Type.MISS && hit.getLocation().distanceTo(at) > 1.9) continue;

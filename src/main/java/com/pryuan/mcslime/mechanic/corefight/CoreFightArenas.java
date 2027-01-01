@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 
 /**
  * The halls of a level in which the last battle can be fought, and how each battle stands that is going on, so that it goes on after the world
- * was closed (user 2026-12-24). The labyrinth has no such hall until its new core hall is on the map; until then its Gigi goes on with the
- * battle of 18 growths ({@code PurificationBattleManager}).
+ * was closed (user 2026-12-24). A new core hall puts itself on this list once it stands in the world ({@link CoreFightHall}); the labyrinth's map
+ * has none yet, and until then its Gigi goes on with the battle of 18 growths ({@code PurificationBattleManager}).
  */
 public final class CoreFightArenas extends SavedData {
     /** {@code middle}: the hall's 0, 0, 0. {@code practice}: a test ground, where a win counts for nothing and no Harmonizer has to be rung. */
@@ -37,6 +37,19 @@ public final class CoreFightArenas extends SavedData {
         public BlockPos at(BlockPos inHall) { return middle.offset(inHall.rotate(turn)); }
 
         public Direction facing(Direction inHall) { return turn.rotate(inHall); }
+
+        /** A spot of the world as the hall counts: 0, 0, 0 is the middle of its middle block, at that block's foot. */
+        public Vec3 inHall(Vec3 p) {
+            double x = p.x - middle.getX() - 0.5D, z = p.z - middle.getZ() - 0.5D;
+            Direction east = turn.rotate(Direction.EAST), south = turn.rotate(Direction.SOUTH);
+            return new Vec3(x * east.getStepX() + z * east.getStepZ(), p.y - middle.getY(), x * south.getStepX() + z * south.getStepZ());
+        }
+
+        /** And back. */
+        public Vec3 inWorld(Vec3 p) {
+            Direction east = turn.rotate(Direction.EAST), south = turn.rotate(Direction.SOUTH);
+            return new Vec3(middle.getX() + 0.5D + p.x * east.getStepX() + p.z * south.getStepX(), middle.getY() + p.y, middle.getZ() + 0.5D + p.x * east.getStepZ() + p.z * south.getStepZ());
+        }
 
         public boolean holds(CoreFightPlaces.Hall hall, Vec3 p) {
             double up = p.y - middle.getY();

@@ -17,7 +17,7 @@ import java.util.List;
  * SR2-style zone music: entering a zone starts that zone's theme from the top and keeps it playing back to back
  * (with a short breath between repeats), cross-fading when the zone or day/night changes. Vanilla situational music
  * is suppressed while a zone theme is active. Crossing the Slime Sea keeps the last zone's theme going.
- * While SR2 weather is active on the island its weather theme takes over from the zone theme.
+ * While SR2 weather is active on the island its weather theme takes over from the zone theme, and the last battle's from both.
  * Plays on the Music volume slider; purely client-side.
  */
 public final class ZoneMusicClient {
@@ -25,6 +25,8 @@ public final class ZoneMusicClient {
     private static final int FADE_OUT_TICKS = 60;
     /** Silence between one play-through and the next (5 s). */
     private static final int REPEAT_GAP_TICKS = 100;
+    /** The Prisma Core's last battle: SR2's opening and the long part after it. Its boss bar asks for music, which the game itself only heeds in the End. */
+    private static final String BATTLE = "core_fight";
     /** Day/night must hold this long before the theme switches, so dusk flicker can't ping-pong tracks. */
     private static final int DAY_NIGHT_HOLD_TICKS = 200;
 
@@ -65,6 +67,7 @@ public final class ZoneMusicClient {
             desired = IslandZones.musicTrack(stickyBiome, night);
             String weatherTheme = WeatherAudioClient.musicKey();   // null off the Overworld
             if (desired != null && weatherTheme != null) desired = weatherTheme;
+            if (mc.level.dimension() != net.minecraft.world.level.Level.END && mc.gui.hud.getBossOverlay().shouldPlayMusic()) desired = BATTLE;
         } else {
             stickyBiome = null;
         }
@@ -77,7 +80,7 @@ public final class ZoneMusicClient {
         }
         if (current != null && !mc.isPaused() && !mc.getSoundManager().isActive(current)) {
             current = null;   // played through to the end
-            gapTicks = REPEAT_GAP_TICKS;
+            gapTicks = BATTLE.equals(desired) ? 0 : REPEAT_GAP_TICKS;
         }
         if (current == null && desired != null) {
             if (gapTicks > 0) {
