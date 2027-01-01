@@ -5,14 +5,15 @@ Step 0:
   made of   thick pale green glass, a little milky, smooth: nothing on it but the light
   like      greenhouse glass, sea glass
   vanilla   light_blue_stained_glass, which stood there: a pane of one colour with a frame. Its frame drew a grid over the whole
-            dome and its sides were unequally bright, so that every step of the dome showed. Here the frame is 4% lighter than the
-            pane, no more, and all six sides are as bright as the top
+            dome and its sides were unequally bright, so that every step of the dome showed. Here there is none, and all six sides are
+            as bright as the top. Until 2027-01-01 a frame 4% lighter than the pane was left; the user asked for large panes that do
+            not look put together, and it showed in every block and in every piece of a round pane
   frames    the user's recordings of the garden, on the sheet the user has seen (2026-12-24): from inside SR2's dome is pale green
             and shows no seams
 
 Kept plain on purpose: any mark on it would come back in every block and make the grid again.
 
-Writes textures/block/labyrinth_dome_glass.png, its model, block state and item.
+Writes textures/block/labyrinth_dome_glass.png (and _plain, the same: the bent windows of copper_trim.py are told apart by it), its model, block state and item.
 Usage: python -I docs/art_spec_v7/labyrinth/paint_dome_glass.py [--check]
 """
 import sys
@@ -24,16 +25,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sky_kit import save  # noqa: E402
 
 NAME = 'labyrinth_dome_glass'
-PANE, FRAME = (144, 180, 146, 128), (151, 187, 154, 139)
+PANE = 144, 180, 146, 128
 SIDES = ('down', 'up', 'north', 'south', 'west', 'east')
 
 
 def files():
-    glass = np.full((16, 16, 4), FRAME, np.uint8)
-    glass[1:15, 1:15] = PANE
+    glass = np.full((16, 16, 4), PANE, np.uint8)
     model = {'type': 'minecraft:model', 'model': f'mcslime:block/{NAME}'}
     return {
-        f'textures/block/{NAME}.png': glass,
+        f'textures/block/{NAME}.png': glass, f'textures/block/{NAME}_plain.png': glass,
         f'models/block/{NAME}.json': {
             'parent': 'minecraft:block/block', 'render_type': 'minecraft:translucent',
             'textures': {'all': f'mcslime:block/{NAME}', 'particle': f'mcslime:block/{NAME}'},
