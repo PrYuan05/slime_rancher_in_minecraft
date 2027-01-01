@@ -1401,6 +1401,8 @@ DATA_VERSION = 4325
 def write_structure(grid, path, extra=None, plain=False):
     """plain: the stone's level tops stay its own block, not paving (ledges and rims; the floors have their own class)."""
     import gzip
+    import trim_mend                                                       # bars mended since: see there
+    extra = trim_mend.again(os.path.basename(path)[:-4], extra)
     solid = grid > 0
     up_open = np.ones_like(solid)
     up_open[:, :-1, :] = ~solid[:, 1:, :]
