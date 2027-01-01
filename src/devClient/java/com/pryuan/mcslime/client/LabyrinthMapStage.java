@@ -463,9 +463,10 @@ final class LabyrinthMapStage {
     }
 
     /** Stands on a pad until it has taken the player away, and looks at where that is. */
-    private static void travel(String name, ServerLevel in, BlockPos pad, Predicate<ServerPlayer> there) {
+    private static void travel(String name, ServerLevel in, BlockPos hidden, Predicate<ServerPlayer> there) {
         int[] began = {-1};
         then(name, 1500, t -> {
+            BlockPos pad = in.getBlockState(hidden.above()).getBlock() instanceof StoryPortalBlock ? hidden.above() : hidden;   // a Gordo's pad comes up one block
             if (t == 0) { in.getChunk(pad); put(in, Vec3.atBottomCenterOf(pad).add(0, 2.5, 0), Vec3.atBottomCenterOf(pad).add(3, 2.5, 0), true); return false; }
             if (began[0] < 0 && p.level() != in) { put((ServerLevel) p.level(), p.position(), p.position().add(4, 1.6, 0), false); began[0] = t; return false; }   // hovering over the pad was enough for it
             if (began[0] < 0) {
@@ -506,9 +507,15 @@ final class LabyrinthMapStage {
             if (t < 60) return false;
             BlockPos[] pad = {null};
             BlockPos c = p.blockPosition();
-            for (int cx = (c.getX() >> 4) - 6; cx <= (c.getX() >> 4) + 6; cx++) for (int cz = (c.getZ() >> 4) - 6; cz <= (c.getZ() >> 4) + 6; cz++)
+            var box = new net.minecraft.world.level.levelgen.structure.BoundingBox(c);   // the whole structure: the Waterworks' gate is 236 blocks long
+            for (int dx = -14; dx <= 14; dx++) for (int dz = -14; dz <= 14; dz++)
+                over.getChunk((c.getX() >> 4) + dx, (c.getZ() >> 4) + dz, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().forEach((s, start) -> {
+                    var key = over.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(s);
+                    if (start.isValid() && key != null && key.getPath().equals("story_" + structure)) box.encapsulate(start.getBoundingBox());
+                });
+            for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++)
                 List.copyOf(over.getChunk(cx, cz).getBlockEntitiesPos()).forEach(b -> { if (over.getBlockEntity(b) instanceof StoryPortalBlockEntity s && s.getTargetLinkId().equals(link) && (pad[0] == null || over.getBlockState(b).getValue(StoryPortalBlock.PART).beam())) pad[0] = b.immutable(); });
-            if (!check(pad[0] != null, name + ": its pad stands near " + c.toShortString())) return true;
+            if (!check(pad[0] != null, name + ": its pad stands within " + box)) return true;
             StoryPortalBlockEntity be = (StoryPortalBlockEntity) over.getBlockEntity(pad[0]);
             if (!be.getUnlockFlag().isEmpty() && !be.isPortalUnlocked(over)) { McSlimeMod.LOGGER.info("[MAP] {} is locked by {}: unlocked for this run", name, be.getUnlockFlag()); LinkNodeManager.unlock(over, be.getUnlockFlag()); }
             LabyrinthMap.Arrival a = LabyrinthMap.get().arrival(way);

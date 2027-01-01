@@ -248,6 +248,24 @@ public class LabyrinthMapTest {
         assertTrue(without.isEmpty(), without.toString());
     }
 
+    /** A collector's drum reaches one block down and round it: it stands on the floor, not in it, and its reward falls on ground. */
+    @Test
+    void collectorsStandOnTheFloor() {
+        List<String> wrong = new ArrayList<>();
+        for (LabyrinthMap.Placed p : map.placed()) {
+            if (!(p.state().getBlock() instanceof com.pryuan.mcslime.block.ShadowPlortCollectorBlock)) continue;
+            int x = p.at().getX(), y = p.at().getY(), z = p.at().getZ(), floor = 0;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (!free(x + dx, y - 2, z + dz)) floor++;
+            if (floor < 6) wrong.add(p.at().toShortString() + " stands on " + floor + " blocks");
+            var f = p.state().getValue(com.pryuan.mcslime.block.ShadowPlortCollectorBlock.FACING);
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) for (int up = 0; up <= 1; up++)
+                if (!free(x + d.getStepX(), y + up, z + d.getStepZ())) wrong.add(p.at().toShortString() + " has a wall on its " + d);
+            if (at(x, y - 1, z).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) wrong.add(p.at().toShortString() + " is sunk into the floor");
+            if (free(x + f.getStepX(), y - 2, z + f.getStepZ()) && free(x + f.getStepX(), y - 1, z + f.getStepZ())) wrong.add(p.at().toShortString() + " has no ground before it");
+        }
+        assertTrue(wrong.isEmpty(), wrong.toString());
+    }
+
     /** What is not in the buildings' files does not stand in their walls: only air, water and what hangs on walls makes way for it. */
     @Test
     void nothingStandsInAWall() {

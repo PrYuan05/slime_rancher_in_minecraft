@@ -111,7 +111,7 @@ public class ShadowPlortCollectorBlockEntity extends BlockEntity {
         level.sendParticles(ParticleTypes.END_ROD, x, y + 0.5, z, 24, 0.4, 0.4, 0.4, 0.05);
         for (ItemStack stack : rewardStacks(reward)) {
             ItemEntity e = new ItemEntity(level, x, y, z, stack);
-            e.setDeltaMovement(f.getStepX() * 0.15, 0.3, f.getStepZ() * 0.15);
+            e.setDeltaMovement(0, 0.2, 0);   // straight down at its foot: beyond that one step there may be a drop
             e.setDefaultPickUpDelay();
             e.setPermanentlyInvulnerable(true);   // some hang over lava, and a reward comes only once
             e.setUnlimitedLifetime();
