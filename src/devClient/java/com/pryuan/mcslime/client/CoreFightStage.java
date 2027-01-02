@@ -531,7 +531,7 @@ final class CoreFightStage {
             if (t < 560) return false;
             if (t == 560) {
                 var plants = com.pryuan.mcslime.mechanic.corefight.CoreFightHall.plants(level, arena.at(com.pryuan.mcslime.mechanic.corefight.CoreFightHall.HEART), arena.facing(Direction.EAST));
-                plants.removeIf(q -> level.getBlockState(q.at().above()).isSolidRender());   // 22 blocks of grass lie under stone, where no one sees them turn into dirt
+                plants.removeIf(q -> q.state().isSolidRender() && level.getBlockState(q.at().above()).isSolidRender());   // 22 blocks of grass lie under stone, where no one sees them turn into dirt
                 long there = plants.stream().filter(q -> level.getBlockState(q.at()).is(q.state().getBlock())).count();
                 check(plants.size() > 2900 && there >= plants.size() - 5, "the hall has come into leaf: " + there + " of " + plants.size() + plants.stream().filter(q -> !level.getBlockState(q.at()).is(q.state().getBlock())).limit(12)
                         .map(q -> "; " + q.at().subtract(arena.middle()).toShortString() + " " + q.state().getBlock().getDescriptionId() + " not " + level.getBlockState(q.at()).getBlock().getDescriptionId()).collect(java.util.stream.Collectors.joining()));

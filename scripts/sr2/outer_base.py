@@ -35,6 +35,7 @@ SHAFTS = dict(
         'dream_vista_mills dream_huge_windmill dream_vista_gate dream_bells dream_main_court dream_entry_court dream_garden_entrance dream_windfarm dream_vista_windfarm dream_lost_lighthouse '
         'core_hall switchroom strand_hub_connection sky_broken_tower main_bridge dream_garden_hall dream_path_a dream_path_b dream_stabilizer dream_stabilizer_b dream_vista_bridge terr_far terr_hall'.split(),
     ww='ww_corridor ww_tower ww_pavilion ww_courtyard ww_lower_a ww_lower_b ww_lower_c ww_steel ww_water ww_upper'.split())
+ROCK_TOO = ['ww_courtyard']                                          # its basin has a bed of rock, and no mountain stands under it
 LEGS = dict(dream_vista_bridge=116, main_bridge=84)                  # bridges: only what stands at this height goes down, not what spans between
 DREAM = ('dream_vista_hills dream_vista_windfarm dream_windfarm dream_windfarm_side dream_windfarm_front dream_pathway dream_lost_lighthouse dream_lighthouse_landing dream_lighthouse_gate dream_rotunda '
          'dream_main_court dream_entry_court dream_garden_entrance dream_small_courtyard dream_small_tower dream_switch_hut dream_gate dream_lighthouse_mid dream_maze dream_slime_sanctuary terr_gate').split()
@@ -64,7 +65,7 @@ class Base:
         f = np.zeros_like(s.hard); P = np.asarray(D.floors) - s.lo; P = P[(P >= 0).all(1) & (P[:, 1] < s.H) & (P[:, 2] < s.Z) & (P[:, 0] < s.X)]; P = P[s.O[P[:, 1], P[:, 2], P[:, 0]]]; f[P[:, 1], P[:, 2], P[:, 0]] = True
         say('floors in the open', len(P)); s.keep = nd.maximum_filter(f, (1, 13, 13)); up = s.keep.copy()
         for h in range(1, 9): up[h:] |= s.keep[:-h]
-        up[:-1] |= s.keep[1:]; s.keep = up; glass = np.asarray(s.kind) == J.CLEAR; near = nd.maximum_filter(glass, (7, 7, 7)); s.near_glass = near
+        up[:-1] |= s.keep[1:]; s.keep = up; glass = np.asarray(s.kind) == J.CLEAR; glass &= ~np.array([bool(re.search('ice|grate|leaves', v.split('[')[0])) for v in s.states])[np.asarray(s.sid)]; near = nd.maximum_filter(glass, (7, 7, 7)); s.near_glass = near
         ray = glass.copy()
         for d in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             a = glass.copy()
@@ -134,7 +135,7 @@ class Base:
 
     def shafts(s, kind, names):
         """piers and bands down to the clouds under the stone houses"""
-        w = s.of(names) & ~s.rocky & (s.bot > s.y0 + 8)
+        w = s.of(names) & (~s.rocky | s.of([n for n in ROCK_TOO if n in names])) & (s.bot > s.y0 + 8)
         for n in LEGS.keys() & set(names): w &= ~s.of([n]) | nd.binary_fill_holes(np.asarray(s.own[LEGS[n] - int(s.lo[1])]) == s.names.index(n))
         w = nd.binary_opening(w, np.ones((5, 5))); w = nd.binary_closing(np.pad(w, 4), np.ones((3, 3)))[4:-4, 4:-4] & ~s.open
         lab, c = nd.label(w); n = np.bincount(lab.ravel()); w &= n[lab] >= 60
@@ -148,14 +149,20 @@ class Base:
                     for h in (-1, 0, 1): z, x = path[(at + h) % n]; pier[q[0].start + z - 1, q[1].start + x - 1] = True
         pier &= ring; say(kind, 'shafts', int(w.sum()), 'columns', int(pier.sum()), 'of', int(ring.sum()), 'in piers'); plan = inner | pier
         body = lambda y: plan & (y < np.where(w & s.any & (s.bot < 9999), np.maximum(s.bot, 0), rim))
+        edge = w & ~nd.binary_erosion(w, np.ones((5, 5))); flat = np.zeros_like(w)                                         # a copper edge right under the house only where its foot is level for a stretch
+        for v in np.unique(rim[edge]).tolist():
+            lab, c = nd.label(edge & (rim == v), np.ones((3, 3))); n = np.bincount(lab.ravel()); n[0] = 0; flat |= n[lab] >= 24
         main = {}
         for n in names:
             o = s.names.index(n); m = (np.asarray(s.own[:, :, :]) == o); c = collections.Counter(s.states[i].split('[')[0] for i in np.asarray(s.sid)[m][::7].tolist()); main[o] = next((v for v, _ in c.most_common() if v in O.PLAIN['ww' if kind == 'ww' else 'sky'] or v == SMOOTH), SMOOTH); del m
         own = s.owner(w & s.of(names)); side = dict(sky=(COPPER, SMOOTH, CROUND, ROUND), ww=(COPPER, WW + 'wine_stone', CROUND, WW + 'wine_stone'))[kind]
         def state(y, z, x, full):
-            out = []; p = pier[z, x]; f = {d: ~full[y, np.clip(z + d[1], 0, s.Z - 1), np.clip(x + d[0], 0, s.X - 1)] for d in O.DIRS}; under = rim[z, x] - y; h = y + int(s.lo[1])
+            out = []; p = pier[z, x]; f = {d: ~full[y, np.clip(z + d[1], 0, s.Z - 1), np.clip(x + d[0], 0, s.X - 1)] for d in O.DIRS}; under = np.where(flat[z, x] | (rim[z, x] - y > 2), rim[z, x] - y, 3); h = y + int(s.lo[1])
+            bands = np.where((under == 2) | (h % 18 == 9) & (under > 6), 0, np.where((under == 1) | (h % 18 == 10) & (under > 5), 1, 2))
+            for v in (0, 1):                                               # no crumbs of a band
+                q = np.zeros((s.Z, s.X), bool); k = bands == v; q[z[k], x[k]] = True; lab, c = nd.label(q, np.ones((3, 3))); n = np.bincount(lab.ravel()); bands[k & (n[lab[z, x]] < 12)] = 2
             for i in range(len(z)):
-                band = 0 if under[i] == 2 or h % 18 == 9 and under[i] > 6 else 1 if under[i] == 1 or h % 18 == 10 and under[i] > 5 else None; open_ = [d for d in O.DIRS if f[d][i]]; turn = None
+                band = None if bands[i] == 2 else int(bands[i]); open_ = [d for d in O.DIRS if f[d][i]]; turn = None
                 if p[i] and len(open_) == 2 and open_[0][0] and open_[1][1]: turn = FACING[open_[0][0], open_[1][1]]
                 if band is None: v = (ROUND if turn else SMOOTH) if kind == 'sky' and p[i] else WW + 'lilac_stone' if p[i] else main.get(int(own[z[i], x[i]]), SMOOTH)
                 else: v = side[band + 2] if turn else side[band]

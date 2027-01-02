@@ -594,5 +594,21 @@
 {"of": "ww_court_route", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
 {"of": "ww_court_route", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
 {"of": "ww_court_route", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
-{"of": "ww_court_route", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]}
+{"of": "ww_court_route", "axis": "x", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass", "rim"]},
+{"of": "prisma_garden", "axis": "z", "mask": 65535, "files": ["stone", "glass"]}
 ]

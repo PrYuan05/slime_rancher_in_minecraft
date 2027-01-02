@@ -171,6 +171,7 @@
     {"name": "dress_terr_gazebo", "at": [476, 146, -210], "zone": "TERRARIUM"},
     {"name": "dress_terr_gold", "at": [375, 95, -21], "zone": "TERRARIUM"},
     {"name": "dress_terr_hall", "at": [298, 144, -193], "zone": "TERRARIUM"},
+    {"name": "dress_terr_iceage", "at": [529, 165, -41], "zone": "TERRARIUM"},
     {"name": "dress_terr_lab", "at": [393, 132, -59], "zone": "TERRARIUM"},
     {"name": "dress_terr_lookout", "at": [382, 150, -9], "zone": "TERRARIUM"},
     {"name": "dress_terr_museum", "at": [387, 139, -194], "zone": "TERRARIUM"},
