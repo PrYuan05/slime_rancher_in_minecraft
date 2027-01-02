@@ -78,7 +78,7 @@ WHO={'terr_wall':'terr','terr_gate':'terr','terr_gazebo':'terr','terr_museum':'t
  'dream_gate':'sky','ww_tower':'ww','ww_strand':'ww','ww_pavilion':'ww','ww_corridor':'ww','ww_courtyard':'ww','ww_lower_a':'ww','ww_lower_b':'ww','ww_lower_c':'ww','ww_upper':'ww','ww_steel':'ww','ww_water':'ww'}
 PLAIN={'terr':(SMOOTH,),'sky':(SMOOTH,COURSE),'ww':tuple(WW+k+'_stone' for k in ('pale','grey','blush','lilac','indigo'))}
 
-DOMES=[('terr_music',343.5,-72.5,19,8,(18.3,)),('core_hall',60.5,-539.5,45,12,(14,30)),('dream_bells',-292.5,-309.,21,8,(20.2,)),('dream_bells',-301.5,-340.5,17,8,(16.2,)),('lava_main_room',240.,87.5,24,8,(12,23))]
+DOMES=[('terr_music',343.5,-72.5,19,8,()),('core_hall',60.5,-539.5,45,12,(14,30)),('dream_bells',-292.5,-309.,21,8,(20.2,)),('dream_bells',-301.5,-340.5,17,8,(16.2,)),('lava_main_room',240.,87.5,24,8,(12,23))]
 LAVA='lava_extractors lava_main_room lava_entrance lava_river lava_falls lava_gold_tunnel lava_corridor lava_exit_tunnel lava_floor_switch lava_bell lava_maze lava_tunnel_a lava_tunnel_b lava_twisted_hall lava_hidden_hall lava_plort_hall lava_cave_b lava_mid_tunnel lava_tiers'.split()
 WHO['lava_main_room']='terr'
 
@@ -353,6 +353,23 @@ class Dress:
         for y,z,x in np.argwhere(ok).tolist():
             near=[(s.w.states[s.sid[y+a,z+b,x+e]],s.w.names[s.own[y+a,z+b,x+e]]) for a,b,e in six if hard[y+a,z+b,x+e] and s.own[y+a,z+b,x+e]<255]; near=[v for v in near if v[1] in names and '[' not in v[0] and 'copper' not in v[0]]
             if near: v,n=collections.Counter(near).most_common(1)[0][0]; s.out.setdefault((int(x+s.lo[0]),int(y+s.lo[1]),int(z+s.lo[2])),(n,v)); s.count['dents']+=1
+    def pans(s,names,most=12):
+        """small square pits in the face of an outer wall: filled level with it"""
+        full=(s.kind==J.FULL)|(s.kind==J.TALL)
+        for c in s.out: full[c[1]-s.lo[1],c[2]-s.lo[2],c[0]-s.lo[0]]=True
+        ids=[s.w.names.index(n) for n in names]
+        for _ in range(3):
+            new=[]
+            for dx,dz in DIRS:
+                back,front=sh(full,0,-dz,-dx),sh(s.free&s.O&~full,0,dz,dx); ax=2 if dx else 1; ok=s.free&s.O&s.air&~full&back&front
+                for i in np.unique(np.nonzero(ok)[ax]):
+                    cut=(slice(None),slice(None),i) if dx else (slice(None),i); gap=~full[cut]; lab,c=nd.label(gap); n=np.bincount(lab.ravel(),minlength=c+1); good=np.bincount(lab[ok[cut]],minlength=c+1)==n; good&=n<=most; good[0]=False
+                    for y,v in np.argwhere(good[lab]&gap).tolist(): new.append((y,v,i) if dx else (y,i,v))
+            put=0
+            for y,z,x in set(new):
+                near=[(s.w.states[s.sid[y+a,z+b,x+e]],s.w.names[s.own[y+a,z+b,x+e]]) for a,b,e in ((0,1,0),(0,-1,0),(0,0,1),(0,0,-1),(1,0,0),(-1,0,0)) if s.own[y+a,z+b,x+e] in ids]; near=[v for v in near if '[' not in v[0] and 'copper' not in v[0] and v[0]!='minecraft:air']
+                if near: v,n=collections.Counter(near).most_common(1)[0][0]; s.out.setdefault((int(x+s.lo[0]),int(y+s.lo[1]),int(z+s.lo[2])),(n,v)); full[y,z,x]=True; s.count['pans']+=1; put+=1
+            if not put: break
     def flush(s,x,z,y,wide):
         """no ledges round the Dreamland tunnel's mouth above the Waterworks court: one comes down there, not up (24 blocks are in reach of
         the better jetpack), so the bands are set into the wall itself"""
@@ -394,7 +411,7 @@ def dress():
     w=J.World(dress=False); J.door_cells(w); D=Dress(w)
     for n,k in WHO.items(): D.mason(n,k); D.keel(n,k)
     for row in DOMES: D.dome(*row)
-    D.rock(LAVA); D.cover(statues()); D.flush(-313,77,103,60); D.dents({*WHO,*LAVA}); D.grooves([n for n in {*WHO,*LAVA} if n.startswith(('ww_','lava_'))]); D.pits(LAVA); D.tidy(); D.pits(LAVA); D.tidy(odd=False); D.plug(PLUGS); say(len(D.out),'cells',dict(D.count))
+    D.rock(LAVA); D.cover(statues()); D.flush(-313,77,103,60); D.dents({*WHO,*LAVA}); D.pans([n for n in WHO if n.startswith('ww_')]); D.grooves([n for n in {*WHO,*LAVA} if n.startswith(('ww_','lava_'))]); D.pits(LAVA); D.tidy(); D.pits(LAVA); D.tidy(odd=False); D.plug(PLUGS); say(len(D.out),'cells',dict(D.count))
     return D.out
 
 def write(out):

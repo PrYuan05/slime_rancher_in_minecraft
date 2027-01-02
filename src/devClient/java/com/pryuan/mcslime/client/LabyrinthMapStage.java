@@ -462,6 +462,21 @@ final class LabyrinthMapStage {
         });
     }
 
+    /** Drops the player on a bounce bloom: it must throw them over the edge of the next disc. */
+    private static void bounce(String name, Vec3 on, double edge) {
+        double[] top = {-999};
+        then(name, 600, t -> {
+            if (t == 0) { level.getChunk(BlockPos.containing(on)); put(on.add(0, 2, 0), on, true); return false; }
+            if (t < 60 || t < 300 && quiet < 5) return false;
+            if (p.getAbilities().mayfly) { safe(false); return false; }
+            if (p.getY() > on.y + 2.1) top[0] = Math.max(top[0], p.getY());
+            if (top[0] < 0 && t < 500 || p.getY() > top[0] - 1 && t < 500) return false;
+            check(top[0] >= edge + 1, name + ": throws one to " + Math.round(top[0] * 10) / 10.0 + ", the next floor is at " + edge);
+            safe(true);
+            return true;
+        });
+    }
+
     /** Stands on a pad until it has taken the player away, and looks at where that is. */
     private static void travel(String name, ServerLevel in, BlockPos hidden, Predicate<ServerPlayer> there) {
         int[] began = {-1};
@@ -576,7 +591,7 @@ final class LabyrinthMapStage {
             check(arena != null && !arena.practice() && gigis == 1, "the core's hall is a battle ground with one Gigi in it: " + arena + ", " + gigis);
             return true;
         });
-        view("hall", new Vec3(60.5, 122, -508), new Vec3(60.5, 120, -545), false);
+        view("hall", new Vec3(78.5, 125, -519), new Vec3(58.5, 121, -546), false);
         travel("core back to the road", level, toRoad, who -> who.level() == level && who.getZ() > -445 && who.getZ() < -425);
         // --- the light puzzles from the sky to the Terrarium
         puzzle("puzzle tower", new BlockPos(110, 127, 3), RisingRoute.PUZZLE_TOWER, List.of(ray(113, 127, -19, Direction.EAST, false), ray(121, 127, -19, Direction.SOUTH, false), ray(121, 127, -8, Direction.SOUTH, true)),
@@ -616,6 +631,16 @@ final class LabyrinthMapStage {
         work("maze shadow door", new BlockPos(-377, 153, 22), McSlimeItems.SHADOW_PLORT.get(), 1, null, new int[] {-379, 153, 22, -376, 156, 22});
         fall("down the shaft to the Waterworks", new Vec3(-302.5, 131, 77.5), new AABB(-330, 74, 50, -270, 92, 110));
         // --- the Waterworks
+        bounce("first bloom of the jump route", new Vec3(-298, 87.4, 116), 90.9);
+        bounce("second bloom of the jump route", new Vec3(-303, 91.4, 114), 94.9);
+        bounce("third bloom of the jump route", new Vec3(-308, 95.4, 112), 98.9);
+        then("treasure pod over the jump route", 400, t -> {
+            BlockPos pod = new BlockPos(-318, 99, 111);
+            if (t == 0) { level.getChunk(pod); put(new Vec3(-315.5, 99, 112.5), middle(pod), false); return false; }
+            if (t < 60) return false;
+            check(level.getBlockState(pod).getBlock() instanceof com.pryuan.mcslime.block.TreasurePodBlock && Math.abs(p.getY() - 99) < 0.1, "treasure pod over the jump route: one stands before it at " + p.blockPosition().toShortString());
+            return true;
+        });
         work("rock statue in the courtyard", new BlockPos(-153, 93, 269), plort(SlimeSpecies.ROCK), 1, flag("gate:ww_courtyard_rock"), new int[] {-155, 86, 263, -151, 90, 263});
         work("boom statue at the pavilion", new BlockPos(-115, 70, 188), plort(SlimeSpecies.BOOM), 1, null);
         work("angler statue at the pavilion", new BlockPos(-105, 70, 188), plort(SlimeSpecies.ANGLER), 1, flag("gate:ww_lower_a_pavilion"), new int[] {-112, 69, 192, -108, 73, 192});
