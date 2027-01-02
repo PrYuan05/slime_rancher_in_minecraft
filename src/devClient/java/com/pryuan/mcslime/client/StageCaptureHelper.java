@@ -59,6 +59,8 @@ public final class StageCaptureHelper {
             return;
         }
 
+        if ("labyrinth_guest".equals(CAPTURE_STAGE)) { LabyrinthGuestStage.tick(mc); return; }   // joins another window's world instead of making one
+
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             if (SkySaveCheckStage.opensSaved(mc, CAPTURE_STAGE)) { createClicked = true; return; }

@@ -476,7 +476,7 @@ def lists():
                    '東南（井底）': '岩洞接熔岩隧道：往東南 31 度，洞口中心約 (394, 104, −5)，寬約 4、高約 4。'},
         'mechs': [
             {'kind': 'shadow_door（Shadow 門）', 'sr2_node': 'objLabyrinthPlortDoor', 'at': (381, FEET, -25), 'block': 'mcslime:shadow_sundial_door[axis=x,style=vault]', 'cells': 'x 381..385、y 144..149，part 1..30 從左上往右下',
-             'note': '兩邊剩下的門洞 x 380、386、387 由第 11 棟的門框補滿。'},
+             'note': '兩邊剩下的門洞 x 380、386、387 是石頭，銅框鑲在石頭前面。門上的轉盤收 6 顆 Shadow plort。'},
             {'kind': 'floor_button（按鈕）', 'sr2_node': 'Constructs/labySwitchSimple', 'at': (384, FEET, -18), 'block': 'mcslime:labyrinth_floor_button', 'note': '按下後中央圓柱沉下去。', 'flag': 'switch:terr_gold_pillar'},
             {'kind': 'sinking_pillar（會沉的圓柱）', 'sr2_node': 'labyBlock_Cylinder01', 'at': (384, FEET, -11), 'structure': PILLAR, 'drop': DROP, 'note': f'origin 看 {PILLAR}_mechs.json；按鈕按下後整個往下移 {DROP} 格。',
              'placed_by': '圓柱放在 origin 就好；按鈕按下後 RisingRoute.TERRARIUM_GOLD_PILLAR 讓它往下移。', 'flag': 'switch:terr_gold_pillar'},

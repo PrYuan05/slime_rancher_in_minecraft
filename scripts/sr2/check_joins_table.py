@@ -162,7 +162,7 @@ DOORS = {
     '謎題塔銅門': dict(of='sky_puzzle_tower', box=(115, 115, -28, 119, 119, -27), rule='link', by=[('受光球', (110, 127, 3))]),
     '長路往核心的傳送面': dict(portal=True, of='core_road', box=(57, 114, -438, 63, 120, -438), rule='link', by=[('彩虹球開關', (63, 118, -115))]),
     '不穩定牆 1': dict(of='ww_corridor', box=(-265, 77, 227, -264, 79, 229), rule='null', by=[]),
-    '小鋼柵門 3': dict(of='ww_corridor', box=(-256, 77, 226, -256, 80, 229), rule='?', by=[]),
+    '小鋼柵門 3': dict(of='ww_corridor', box=(-256, 77, 226, -256, 80, 229), rule='near', by=[('走近', (-253, 77, 228))]),
     '不穩定牆 2': dict(of='ww_courtyard', box=(-188, 59, 225, -188, 64, 230), rule='null', by=[]),
     '符文鋼門 7': dict(of='ww_pavilion', box=(-127, 84, 241, -127, 90, 246), rule=24, by=[('符文按鈕', (-117, 79, 242))]),
     '寶石門 6': dict(of='ww_courtyard', box=(-155, 86, 262, -151, 90, 262), rule='feed', by=[('Rock 雕像', (-153, 93, 269))]),

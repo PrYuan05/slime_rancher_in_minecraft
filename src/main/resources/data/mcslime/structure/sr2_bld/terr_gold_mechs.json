@@ -25,7 +25,7 @@
    "sr2_node": "objLabyrinthPlortDoor",
    "block": "mcslime:shadow_sundial_door[axis=x,style=vault]",
    "cells": "x 381..385、y 144..149，part 1..30 從左上往右下",
-   "note": "兩邊剩下的門洞 x 380、386、387 由第 11 棟的門框補滿。",
+   "note": "兩邊剩下的門洞 x 380、386、387 是石頭，銅框鑲在石頭前面。門上的轉盤收 6 顆 Shadow plort。",
    "struct": [
     13,
     44,

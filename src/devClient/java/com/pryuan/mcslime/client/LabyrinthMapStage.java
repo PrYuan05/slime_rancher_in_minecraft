@@ -66,7 +66,7 @@ import java.util.function.Predicate;
  * MCSLIME_CAPTURE_STAGE=labyrinth_map: the Grey Labyrinth as the map lays it, in a world of its own. The player is put before each thing, but works it
  * as one does: a right click from a place where one can stand and see it, with what it wants in the hand. Log lines [MAP], each check PASS or FAIL.
  * MCSLIME_MAP_PART: {@code flow} (or nothing) from the overworld's gate to the core with every door, switch, puzzle, bell and Gordo on the way;
- * {@code geysers} every geyser once; {@code views} only pictures, one per line of the file MCSLIME_MAP_VIEWS: {@code name|eye x,y,z|at x,y,z|day or night},
+ * {@code geysers} every geyser once; {@code two} with a second window ({@link LabyrinthGuestStage}), what both players must have of it; {@code views} only pictures, one per line of the file MCSLIME_MAP_VIEWS: {@code name|eye x,y,z|at x,y,z|day or night},
  * and for a picture in the overworld {@code |overworld}, or {@code |strand} to count from the corner of Starlight Strand's gate, or {@code |disrupted|<zone>} while that zone of the labyrinth is; MCSLIME_MAP_UNLOCK names flags to unlock first.
  * Pictures labyrinth_map_*.png.
  */
@@ -166,6 +166,7 @@ final class LabyrinthMapStage {
         switch (PART) {
             case "views" -> views();
             case "geysers" -> geysers();
+            case "two" -> two();
             default -> flow();
         }
         set = true;
@@ -580,19 +581,149 @@ final class LabyrinthMapStage {
         });
     }
 
+    // --- two players
+
+    /** Does something with the guest in the place of this window's own player. */
+    private static void guest(java.util.function.Consumer<ServerPlayer> what) {
+        ServerPlayer own = p, g = own.level().getServer().getPlayerList().getPlayers().stream().filter(o -> o != own).findFirst().orElseThrow();
+        p = g;
+        try { what.accept(g); } finally { p = own; }
+    }
+
+    private static boolean guestIsThere() { return p.level().getServer().getPlayerList().getPlayers().size() == 2; }
+
+    /** The guest stands there, and {@code then} comes true within half a minute. */
+    private static void withGuest(String name, Vec3 feet, Vec3 at, boolean fly, int wait, Runnable begin, BooleanSupplier then) {
+        then(name, 1500, t -> {
+            if (t == 0) { level.getChunk(BlockPos.containing(feet)); guest(g -> { safe(true); put(level, feet, at, fly); }); put(feet.add(0, 3, 0), at, true); return false; }
+            if (t < wait || !level.isPositionEntityTicking(BlockPos.containing(feet))) return false;
+            if (t == wait && begin != null) begin.run();
+            if (t < wait + 20 || !then.getAsBoolean() && t < wait + 620) return false;
+            return check(then.getAsBoolean(), name) || true;
+        });
+        once("", 60, () -> {});   // the other window sees it too
+    }
+
+    /** With the window of MCSLIME_CAPTURE_STAGE=labyrinth_guest ({@link LabyrinthGuestStage}), which joins this one: what one works, both must have. */
+    private static void two() {
+        var server = level.getServer();
+        then("the guest comes", 12000, t -> {
+            if (t == 0) {
+                server.setUsesAuthentication(false);   // both are this computer's test players; nobody else can reach it
+                try { server.getConnection().startTcpServerListener(java.net.InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), LabyrinthGuestStage.PORT); } catch (IOException e) { throw new IllegalStateException(e); }
+                McSlimeMod.LOGGER.info("[MAP] open for the guest");
+            }
+            if (t % 400 == 399) McSlimeMod.LOGGER.info("[MAP] (waiting)");
+            if (t == 7000 && !guestIsThere()) { check(false, "the guest does not come"); STEPS.subList(step + 1, STEPS.size()).clear(); return true; }
+            return guestIsThere();
+        });
+        then("the guest goes through the gate", 2400, t -> {
+            ServerLevel over = server.overworld();
+            if (t == 0) { guest(g -> { safe(true); check(ShowcaseTeleports.teleport(g, "story/ev_labyrinth_gate"), "the overworld has its gate"); }); return false; }
+            if (t < 80) return false;
+            BlockPos pad = new BlockPos(-1800, 94, -630);
+            BlockPos on = BlockPos.betweenClosedStream(pad.offset(-8, -6, -8), pad.offset(8, 12, 8)).map(BlockPos::immutable).filter(b -> over.getBlockEntity(b) instanceof StoryPortalBlockEntity s && s.getTargetLinkId().equals(LAVA_DIM)).findFirst().orElse(null);
+            if (t == 80) {
+                if (!check(on != null, "the gate's pad")) return true;
+                LinkNodeManager.unlock(over, ((StoryPortalBlockEntity) over.getBlockEntity(on)).getUnlockFlag());
+            }
+            if (t == 120) guest(g -> put(over, Vec3.atBottomCenterOf(on).add(0, 0.1, 0), Vec3.atCenterOf(on).add(4, 1, 0), false));
+            boolean[] there = {false};
+            guest(g -> there[0] = g.level() == level);
+            return there[0] && t > 120 && check(true, "the guest is in the labyrinth");
+        });
+        once("", 60, () -> guest(g -> put(g.position().add(3, 3, 0), g.position(), true)));
+        once("", 60, () -> { Vec3[] at = {null}; guest(g -> at[0] = g.position()); put(at[0].add(0, 2, 3), at[0], true); });
+        withGuest("one feeds the statue, the other stands at its door", new Vec3(375.5, 94, 53.5), new Vec3(379, 94.5, 53.5), true, 60, null, () -> true);
+        work("boom statue to the golden tunnel", new BlockPos(374, 98, 52), plort(SlimeSpecies.BOOM), 1, flag("gate:lava_gold_tunnel"), new int[] {377, 93, 53, 381, 97, 54});
+        then("the guest walks through the steel gate", 900, t -> {
+            if (t == 0) { guest(g -> { safe(true); put(level, new Vec3(-243.5, 80.5, 228.5), new Vec3(-256, 80.5, 228.5), true); }); put(new Vec3(-240.5, 81, 228.5), new Vec3(-256, 78, 228.5), true); return false; }
+            if (t == 120) guest(g -> { g.getAbilities().flying = false; g.onUpdateAbilities(); put(level, new Vec3(-247.5, 77.1, 228.5), new Vec3(-262, 77.1 + 1.62, 228.5), false); });
+            if (t < 140) return false;
+            boolean[] through = {false};
+            guest(g -> through[0] = g.getX() < -258.5);
+            return through[0] && check(true, "the guest is through the steel gate at last");
+        });
+        once("", 40, () -> {});
+        withGuest("the guest presses the golden bell's button itself", new Vec3(62.5, 79.1, -48.2), new Vec3(62.5, 79, -50), false, 60, null, () -> level.getBlockState(LabyrinthGuestStage.BELL).getBlock() instanceof LabyrinthBigBellBlock);
+        withGuest("this player rings the bell beside the guest", new Vec3(62.5, 79.1, -48.2), new Vec3(63, 80, -56), false, 60, () -> check(LabyrinthBigBellBlock.ring(level, LabyrinthGuestStage.BELL, new Vec3(1, 0, 0), p), "the bell rings"), flag("harmonizer:gold"));
+        withGuest("this player turns a map device on beside the guest", new Vec3(65.5, 116, 85), new Vec3(65.5, 114, 82), true, 60, () -> com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, "node:laby_hub"), flag("node:laby_hub"));
+        BlockPos jar = LabyrinthMap.get().placed().stream().filter(b -> b.state().getBlock() instanceof com.pryuan.mcslime.block.LabyrinthJarBlock && !b.state().getValue(com.pryuan.mcslime.block.LabyrinthJarBlock.AFLOAT)
+                && level.getBlockState(b.at().east()).isAir()).map(LabyrinthMap.Placed::at).findFirst().orElseThrow();
+        withGuest("the guest breaks a jar with its own hand", Vec3.atBottomCenterOf(jar).add(1.3, 0.3, 0), Vec3.atCenterOf(jar), true, 60, null, () -> level.getBlockState(jar).getValueOrElse(com.pryuan.mcslime.block.LabyrinthJarBlock.BROKEN, false));
+        withGuest("the guest rides the platform that this player lets down", new Vec3(-99.5, 127.1, -37.5), new Vec3(-97, 128, -35), false, 80, () -> com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, "gate:dream_pathway_platform"), () -> {
+            boolean[] low = {false};
+            guest(g -> low[0] = g.getY() < 118.6 && g.getY() > 117.4);
+            return low[0];
+        });
+        withGuest("the guest's zone is disrupted", new Vec3(244, 97, 85), new Vec3(244, 93, 93), true, 60, () -> disrupt("mcslime:labyrinth_lava_depths"), () -> true);
+        once("", 60, () -> disrupt(null));
+        then("one falls into the clouds, the other does not", 900, t -> {
+            if (t == 0) { guest(g -> { safe(false); put(level, new Vec3(14.5, 94.1, 57.5), new Vec3(14, 95, 50), false); }); put(new Vec3(17.5, 97, 57.5), new Vec3(14, 95, 50), true); return false; }
+            if (t == 80) guest(g -> put(level, new Vec3(14.5, 40, 300.5), new Vec3(14, 30, 310), false));
+            if (t < 120) return false;
+            boolean[] up = {false};
+            guest(g -> up[0] = g.getY() > 60 && g.isAlive());
+            if (!up[0] && t < 700) return false;
+            check(up[0] && p.getY() > 90, "the guest that falls into the clouds is put back, and only it");
+            guest(g -> safe(true));
+            return true;
+        });
+        battle();
+        then("the guest leaves and comes back", 2400, t -> {
+            if (t == 0) { guest(g -> put(level, new Vec3(62.5, 79.1, -48.2), new Vec3(63, 80, -56), false)); put(new Vec3(62.5, 82, -47), new Vec3(63, 80, -56), true); return false; }
+            if (t == 60) com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, LabyrinthGuestStage.LEAVE);
+            if (t == 61) gone[0] = false;
+            if (t < 61) return false;
+            if (!guestIsThere()) { gone[0] = true; return false; }
+            if (!gone[0]) return false;
+            guest(g -> check(g.level() == level && g.position().distanceTo(new Vec3(62.5, 79.1, -48.2)) < 4, "the guest comes back where it left, at " + g.blockPosition().toShortString()));
+            return true;
+        });
+        once("", 200, () -> {});
+    }
+
+    private static final boolean[] gone = {false};
+
+    /** Both in the hall when the battle begins; it goes on while one of them is there, and ends when both are away. */
+    private static void battle() {
+        var arena = new com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.Arena[1];
+        withGuest("both are in the core's hall", new Vec3(70.5, 116, -540), new Vec3(60, 118, -540), true, 100, null, () -> (arena[0] = com.pryuan.mcslime.mechanic.corefight.CoreFightArenas.get(level).at(p.position())) != null);
+        withGuest("the battle begins with both", new Vec3(70.5, 116, -540), new Vec3(60, 118, -540), true, 60, () -> com.pryuan.mcslime.mechanic.corefight.CoreFight.start(level, arena[0], com.pryuan.mcslime.progression.ProgressionSavedData.get(level.getServer().overworld())), () -> {
+            var f = com.pryuan.mcslime.mechanic.corefight.CoreFight.in(level, arena[0]);
+            return f != null && f.bossBar().getPlayers().size() == 2;
+        });
+        then("this player leaves the hall, the guest stays", 900, t -> {
+            if (t == 0) { put(new Vec3(14.5, 97, 57.5), new Vec3(14, 95, 50), true); return false; }
+            if (t < 260) return false;
+            var f = com.pryuan.mcslime.mechanic.corefight.CoreFight.in(level, arena[0]);
+            check(f != null && f.bossBar().getPlayers().size() == 1, "the battle goes on for the one who is still there");
+            return true;
+        });
+        then("the guest leaves it too", 900, t -> {
+            if (t == 0) { guest(g -> put(level, new Vec3(16.5, 97, 57.5), new Vec3(14, 95, 50), true)); return false; }
+            if (com.pryuan.mcslime.mechanic.corefight.CoreFight.in(level, arena[0]) != null && t < 600) return false;
+            return check(com.pryuan.mcslime.mechanic.corefight.CoreFight.in(level, arena[0]) == null, "with nobody left the battle is over") || true;
+        });
+    }
+
+    /** A steel door is shut until somebody walks up to it. */
+    private static void steel(String name, Vec3 far, Vec3 near, int... door) {
+        then(name, 500, t -> {
+            if (t == 0) { level.getChunk(BlockPos.containing(far)); put(far, middle(door), true); return false; }
+            if (t == 100) { check(!free(door), name + ": shut while nobody is near"); put(near, middle(door), false); }
+            if (t < 120 || !free(door) && t < 300) return false;
+            check(free(door), name + ": opens by itself");
+            return true;
+        });
+    }
+
     private static void flow() {
         LabyrinthMap map = LabyrinthMap.get();
         gate("lava entrance", "ev_labyrinth_gate", LAVA_DIM, "lava");
         // --- the lava zone
         work("boom statue to the golden tunnel", new BlockPos(374, 98, 52), plort(SlimeSpecies.BOOM), 1, flag("gate:lava_gold_tunnel"), new int[] {377, 93, 53, 381, 97, 54});
-        then("steel door", 500, t -> {
-            int[] d = {318, 93, 69, 321, 96, 69};
-            if (t == 0) { level.getChunk(new BlockPos(320, 93, 80)); put(new Vec3(320, 94, 80), middle(d), true); return false; }
-            if (t == 100) { check(!free(d), "steel door: shut while nobody is near"); put(new Vec3(320, 93.1, 72.3), middle(d), false); }
-            if (t < 120 || !free(d) && t < 300) return false;
-            check(free(d), "steel door: opens by itself");
-            return true;
-        });
+        steel("steel door", new Vec3(320, 94, 80), new Vec3(320, 93.1, 72.3), 318, 93, 69, 321, 96, 69);
         work("rock statue, east door", new BlockPos(299, 94, 78), plort(SlimeSpecies.ROCK), 1, flag("gate:lava_plort_hall_east"), new int[] {304, 95, 84, 305, 99, 88});
         work("rock statue, middle door", new BlockPos(303, 84, 96), plort(SlimeSpecies.ROCK), 1, flag("gate:lava_plort_hall_middle"), new int[] {285, 95, 84, 286, 99, 88});
         work("rock statue, west door", new BlockPos(266, 104, 86), plort(SlimeSpecies.ROCK), 1, flag("gate:lava_plort_hall_west"), new int[] {271, 95, 84, 272, 99, 88});
@@ -660,6 +791,8 @@ final class LabyrinthMapStage {
         work("jungle button C", new BlockPos(463, 152, -34), null, 1, flag("switch:terr_jungle_c"), new int[] {438, 144, -46, 441, 147, -46});
         work("jungle button D", new BlockPos(451, 153, -53), null, 1, flag("switch:terr_jungle_d"), new int[] {449, 144, -54, 449, 147, -51});
         work("jungle button E", new BlockPos(431, 144, -59), null, 1, flag("switch:terr_jungle_e"), new int[] {424, 144, -55, 428, 147, -51, 1});
+        work("gold room shadow door", new BlockPos(383, 145, -25), McSlimeItems.SHADOW_PLORT.get(), 1, null, new int[] {381, 144, -25, 385, 148, -25});
+        view("gold_room_shadow_door", new Vec3(383.5, 146, -16), new Vec3(383.5, 147, -25), false);
         work("golden room button", new BlockPos(384, 144, -18), null, 1, () -> LinkNodeManager.isUnlocked(level, "switch:terr_gold_pillar") && level.getBlockState(new BlockPos(383, 142, -12)).isAir());
         // --- the Dreamland
         puzzle("dream pathway", new BlockPos(-100, 113, -29), "gate:dream_pathway_platform", List.of(ray(-113, 113, -16, Direction.NORTH, true)));
@@ -676,6 +809,7 @@ final class LabyrinthMapStage {
         work("maze shadow door", new BlockPos(-377, 153, 22), McSlimeItems.SHADOW_PLORT.get(), 1, null, new int[] {-379, 153, 22, -376, 156, 22});
         fall("down the shaft to the Waterworks", new Vec3(-302.5, 131, 77.5), new AABB(-330, 74, 50, -270, 92, 110));
         // --- the Waterworks
+        steel("steel gate to the bell room", new Vec3(-243.5, 79, 228), new Vec3(-252.5, 77.1, 228), -257, 77, 226, -255, 80, 229);
         bounce("first bloom of the jump route", new Vec3(-298, 87.4, 116), 90.9);
         bounce("second bloom of the jump route", new Vec3(-303, 91.4, 114), 94.9);
         bounce("third bloom of the jump route", new Vec3(-308, 95.4, 112), 98.9);

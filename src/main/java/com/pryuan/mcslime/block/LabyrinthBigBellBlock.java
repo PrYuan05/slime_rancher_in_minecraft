@@ -63,6 +63,8 @@ public class LabyrinthBigBellBlock extends Block implements EntityBlock {
     public static final int WIDE = 3, HIGH = 6;
     public static final EnumProperty<BellColor> COLOR = EnumProperty.create("color", BellColor.class);
     public static final BooleanProperty ACTIVE = HarmonizerBlock.ACTIVE;
+    /** The golden one lies in its pool at first (RisingRoute.GOLDEN_BELL), and the water is round it then, not in a box about it. */
+    public static final BooleanProperty WATERLOGGED = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
     /** The side its sign is on. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** Ticks from the stroke to its second tone. */
@@ -91,12 +93,17 @@ public class LabyrinthBigBellBlock extends Block implements EntityBlock {
 
     public LabyrinthBigBellBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(COLOR, BellColor.GOLD).setValue(ACTIVE, false).setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(COLOR, BellColor.GOLD).setValue(ACTIVE, false).setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(COLOR, ACTIVE, FACING);
+        builder.add(COLOR, ACTIVE, FACING, WATERLOGGED);
+    }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     // --- its cells

@@ -32,6 +32,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -164,14 +165,23 @@ final class Sinking {
         return false;
     }
 
-    /** A light orb is the same whether it shines or not, and so is a bell. */
+    /** A light orb is the same whether it shines or not, and so is a bell; and everything is whether it stands in water or not. */
     private static boolean same(BlockState is, @Nullable BlockState its) {
-        return is == its || its != null && (is.getBlock() instanceof LightOrbBlock || is.getBlock() instanceof LabyrinthBigBellBlock) && its.is(is.getBlock());
+        return is == its || its != null && in(is, false) == in(its, false) || its != null && (is.getBlock() instanceof LightOrbBlock || is.getBlock() instanceof LabyrinthBigBellBlock) && its.is(is.getBlock());
     }
 
     /** Nothing in its way: air, or the water of the pool that it comes up through. */
     private static boolean open(BlockState is) {
         return is.isAir() || is.is(Blocks.WATER);
+    }
+
+    private static BlockState in(BlockState is, boolean water) {
+        return is.trySetValue(BlockStateProperties.WATERLOGGED, water);
+    }
+
+    /** What moves through the water has it in its cells as well, or one would see a box of air about it. */
+    private static void put(ServerLevel level, BlockPos p, BlockState s) {
+        level.setBlock(p, s.hasProperty(BlockStateProperties.WATERLOGGED) ? in(s, level.getFluidState(p).isSourceOfType(Fluids.WATER)) : s, QUIET);
     }
 
     /** What closes behind it: water, if it stands beside there. */
@@ -252,7 +262,7 @@ final class Sinking {
         Map<BlockPos, BlockState> before = at(down), now = at(++down);
         List<Entity> riders = towards.getAxis() != Direction.Axis.Y ? List.of() : level.getEntities((Entity) null, AABB.of(box).expandTowards(0, 2, 0), e -> !e.isSpectator() && !e.isPassenger() && rides(e, before));
         for (BlockPos p : before.keySet()) if (!now.containsKey(p) && free(level, p, before)) level.setBlock(p, behind(level, p), QUIET);
-        now.forEach((p, s) -> { if (free(level, p, before)) level.setBlock(p, s, QUIET); });
+        now.forEach((p, s) -> { if (free(level, p, before)) put(level, p, s); });
         geyser(level, down, down == steps && !whole);
         orb(level, down);
         shine(level, now);
@@ -293,7 +303,7 @@ final class Sinking {
         for (BlockPos p : ever) {
             if (!todo.contains(ChunkPos.containing(p))) continue;
             BlockState is = level.getBlockState(p), to = end.containsKey(p) ? end.get(p) : behind(level, p);
-            if (!same(is, to) && (end.containsKey(p) && (!whole || open(is)) || was(p, is))) level.setBlock(p, to, QUIET);
+            if (!same(is, to) && (end.containsKey(p) && (!whole || open(is)) || was(p, is))) put(level, p, to);
         }
         done.addAll(todo);
         if (geyser != null && level.isLoaded(geyser)) geyser(level, steps, true);

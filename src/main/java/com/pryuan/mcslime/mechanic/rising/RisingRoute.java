@@ -232,6 +232,13 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             List.of(new Door(new BlockPos(320, 93, 69), "switch:lava_steel_door")), List.of(), List.of());
 
     /**
+     * The small steel gate from the Waterworks' corridor to the bell room is the same door of SR2's (labyDoorSimple_steel), and what opens it is not in its
+     * files either: it goes by the same rule.
+     */
+    public static final RisingRoute WATERWORKS_STEEL_DOOR = new RisingRoute(List.of(), List.of(new Target(new AABB(-262, 77, 225, -250, 81, 231), "switch:ww_steel_door")), List.of(),
+            List.of(new Door(new BlockPos(-256, 77, 228), "switch:ww_steel_door")), List.of(), List.of());
+
+    /**
      * The Dreamland's gate: the pillar with the light source sinks from 147 to 138 (feet), where its light can be led to the gate. The orb of the
      * pathway does that too: SR2's files do not say, but in the recording the pillar comes down nine seconds after it, with nothing else in between
      * (user 2026-12-25: as SR2 has it). The light source is placed with the gate's other mechanisms, at the top. dream_gate.nbt's own coordinates.

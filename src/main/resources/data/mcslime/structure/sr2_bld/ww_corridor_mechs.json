@@ -287,7 +287,7 @@
     27,
     28
    ],
-   "note": "SR2 的開法查不到，先一直開著。"
+   "note": "SR2 的開法查不到。和熔岩走廊的鋼門是同一種（labyDoorSimple_steel），照使用者對那扇的決定：有人走近就自動開（RisingRoute.WATERWORKS_STEEL_DOOR）。"
   },
   {
    "kind": "金環門 goldRingDoor",
@@ -300,7 +300,7 @@
     167.0
    ],
    "block": "缺：現在是空的門洞，寬 7、高 8",
-   "note": "SR2 的開法查不到，先一直開著。"
+   "note": "SR2 的開法查不到。和熔岩走廊的鋼門是同一種（labyDoorSimple_steel），照使用者對那扇的決定：有人走近就自動開（RisingRoute.WATERWORKS_STEEL_DOOR）。"
   },
   {
    "kind": "stabilizing_gate（SR2 穩定場生成器）",

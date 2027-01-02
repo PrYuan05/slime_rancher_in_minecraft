@@ -808,7 +808,7 @@ def write_mechs(path, lo, size):
     """ww_corridor_mechs.json: what LabyrinthLayout has to add, the pools' water cells, and what is only standing in"""
     at = lambda sx, sy, sz: [round(.7 * (sx - 1378), 1), round(100 + .7 * (sy - 73), 1), round(20 - .7 * (sz + 1059), 1)]
     entry = lambda kind, node, mod, sr2, **more: {'kind': kind, 'sr2_node': node, 'struct': [int(a - b) for a, b in zip(mod, lo)] if mod else None, 'mod': mod, 'sr2_centre_mod': at(*sr2) if sr2 else None, **more}
-    unknown = 'SR2 的開法查不到，先一直開著。'
+    unknown = 'SR2 的開法查不到。和熔岩走廊的鋼門是同一種（labyDoorSimple_steel），照使用者對那扇的決定：有人走近就自動開（RisingRoute.WATERWORKS_STEEL_DOOR）。'
     mechs = [
         entry('unstable_wall（不穩定牆 1，後面是鐘房）', '不穩定牆 1', [-265, 77, 227], (1002, 41, -1356), block='mcslime:unstable_wall',
               cells='3×3 兩層：x=-265..-264、y 77..79、z 227..229，mod／struct 是最低、最西、最北那格', cells_mod=[list(p) for p in WALL_1], links_to='鐘房',

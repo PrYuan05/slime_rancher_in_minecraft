@@ -122,7 +122,7 @@ public final class LabyrinthMap {
             JsonObject o = e.getAsJsonObject();
             Bell b = new Bell(LabyrinthBigBellBlock.BellColor.valueOf(o.get("color").getAsString().toUpperCase(Locale.ROOT)), pos(o.getAsJsonArray("at")), facing(o), o.has("rises") ? o.get("rises").getAsInt() : 0);
             bells.add(b);
-            LabyrinthBigBellBlock.cells(b.lies(), b.color(), b.facing()).forEach((at, state) -> put(new Placed(at, state, null)));
+            LabyrinthBigBellBlock.cells(b.lies(), b.color(), b.facing()).forEach((at, state) -> put(new Placed(at, state.setValue(LabyrinthBigBellBlock.WATERLOGGED, b.rises() > 0), null)));   // one that rises lies under water
         }
         for (JsonElement e : json.getAsJsonArray("gordos")) {
             JsonObject o = e.getAsJsonObject();
