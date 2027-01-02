@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.pryuan.mcslime.McSlimeMod;
+import com.pryuan.mcslime.block.LabyrinthBigBellBlock;
 import com.pryuan.mcslime.block.LightOrbBlock;
 import com.pryuan.mcslime.block.RadiantProjectorBlock;
 import com.pryuan.mcslime.block.StoryPortalBlock;
@@ -66,7 +67,7 @@ import java.util.function.Predicate;
  * as one does: a right click from a place where one can stand and see it, with what it wants in the hand. Log lines [MAP], each check PASS or FAIL.
  * MCSLIME_MAP_PART: {@code flow} (or nothing) from the overworld's gate to the core with every door, switch, puzzle, bell and Gordo on the way;
  * {@code geysers} every geyser once; {@code views} only pictures, one per line of the file MCSLIME_MAP_VIEWS: {@code name|eye x,y,z|at x,y,z|day or night},
- * and for a picture in the overworld {@code |overworld}, or {@code |strand} to count from the corner of Starlight Strand's gate; MCSLIME_MAP_UNLOCK names flags to unlock first.
+ * and for a picture in the overworld {@code |overworld}, or {@code |strand} to count from the corner of Starlight Strand's gate, or {@code |disrupted|<zone>} while that zone of the labyrinth is; MCSLIME_MAP_UNLOCK names flags to unlock first.
  * Pictures labyrinth_map_*.png.
  */
 final class LabyrinthMapStage {
@@ -191,11 +192,21 @@ final class LabyrinthMapStage {
                 boolean night = w.length > 3 && w[3].equals("night");
                 String where = w.length > 4 ? w[4] : "";
                 Vec3 from = where.equals("strand") ? strandGate() : Vec3.ZERO;
-                view("%03d_%s%s".formatted(++n, w[0], night ? "_night" : ""), vec(w[1]).add(from), vec(w[2]).add(from), night, where.isEmpty() ? level : level.getServer().overworld());
+                String zone = where.equals("disrupted") ? "mcslime:labyrinth_" + w[5] : null;
+                once("sky of picture " + (n + 1), 1, () -> disrupt(zone));
+                view("%03d_%s%s".formatted(++n, w[0], night ? "_night" : ""), vec(w[1]).add(from), vec(w[2]).add(from), night, where.isEmpty() || zone != null ? level : level.getServer().overworld());
             }
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** Turns this zone's disruption on and every other one off. */
+    private static void disrupt(@org.jspecify.annotations.Nullable String zone) {
+        ServerLevel over = level.getServer().overworld();
+        var data = com.pryuan.mcslime.progression.ProgressionSavedData.get(over);
+        data.setDisruptionState(zone != null, zone == null ? com.pryuan.mcslime.progression.ProgressionSavedData.NO_ZONE : net.minecraft.resources.Identifier.parse(zone), 1_000_000);
+        com.pryuan.mcslime.network.SyncDisruptionPayload.broadcastToLabyrinth(over);
     }
 
     private static Vec3 vec(String s) {
@@ -381,7 +392,7 @@ final class LabyrinthMapStage {
             if (k < 10 + 6 * times) return false;
             boolean all = also == null || also.getAsBoolean();
             for (int i = 0; i < ways.length; i++) all &= open(ways[i], was[i]);
-            if (!all && k < 240 + 6 * times) return false;
+            if (!all && k < 600 + 6 * times) return false;   // the far end of a long beam is still being made, the first time one is there
             for (int i = 0; i < ways.length; i++) check(open(ways[i], was[i]), name + ": opens doorway " + (i + 1) + " of " + ways.length);
             if (also != null) check(also.getAsBoolean(), name + ": does what it is for");
             return true;
@@ -636,6 +647,13 @@ final class LabyrinthMapStage {
                 new int[] {166, 110, -130, 169, 116, -125});
         // --- the Terrarium
         work("hunter statue", new BlockPos(400, 147, -130), plort(SlimeSpecies.HUNTER), 1, flag("gate:terr_hunter_door"), new int[] {399, 148, -124, 401, 151, -122, 1});
+        work("museum's hanging switch", new BlockPos(390, 169, -167), null, 1, flag("gate:terr_beam_gazebo"), new int[] {475, 155, -169, 475, 159, -165});
+        view("pool_emitter", new Vec3(432, 161, -150), new Vec3(413, 161, -167), false);
+        view("gazebo_orb", new Vec3(545.5, 169, -163.5), new Vec3(538.5, 168.3, -166.5), false);
+        gordo(map.gordos().stream().filter(g -> g.species() == SlimeSpecies.HYPER).findFirst().orElseThrow());
+        work("the switch under the Hyper Gordo", new BlockPos(556, 172, -167), null, 1, flag("gate:terr_beam_museum"), new int[] {450, 155, -169, 450, 159, -165});
+        view("ceiling_emitter", new Vec3(497, 176, -181), new Vec3(511, 175, -167), false);
+        view("museum_orb", new Vec3(402, 174, -177), new Vec3(390, 173, -167.5), false);
         work("angler statue", new BlockPos(536, 165, -121), plort(SlimeSpecies.ANGLER), 1, flag("gate:terr_angler_door"), new int[] {534, 157, -122, 539, 162, -122});
         work("jungle button A", new BlockPos(438, 153, -82), null, 1, flag("switch:terr_jungle_a"), new int[] {434, 144, -67, 438, 147, -63, 1});
         work("jungle button B", new BlockPos(447, 161, -29), null, 1, flag("switch:terr_jungle_b"), new int[] {416, 144, -35, 420, 147, -31, 1});
@@ -702,12 +720,17 @@ final class LabyrinthMapStage {
                 {371, 147, -101, 371, 152, -96}, {403, 155, -11, 403, 160, -6}, {-19, 84, 320, -14, 93, 320}, {40, 90, 10, 40, 96, 13}, {344, 91, 34, 344, 95, 39}};
         for (int i = 0; i < walls.length; i++) wall("unstable wall " + (i + 1), walls[i]);
         // --- bells, Gordos, collectors
+        for (var n : com.pryuan.mcslime.progression.MapNodeTracker.LABYRINTH_NODES)
+            work("map device " + n.id(), n.pos(), null, 1, () -> level.getBlockState(n.pos()).getValue(com.pryuan.mcslime.block.MapDataNodeBlock.UNLOCKED));
+        view("golden_bell_in_its_pool", new Vec3(69.5, 81.5, -56.5), new Vec3(63, 76, -57), false);
+        work("golden bell's button", new BlockPos(62, 79, -50), null, 1, () -> level.getBlockState(new BlockPos(63, 78, -57)).getBlock() instanceof LabyrinthBigBellBlock);
+        view("golden_bell_up", new Vec3(71, 80.5, -56.5), new Vec3(63, 80, -57), false);
         for (LabyrinthMap.Bell b : map.bells()) {
             String colour = b.color().getSerializedName();
             work("bell " + colour, b.at(), null, 1, flag(PurificationBattleManager.harmonizerFlag(colour)));
         }
         once("all bells", 2, () -> check(PurificationBattleManager.missingHarmonizers(ProgressionSavedData.get(level)).isEmpty(), "all five bells are rung: nothing keeps the battle from starting but the water tank"));
-        for (LabyrinthMap.Gordo g : map.gordos()) gordo(g);
+        for (LabyrinthMap.Gordo g : map.gordos()) if (g.species() != SlimeSpecies.HYPER) gordo(g);   // that one was fed for its switch
         travel("out by the Twin pad", level, pad("portal:laby_twin"), who -> who.level().dimension() == Level.OVERWORLD);
         travel("out by the Sloomber pad", level, pad("portal:laby_sloomber"), who -> who.level().dimension() == Level.OVERWORLD);
         travel("out by the Terrarium hall", level, pad("portal:laby_terr_hall"), who -> who.level().dimension() == Level.OVERWORLD);

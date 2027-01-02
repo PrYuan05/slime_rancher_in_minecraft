@@ -140,7 +140,9 @@ final class GigiGuideGameTests {
             GigiProjectorTalk.talk(level, sp, lamp(level, p, sky.id()));
             says(helper, GigiProjectorTalk.answer(sp, "go", new ProgressionSavedData()), "go.sky_mid_courtyard.stairs");   // no unstable wall on this way
             data.unlockFlag(RisingRoute.SWITCH_ROOM);
-            points(helper, sp, data, there(sky, p, 62, 79, -50), "with the switch room's button pressed");
+            points(helper, sp, data, there(sky, p, 63, 118, -115), "with the switch room's button pressed");
+            data.unlockFlag(RisingRoute.CORE_ROAD);
+            points(helper, sp, data, there(sky, p, 62, 79, -50), "with the road to be seen");
             says(helper, GigiProjectorTalk.answer(sp, "about", data), null);
 
             GigiProjectorTalk.talk(level, sp, lamp(level, p, sky.id()));
@@ -180,7 +182,7 @@ final class GigiGuideGameTests {
             Dialog window = GigiProjectorTalk.window(place, Component.empty(), 0);
             var written = Dialog.DIRECT_CODEC.encodeStart(ops, window).getOrThrow();
             Dialog back = Dialog.DIRECT_CODEC.parse(ops, written).getOrThrow();
-            helper.assertTrue(((MultiActionDialog) back).actions().size() == (place == GigiPlaces.DREAM ? 4 : 3) && !back.common().pause(), "her window came back changed: " + written);
+            helper.assertTrue(((MultiActionDialog) back).actions().size() == (place.about() ? 4 : 3) && !back.common().pause(), "her window came back changed: " + written);
         }
         level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         helper.succeed();

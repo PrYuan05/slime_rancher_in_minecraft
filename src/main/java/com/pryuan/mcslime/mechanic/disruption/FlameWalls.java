@@ -14,18 +14,19 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Where SR2 has its walls of rainbow flames, for the buildings that are done at 70%: {@code flame_walls.json}, read alike by
- * the server and the client. Heights are SR2's.
+ * Where SR2 has its walls of rainbow flames, in the buildings of the Labyrinth's map: {@code flame_walls.json}, read alike by
+ * the server and the client. {@code scripts/sr2/flame_walls.py} writes it: heights are SR2's, feet stand on our floors.
  */
 public final class FlameWalls {
-    /** The buildings of the file that stand on the Labyrinth's map. */
-    public static final Set<String> ON_THE_MAP = Set.of("tower_c", "ww_courtyard");
-
     record Place(String building, Identifier zone, FlameWall wall) {}
 
     static final List<Place> PLACES = read();
+
+    /** The buildings with flames: all of them stand on the Labyrinth's map (FlameWallsTest). */
+    public static final Set<String> ON_THE_MAP = PLACES.stream().map(Place::building).collect(Collectors.toUnmodifiableSet());
 
     private FlameWalls() {}
 

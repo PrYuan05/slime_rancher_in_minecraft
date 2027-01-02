@@ -32,6 +32,24 @@ public final class MapNodeTracker {
                     "link:rf_pink_geyser", "objective.mcslime.rf_pink_geyser")
     );
 
+    /**
+     * SR2's seven map devices of the Grey Labyrinth, where the map has them. Not among {@link #ALL_NODES}: the island's map with its clouds, the beacon marks
+     * and the journal go by those. One that is switched on shows on the labyrinth's map, and tells the way to the nearest great bell nobody has rung.
+     */
+    public static final List<NodeSpec> LABYRINTH_NODES = List.of(
+            labyrinth("hub", "impossible_sky", new BlockPos(65, 114, 82), "gold"),
+            labyrinth("maze", "dream_land", new BlockPos(-427, 154, -23), "violet"),
+            labyrinth("windfarm", "dream_land", new BlockPos(-317, 164, -418), "violet"),
+            labyrinth("gazebo", "terrarium", new BlockPos(554, 163, -181), "emerald"),
+            labyrinth("jungle", "terrarium", new BlockPos(449, 165, -43), "emerald"),
+            labyrinth("lava", "lava_depths", new BlockPos(281, 95, 94), "red"),
+            labyrinth("waterworks", "waterworks", new BlockPos(-73, 94, 277), "blue")
+    );
+
+    private static NodeSpec labyrinth(String name, String zone, BlockPos pos, String bell) {
+        return new NodeSpec("node:laby_" + name, "biome.mcslime.labyrinth_" + zone, pos, "harmonizer:" + bell, "objective.mcslime.laby_bell_" + bell);
+    }
+
     public record NextObjective(String flagId, String objectiveKey, BlockPos targetPos, int distanceBlocks, String compassDir) {}
 
     private MapNodeTracker() {}
@@ -42,11 +60,20 @@ public final class MapNodeTracker {
     }
 
     public static int countUnlockedNodes(Set<String> unlockedFlags) {
-        int count = 0;
-        for (NodeSpec spec : ALL_NODES) {
-            if (unlockedFlags.contains(spec.id())) count++;
-        }
-        return count;
+        return countUnlocked(ALL_NODES, unlockedFlags);
+    }
+
+    public static int countUnlocked(List<NodeSpec> nodes, Set<String> unlockedFlags) {
+        return (int) nodes.stream().filter(n -> unlockedFlags.contains(n.id())).count();
+    }
+
+    /** The nearest of the labyrinth's great bells that has not been rung; empty once they all have. */
+    public static Optional<NextObjective> nearestSilentBell(BlockPos from, Set<String> unlockedFlags) {
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().bells().stream()
+                .filter(b -> !unlockedFlags.contains("harmonizer:" + b.color().getSerializedName()))
+                .min(java.util.Comparator.comparingDouble(b -> from.distSqr(b.at())))
+                .map(b -> new NextObjective("harmonizer:" + b.color().getSerializedName(), "objective.mcslime.laby_bell_" + b.color().getSerializedName(), b.at(),
+                        (int) Math.round(Math.sqrt(from.distSqr(b.at()))), compassDirection(from, b.at())));
     }
 
     public static Optional<NextObjective> findNearestLockedObjective(BlockPos from, Set<String> unlockedFlags) {

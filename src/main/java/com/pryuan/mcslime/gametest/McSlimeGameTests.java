@@ -1547,6 +1547,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gigi_shows_the_way", FN_GIGI_SHOWS_THE_WAY.key());
         register(event, env, emptyStructure, "gigi_knows_her_places", FN_GIGI_KNOWS_HER_PLACES.key());
         register(event, env, emptyStructure, "gigi_place_is_saved", FN_GIGI_PLACE_IS_SAVED.key());
+        register(event, env, emptyStructure, "labyrinth_jar_breaks_and_comes_back", FN_LABYRINTH_JAR.key());
     }
 
     /**
@@ -4917,4 +4918,6 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("prisma_core_lets_everyone_out", () -> PrismaCoreGameTests::letsEveryoneOut);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CORE_STAYS_IN_THE_SAVED_WORLD =
             TEST_FUNCTIONS.register("prisma_core_stays_in_the_saved_world", () -> PrismaCoreGameTests::staysInTheSavedWorld);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_JAR =
+            TEST_FUNCTIONS.register("labyrinth_jar_breaks_and_comes_back", () -> LabyrinthJarGameTests::breaksAndComesBack);
 }

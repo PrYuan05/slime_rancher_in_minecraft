@@ -122,7 +122,7 @@ def filled(name, state):
     return np.repeat(flat[::-1][None], 4, 0) if along == 2 else np.repeat(flat[:, None], 4, 1)
 
 
-NOT_LAID = re.compile(r'^dress_|_lift_|_after$|^terr_pillars$|_platform$|beam_door$|^terr_(hunter|angler)_door$|^terr_gold_pillar$')
+NOT_LAID = re.compile(r'^dress_|_lift_|_after$|^terr_pillars$|_platform$|beam_door$|^terr_(hunter|angler)_door$|^terr_gold_pillar$|^terr_(pool|ceiling)_emitter$|^core_road_bell$')
 FIRST = ['terr_gold', 'terr_secrets']
 NEXT = ('tower_a tower_b tower_c tower_d tower_e lower_courtyard_a sky_broken_tower sky_mid_courtyard sky_lower_courtyard_b sky_right_pathway '
         'sky_lava_exit dream_maze dream_pathway dream_lost_lighthouse').split()

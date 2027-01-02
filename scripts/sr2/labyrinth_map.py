@@ -14,6 +14,7 @@ import collections
 import gzip
 import json
 import os
+import re
 import struct
 import sys
 
@@ -25,7 +26,7 @@ OUT = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/')
 BUILDINGS = os.path.join(HERE, '../../src/main/resources/data/mcslime/structure/sr2_bld/')
 ZONES = ['SKY', 'CORE', 'LAVA', 'WATER', 'DREAM', 'TERRARIUM', 'DREAM_NORTH', 'DREAM_WEST']
 # built and then put there by the game, or kept only to compare with
-NOT_LAID = {'core_hall_after', 'core_hall_core_after', 'core_road_bridge1', 'core_road_bridge2', 'ww_lower_b_walkway', 'terr_pillars_up'}
+NOT_LAID = {'core_hall_after', 'core_hall_core_after', 'core_road_bridge1', 'core_road_bridge2', 'ww_lower_b_walkway', 'terr_pillars_up', 'terr_pool_emitter', 'terr_ceiling_emitter', 'core_road_bell'}
 NEAR = 24    # blocks: farther than this from every building it is the open Sky
 
 
@@ -74,6 +75,9 @@ def check():
         for r in rows:
             for p in r['at']: at[tuple(p)].append((g, r['state']))
     wrong += [f'{p}: {v}' for p, v in at.items() if len(v) > 1]
+    # the map's blocks are laid without being told of their neighbours: nothing puts a device's upper half there, and the light goes by over its head
+    wrong += [f'{p}: {v[0][1]} without its upper half' for p, v in at.items() if re.match(r'mcslime:(light_orb|light_source|radiant_projector|harmonizer|labyrinth_bell_lamp)\b', v[0][1])
+              and 'prisma_upper' not in str(at.get((p[0], p[1] + 1, p[2])))]
     flags = collections.defaultdict(lambda: [0, 0])
     for rows in m['blocks'].values():
         for r in rows:

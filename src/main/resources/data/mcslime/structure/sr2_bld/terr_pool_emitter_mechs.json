@@ -1,0 +1,18 @@
+{
+ "building": "terr_pool_emitter",
+ "origin_mod_y100": [
+  410,
+  145,
+  -170
+ ],
+ "size": [
+  7,
+  24,
+  7
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_FoyerGazebo/cellTerrarium_MainEnergyBeamPuzzle",
+ "build_note": "scripts/sr2/terr_beam_70.py",
+ "note": "溫室微縮博物館水池裡的光源台升起來以後的樣子（RisingRoute.TERRARIUM_MAIN_BEAM 的 Slide）；升起前露出來的部分在 terr_museum 裡。"
+}

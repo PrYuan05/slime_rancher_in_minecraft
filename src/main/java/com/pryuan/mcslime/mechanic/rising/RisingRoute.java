@@ -108,8 +108,9 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     public record Aim(BlockPos source, BlockPos at, String flag) {}
 
     /**
-     * A platform that comes {@code steps} blocks out of a wall with {@code flag}, and stays out. The structure is the platform as it stands then,
+     * A platform that comes {@code steps} blocks out of a wall, a floor or a ceiling with {@code flag}, and stays out. The structure is the platform as it stands then,
      * its low corner at {@code low}, without what is in the wall: its side away from {@code towards} is at the wall's face.
+     * What of it is to be seen before that, its last rows, stands in the building's own file.
      */
     public record Slide(Identifier structure, BlockPos low, Direction towards, int steps, String flag) {}
 
@@ -169,6 +170,14 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
             // from the edge of the platform, 45 blocks over the islands, as far as a running jump carries
             List.of(new AABB(48, 66, -145, 80, 118, -117)),
             List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(new Clouds(BlockPos.ZERO, CORE_ROAD)));
+
+    public static final String BELL_SWITCH = "switch:core_road_bell";
+    /**
+     * The Golden Bell in the tower under the switch room: it lies in the pool until the button in the floor beside it is pressed, and comes up 11 blocks out
+     * of the water (SR2's MovingBell_DOWN and _UP and labySwitchSimple_GoldenBell). The map lays it down there; its file, by golden_bell_70.py, is the same.
+     */
+    public static final RisingRoute GOLDEN_BELL = lifting(List.of(new Switch(new BlockPos(62, 79, -50), BELL_SWITCH)),
+            new Lift(McSlimeMod.id("sr2_bld/core_road_bell"), new BlockPos(62, 67, -58), 11, null, null, BELL_SWITCH));
 
     /**
      * The Waterworks' lower tunnel B: a dark deep pit without a way across, until the button in the middle of the great round lamp over it is
@@ -293,6 +302,27 @@ public record RisingRoute(List<Switch> switches, List<Target> targets, List<Ball
     /** The golden room's button lets the pillar in the middle down its shaft, 40 blocks, to the cave under it. The geyser on it throws one back up. */
     public static final RisingRoute TERRARIUM_GOLD_PILLAR = lifting(List.of(new Switch(new BlockPos(384, 144, -18), "switch:terr_gold_pillar")),
             new Lift(McSlimeMod.id("sr2_bld/terr_gold_pillar"), new BlockPos(381, 143, -14), -40, new Geyser(new BlockPos(383, 149, -12), 42, true), null, "switch:terr_gold_pillar"));
+
+    /** What the switch under the museum's west niche moves, and the one that comes up where the Hyper Gordo sat. */
+    public static final String MUSEUM_SWITCH = "switch:terr_pool_emitter", GORDO_SWITCH = "switch:terr_ceiling_emitter";
+    /**
+     * The Terrarium's main beam (SR2's MainEnergyBeamPuzzle). The switch that hangs in the museum's west niche brings the light source up out of the pool,
+     * 20 blocks; its light goes through the windows of both walls to the orb in the gazebo, and that one opens the gazebo's door (its own GateId). Where the
+     * Hyper Gordo burst a switch comes up, which brings the light source in the gazebo's ceiling down, 13 blocks; its light goes back to the orb over the
+     * museum's niche, and the museum's door opens. Which of them does which SR2's files do not say: that is after their names and the user's recording of
+     * 2026-12-20. Until then the gazebo is to be had by way of the jungle and the ice hall. In the coordinates the three buildings share; everything is
+     * made by {@code scripts/sr2/terr_beam_70.py}.
+     */
+    public static final RisingRoute TERRARIUM_MAIN_BEAM = new RisingRoute(
+            List.of(new Switch(new BlockPos(556, 172, -167), GORDO_SWITCH)),
+            List.of(new Target(new AABB(389.9, 168.9, -167.1, 391.1, 170.1, -165.9), MUSEUM_SWITCH)),
+            List.of(new Ball(new BlockPos(556, 172, -167), "link:laby_hyper", GORDO_SWITCH)),
+            List.of(), List.of(), List.of(), List.of(), List.of(),
+            List.of(new Slide(McSlimeMod.id("sr2_bld/terr_pool_emitter"), new BlockPos(410, 145, -170), Direction.UP, 20, MUSEUM_SWITCH),
+                    new Slide(McSlimeMod.id("sr2_bld/terr_ceiling_emitter"), new BlockPos(510, 171, -168), Direction.DOWN, 13, GORDO_SWITCH)),
+            List.of(), List.of(), List.of(),
+            List.of(new Aim(new BlockPos(413, 167, -167), new BlockPos(538, 168, -167), MUSEUM_SWITCH),
+                    new Aim(new BlockPos(511, 172, -167), new BlockPos(390, 175, -168), GORDO_SWITCH)));
 
     public RisingRoute moved(BlockPos by) {
         return new RisingRoute(

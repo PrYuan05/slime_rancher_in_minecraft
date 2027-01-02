@@ -1,0 +1,18 @@
+{
+ "building": "terr_ceiling_emitter",
+ "origin_mod_y100": [
+  510,
+  171,
+  -168
+ ],
+ "size": [
+  3,
+  19,
+  3
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthTerrarium_FoyerGazebo/cellTerrarium_MainEnergyBeamPuzzle",
+ "build_note": "scripts/sr2/terr_beam_70.py",
+ "note": "溫室涼亭天花板的光源降下來以後的樣子（RisingRoute.TERRARIUM_MAIN_BEAM 的 Slide）；降下來前露出來的部分在 terr_gazebo 裡。"
+}

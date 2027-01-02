@@ -153,8 +153,8 @@ public class RegionMapScreen extends Screen {
         pill(gui, (this.width - rw) / 2, vy1 - 12, rw, 20, CREAM);
         gui.centeredText(this.font, here, this.width / 2, vy1 - 6, INK);
 
-        int done = MapNodeTracker.countUnlockedNodes(ExplorationClientState.getUnlockedFlags());
-        String count = done + "/" + MapNodeTracker.ALL_NODES.size();
+        var nodes = labyrinth ? MapNodeTracker.LABYRINTH_NODES : MapNodeTracker.ALL_NODES;
+        String count = MapNodeTracker.countUnlocked(nodes, ExplorationClientState.getUnlockedFlags()) + "/" + nodes.size();
         int cw = this.font.width(count) + 38;
         int cx = vx1 - cw - 14;
         pill(gui, cx, vy1 - 12, cw, 20, CREAM);
@@ -281,6 +281,8 @@ public class RegionMapScreen extends Screen {
             // the portals home that rise once their Gordo has burst
             for (LabyrinthMap.Gordo g : LabyrinthMap.get().gordos())
                 if (!g.link().isEmpty() && flags.contains(g.link())) icon(gui, PORTAL, mapX(g.at().getX()), mapZ(g.at().getZ()));
+            for (MapNodeTracker.NodeSpec n : MapNodeTracker.LABYRINTH_NODES)
+                if (flags.contains(n.id())) icon(gui, NODE, mapX(n.pos().getX()), mapZ(n.pos().getZ()));
         } else {
             icon(gui, RANCH, mapX(0), mapZ(0));
             // the switch portals' far ends (#79 dropped the old SHORTCUT_SITES list; the Gordo return pads are placed

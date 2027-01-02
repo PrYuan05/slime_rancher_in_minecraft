@@ -74,7 +74,7 @@ public final class RisingRoutes {
             RisingRoute.DREAM_PATHWAY, RisingRoute.DREAM_GATE, RisingRoute.DREAM_LIGHTHOUSE_GATE, RisingRoute.DREAM_ROTUNDA, RisingRoute.DREAM_CENTRAL_TOWER,
             RisingRoute.LAVA_MAZE, RisingRoute.LAVA_FLOOR_SWITCH, RisingRoute.LAVA_STEEL_DOOR,
             RisingRoute.TERRARIUM_PILLARS, RisingRoute.TERRARIUM_BEAM_DOOR, RisingRoute.TERRARIUM_JUNGLE, RisingRoute.TERRARIUM_HUNTER_DOOR,
-            RisingRoute.TERRARIUM_ANGLER_DOOR, RisingRoute.TERRARIUM_GOLD_PILLAR);
+            RisingRoute.TERRARIUM_ANGLER_DOOR, RisingRoute.TERRARIUM_GOLD_PILLAR, RisingRoute.TERRARIUM_MAIN_BEAM, RisingRoute.GOLDEN_BELL);
 
     /** A way for a test, in the level that runs it. */
     @VisibleForTesting

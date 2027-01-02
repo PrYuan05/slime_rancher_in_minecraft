@@ -287,7 +287,7 @@ public class LabyrinthMapTest {
                 lost.merge(BuiltInRegistries.BLOCK.getKey(own.get(p).getBlock()).getPath() + " in " + BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(), 1, Integer::sum);
         });
         System.out.println("[LabyrinthMapTest] set into walls: " + lost);
-        for (LabyrinthMap.Bell b : map.bells()) LabyrinthBigBellBlock.cells(b.at(), b.color(), b.facing()).keySet().forEach(p ->
+        for (LabyrinthMap.Bell b : map.bells()) LabyrinthBigBellBlock.cells(b.lies(), b.color(), b.facing()).keySet().forEach(p ->
                 assertTrue(under.get(p) == null || under.get(p).isAir() || !under.get(p).getFluidState().isEmpty() || !under.get(p).isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), b + " stands in " + under.get(p) + " at " + p));
         for (LabyrinthMap.Gordo g : map.gordos()) assertTrue(free(g.at().getX(), g.at().getY(), g.at().getZ()) && !free(g.at().getX(), g.at().getY() - 1, g.at().getZ()), g + " sits in " + at(g.at().getX(), g.at().getY(), g.at().getZ()));
         assertEquals(5, map.bells().stream().map(LabyrinthMap.Bell::color).distinct().count(), "a bell of each colour");

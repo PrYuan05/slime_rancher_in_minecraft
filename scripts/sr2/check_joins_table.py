@@ -197,8 +197,8 @@ DOORS = {
     '風車田岔路不穩定牆': dict(of='dream_windfarm_side', box=(-307, 130, -420, -303, 134, -419), rule='null', by=[]),
     '風車神殿不穩定牆': dict(of='dream_windfarm_temple', box=(-463, 189, -424, -462, 195, -418), rule='null', by=[]),
     '外牆光束門': dict(of='terr_wall', box=(166, 110, -130, 169, 116, -125), rule='link', by=[('第四根柱子的受光球', (153, 117, -102))]),
-    '博物館光束門': dict(of='terr_museum', box=(450, 155, -169, 450, 159, -165), rule='?', by=[]),
-    '前廳光束門': dict(of='terr_foyer', box=(475, 155, -169, 475, 159, -165), rule='?', by=[]),
+    '博物館光束門': dict(of='terr_museum', box=(450, 155, -169, 450, 159, -165), rule='feed', by=[('博物館西壁龕上的受光球', (390, 174, -168)), ('涼亭天花板的光源', (511, 185, -167)), ('Hyper Gordo 底下的開關', (556, 172, -167))]),
+    '前廳光束門': dict(of='terr_foyer', box=(475, 155, -169, 475, 159, -165), rule='feed', by=[('涼亭石拱上的受光球', (538, 167, -167)), ('水池裡的光源', (413, 147, -167)), ('西壁龕吊著的開關', (390, 169, -167))]),
     '前廳不穩定牆': dict(of='terr_foyer', box=(460, 155, -162, 465, 160, -162), rule='null', by=[]),
     '知識大廳不穩定牆': dict(of='terr_hall', box=(345, 151, -172, 350, 156, -172), rule='null', by=[]),
     '溫室鐘房不穩定牆': dict(of='terr_gazebo', box=(510, 155, -204, 517, 165, -204), rule='null', by=[]),
@@ -290,4 +290,5 @@ LOOKED = (
     dict(kind='視線', of=('terr_jungle', 'terr_play'), box=(426, 144, -66, 429, 149, -66), why='弧形大玻璃窗，玻璃畫在銅條的格子裡'),
     dict(kind='視線', of=('terr_jungle', 'terr_lab'), box=(451, 143, -54, 452, 147, -51), why='銅門旁的門廊，室外'),
     dict(kind='視線', of=('terr_jungle', 'terr_tower'), box=(429, 150, -66, 429, 151, -66), why='弧形大玻璃窗上緣，玻璃畫在銅條的格子裡'),
+    dict(kind='視線', of=('ww_lower_a', 'ww_pavilion'), box=(-117, 65, 196, -103, 68, 197), why='走廊地板底下兩側的凹處，在室外'),
 )

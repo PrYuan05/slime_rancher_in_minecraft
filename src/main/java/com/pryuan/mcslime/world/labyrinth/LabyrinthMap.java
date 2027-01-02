@@ -53,7 +53,11 @@ public final class LabyrinthMap {
 
     public record Gordo(SlimeSpecies species, BlockPos at, String link, Direction facing) {}
 
-    public record Bell(LabyrinthBigBellBlock.BellColor color, BlockPos at, Direction facing) {}
+    /** @param rises how far under that it lies until a route brings it up (RisingRoute.GOLDEN_BELL); 0 if it hangs there from the first */
+    public record Bell(LabyrinthBigBellBlock.BellColor color, BlockPos at, Direction facing, int rises) {
+        /** Where it is laid. */
+        public BlockPos lies() { return at.below(rises); }
+    }
 
     /** Where somebody who comes into the labyrinth is set down, and which way they look. */
     public record Arrival(BlockPos at, float yaw) {}
@@ -116,9 +120,9 @@ public final class LabyrinthMap {
         }
         for (JsonElement e : json.getAsJsonArray("bells")) {
             JsonObject o = e.getAsJsonObject();
-            Bell b = new Bell(LabyrinthBigBellBlock.BellColor.valueOf(o.get("color").getAsString().toUpperCase(Locale.ROOT)), pos(o.getAsJsonArray("at")), facing(o));
+            Bell b = new Bell(LabyrinthBigBellBlock.BellColor.valueOf(o.get("color").getAsString().toUpperCase(Locale.ROOT)), pos(o.getAsJsonArray("at")), facing(o), o.has("rises") ? o.get("rises").getAsInt() : 0);
             bells.add(b);
-            LabyrinthBigBellBlock.cells(b.at(), b.color(), b.facing()).forEach((at, state) -> put(new Placed(at, state, null)));
+            LabyrinthBigBellBlock.cells(b.lies(), b.color(), b.facing()).forEach((at, state) -> put(new Placed(at, state, null)));
         }
         for (JsonElement e : json.getAsJsonArray("gordos")) {
             JsonObject o = e.getAsJsonObject();

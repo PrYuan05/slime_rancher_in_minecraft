@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -197,6 +198,7 @@ public class LabyrinthBigBellBlock extends Block implements EntityBlock {
      * struck only just now.
      */
     public static boolean ring(ServerLevel level, BlockPos main, Vec3 along, @Nullable ServerPlayer by) {
+        if (level.getFluidState(main.above(HIGH)).is(FluidTags.WATER)) return false;   // it still lies in its pool (RisingRoute.GOLDEN_BELL)
         BlockState state = level.getBlockState(main);
         if (!(state.getBlock() instanceof LabyrinthBigBellBlock bell) || !(level.getBlockEntity(main) instanceof LabyrinthBigBellBlockEntity be) || !be.strike(level.getGameTime())) return false;
         String color = state.getValue(COLOR).getSerializedName();

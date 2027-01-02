@@ -1,0 +1,18 @@
+{
+ "building": "core_road_bell",
+ "origin_mod_y100": [
+  62,
+  67,
+  -58
+ ],
+ "size": [
+  3,
+  6,
+  3
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "sr2_cell": "zoneLabyrinthCorePath/cellTheGoldenBell",
+ "build_note": "scripts/sr2/golden_bell_70.py",
+ "note": "金鐘沉在鐘塔水池底的樣子（RisingRoute.GOLDEN_BELL 的 Lift，按下地板的圓按鈕後升 11 格）。地圖另外放一份，不要把這個檔放進地圖。"
+}
