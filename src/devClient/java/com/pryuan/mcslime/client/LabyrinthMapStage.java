@@ -636,7 +636,7 @@ final class LabyrinthMapStage {
         bounce("third bloom of the jump route", new Vec3(-308, 95.4, 112), 98.9);
         then("treasure pod over the jump route", 400, t -> {
             BlockPos pod = new BlockPos(-318, 99, 111);
-            if (t == 0) { level.getChunk(pod); put(new Vec3(-315.5, 99, 112.5), middle(pod), false); return false; }
+            if (t == 0) { level.getChunk(pod); put(new Vec3(-315.5, 99, 112.5), Vec3.atCenterOf(pod), false); return false; }
             if (t < 60) return false;
             check(level.getBlockState(pod).getBlock() instanceof com.pryuan.mcslime.block.TreasurePodBlock && Math.abs(p.getY() - 99) < 0.1, "treasure pod over the jump route: one stands before it at " + p.blockPosition().toShortString());
             return true;
