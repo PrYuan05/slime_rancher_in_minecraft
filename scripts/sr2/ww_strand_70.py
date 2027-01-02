@@ -10,6 +10,7 @@ z 165, floor 74) is this building's south door. Buildings stand symmetrical abou
   drums         what the dish stands on, down to y 42; round platforms and geysers between them
   south front   z 144: the great arch, a half-round platform (81) and the hall that slopes down to the gold ring door
   below y 36    open: SR2's abyss
+  maze's drop   middle (-303, 77), in the rock behind the north-western wall, y 80..117: where one falls in from Dreamland's maze (maze_drop.py)
 
 The mechanisms and the falling water are left out of the file and listed in ww_strand_mechs.json; --with-mechs=<file.nbt> also
 writes a copy that has them, for photos.
@@ -23,6 +24,7 @@ from scipy import ndimage
 import sr2_building
 import ww_stones as stones
 import ww_corridor_70 as ww
+import maze_drop as drop
 from ww_corridor_70 import G, MECH, POOLS, L, WATER, SOUTH, NORTH, STAIR, SIDE, FLAT, add, full, put, ivy, kelp, reef, statue, log
 
 OUT = 'src/main/resources/data/mcslime/structure/sr2_bld/ww_strand.nbt'
@@ -608,6 +610,45 @@ def light(air):
         G[p] = 'minecraft:light[level=15,waterlogged=false]'
 
 
+def maze_drop():
+    """the lower half of the shaft that comes down from the maze's secret way: a pool at its foot, a low way out of it through the water, an arch in the court's wall"""
+    water, top = set(), drop.TOP_WATER
+    for x, z in drop.HOLE:
+        r = np.hypot(x + .5 - drop.MID[0], z + .5 - drop.MID[1])
+        water |= {(x, y, z) for y in range(top - (r < 2 and z < 78) - (r < 3.2 and z < 79), top + 1)}
+    water |= {(x, top, z) for x in drop.OUT for z in range(81, 87)}
+    water |= {(x, top, z) for x in range(-308, -299) for z in range(84, 92) if np.hypot(x + .5 - drop.MID[0], z + .5 - 86.5) < 4}
+    free = {(x, y, z) for x, z in drop.HOLE for y in range(top + 1, drop.SEAM)}
+    free |= {(x, top + 1, z) for x in drop.OUT for z in range(81, 84)}                  # two blocks with the water: nobody gets through dry
+    for z in range(84, 90):
+        free |= {(x, y, z) for x in drop.OUT for y in range(top + 1, top + 4)} | {(x, top + 4, z) for x in drop.OUT[1:3]}
+    assert not water & ww.INSIDE
+    free -= ww.INSIDE
+    G.update({p: KIND[ROCK] for p in water | free if p not in G})
+    bed = lambda x, y, z: np.floor(y + .5 + .8 * np.sin((x + .5) / 9) + .8 * np.cos((z + .5) / 7)) % 9 == 0 if y < drop.SEAM - 4 else y == drop.SEAM - 1
+    n = drop.WALL
+    ball = [(a, b, c) for a in range(-n, n + 1) for b in range(-n, n + 1) for c in range(-n, n + 1) if a * a + b * b + c * c < 9.7]
+    low = {q for q in water | free if q[1] <= top + 5}                                   # rock round the pool and the way out; the shaft's own wall is the maze's
+    for p in ({add(q, d) for q in low for d in ball} | {(x, y, z) for x, z in drop.SHELL for y in range(top + 1, drop.SEAM)}) - ww.INSIDE - water - free:
+        G.setdefault(p, KIND[DARK if bed(*p) else ROCK])
+    for p in free:
+        assert G[p] in (KIND[ROCK], KIND[DARK]), ('the shaft cuts into something', p, G[p])
+        del G[p]
+    for x, side in ((drop.OUT[0], 'west'), (drop.OUT[-1], 'east')):                     # the arch's shoulders
+        for z in range(84, 90):
+            if (x, top + 4, z) in G:
+                G[x, top + 4, z] = f'{KIND[ROCK]}_stairs[facing={side},half=top,shape=straight,waterlogged=false]'
+    for p in water:
+        assert full(p), ('no rock to sink the pool in', p, G.get(p))
+        G[p] = WATER
+    POOLS['迷宮密室豎井底的水池'] = water
+    ww.INSIDE.update(free)
+    for y in (top + 1, 96, 109):                                                # SR2's lights go down with its pipe
+        G[drop.MID[0], y, drop.MID[1]] = 'minecraft:light[level=15,waterlogged=false]'
+    G[drop.MID[0], top + 1, 82] = 'minecraft:light[level=15,waterlogged=false]'
+    log['cells of the drop from the maze'] += len(free)
+
+
 def mechanisms():
     MECH[-321, 88, 145] = 'mcslime:shadow_plort_collector[claimed=false,facing=east,fill=0]'
     MECH.update(GEYSERS)
@@ -636,7 +677,7 @@ def write_mechs(path, lo, size):
         entry('間歇泉（入口平台前）', 'labyGeyser (3)', [-284, 64, 132], (972, 23, -1221), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
         entry('間歇泉（西北高管）', 'labyGeyser (1)', [-298, 96, 96], (949, 68, -1165), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
         entry('間歇泉（西岩台，1.48 倍）', 'labyGeyser_0 (2)', [-312, 63, 110], (929, 21, -1188), block='mcslime:labyrinth_geyser[patina=true]', note=spout),
-        entry('間歇泉（斜的，在天花板粗管口）', 'labyGeyser (2)', None, (940, 92, -1160), block='沒有蓋：它歪著掛在天花板的粗管口，用途不確定'),
+        entry('間歇泉（斜的，在天花板粗管口）', 'labyGeyser (2)', None, (940, 92, -1160), block='沒有蓋：SR2 用它和西北高管那座把玩家噴上天花板的斜鋼管，回到夢境的迷宮密室；使用者決定這條路只能往下'),
         entry('暗影收集器 WallLighting', 'shadowPlortDoor', [-321, 88, 145], (917, 54, -1238), block='mcslime:shadow_plort_collector[facing=east]', cells='3×3×3，中心格在 mod'),
         entry('寶箱 ×2（東、西凹室）', 'treasure container', None, None, near=[[-245, 87, 145.7], [-308.8, 87, 145.6]], block='還沒放'),
     ]
@@ -646,8 +687,8 @@ def write_mechs(path, lo, size):
               ('envLabPipesGrate', (928.5, 63.9, -1183.3)), ('envLabPipesGrate', (985.6, 83.2, -1178.7)), ('envCaveLabCorners', (1019.3, 58.4, -1238.8)), ('envCaveLabCorners', (926.4, 57.0, -1240.0))]
     pools = []
     for name, c in POOLS.items():
-        y = next(iter(c))[1]
-        rim = {add(p, (a, 0, b)) for p in c for a, b in FLAT} - c
+        y = max(p[1] for p in c)                              # the water's surface, and what stands round that
+        rim = {add(p, (a, 0, b)) for p in c if p[1] == y for a, b in FLAT} - c
         pools.append({'name': name, 'surface_y': round(y + .89, 2), 'rim_top_y': min(y + (2 if full(add(q, (0, 1, 0))) else 1) for q in rim), 'cells_mod': [list(p) for p in sorted(c)]})
     falls = []
     for name, c in FALLS.items():
@@ -658,7 +699,8 @@ def write_mechs(path, lo, size):
     doc = {'building': 'ww_strand', 'sr2_cell': 'zoneLabStrandEntrance/cellWaterworksEntryStrand', 'origin_mod_y100': [int(v) for v in lo], 'size': [int(v) for v in size], 'scale': .7,
            'scale_note': '使用者：「照 SR2 重蓋」、「70%」。x = 0.7(SR2x-1378)，y = 100+0.7(SR2y-73)，z = 20-0.7(SR2z+1059)；放進地圖的位置還沒決定。',
            'build_steps': ['python -I scripts/sr2/ww_strand_rock.py <SR2 匯出>/…/zoneLabStrandEntrance.glb：岩洞轉成方塊，存 ww_strand_rock.npz（只有岩洞要改時才重跑）', 'python -I scripts/sr2/ww_strand_70.py'],
-           'joins': 'ww_corridor：南門 x -287..-280、z 165、地面站立高度 74，兩棟沒有共用的格子。',
+           'joins': 'ww_corridor：南門 x -287..-280、z 165、地面站立高度 74，兩棟沒有共用的格子。dream_maze_secret：西北牆後面岩石裡的豎井（中心 x -303、z 77，直徑 8），這一棟蓋 y 80..117，上半段 y 118..130 在 dream_maze_secret，兩棟沒有共用的格子；只能從夢境往下。',
+           'maze_drop_note': '從夢境迷宮密室（腳高 131）掉進水池（水面 82.89）：落差 48 格，水有 1 到 3 格深，不受傷。出口是南邊 2 格高、水深 1 格的矮水道（x -305..-302、z 81..83），出去是牆上的拱和岩台（站立高度 83）。水道一定會碰到水，被間歇泉噴高的玩家到這裡升級背包也要從水面重算 24 格，最高到 y 108 左右，離洞穴地面還差 23 格。水道不要加高，也不要把水拿掉，不然從西北間歇泉可以飛回去，繞過暗影寶石門。位置和大小在 scripts/sr2/maze_drop.py。',
            'note': '結構座標 = mod − origin。機關和落水不放進 nbt（要看全貌：--with-mechs=<檔案>）。near 是 SR2 的位置，還沒定到格子。y 36 以下是開的，等於 SR2 的深淵；放進地圖時要決定掉下去怎麼辦。',
            'mechs': mechs, 'falls': falls, 'falls_note': 'columns_mod 是 [x, z, 最低 y, 最高 y]，用落水方塊（water level=8）填。',
            'ambient_sounds': [{'sr2_source': n, 'mod': at(*p)} for n, p in sounds],
@@ -666,7 +708,7 @@ def write_mechs(path, lo, size):
            'pools': pools, 'pools_note': '水只准在 cells_mod 這些格子（check_building.py 會查）。',
            'stand_ins': ['大盤到角落平台的粗管：SR2 ⌀4.2，用 ⌀3 的中管（粗管沒有斜段和彎頭）', '吊桿：SR2 是粗鐵桿加大環，用 ⌀0.9 的細管加箍', '大盤的雕花木金圈：石磚底座上面放 ⌀17 銅環（SR2 寬 2 格、鏤空；銅環寬不到 1 格）', '南牆菱形飾牌：鋼方塊拼的菱形加漩渦圓牌', '圓壁燈：牆裡的光加 ⌀3 銅環',
                          '寬葉海草：現有的兩種海草', '圓柱：天空區圓角 2×2', '噴泉史萊姆臉：石頭史萊姆放大到 6.4 格'],
-           'not_built': ['天花板西北 ⌀21 的超大斜管', '破水管和散落的管段', '粗鎖鏈的扣環', '深淵的青色光和霧（現在只有看不見的光源，沒有顏色）']}
+           'not_built': ['天花板西北 ⌀21 的超大斜管（SR2 從這裡通夢境的迷宮密室；改成牆後面直的岩石豎井，只能往下）', '破水管和散落的管段', '粗鎖鏈的扣環', '深淵的青色光和霧（現在只有看不見的光源，沒有顏色）']}
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(stones.texts(doc), f, ensure_ascii=False, indent=1)
         f.write('\n')
@@ -703,6 +745,7 @@ def build():
     furniture()
     plants()
     light(air)
+    maze_drop()
     ww.check(s)
     for p in MECH:
         assert p not in G, ('in the way of a mechanism', p, G.get(p), MECH[p])
