@@ -31,6 +31,7 @@ import check_building
 from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY, NO_GAP
 
 BLD = check_building.BLD
+MAP = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/map.json')
 CLIMB = 12                                                          # JetpackClimb.BASE_CLIMB
 RESCUE = 24                                                         # CloudSeaSafetyHandler.RESCUE_TRIGGER_Y: who falls this low is taken back up
 OK, BAD, DIM = '通過', '有問題', '看不出來'
@@ -120,7 +121,7 @@ def filled(name, state):
     return np.repeat(flat[::-1][None], 4, 0) if along == 2 else np.repeat(flat[:, None], 4, 1)
 
 
-NOT_LAID = re.compile(r'_lift_|_after$|^terr_pillars$|_platform$|beam_door$|^terr_(hunter|angler)_door$|^terr_gold_pillar$')
+NOT_LAID = re.compile(r'^dress_|_lift_|_after$|^terr_pillars$|_platform$|beam_door$|^terr_(hunter|angler)_door$|^terr_gold_pillar$')
 FIRST = ['terr_gold', 'terr_secrets']
 NEXT = ('tower_a tower_b tower_c tower_d tower_e lower_courtyard_a sky_broken_tower sky_mid_courtyard sky_lower_courtyard_b sky_right_pathway '
         'sky_lava_exit dream_maze dream_pathway dream_lost_lighthouse').split()
@@ -162,15 +163,19 @@ X0, Y0, Z0 = -700, 0, -720                                          # the corner
 class World:
     """Every block there is: `key` sorted, with its state, kind and building; `lost` holds the cells another building has too."""
 
-    def __init__(self):
+    def __init__(self, dress=True):
+        """dress: with the outer walls of outer_dress.py, as part of the buildings they stand before"""
         names = files()
         lifts = {}
         for n in {m[1].split('_lift_')[0] for m in MOVED if '_lift_' in m[1]}:
             lifts[n] = json.load(open(os.path.join(HERE, 'dream_lifts.json'), encoding='utf8'))['lifts'][n]
         jobs = [(n, n, None, (0, 0, 0)) for n in names] + [m for m in MOVED]
+        if dress:
+            at = {b['name']: b['at'] for b in json.load(open(MAP, encoding='utf-8'))['buildings']}
+            jobs += [(n[6:], n, tuple(at[n]), (0, 0, 0)) for n in sorted(at) if n.startswith('dress_')]
         stamp = hashlib.md5(json.dumps([['how it is kept', 2]] + [[j[1], os.stat(os.path.join(BLD, j[1] + '.nbt')).st_mtime_ns, j[2], j[3]] for j in jobs]).encode()).hexdigest()
         self.names = names + [m[0] for m in MOVED if m[0] not in names]
-        keep = os.path.join(tempfile.gettempdir(), 'mcslime_check_joins.npz')
+        keep = os.path.join(tempfile.gettempdir(), 'mcslime_check_joins%s.npz' % ('' if dress else '_bare'))
         try:
             d = np.load(keep)
             fresh = str(d['stamp']) == stamp
@@ -1549,8 +1554,8 @@ def main():
     if len(words) > 1 or set(words) - set(PARTS) - {'all'} or set(opts) - {'only', 'json'}:
         sys.exit(__doc__)
     began = time.time()
-    world = World()                                                 # `all` only makes sure of the file the four read
     todo = list(PARTS) if words in ([], ['all']) else words
+    world = World(dress=set(todo) != {'seams'} and set(todo) != {'sight'})     # those two look at the walls behind the outer ones; `all` only makes sure of the file the others read
     if len(todo) == 1:
         door_cells(world)
         rows = PARTS[todo[0]](world, opts.get('only', ''))
@@ -1560,6 +1565,7 @@ def main():
         out = {todo[0]: rows}
     else:
         del world
+        World(dress=False)
         out, ran = {}, []
         for p in todo:
             f = os.path.join(tempfile.gettempdir(), f'mcslime_check_joins_{os.getpid()}_{p}.json')
