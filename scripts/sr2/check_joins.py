@@ -126,7 +126,7 @@ FIRST = ['terr_gold', 'terr_secrets']
 NEXT = ('tower_a tower_b tower_c tower_d tower_e lower_courtyard_a sky_broken_tower sky_mid_courtyard sky_lower_courtyard_b sky_right_pathway '
         'sky_lava_exit dream_maze dream_pathway dream_lost_lighthouse').split()
 LAST = ('dream_vista_hills dream_vista_gate dream_vista_bridge dream_vista_mills dream_vista_windfarm core_road core_road_scenery '
-        'core_road_bridge1 core_road_bridge2 core_hall core_hall_core').split()
+        'core_road_bridge1 core_road_bridge2 core_hall core_hall_core ww_court_mills ww_court_route').split()
 # (the building that holds the part, file, low corner, moved by, take these cells away first): where a part stands once it has moved
 MOVED = [('dream_pathway', 'dream_pathway_lift_lowered', (-101, 113, -39), (0, 0, 0)), ('dream_gate', 'dream_gate_lift_lowered', (-94, 135, -64), (0, 0, 0)),
          ('dream_lighthouse_gate', 'dream_lighthouse_gate_lift_lowered', (-224, 149, -114), (0, 0, 0)),

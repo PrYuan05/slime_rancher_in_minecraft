@@ -15,6 +15,7 @@ anew without losing its outside; run this again when its walls have changed.
   python -X utf8 -W ignore scripts/sr2/outer_dress.py            write the files and their rows in map.json (about two minutes)
   python -X utf8 -W ignore scripts/sr2/outer_dress.py --list=F   only write the cells to F: [[x, y, z, state, building], ...]
 """
+import itertools
 import sys, os, json, re, time, glob, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -40,9 +41,22 @@ def outdoors(free,r=4):
     for ax in (0,1,2): a=nd.maximum_filter1d(a.view(np.uint8),2*r+1,axis=ax).view(bool)
     return a&free
 
+PLUGS=(('lava_gold_tunnel',(406,409,88,89,51,52)),('lava_river',(371,373,74,74,5,6)),('lava_entrance',(398,398,80,110,68,68)),('lava_mid_tunnel',(304,304,91,91,37,37)))
 def sh(a,dy=0,dz=0,dx=0,fill=False):
     """the array looked at from a step further: out[p] = a[p + d]"""
     out=np.full_like(a,fill); s=[slice(max(0,d),n+min(0,d)) for d,n in zip((dy,dz,dx),a.shape)]; t=[slice(max(0,-d),n+min(0,-d)) for d,n in zip((dy,dz,dx),a.shape)]; out[tuple(t)]=a[tuple(s)]; return out
+
+def within(own,hard):
+    """the free cells with one and the same building over them and on all four sides: inside it, even where its floor is open (the
+    Waterworks' outer court hangs over the clouds without one)"""
+    first,same=None,~hard
+    for ax,back in ((0,True),(1,False),(1,True),(2,False),(2,True)):
+        a,h=np.moveaxis(own,ax,0),np.moveaxis(hard,ax,0); hit=np.full(a.shape,255,np.uint8); last=np.full(a.shape[1:],255,np.uint8)
+        for i in (range(a.shape[0]-1,-1,-1) if back else range(a.shape[0])): hit[i]=last; last=np.where(h[i],a[i],last)
+        hit=np.moveaxis(hit,0,ax)
+        if first is None: first=hit; same&=hit<255
+        else: same&=hit==first
+    return same
 
 def runs(a):
     """how long the vertical run of True is that a cell belongs to"""
@@ -60,7 +74,7 @@ MASON={  # the rows of a band from below (block, its round twin, place over the 
  'ww':  dict(least=26,period=16,first=4,band=((COPPER,CROUND),(WW+'wine_stone',)*2),post=(WW+'lilac_stone',)*2,step=10,slit=None),
 }
 WHO={'terr_wall':'terr','terr_gate':'terr','terr_gazebo':'terr','terr_museum':'terr','terr_lab':'terr','terr_play':'terr','terr_music':'terr','terr_hall':'terr','terr_tower':'terr','terr_bell':'terr','terr_gold':'terr',
- 'terr_weeds':'terr','terr_foyer':'terr','terr_lookout':'terr','terr_secrets':'terr','terr_ice_hall':'terr','terr_iceage':'terr','terr_jungle':'terr','terr_glacier':'terr','prisma_garden':'sky','core_hall':'sky','strand_hub_connection':'sky','dream_bells':'sky',
+ 'terr_weeds':'terr','terr_foyer':'terr','terr_lookout':'terr','terr_secrets':'terr','terr_iceage':'terr','terr_jungle':'terr','prisma_garden':'sky','core_hall':'sky','strand_hub_connection':'sky','dream_bells':'sky',
  'dream_gate':'sky','ww_tower':'ww','ww_strand':'ww','ww_pavilion':'ww','ww_corridor':'ww','ww_courtyard':'ww','ww_lower_a':'ww','ww_lower_b':'ww','ww_lower_c':'ww','ww_upper':'ww','ww_steel':'ww','ww_water':'ww'}
 PLAIN={'terr':(SMOOTH,),'sky':(SMOOTH,COURSE),'ww':tuple(WW+k+'_stone' for k in ('pale','grey','blush','lilac','indigo'))}
 
@@ -119,15 +133,17 @@ class Dress:
             more=g&s.free
             if _==2: s.O=more.copy()                                          # notches three deep are outside whatever they lead to
         leak=more&~s.O; left=s.free&~more; lab,c=nd.label(left); size=np.bincount(lab.ravel()); big=size[lab]>=200; big&=left; del lab; lab,c=nd.label(leak); bad=np.zeros(c+1,bool); bad[np.unique(lab[nd.maximum_filter(big,3)&leak])]=True; s.O|=leak&~bad[lab]; del lab,left,big,more,leak
+        inner=within(s.own,~s.free); say('inside with an open floor',dict(collections.Counter(w.names[i] for i in s.own[nd.maximum_filter(inner&s.O,3)&~s.free&(s.own<255)].tolist()).most_common(14))); s.O&=~inner; del inner
         room=s.free&~s.O; lab,c=nd.label(room); P=reached(w)-s.lo; hit=np.zeros(c+1,bool); hit[lab[P[:,1],P[:,2],P[:,0]]]=True; hit[0]=False; s.room=hit[lab]; del lab; say('rooms one comes into',s.room.mean(),hit.sum(),'of',c)
         s.out={}; s.count=collections.Counter(); no=np.zeros_like(s.free)
         for p,r in boxes(w):
             x,y,z=(int(v) for v in np.array(p)-s.lo); no[max(y-1,0):y+2,max(z-r,0):z+r+1,max(x-r,0):x+r+1]=True
-        s.clear&=~no; s.air=s.clear&~nd.binary_dilation(s.room,np.ones((3,3,3)),mask=s.free); s.clear&=~nd.binary_dilation(s.room,np.ones((3,3,3)),iterations=3,mask=s.free); s.no=no      # nor just outside an opening of a room
+        s.clear&=~no; s.air=s.clear&~nd.binary_dilation(s.room,iterations=2,mask=s.free); s.clear&=~nd.binary_dilation(s.room,iterations=3,mask=s.free); s.no=no      # nor just outside an opening of a room (by faces: corner to corner it went through the thin shells of the domes)
+        s.trim=nd.binary_dilation(np.isin(s.sid,[i for i,t in enumerate(w.states) if 'copper_trim' in t or 'brass_ring' in t])&(s.own<255),np.ones((3,3,3)))
     def crop(s,n,pad=12):
         a,b=s.w.box[n]; a=np.maximum(a-s.lo-pad,0); b=np.minimum(b-s.lo+pad+1,[s.kind.shape[2],s.kind.shape[0],s.kind.shape[1]]); return (slice(a[1],b[1]),slice(a[2],b[2]),slice(a[0],b[0])),a+s.lo
     def mason(s,n,k):
-        q,at=s.crop(n); i=s.w.names.index(n); own,sid,O,free,clear,inside=(v[q] for v in (s.own,s.sid,s.O,s.free,s.clear,s.room)); m=MASON[k]
+        q,at=s.crop(n); i=s.w.names.index(n); own,sid,O,free,clear,inside=(v[q] for v in (s.own,s.sid,s.O,s.free,s.clear,s.room)); m=MASON[k]; dark=np.isin(sid,[j for j,t in enumerate(s.w.states) if t.startswith(WW+'indigo')])
         stone=np.isin(sid,[j for j,t in enumerate(s.w.states) if t.split('[')[0] in PLAIN[k]+(ROUND,)])
         W=(own==i)&stone; F={d:W&sh(O,0,d[1],d[0]) for d in DIRS}; seen=np.zeros_like(W)
         for d in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)): seen|=sh(inside,*d)
@@ -161,7 +177,7 @@ class Dress:
             A=np.moveaxis(A,2,0) if d[0] else np.moveaxis(A,1,0)            # [plane, y, along]
             T=np.moveaxis(~seen&W,2,0) if d[0] else np.moveaxis(~seen&W,1,0)
             N=np.moveaxis(s.no[q],2,0) if d[0] else np.moveaxis(s.no[q],1,0)
-            solid=np.moveaxis(~free,2,0) if d[0] else np.moveaxis(~free,1,0); back=-(d[0] or d[1])
+            solid=np.moveaxis(~free,2,0) if d[0] else np.moveaxis(~free,1,0); back=-(d[0] or d[1]); by=np.moveaxis(s.trim[q]|sh(dark,0,-d[1],-d[0]),2,0) if d[0] else np.moveaxis(s.trim[q]|sh(dark,0,-d[1],-d[0]),1,0)   # no post over a copper bar, nor on a dark vault
             for p in np.flatnonzero(A.any((1,2))):
                 lab,c=nd.label(A[p])
                 for j,box in enumerate(nd.find_objects(lab),1):
@@ -169,9 +185,9 @@ class Dress:
                     if h<9 or wd<8 or M.sum()<90: continue
                     bays=max(1,round((wd-2)/m['step'])); spots=[round(v*(wd-2)/bays) for v in range(bays+1)]
                     for t in spots:
-                        two=M[:,t]&M[:,t+1]
+                        two=M[:,t]&M[:,t+1]; no=by[p][box]; two&=~(no[:,t]|no[:,t+1])
                         for y0,y1 in spans(two,7):
-                            if y1-y0+1<.4*h: continue
+                            if y1-y0+1<.7*h: continue
                             for y in range(y0,y1+1):
                                 base=y-y0<2 or y==y1
                                 for u in (0,1):
@@ -201,38 +217,50 @@ class Dress:
         q,at=s.crop(n); own=s.own[q]==s.w.names.index(n); free,O=s.free[q],s.O[q]; hard=own&~free; H=np.where(hard.any(0),hard.shape[0]-1-hard[::-1].argmax(0),-1); zz,xx=np.indices(H.shape); dx,dz=xx+at[0]+.5-cx,zz+at[2]+.5-cz; r=np.hypot(dx,dz); rib=np.zeros(H.shape,bool)
         for k in range(ribs):
             a=turn+2*np.pi*k/ribs; rib|=(abs(-np.sin(a)*dx+np.cos(a)*dz)<wide)&(np.cos(a)*dx+np.sin(a)*dz>2.4)
-        for v in rings: rib|=abs(r-v)<.75
-        rib&=(r<=R)&(H>0); c=0
+        ring=np.zeros_like(rib)
+        for v in rings: ring|=abs(r-v)<.75
+        mid=nd.generic_filter(np.where(ring,H,np.nan).astype(float),lambda v: np.nanmedian(v) if (v==v).any() else 0,5); ring&=H>=mid-1       # nor stones of a ring a step below the rest of it
+        rib|=ring; rib&=(r<=R)&(H>0); c=0; put=np.zeros_like(rib)
+        for z,x in zip(*np.nonzero(rib)): y=H[z,x]+1; put[z,x]=y<H.size and s.clear[q][y,z,x] and O[y,z,x]
+        lab,_=nd.label(put&~ring,np.ones((3,3))); size=np.bincount(lab.ravel()); rib&=~(put&~ring&(size[lab]<9))          # no stubs of ribs at a ring
         for z,x in zip(*(v.tolist() for v in np.nonzero(rib))):
             up=max([H[z+b,x+a] for a in (-1,0,1) for b in (-1,0,1) if rib[z+b,x+a] and H[z+b,x+a]-H[z,x]<9]+[H[z,x]+1])
             for y in range(H[z,x]+1,up+1):
                 if True:
                     if s.clear[q][y,z,x] and O[y,z,x]: s.out[int(x+at[0]),int(y+at[1]),int(z+at[2])]=(n,COPPER); s.count[n]+=1; c+=1
+        left=[p for p,(m,v) in s.out.items() if m==n and v==COPPER and np.hypot(p[0]+.5-cx,p[2]+.5-cz)<=R+1 and p[1]>at[1]+H[H>0].max()-R*1.3]
+        if left:                                         # no odd bits of a rib
+            P=np.array(left); g=np.zeros(P.max(0)-P.min(0)+1,bool); g[tuple((P-P.min(0)).T)]=True; lab,_=nd.label(g,np.ones((3,3,3))); size=np.bincount(lab.ravel())
+            for p,k in zip(left,lab[tuple((P-P.min(0)).T)]):
+                if size[k]<14: del s.out[p]; c-=1
         say(n,'dome',c)
     def rock(s,names,tag='lava'):
         """fluted rock before the flat sides of the caves, and roots under them"""
         box=[s.w.box[n] for n in names]; lo=np.min([b[0] for b in box],0)-s.lo-14; hi=np.max([b[1] for b in box],0)-s.lo+15; lo=np.maximum(lo,0); q=(slice(lo[1],hi[1]),slice(lo[2],hi[2]),slice(lo[0],hi[0])); at=lo+s.lo
         own,sid,O,free,clear,room,kind=(v[q] for v in (s.own,s.sid,s.O,s.free,s.clear,s.room,s.kind)); mine=np.isin(own,[s.w.names.index(n) for n in names]); stone=[i for i,t in enumerate(s.w.states) if re.search('sr2_cave_(wall|roof|floor)|sr2_soft_rock_ember|ss_cave_rock|ember_boulder_rock',t)]
         W=mine&np.isin(sid,stone); hard=~free; near=nd.maximum_filter((kind==J.CLEAR)|(kind==J.DOOR)|(kind==J.THIN)|(kind==J.LAVA),3)
-        t=1.7+2.3*noise(W.shape[1:],9,5)+1.1*noise(W.shape[1:],4,6); bed=.9*noise((W.shape[0]+40,),5,12); add=np.zeros_like(W); F=np.zeros_like(W)
+        t=1.7+2.3*noise(W.shape[1:],9,5)+1.1*noise(W.shape[1:],4,6); bed=.9*noise((W.shape[0]+40,),5,12); add=np.zeros_like(W); F=np.zeros_like(W); lump=nd.gaussian_filter(np.random.default_rng(13).standard_normal(W.shape).astype(np.float32),(1.6,2.2,2.2)); lump*=1.5/lump.std()
         for d in DIRS: F|=W&sh(O,0,d[1],d[0])
         tall=runs(F)>=4
         for y in range(W.shape[0]):
             if not tall[y].any(): continue
-            e=nd.distance_transform_edt(~tall[y]); add[y]=(e<=t+bed[y])&(e>0)
+            e=nd.distance_transform_edt(~tall[y]); add[y]=(e<=t+bed[y]+lump[y])&(e>0)
         ok=O&clear&~near; add&=ok
         # roots: from every lowest stone over nothing
         body=(hard&mine)|add; any_=body.any(0); bot=np.where(any_,body.argmax(0),-1); below=np.zeros_like(any_)
         for z,x in zip(*np.nonzero(any_)): y=bot[z,x]; below[z,x]=y>12 and O[y-1,z,x] and not hard[max(0,y-13):y,z,x].any()
-        e=nd.distance_transform_edt(np.pad(below,1))[1:-1,1:-1]; h=np.where(below,np.round(np.minimum(e,11)*(.75+.45*noise(below.shape,10,7))+1.6*noise(below.shape,4,8)+.3),0).clip(0,12).astype(int)
+        e=nd.distance_transform_edt(np.pad(below,1))[1:-1,1:-1]; h=np.where(below,np.round(np.minimum(e,11)*(.75+.45*noise(below.shape,10,7))+1.6*noise(below.shape,4,8)+.3),0).clip(0,12).astype(int); h=np.where(below,nd.median_filter(h,3),0)
         for z,x in zip(*np.nonzero(h>0)): y=bot[z,x]; add[y-h[z,x]:y,z,x]=True
-        add&=O&clear; body=(hard)|add
+        # the single stones a cave has on its ceiling, where that ceiling reaches outdoors: level between them
+        side=sum(sh(hard,0,a,b).astype(np.int8) for a,b in ((0,1),(0,-1),(1,0),(-1,0)))
+        over=np.zeros_like(W); over[:-1]=W[1:]; lone=W&over&(side==0)&sh(O,-1); flat=nd.maximum_filter(lone,(1,7,7))&over&free&sh(O,-1)&sh(O,-2)&~near
+        add&=O&clear; add|=flat; body=(hard)|add; s.count['ceiling']+=int(flat.sum())
         # no narrow holes between the rock and the walls that one could fall into
-        top=np.zeros_like(add)
+        top=np.zeros_like(add); by=nd.binary_dilation(add,np.ones((3,3,3)))
         for y in range(1,W.shape[0]):
             lab,c=nd.label(~body[y]&O[y]);
-            if c: top[y]=(np.bincount(lab.ravel())<40)[lab]&(lab>0)
-        fill=top&s.air[q]&nd.binary_dilation(add,np.ones((3,3,3))); add|=fill; body|=fill
+            if c: small=np.bincount(lab.ravel())<90; small[0]=False; small&=np.isin(np.arange(c+1),np.unique(lab[by[y]])); top[y]=small[lab]
+        fill=top&s.air[q]; add|=fill; body|=fill
         # only what can be seen
         hid=np.ones_like(add)
         for d in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)): hid&=sh(body,*d,fill=True)
@@ -245,6 +273,40 @@ class Dress:
             n=s.w.names[o]; name=s.w.states[v]; name=RED if name==CAVE and y<bot[z,x]-3+3*red[z,x] and bot[z,x]>0 else name; k=(int(x+at[0]),int(y+at[1]),int(z+at[2]))
             if k not in s.out: s.out[k]=(n,name); s.count[n]+=1
         say(tag,'rock',int(add.sum()))
+    def pits(s,names,most=90):
+        """what is left in the end of narrow holes between the rock and the walls, from below upwards"""
+        mine={c:v for c,v in s.out.items() if v[0] in names}; P=np.array(list(mine))-s.lo; a=np.maximum(P.min(0)-2,0); b=P.max(0)+3; q=(slice(a[1],b[1]),slice(a[2],b[2]),slice(a[0],b[0])); at=a+s.lo; body=~s.free[q]; put=np.zeros_like(body); P=P-a; put[P[:,1],P[:,2],P[:,0]]=True; body|=put; ok=s.O[q]&s.air[q]
+        for y in range(1,body.shape[0]):
+            lab,c=nd.label(~body[y]&s.O[q][y])
+            if not c: continue
+            n=np.bincount(lab.ravel(),minlength=c+1); shut=np.bincount(lab[body[y-1]&(lab>0)],minlength=c+1); by=np.zeros(c+1,bool); by[np.unique(lab[nd.binary_dilation(put[y])])]=True; good=(n<most)&(shut==n)&by; good[0]=False
+            for z,x in np.argwhere(good[lab]&ok[y]).tolist():
+                near=[mine[k] for k in ((x+d+at[0],y+h+at[1],z+e+at[2]) for d,h,e in ((0,-1,0),(1,0,0),(-1,0,0),(0,0,1),(0,0,-1))) if k in mine]; v=near[0] if near else (names[0],CAVE); c=(int(x+at[0]),int(y+at[1]),int(z+at[2])); s.out[c]=mine[c]=v; body[y,z,x]=put[y,z,x]=True; s.count['pits']+=1
+    def plug(s,boxes):
+        """the last small pits check_joins.py found beside the rock: filled to the top"""
+        open_=lambda x,y,z: (x,y,z) not in s.out and s.free[y-s.lo[1],z-s.lo[2],x-s.lo[0]]
+        for name,(x0,x1,y0,y1,z0,z1) in boxes:
+            for y,z,x in itertools.product(range(y0,y1+1),range(z0,z1+1),range(x0,x1+1)):
+                if open_(x,y,z) and (y1-y0<5 or sum(open_(x+a,y,z+b) for a,b in ((1,0),(-1,0),(0,1),(0,-1)))<2): s.out[x,y,z]=(name,CAVE); s.count['plugs']+=1
+    def tidy(s,odd=True):
+        """no stone of the rock that only hangs on one other, and no piece alone in the air"""
+        six=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)); body=~s.free; at={c:(c[1]-s.lo[1],c[2]-s.lo[2],c[0]-s.lo[0]) for c in s.out}
+        for p in at.values(): body[p]=True
+        rock=[c for c,v in s.out.items() if v[1].split('[')[0] in (CAVE,RED) or 'rock' in v[1]]
+        for _ in range(8 if odd else 0):
+            odd=[c for c in rock if c in s.out and sum(bool(body[at[c][0]+a,at[c][1]+b,at[c][2]+e]) for a,b,e in six)<2]
+            for c in odd: body[at[c]]=False; del s.out[c]; s.count['odd stones']+=1
+            if not odd: break
+        kind={c:s.out[c] for c in rock if c in s.out}; mark=np.zeros_like(body)            # and no hole one sees through: shut on four sides or more
+        for c in kind: mark[at[c]]=True
+        for _ in range(4):
+            n=sum(sh(body,a,b,e).astype(np.int8) for a,b,e in six); m=sum(sh(mark,a,b,e).astype(np.int8) for a,b,e in six); new=np.argwhere(~body&s.O&s.air&(n>=4)&(m>=2)).tolist()
+            for y,z,x in new:
+                v=next(kind[k] for k in ((x+e+int(s.lo[0]),y+a+int(s.lo[1]),z+b+int(s.lo[2])) for a,b,e in six) if k in kind); c=(x+int(s.lo[0]),y+int(s.lo[1]),z+int(s.lo[2])); s.out[c]=v; at[c]=(y,z,x); s.count['holes']+=1
+            for c in [(x+int(s.lo[0]),y+int(s.lo[1]),z+int(s.lo[2])) for y,z,x in new]: kind[c]=s.out[c]; body[at[c]]=mark[at[c]]=True
+            if not new: break
+        lab,c=nd.label(body,np.ones((3,3,3))); n=np.bincount(lab.ravel(),minlength=c+1); mine=np.bincount([lab[at[k]] for k in s.out],minlength=c+1)
+        for k in [k for k in s.out if mine[lab[at[k]]]==n[lab[at[k]]]]: del s.out[k]; s.count['loose']+=1
     def cover(s,statues):
         """a round buttress before every stone slime whose back pokes out of an outer wall, with a foot that tapers"""
         for g,scale,p in statues:
@@ -252,12 +314,45 @@ class Dress:
             if s.O[base[1],base[2],base[0]] or not g.startswith(('lava_','ww_')): continue      # in Dreamland and behind the playroom's glass they are meant to be seen
             a=np.maximum(np.floor(c-R-9).astype(int)-s.lo,0); k=int(2*R+19); q=(slice(a[1],a[1]+k),slice(a[2],a[2]+k),slice(a[0],a[0]+k)); O,clear,free,own,sid=(v[q] for v in (s.O,s.clear,s.free,s.own,s.sid)); at=a+s.lo; yy,zz,xx=np.indices(O.shape)
             dy=yy+at[1]+.5-c[1]; flat=np.hypot(xx+at[0]+.5-c[0],zz+at[2]+.5-c[2]); d=np.hypot(flat,dy); poke=O&(d<R+.1)
-            if poke.sum()<8: continue
+            if poke.sum()<4: continue
+            if g.startswith('ww_'): s.bay(q,at,p,R); continue
             r=np.where(dy>R+1.2,-1,np.where(dy>=-R-.2,R+1.2,R+1.2+(dy+R+.2)*.8)); put=O&clear&(flat<r); hard=(~free)&(s.kind[q]==J.FULL); near=nd.distance_transform_edt(~hard,return_distances=False,return_indices=True); rows=np.flatnonzero(put.any((1,2))); top=rows.max()
             for y,z,x in zip(*(v.tolist() for v in np.nonzero(put))):
                 i=tuple(near[j][y,z,x] for j in range(3)); n=s.w.names[own[i]]; v=s.w.states[sid[i]].split('[')[0]; v=SMOOTH if 'round_corner' in v or 'copper' in v else v
                 s.out[int(x+at[0]),int(y+at[1]),int(z+at[2])]=(n,COPPER if y==top-1 or abs(dy[y,z,x]+R+.7)<.5 else v); s.count['buttress']+=1
             say('buttress',g,p,'size',scale,int(poke.sum()),int(put.sum()))
+    def bay(s,q,at,p,R):
+        """a flat buttress from the foot of the wall up to over the slime, with the wall's own bands"""
+        x,z=p[0]-s.lo[0],p[2]-s.lo[2]; k=int(R+1.5); w=(slice(None),slice(z-k,z+k+1),slice(x-k,x+k+1)); top=int(p[1]+1.9*R+2)-s.lo[1]; hard=(s.kind[w]==J.FULL); foot=top
+        while foot>1 and (hard[foot-1]&(s.own[w][foot-1]==s.own[w][top-2][hard[top-2]][0])).sum()>k: foot-=1
+        m=MASON['ww']; put=s.O[w]&s.clear[w]; put[:foot]=False; put[top:]=False
+        for y,b,a in np.argwhere(put).tolist():
+            r=(y+s.lo[1]-m['first'])%m['period']; v=m['band'][r][0] if r<2 else m['band'][1-(top-1-y)][0] if y>=top-2 else WW+'pale_stone'; n='ww_strand'
+            s.out[int(a+x-k+s.lo[0]),int(y+s.lo[1]),int(b+z-k+s.lo[2])]=(n,v); s.count['bay']+=1
+        say('bay',p,'from',foot+s.lo[1],'to',top+s.lo[1],int(put.sum()))
+    def grooves(s,names,most=30):
+        """short grooves in the face of an outer wall, one to three wide and one deep: closed"""
+        six=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)); hard=(s.kind==J.FULL)|(s.kind==J.TALL); own=np.isin(s.own,[s.w.names.index(n) for n in names]); plain=hard&own&np.isin(s.sid,[i for i,t in enumerate(s.w.states) if '[' not in t and 'copper' not in t]); fill=np.zeros_like(hard)
+        for d in DIRS:
+            A=s.O&s.air&sh(plain,0,-d[1],-d[0]); side=(0,d[0]!=0,d[1]!=0); side=(0,int(side[1]),int(side[2]))
+            for a in (side,(1,0,0)):
+                l=np.zeros_like(A); r=np.zeros_like(A); pl,pr=A,A
+                for g in (1,2,3): l|=pl&sh(plain,*(-v*g for v in a)); r|=pr&sh(plain,*(v*g for v in a)); pl=pl&sh(A,*(-v*g for v in a)); pr=pr&sh(A,*(v*g for v in a))
+                near=np.zeros_like(A)
+                for i in (1,2,3):
+                    for j in range(1,5-i): near|=A&sh(plain,*(-v*i for v in a))&sh(plain,*(v*j for v in a))
+                fill|=l&r&near
+        lab,c=nd.label(fill); size=np.bincount(lab.ravel(),minlength=c+1); fill&=size[lab]<=most; 
+        for y,z,x in np.argwhere(fill).tolist():
+            k=next((y+a*g,z+b*g,x+e*g) for g in (1,2,3) for a,b,e in six if plain[y+a*g,z+b*g,x+e*g]); c=(int(x+s.lo[0]),int(y+s.lo[1]),int(z+s.lo[2]))
+            if c not in s.out: s.out[c]=(s.w.names[s.own[k]],s.w.states[s.sid[k]]); s.count['grooves']+=1
+    def dents(s,names):
+        """stones missing from the face of an outer wall, one to three together: filled with the stone beside them"""
+        six=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)); hard=(s.kind==J.FULL)|(s.kind==J.TALL); n=sum(sh(hard,*d).astype(np.int8) for d in six); deep=s.O&s.air&(n>=4); lab,c=nd.label(deep); size=np.bincount(lab.ravel(),minlength=c+1)
+        front=sum((sh(s.free,*d)&(sh(lab,*d)!=lab)).astype(np.int8) for d in six); bad=np.zeros(c+1,bool); bad[np.unique(lab[deep&(front>1)])]=True; ok=deep&(size[lab]<4)&~bad[lab]
+        for y,z,x in np.argwhere(ok).tolist():
+            near=[(s.w.states[s.sid[y+a,z+b,x+e]],s.w.names[s.own[y+a,z+b,x+e]]) for a,b,e in six if hard[y+a,z+b,x+e] and s.own[y+a,z+b,x+e]<255]; near=[v for v in near if v[1] in names and '[' not in v[0] and 'copper' not in v[0]]
+            if near: v,n=collections.Counter(near).most_common(1)[0][0]; s.out.setdefault((int(x+s.lo[0]),int(y+s.lo[1]),int(z+s.lo[2])),(n,v)); s.count['dents']+=1
     def flush(s,x,z,y,wide):
         """no ledges round the Dreamland tunnel's mouth above the Waterworks court: one comes down there, not up (24 blocks are in reach of
         the better jetpack), so the bands are set into the wall itself"""
@@ -299,7 +394,7 @@ def dress():
     w=J.World(dress=False); J.door_cells(w); D=Dress(w)
     for n,k in WHO.items(): D.mason(n,k); D.keel(n,k)
     for row in DOMES: D.dome(*row)
-    D.rock(LAVA); D.cover(statues()); D.flush(-313,77,103,60); say(len(D.out),'cells',dict(D.count))
+    D.rock(LAVA); D.cover(statues()); D.flush(-313,77,103,60); D.dents({*WHO,*LAVA}); D.grooves([n for n in {*WHO,*LAVA} if n.startswith(('ww_','lava_'))]); D.pits(LAVA); D.tidy(); D.pits(LAVA); D.tidy(odd=False); D.plug(PLUGS); say(len(D.out),'cells',dict(D.count))
     return D.out
 
 def write(out):
