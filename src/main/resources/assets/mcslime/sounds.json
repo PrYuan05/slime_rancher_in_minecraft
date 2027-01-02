@@ -1725,6 +1725,12 @@
       "mcslime:world/labyrinth_bridge_rise_01"
     ]
   },
+  "block.mcslime.labyrinth_clouds.sink": {
+    "subtitle": "subtitles.mcslime.labyrinth_clouds.sink",
+    "sounds": [
+      "mcslime:world/labyrinth_clouds_sink_01"
+    ]
+  },
   "block.mcslime.labyrinth_walkway.rise": {
     "subtitle": "subtitles.mcslime.labyrinth_walkway.rise",
     "sounds": [
@@ -3163,6 +3169,14 @@
     "sounds": [
       {
         "name": "mcslime:music/weather_wind",
+        "stream": true
+      }
+    ]
+  },
+  "music.mcslime.core_fight": {
+    "sounds": [
+      {
+        "name": "mcslime:music/core_fight",
         "stream": true
       }
     ]

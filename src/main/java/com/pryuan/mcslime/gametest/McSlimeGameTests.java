@@ -1318,7 +1318,9 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "core_fight_who_may_start", FN_CORE_FIGHT_WHO_MAY_START.key());
         registerLive(event, env, emptyStructure, "core_fight_with_the_vacpack", FN_CORE_FIGHT_WITH_THE_VACPACK.key());
         registerLive(event, env, emptyStructure, "core_fight_from_the_statues", FN_CORE_FIGHT_FROM_THE_STATUES.key());
+        register(event, env, emptyStructure, "core_fight_the_hall_itself", FN_CORE_FIGHT_THE_HALL_ITSELF.key());
         registerLive(event, env, emptyStructure, "rising_route_opens", FN_RISING_ROUTE_OPENS.key());
+        register(event, env, emptyStructure, "core_road_under_clouds", FN_CORE_ROAD_UNDER_CLOUDS.key());
         registerLive(event, env, emptyStructure, "kept_place_nothing_is_dug", FN_KEPT_PLACE_NOTHING_IS_DUG.key());
         registerLive(event, env, emptyStructure, "kept_place_pistons", FN_KEPT_PLACE_PISTONS.key());
         registerLive(event, env, emptyStructure, "kept_place_the_whole_road", FN_KEPT_PLACE_WHOLE_ROAD.key());
@@ -2408,6 +2410,16 @@ public final class McSlimeGameTests {
             helper.fail("Washing 18 Tarr Growths must complete purification and set labyrinthStabilized=true!");
             return;
         }
+        // fought again from the console: asking twice throws nothing away, and there is no second trophy
+        var trophy = com.pryuan.mcslime.registry.McSlimeItems.PRISMA_CORE_TROPHY_ITEM.get();
+        helper.assertTrue(sp.getInventory().countItem(trophy) == 1, "one trophy for the win, got " + sp.getInventory().countItem(trophy));
+        for (int i = 0; i < com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.TARGET_CLEARS; i++) {
+            com.pryuan.mcslime.block.PrismaCoreConsoleBlock.toggleOrRestart(level, tarrPos, sp, true);
+            helper.assertTrue(data.isPurificationActive() && data.getPurificationClears() == i, "asked again in the middle it must go on with " + i + " cleared, not " + data.getPurificationClears());
+            level.setBlock(tarrPos, McSlimeBlocks.TARR_GROWTH.get().defaultBlockState(), 3);
+            com.pryuan.mcslime.mechanic.nullifier.PurificationBattleManager.tryWashTarrGrowth(level, tarrPos, sp);
+        }
+        helper.assertTrue(!data.isPurificationActive() && sp.getInventory().countItem(trophy) == 1, "no second trophy, got " + sp.getInventory().countItem(trophy));
         // Test PrismaCoreConsoleBlock replay toggle
         com.pryuan.mcslime.block.PrismaCoreConsoleBlock.toggleOrRestart(level, tarrPos, sp, false);
         if (!data.isManualReplayDisruption()) {
@@ -4729,6 +4741,12 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_FROM_THE_STATUES =
             TEST_FUNCTIONS.register("core_fight_from_the_statues", () -> CoreFightGameTests::fromTheStatuesToTheBattle);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_FIGHT_THE_HALL_ITSELF =
+            TEST_FUNCTIONS.register("core_fight_the_hall_itself", () -> CoreFightGameTests::theHallItself);
+
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_CORE_ROAD_UNDER_CLOUDS =
+            TEST_FUNCTIONS.register("core_road_under_clouds", () -> RisingRouteGameTests::cloudsHideTheRoad);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_RISING_ROUTE_OPENS =
             TEST_FUNCTIONS.register("rising_route_opens", () -> RisingRouteGameTests::opens);

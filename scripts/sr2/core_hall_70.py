@@ -37,6 +37,7 @@ STEPS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 CORE_CELLS, AFTER, LIGHTS = {}, {}, []
 at = lambda x, y, z: (MID[0] - int(z), MID[1] + int(y), MID[2] + int(x))      # the design's cell in the mod
 way = lambda t: WAYS[(t + 1) % 4]                                            # a side of the design (0 north) in the mod
+FIGHT = json.load(open(os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/core_fight.json'), encoding='utf-8'))
 
 
 def read():
@@ -190,11 +191,6 @@ def run(points):
 def pipes():
     run([(22, 6, -20), (22, 25, -20), (13, 34, -20), (13, 34, 0), (7, 40, 0), (2, 40, 0)])
     run([(-27, 6, 12), (-27, 25, 12), (-12, 40, 12), (-12, 40, 0), (-2, 40, 0)])
-    for x in range(-3, 4):                                                                   # the shower's mouth
-        for z in range(-3, 4):
-            if np.hypot(x, z) < 3.3:
-                G[at(x, 36, z)] = f'{L}sky_copper_grate' if np.hypot(x, z) < 1.5 else garden.STEEL
-    G.update(brass(7, at(0, 35, 0), 'down'))                                                # round the shower's mouth
     for x, z in ((0, 12), (0, -12), (-12, 0)):                                               # SR2 has a slime's face on each of these
         G.update(brass(7, at(x, 7, z), 'up'))
 
@@ -206,10 +202,8 @@ def things(items):
         name, _, part = name.partition('/')
         p = at(x, y, z)
         where, short = AFTER, name.replace('labyrinth_', '')
-        if name == 'labyrinth_geyser_small':
-            for i in range(9):
-                G[p[0] + i % 3 - 1, p[1], p[2] + i // 3 - 1] = f'{L}geyser_small[cell={i},patina=true]'
-            log['springs'] += 1
+        if name == 'labyrinth_geyser_small':                                                 # where one fills the tank in the last battle: fight()
+            assert [x, y, z] in FIGHT['water_stands'], (x, y, z)
             continue
         if 'boulder' in name:
             where, state = G, f'mcslime:{name}[facing={way(turn)},part={part}]'
@@ -233,6 +227,43 @@ def things(items):
             del AFTER[p]
             AFTER.pop((p[0], p[1] + 1, p[2]), None) if 'tall_grass' in AFTER.get((p[0], p[1] + 1, p[2]), '') else None
             log['plants without ground'] += 1
+
+
+def fight():
+    """the last battle's machines, where core_fight.json has them (CoreFightGround.machines lays them the same way), and free room for what it brings"""
+    for x, y, z in FIGHT['water_stands']:
+        p = at(x, y, z)
+        for i in range(9):
+            G[p[0] + i % 3 - 1, p[1], p[2] + i // 3 - 1] = f'mcslime:core_water_stand[part={i}]'
+        log['water stands'] += 1
+    for intake in FIGHT['intakes']:
+        t = WAYS.index(intake['facing'])
+        a, c = STEPS[(t - 1) % 4]                                                            # to the right of who stands before it
+        x, y, z = intake['at']
+        for k in range(3):
+            for h in range(4):
+                p = at(x + a * k, y + h, z + c * k)
+                assert p not in G, f'an intake in {G[p]} at {p}'
+                G[p] = f'mcslime:core_plort_intake[facing={way(t)},lit=false,part={h * 2 + k},want=none]' if k < 2 else f'mcslime:core_plort_gauge[facing={way(t)},fill=0,part={h}]'
+    x, y, z = FIGHT['sprinkler']
+    for p in [(x + a, b, z + c) for a in range(-5, 6) for b in range(y - 7, y + 1) for c in range(-5, 6) if np.hypot(a, c) < 5]:      # the design's column only shows where it hangs
+        G.pop(at(*p), None) if 'pipe' not in G.get(at(*p), '') else None
+    G[at(x, y, z)] = 'mcslime:core_sprinkler[barrier=false,powered=false]'
+    for x, y, z in FIGHT['growths']:
+        for p in [at(x + a, y + b, z + c) for a in (-1, 0, 1) for b in (0, 1) for c in (-1, 0, 1)]:
+            assert p not in G, f'a growth in {G[p]} at {p}'
+            if p in AFTER:                                                                   # nothing grows there when it is purified: a battle can be fought again
+                del AFTER[p]
+                log['plants where a growth comes'] += 1
+    (x0, y0, z0), (x1, y1, z1) = FIGHT['exit']['from'], FIGHT['exit']['to']                  # nor in the way out, which a battle shuts, nor before an intake
+    free = [(x, y, z) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) for z in range(z0, z1 + 1)]
+    for intake in FIGHT['intakes']:
+        (a, c), (x, y, z) = STEPS[WAYS.index(intake['facing'])], intake['at']
+        b, d = STEPS[(WAYS.index(intake['facing']) - 1) % 4]
+        free += [(x + a * o + b * k, y + h, z + c * o + d * k) for o in (0, 1, 2, 3) for k in (0, 1, 2) for h in (0, 1, 2, 3)]
+    for p in [at(*q) for q in free]:
+        if AFTER.pop(p, None):
+            log['plants in the way'] += 1
 
 
 def lights():
@@ -272,7 +303,7 @@ def write_list(lo, size):
 
 
 # --- can one walk it ---
-THIN = ('ivy', 'grass[', 'grass', 'poppy', 'flower', 'ring_lamp', 'brass_ring', 'pebbles', 'curtain', 'geyser')
+THIN = ('ivy', 'grass[', 'grass', 'poppy', 'flower', 'ring_lamp', 'brass_ring', 'pebbles', 'curtain', 'water_stand')
 PLACES = {'the portal': (29, 2, 0), 'the battle floor': (15, 2, 12), 'the ring platform': (0, 7, 27), 'before the window': (0, 7, 29), 'the balcony': (26, 12, 0), 'the inner ring': (-13, 7, 0),
           'the other side': (0, 7, -27), 'before the pipes': (-26, 7, 0)}
 
@@ -327,6 +358,7 @@ def build():
         for y in (2, 3):
             G.setdefault(at(x, y, -21), SMOOTH)
     things(items)
+    fight()
     lights()
     check()
 

@@ -716,4 +716,13 @@ public final class McSlimeEvents {
     public void onServerStoppedForgetGigiOverProjector(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         com.pryuan.mcslime.mechanic.gigi.GigiProjectorTalk.forgetAll();
     }
+
+    /** Gigi talks through the window of her room in the Prisma Core hall. */
+    @SubscribeEvent
+    public void onWordThroughGigisWindow(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || event.getEntity().isSpectator()) return;
+        if (!com.pryuan.mcslime.mechanic.corefight.CoreFightHall.talk(event.getEntity(), event.getHitVec())) return;
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+    }
 }

@@ -371,7 +371,9 @@ def write():
                 if n is None:                                                    # the plant has been moved since: run the building's script
                     continue
                 els, more, on = beside(state, trim.book(), trims)
-                P[n] = P[n][0] + els, P[n][1] | trim.mask(els)
+                solid = trim.mask(els)
+                els = [e for e in els if not any(f['texture'].startswith('#glass') for f in e.get('faces', {}).values())]   # the window's own glass goes on past the plant (glass_weld, glass_gaps)
+                P[n] = P[n][0] + els, P[n][1] | solid
                 names |= more
                 laid |= on
     text = [json.dumps(f, separators=(',', ':')).replace('"', "'") for f, _ in P]

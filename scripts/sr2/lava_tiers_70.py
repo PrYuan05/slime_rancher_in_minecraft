@@ -230,7 +230,7 @@ def main():
         'interfaces': [{'to': '地板開關房下面的洞（lava_floor_switch）', 'at': [320, 84, 70], 'foot_y': 84, 'note': '圓銅圈門，門在 z=71'},
                        {'to': '主入口走廊的岩漿口（lava_corridor）', 'at': [301, 90, 97], 'note': '只有岩漿流下來，人不能過'}],
         'mechs': [{'kind': 'copper_gate（圓銅圈裡的柵門 laby_grateLava01，用迷宮銅柵門）', 'at': list(GATE), 'facing': 'north', 'sr2_node': 'laby_grateLava01',
-                   'block': 'mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=0]', 'note': '由哪個開關打開還不確定（SR2 有 WindowSwitch_A）'},
+                   'block': 'mcslime:labyrinth_copper_gate[gate=shut,part=0..15,turn=0]', 'note': '由地板開關房的迷宮開關 (300, 101, 55) 一起打開（RisingRoute.LAVA_FLOOR_SWITCH）。是推測：SR2 的檔案沒有寫是哪個開關（有 WindowSwitch_A）'},
                   {'kind': 'plort_statue（Rock）', 'at': [303, 84, 96], 'sr2_node': 'objPlortStatueRock', 'note': '還沒放'},
                   {'kind': 'shadow_plort_collector（暗影收集器）', 'at': [303, 83, 84], 'sr2_node': 'ShadowPlortDial', 'note': '還沒放'}]})
 

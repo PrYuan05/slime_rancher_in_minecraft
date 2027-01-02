@@ -29,7 +29,8 @@ import java.util.Map;
 
 /**
  * A plain test ground for the last battle, high in the air: floors in the heights and sizes of the Prisma Core hall and all its machines at their
- * spots, so the battle can be played before the hall is on the map. A win there counts for nothing. {@code /mcslime corefight build | start | stop | remove}.
+ * spots, so the battle can be played before the hall is on the map. A win there counts for nothing. {@code /mcslime corefight build | start | stop | remove};
+ * start and stop also work in a hall that stands in the world ({@link CoreFightHall}), and there a win does count.
  */
 public final class CoreFightGround {
     static final int HEIGHT = 200;
@@ -70,6 +71,9 @@ public final class CoreFightGround {
         return out;
     }
 
+    /** Of the hall itself. */
+    public static Map<BlockPos, BlockState> machinesAt(Arena arena) { return machines(arena, CoreFightPlaces.HALL); }
+
     /** An intake and its gauge, in the world. */
     static Map<BlockPos, BlockState> intake(Arena arena, CoreFightPlaces.Intake i, boolean lit, @Nullable SlimeSpecies want, int fill) {
         BlockPos at = arena.at(i.at());
@@ -108,13 +112,7 @@ public final class CoreFightGround {
         for (BlockPos p : blocks.keySet()) if (!level.getBlockState(p).isAir()) return refuse(src, "no_room");
         blocks.forEach((p, st) -> level.setBlock(p, st, Block.UPDATE_CLIENTS));
         CoreFightArenas.get(level).add(arena);
-        BlockPos by = arena.at(new BlockPos(19, 2, 4));
-        GigiEntity gigi = McSlimeEntities.GIGI.get().create(level, EntitySpawnReason.COMMAND);
-        if (gigi != null) {
-            gigi.setPos(by.getX() + 0.5D, by.getY(), by.getZ() + 0.5D);
-            gigi.setPersistenceRequired();
-            level.addFreshEntity(gigi);
-        }
+        CoreFightHall.gigi(level, arena.at(new BlockPos(19, 2, 4)), arena.facing(Direction.EAST));
         BlockPos at = arena.at(new BlockPos(20, 2, 1));
         player.teleportTo(at.getX() + 0.5D, at.getY(), at.getZ() + 0.5D);
         src.sendSuccess(() -> Component.translatable("message.mcslime.core_fight.ground.built"), true);
@@ -129,8 +127,9 @@ public final class CoreFightGround {
     private static int start(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer player = src.getPlayerOrException();
         Arena arena = CoreFightArenas.get(player.level()).at(player.position());
-        if (arena == null || !arena.practice()) return refuse(src, "not_here");
+        if (arena == null) return refuse(src, "not_here");
         ProgressionSavedData data = ProgressionSavedData.get(player.level());
+        if (!arena.practice()) return CoreFight.start(player.level(), arena, data) != null ? 1 : 0;   // the hall itself, without asking for bells and tank
         CoreFightTalk.Talk t = CoreFightTalk.start(player.level(), player, arena, data);
         return t == CoreFightTalk.Talk.READY || t == CoreFightTalk.Talk.READY_AGAIN ? 1 : 0;
     }
@@ -138,7 +137,7 @@ public final class CoreFightGround {
     private static int stop(CommandSourceStack src) throws CommandSyntaxException {
         ServerPlayer player = src.getPlayerOrException();
         Arena arena = CoreFightArenas.get(player.level()).at(player.position());
-        if (arena == null || !arena.practice()) return refuse(src, "not_here");
+        if (arena == null) return refuse(src, "not_here");
         CoreFight.stop(player.level(), arena);
         return 1;
     }

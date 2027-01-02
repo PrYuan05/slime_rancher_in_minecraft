@@ -6,9 +6,11 @@ import com.pryuan.mcslime.block.LabyrinthFloorButtonBlock;
 import com.pryuan.mcslime.block.LabyrinthRoundDoorBlock;
 import com.pryuan.mcslime.block.PortalSwitchBlock;
 import com.pryuan.mcslime.block.PortalSwitchFlow;
+import com.pryuan.mcslime.mechanic.rising.CloudSea;
 import com.pryuan.mcslime.mechanic.rising.RisingRoute;
 import com.pryuan.mcslime.mechanic.rising.RisingRoutes;
 import com.pryuan.mcslime.progression.LinkNodeManager;
+import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
 import com.pryuan.mcslime.registry.McSlimeSounds;
 import net.minecraft.core.BlockPos;
@@ -38,6 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
@@ -375,6 +378,54 @@ final class RisingRouteGameTests {
         if (!reaches(with, start, p -> p.getX() > -50)) { helper.fail("the walkway should lead across the pit"); return; }
         AABB box = RisingRoute.WATERWORKS_PIT.targets().getFirst().box();
         if (hall.keySet().stream().noneMatch(p -> p.getY() == 78 && box.intersects(new AABB(p)))) { helper.fail("the button is not where the hall has it"); return; }
+        helper.succeed();
+    }
+
+    /** The sea of clouds hides the road to the core, and nobody walks there under it, until the ball is pressed; then the road is clear of it. */
+    static void cloudsHideTheRoad(GameTestHelper helper) {
+        CloudSea sea = CloudSea.CORE_ROAD;
+        RisingRoute.Clouds own = RisingRoute.FROM_SWITCH_ROOM_TO_CORE.clouds().getFirst();
+        helper.assertTrue(own.flag().equals(RisingRoute.CORE_ROAD) && own.by().equals(BlockPos.ZERO), "the clouds go with the ball");
+        helper.assertTrue(CloudSea.gone(0) == 0 && CloudSea.gone(CloudSea.WAITS) == 0 && CloudSea.gone(CloudSea.TICKS) == CloudSea.DROP && CloudSea.gone(5000) == CloudSea.DROP, "they go down once, all the way");
+        for (RisingRoute.Rise bridge : RisingRoute.FROM_SWITCH_ROOM_TO_CORE.rises()) {
+            for (BlockPos p : solid(blocks(bridge.structure(), bridge.low()))) {
+                double up = sea.top(p.getX() + 0.5, p.getZ() + 0.5, 0), down = sea.top(p.getX() + 0.5, p.getZ() + 0.5, CloudSea.DROP);
+                helper.assertTrue(up > p.getY() + 1, p + " of a bridge stands out of the clouds, at " + up);
+                helper.assertTrue(down < p.getY(), p + " of a bridge is still in the clouds, at " + down);
+            }
+        }
+        // the islands between the landing and the last hill: what one can stand on
+        Set<BlockPos> road = solid(blocks(McSlimeMod.id("sr2_bld/core_road"), new BlockPos(-60, 20, -447)));
+        int ground = 0, hidden = 0, drowned = 0;
+        for (BlockPos p : road) {
+            if (p.getZ() > -60 || p.getZ() < -305 || p.getX() < 35 || p.getX() > 95 || !stands(road, p.above())) continue;
+            ground++;
+            if (sea.top(p.getX() + 0.5, p.getZ() + 0.5, 0) > p.getY() + 1) hidden++;
+            if (sea.top(p.getX() + 0.5, p.getZ() + 0.5, CloudSea.DROP) > p.getY() + 1) drowned++;
+        }
+        // the rest are the tops of ruins and trees, which stand out of SR2's clouds at the same places (measured point by point), and hollows under the road that the banks beside it fill
+        helper.assertTrue(ground > 2000 && hidden > ground * 0.83 && drowned < ground * 0.08, "of " + ground + " places on the islands the clouds hide " + hidden + ", and after they have gone " + drowned);
+        helper.assertFalse(sea.swallows(63.5, 118, -114.5), "one stands by the ball, over the clouds");
+
+        ServerLevel level = helper.getLevel();
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 240, 1));
+        level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+        String flag = "switch:test_clouds_" + level.getGameTime();
+        RisingRoute.Clouds clouds = new RisingRoute.Clouds(floor.subtract(new BlockPos(63, 90, -200)), flag);   // the floor is over the road there
+        FakePlayer p = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "CloudFaller"));
+        Vec3 stood = Vec3.atBottomCenterOf(floor.above());
+        p.getData(McSlimeAttachments.SAFE_ANCHOR).setLabyrinthAnchor(stood);
+        p.setPos(stood);
+        try {
+            helper.assertFalse(RisingRoutes.lostIn(level, clouds, p), "over the clouds nothing happens");
+            p.setPos(stood.subtract(0, 17, 0));
+            helper.assertTrue(RisingRoutes.lostIn(level, clouds, p) && p.position().distanceTo(stood) < 1, "who sinks into them is brought back, now at " + p.position() + ", not " + stood);
+            p.setPos(stood.subtract(0, 17, 0));
+            p.setGameMode(GameType.CREATIVE);
+            helper.assertFalse(RisingRoutes.lostIn(level, clouds, p), "but not who builds");
+        } finally {
+            level.setBlock(floor, Blocks.AIR.defaultBlockState(), 3);
+        }
         helper.succeed();
     }
 

@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -54,6 +56,19 @@ public record CoreFightPlaces(Hall hall, Barrier barrier, List<BlockPos> growths
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /**
+     * Where somebody belongs who stands in the way out or beyond it, as the hall counts: just inside. Null for all others. A battle shuts the way
+     * out, so who came back to it would be left outside, and who stood in the doorway would be walled in.
+     */
+    @Nullable Vec3 insideTheExit(Vec3 p) {
+        boolean alongX = exitFrom.getX() == exitTo.getX();
+        int out = alongX ? exitFrom.getX() : exitFrom.getZ(), from = alongX ? exitFrom.getZ() : exitFrom.getX(), to = alongX ? exitTo.getZ() : exitTo.getX();
+        double far = (alongX ? p.x : p.z) * Integer.signum(out), side = alongX ? p.z : p.x;
+        if (far < Math.abs(out) - 0.75D || side < Math.min(from, to) - 0.5D || side > Math.max(from, to) + 0.5D || p.y < exitFrom.getY() - 0.5D || p.y > exitTo.getY() + 1) return null;
+        double in = (Math.abs(out) - 1.5D) * Integer.signum(out);
+        return alongX ? new Vec3(in, p.y, p.z) : new Vec3(p.x, p.y, in);
     }
 
     private static int num(JsonObject o, String key) { return o.get(key).getAsInt(); }

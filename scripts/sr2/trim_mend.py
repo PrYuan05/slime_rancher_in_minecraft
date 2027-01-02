@@ -23,6 +23,7 @@ import pickle
 import re
 import runpy
 import struct
+import time
 import sys
 import tempfile
 
@@ -88,8 +89,16 @@ def building(name):
     if not os.path.exists(keep):
         size, P, C, pal, _ = check_building.load(path)
         np.savez(f'{keep}.{os.getpid()}.npz', size=np.array(size), P=np.asarray(P), C=np.asarray(C), pal=np.array([str(p) for p in pal]))
-        os.replace(f'{keep}.{os.getpid()}.npz', keep)
-    d = np.load(keep)
+        try:
+            os.replace(f'{keep}.{os.getpid()}.npz', keep)
+        except PermissionError:                                                # another run has just written the same
+            os.remove(f'{keep}.{os.getpid()}.npz')
+    for again_ in range(40):                                           # Windows refuses it for a moment while another run puts it there
+        try:
+            d = np.load(keep)
+            break
+        except PermissionError:
+            time.sleep(.1)
     return at, d['size'], d['P'] + at, d['C'], d['pal'].tolist()
 
 
@@ -448,14 +457,18 @@ def refit():
 
 
 def mend(cell, was, pieces):
-    """the number of the part that holds both"""
+    """the number of the part that holds both; pieces may also be ('block', its name without properties): a whole block comes there"""
     book = trim.book()
+    if pieces is None:                                                     # nothing is left in the cell
+        return -1
+    if isinstance(pieces, tuple) and pieces[0] == 'block':
+        return pieces[1]
     if isinstance(pieces, str):
         if pieces not in trim.book.at:
             trim.book.at[pieces] = len(book)
             book.append(pieces)
         return trim.book.at[pieces]
-    els = json.loads(book[was]) if was >= 0 else []
+    els = json.loads(book[was]) if not isinstance(was, str) and was >= 0 else []
     add = [trim.element(np.array(cell), p) for p in pieces]
     els = abut([f for e in trim.apart([e for e in els if 'from' in e] + add) + [e for e in els if 'corners' in e] for f in fit(e)])
     els = sorted(json.dumps(f, separators=(',', ':')) for f in els)
@@ -477,33 +490,36 @@ def patch(name, cells):
     assert count == len(names), (name, count, len(names))
     states = {n: i for i, n in enumerate(names)}
     more = b''
+    called = lambda k: k if isinstance(k, str) else f'{TRIM}[part={k}]' if k >= 0 else 'minecraft:air'      # a whole block stands under its own name
+    string = lambda n, v: named(8, n, struct.pack('>H', len(v)) + v.encode())
     for _, now in cells.values():
-        n = f'{TRIM}[part={now}]'
-        if n not in states:
-            states[n] = len(states)
-            more += named(8, b'Name', struct.pack('>H', len(TRIM)) + TRIM.encode()) + named(10, b'Properties', named(8, b'part', struct.pack('>H', len(str(now))) + str(now).encode()) + b'\0') + b'\0'
+        if called(now) not in states:
+            states[called(now)] = len(states)
+            part = not isinstance(now, str) and now >= 0
+            more += string(b'Name', TRIM if part else called(now)) + (named(10, b'Properties', string(b'part', str(now)) + b'\0') if part else b'') + b'\0'
     head = raw.index(named(9, b'blocks', b'\n')) + 10
     end = palette_end(raw, pal + 4, count)
-    blocks, n = raw[head + 4:], struct.unpack('>i', raw[head:head + 4])[0]
-    new, done = b'', 0
-    for c, (was, now) in cells.items():
-        pos = named(9, b'pos', b'\x03' + struct.pack('>i3i', 3, *(a - b for a, b in zip(c, at))))
-        state = lambda k: named(3, b'state', struct.pack('>i', k))
-        ways = lambda k: (state(k) + pos + b'\0', pos + state(k) + b'\0')     # both orders occur, also within one file
-        to = states[f'{TRIM}[part={now}]']
-        if was < 0 and pos not in blocks:
-            new += ways(to)[0]
+    blocks, n = bytearray(raw[head + 4:]), struct.unpack('>i', raw[head:head + 4])[0]
+    tag, left = named(3, b'state', b''), dict(cells)
+    for m in re.finditer(re.escape(named(9, b'pos', b'\x03' + struct.pack('>i', 3))) + b'(.{12})', bytes(blocks), re.S):
+        c = tuple(a + b for a, b in zip(struct.unpack('>3i', m[1]), at))
+        if c not in left:
+            continue
+        was, now = left.pop(c)
+        i = m.end() + len(tag) if blocks[m.end():m.end() + len(tag)] == tag else m.start() - 4       # both orders occur, also within one file
+        assert blocks[i - len(tag):i] == tag, (name, c)
+        here = names[struct.unpack('>i', blocks[i:i + 4])[0]]
+        assert here == called(was) or was == -1 and here.endswith(':air'), (name, c, was, now, here)
+        blocks[i:i + 4] = struct.pack('>i', states[called(now)])
+    new = b''
+    for c, (was, now) in left.items():
+        assert was == -1, (name, c, was, now)
+        if called(now) != 'minecraft:air':
+            new += named(3, b'state', struct.pack('>i', states[called(now)])) + named(9, b'pos', b'\x03' + struct.pack('>i3i', 3, *(a - b for a, b in zip(c, at)))) + b'\0'
             n += 1
-        else:
-            ids = [states[f'{TRIM}[part={was}]']] if was >= 0 else [k for s, k in states.items() if s.endswith(':air')]
-            hit = [(k, i) for k in ids for i in (0, 1) if ways(k)[i] in blocks]
-            assert len(hit) == 1 and blocks.count(ways(hit[0][0])[hit[0][1]]) == 1, (name, c, was, now, hit)
-            k, i = hit[0]
-            blocks = blocks.replace(ways(k)[i], ways(to)[i])
-        done += 1
-    raw = raw[:pal] + struct.pack('>i', len(states)) + raw[pal + 4:end] + more + raw[end:head] + struct.pack('>i', n) + new + blocks
+    raw = raw[:pal] + struct.pack('>i', len(states)) + raw[pal + 4:end] + more + raw[end:head] + struct.pack('>i', n) + new + bytes(blocks)
     open(path, 'wb').write(gzip.compress(raw, 9, mtime=0))
-    print(name, done, 'cells mended')
+    print(name, len(cells), 'cells mended')
 
 
 def palette_end(raw, i, count):
@@ -532,10 +548,15 @@ def again(name, extra):
     if not mends:
         return extra
     extra, kept = dict(extra or {}), 0
+    called = lambda k: k if isinstance(k, str) else f'{TRIM}[part={k}]' if k >= 0 else 'minecraft:air'
     for x, y, z, was, now in mends:
+        if isinstance(was, str):                                           # a stone taken out
+            extra[x, y, z] = called(now)
+            kept += 1
+            continue
         here = extra.get((x, y, z), 'minecraft:air')
-        if here == (f'{TRIM}[part={was}]' if was >= 0 else 'minecraft:air'):
-            extra[x, y, z] = f'{TRIM}[part={now}]'
+        if here == called(was):
+            extra[x, y, z] = called(now)
             kept += 1
     print('mended bars put back:', kept, 'of', len(mends))
     return extra

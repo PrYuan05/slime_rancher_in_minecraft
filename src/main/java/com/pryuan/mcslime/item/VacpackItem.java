@@ -228,18 +228,13 @@ public class VacpackItem extends Item {
             }
 
             // 1. Check Water Tank refill if looking at water
-            BlockHitResult fluidHit = level.clip(new ClipContext(eye, coneEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.SOURCE_ONLY, player));
-            boolean waterBall = vac.hasWaterTank() && com.pryuan.mcslime.block.CoreWaterStandBlock.ballBetween(level, eye, fluidHit.getLocation());
-            if ((waterBall || fluidHit.getType() == HitResult.Type.BLOCK) && vac.hasWaterTank()) {
-                BlockState hitState = level.getBlockState(fluidHit.getBlockPos());
-                if (waterBall || hitState.is(Blocks.WATER) || !hitState.getFluidState().isEmpty() || hitState.getBlock() instanceof com.pryuan.mcslime.block.CoreWaterStandBlock) {
-                    int added = vac.fillWater(5);
-                    if (added > 0) {
-                        player.syncData(McSlimeAttachments.VACPACK_DATA);
-                        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_WATER_SPLASH.get(),
-                                net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.75F);
-                        return;
-                    }
+            if (vac.hasWaterTank() && waterAhead(level, player, eye, coneEnd)) {
+                int added = vac.fillWater(5);
+                if (added > 0) {
+                    player.syncData(McSlimeAttachments.VACPACK_DATA);
+                    level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), com.pryuan.mcslime.registry.McSlimeSounds.VAC_WATER_SPLASH.get(),
+                            net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.75F);
+                    return;
                 }
             }
 
@@ -422,6 +417,19 @@ public class VacpackItem extends Item {
         if (changed) {
             player.syncData(McSlimeAttachments.VACPACK_DATA);
         }
+    }
+
+    /** Whether there is water to draw where one points: as the block looks, else past whatever one can walk through. High grass before a water stand does not hold it back. */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static boolean waterAhead(ServerLevel level, Player player, Vec3 eye, Vec3 end) {
+        for (ClipContext.Block shape : new ClipContext.Block[] {ClipContext.Block.OUTLINE, ClipContext.Block.COLLIDER}) {
+            BlockHitResult hit = level.clip(new ClipContext(eye, end, shape, ClipContext.Fluid.SOURCE_ONLY, player));
+            if (com.pryuan.mcslime.block.CoreWaterStandBlock.ballBetween(level, eye, hit.getLocation())) return true;
+            if (hit.getType() != HitResult.Type.BLOCK) continue;
+            BlockState state = level.getBlockState(hit.getBlockPos());
+            if (state.is(Blocks.WATER) || !state.getFluidState().isEmpty() || state.getBlock() instanceof com.pryuan.mcslime.block.CoreWaterStandBlock) return true;
+        }
+        return false;
     }
 
     /** Items per suction pulse taken out of a silo (a pulse every 4 ticks: 10 items a second). */

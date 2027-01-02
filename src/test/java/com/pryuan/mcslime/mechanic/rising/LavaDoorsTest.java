@@ -1,0 +1,66 @@
+package com.pryuan.mcslime.mechanic.rising;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The switches and doors of the Lava zone stand where their routes have them. */
+class LavaDoorsTest {
+    private static Path root() {
+        Path root = Path.of("").toAbsolutePath();
+        while (root != null && !Files.exists(root.resolve("build.gradle"))) root = root.getParent();
+        return root;
+    }
+
+    /** The blocks of a building, in the coordinates that the buildings share ({@code origin_mod_y100}). */
+    private static Map<BlockPos, String> building(String name) throws IOException {
+        Path file = root().resolve("src/main/resources/data/mcslime/structure/sr2_bld/" + name);
+        var origin = com.google.gson.JsonParser.parseString(Files.readString(Path.of(file + "_mechs.json"))).getAsJsonObject().getAsJsonArray("origin_mod_y100");
+        CompoundTag tag;
+        try (var in = Files.newInputStream(Path.of(file + ".nbt"))) {
+            tag = NbtIo.readCompressed(in, NbtAccounter.unlimitedHeap());
+        }
+        var palette = tag.getListOrEmpty("palette");
+        Map<BlockPos, String> out = new HashMap<>();
+        for (var b : tag.getListOrEmpty("blocks")) {
+            CompoundTag c = (CompoundTag) b;
+            var at = c.getListOrEmpty("pos");
+            out.put(new BlockPos(origin.get(0).getAsInt() + at.getIntOr(0, 0), origin.get(1).getAsInt() + at.getIntOr(1, 0), origin.get(2).getAsInt() + at.getIntOr(2, 0)),
+                    palette.getCompoundOrEmpty(c.getIntOr("state", 0)).getStringOr("Name", ""));
+        }
+        return out;
+    }
+
+    private static void stands(RisingRoute route, List<String> buildings, String door, int cells) throws IOException {
+        Map<BlockPos, String> all = new HashMap<>();
+        for (String b : buildings) building(b).forEach((p, is) -> { if (is.startsWith("mcslime:labyrinth_")) all.merge(p, is, (x, y) -> x.equals(door) ? x : y); });
+        for (RisingRoute.Switch s : route.switches()) assertEquals("mcslime:labyrinth_portal_switch", all.get(s.at()), "the switch at " + s.at());
+        for (RisingRoute.Door d : route.doors()) {
+            assertEquals(door, all.get(d.at()), "the door at " + d.at());
+            assertEquals(route.switches().getFirst().flag(), d.flag());
+            assertEquals(cells, all.entrySet().stream().filter(e -> e.getValue().equals(door) && e.getKey().closerThan(d.at(), 6)).count(), "cells of the door at " + d.at());
+        }
+        assertEquals(2, route.doors().size());
+    }
+
+    @Test
+    void theMazeSwitchHasBothBronzeDoors() throws IOException {
+        stands(RisingRoute.LAVA_MAZE, List.of("lava_maze", "lava_hidden_hall"), "mcslime:labyrinth_bronze_door", 50);
+    }
+
+    @Test
+    void theFloorSwitchHasBothGates() throws IOException {
+        stands(RisingRoute.LAVA_FLOOR_SWITCH, List.of("lava_floor_switch", "lava_tiers"), "mcslime:labyrinth_copper_gate", 16);
+    }
+}

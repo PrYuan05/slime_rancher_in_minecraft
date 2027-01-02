@@ -245,6 +245,7 @@ public class CoplanarFacesTest {
     void curledPlantsHaveNone() throws IOException {
         JsonObject root = JsonParser.parseString(Files.readString(ASSETS.resolve("blockstates/labyrinth_curl_plant.json"))).getAsJsonObject();
         JsonArray parts = root.getAsJsonArray("parts");
+        if (root.has("laid")) root.getAsJsonArray("laid").forEach(slot -> LAID.add(root.getAsJsonObject("textures").get(slot.getAsString()).getAsString()));   // the same, whichever test runs first
         List<String> bad = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) {
             JsonObject m = new JsonObject();
@@ -283,6 +284,7 @@ public class CoplanarFacesTest {
                     // vanilla tint layer (grass_block's side overlay): a tinted face on an opaque untinted one, same corners
                     if (a.tint() != b.tint() && (a.tint() ? b : a).opaque() && sameCorners(a.pts(), b.pts())) continue;
                 }
+                if (!same && a.dir().equals("triangle") && b.dir().equals("triangle") && sameCorners(a.pts(), b.pts())) continue;   // one pane of glass, drawn once for each side: the other one is always culled
                 if (overlap(a, b))
                     bad.add(a.model() + "#" + a.el() + " " + a.dir() + " / " + b.model() + "#" + b.el() + " " + b.dir());
             }

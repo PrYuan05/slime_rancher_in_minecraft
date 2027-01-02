@@ -18,6 +18,7 @@ import com.pryuan.mcslime.slime.SlimeSpecies;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -99,6 +100,10 @@ public final class CoreFight {
     /** A card shows for 60 ticks: sent anew every {@link #SAY_AGAIN}, Gigi's words stay for seven seconds. */
     private static final int SAY_AGAIN = 40, SAY_LONGER = 2 * SAY_AGAIN;
     private static final int RED_DUST = 0xFF3048;
+    /** Water hits without a pause: the sound of it comes again only after so many ticks. */
+    private static final int HIT_AGAIN = 6, BLOCK_AGAIN = 8;
+    /** How fast the barrier throws out who is in it, in blocks a tick. */
+    private static final double THROWS = 0.55D;
 
     /** By level, then by hall. */
     private static final Map<ServerLevel, Map<Arena, CoreFight>> RUNNING = new HashMap<>();
@@ -112,6 +117,8 @@ public final class CoreFight {
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     /** For every spot: how many sprays its growth still takes, 0 when there is none; and how long it stays red. */
     private final int[] left, red, since;
+    /** When each growth, and last the barrier, was heard being hit. */
+    private final long[] heard;
     /** What was just shot, by whom, and how long it still counts as that. */
     private final Map<UUID, Shot> shot = new HashMap<>();
     /** By player: how many of the battle's own slimes and plorts are in the Vacpack, by {@code VacHotbar}'s name for them. */
@@ -134,6 +141,8 @@ public final class CoreFight {
         left = new int[places.growths().size()];
         red = new int[left.length];
         since = new int[left.length];
+        heard = new long[left.length + 1];
+        bar.setPlayBossMusic(true);   // client/ZoneMusicClient
     }
 
     public CoreFightScore score() { return score; }
@@ -166,6 +175,7 @@ public final class CoreFight {
         clear(level, arena, places);
         here.put(arena, f);
         CoreFightArenas.get(level).setBattle(arena, f::state);
+        f.bringIn(f.people(level));
         f.sealExit(level);
         for (int i = 0; i < CoreFightRules.GROWTHS_AT_START; i++) f.growOne(level);
         f.showBar(f.people(level));
@@ -310,8 +320,10 @@ public final class CoreFight {
         if (waiting) {
             if (people.isEmpty()) return;
             waiting = false;
+            bringIn(people);
             putBack(level);
         }
+        bringIn(people);
         CoreFightArenas.get(level).setDirty();
         showBar(people);
         if (people.isEmpty()) {
@@ -354,7 +366,31 @@ public final class CoreFight {
         growOne(level);
     }
 
+    /** Nobody of the battle is left beyond the way out that it shut. */
+    private void bringIn(List<ServerPlayer> people) {
+        for (ServerPlayer p : people) {
+            Vec3 in = places.insideTheExit(arena.inHall(p.position()));
+            if (in == null) continue;
+            Vec3 to = arena.inWorld(in);
+            p.teleportTo(to.x, to.y, to.z);
+        }
+    }
+
+    /** The barrier lets nobody stay in it: it would be a place where no Tarr comes and no aim is needed. */
+    private void throwOut(ServerLevel level) {
+        BlockPos m = arena.at(new BlockPos(places.barrier().x(), 0, places.barrier().z()));
+        for (ServerPlayer p : people(level)) {
+            if (!inBarrier(p.position()) || p.getAbilities().flying) continue;
+            Vec3 out = new Vec3(p.getX() - m.getX() - 0.5D, 0, p.getZ() - m.getZ() - 0.5D);
+            out = out.lengthSqr() < 1.0E-4D ? arena.facing(Direction.EAST).getUnitVec3() : out.normalize();
+            p.setDeltaMovement(out.x * THROWS, Math.max(p.getDeltaMovement().y, p.onGround() ? 0.2D : -0.3D), out.z * THROWS);
+            p.syncVelocity = true;
+            if (age % 5 == 0) puff(level, ParticleTypes.SMOKE, p.position().add(0, 1, 0), 6, 0.3);
+        }
+    }
+
     private void secondPart(ServerLevel level) {
+        throwOut(level);
         if (--nextSlime <= 0) {
             nextSlime = CoreFightRules.SLIME_EVERY;
             slimeComes(level);
@@ -383,7 +419,7 @@ public final class CoreFight {
         since[i] = 0;
         putGrowth(level, i);
         puff(level, ParticleTypes.SMOKE, Vec3.atCenterOf(spot(i)), 20, 0.5);
-        sound(level, spot(i), McSlimeSounds.TARR_INFECT.get(), 1.0F, 0.8F);
+        sound(level, spot(i), McSlimeSounds.TARR_GROWTH_SPAWN.get(), 1.5F, 1.0F);
     }
 
     private void sprayed(ServerLevel level, @Nullable ServerPlayer by, Vec3 eye, Vec3 look) {
@@ -411,12 +447,13 @@ public final class CoreFight {
             red[i] = CoreFightRules.RED_TICKS;
             putGrowth(level, i);
             puff(level, ParticleTypes.SPLASH, body(i, size(i)).getCenter(), 10, 0.5);
+            if (hearsAgain(level, i, HIT_AGAIN)) sound(level, at, McSlimeSounds.TARR_GROWTH_HIT.get(), 1.0F, 1.0F);
             return;
         }
         removeGrowth(level, at);
         puff(level, ParticleTypes.SPLASH, Vec3.atCenterOf(at), 30, 0.8);
         puff(level, new DustParticleOptions(RED_DUST, 2.0F), Vec3.atCenterOf(at), 20, 0.8);
-        sound(level, at, McSlimeSounds.TARR_GROWTH_WASH.get(), 1.0F, 1.0F);
+        sound(level, at, McSlimeSounds.TARR_GROWTH_WASH.get(), 1.5F, 1.0F);
         int before = score.fierceness();
         score.growthBurst();
         if (score.part() == Part.BARRIER) {
@@ -435,18 +472,31 @@ public final class CoreFight {
         runSprinkler(level, arena, places, true, false);
         intakes(level);
         say(level, "barrier", plort(score.want()));
-        sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.PRISMA_BARRIER_START.get(), 2.0F, 0.7F);
+        allHear(level, McSlimeSounds.CORE_BARRIER_RISE.get());
     }
+
+    /** Whether so many ticks have gone by since this was last heard; then it is heard now. */
+    private boolean hearsAgain(ServerLevel level, int what, int after) {
+        long now = level.getGameTime();
+        if (now >= heard[what] && now - heard[what] < after) return false;
+        heard[what] = now;
+        return true;
+    }
+
+    /** From the middle of the hall, to its farthest corner. */
+    private void allHear(ServerLevel level, SoundEvent what) { sound(level, arena.at(new BlockPos(0, 6, 0)), what, 3.0F, 1.0F); }
 
     private void barrierHit(ServerLevel level, @Nullable ServerPlayer by, Vec3 at) {
         if (!score.sprayBarrier()) {
             puff(level, ParticleTypes.SMOKE, at, 6, 0.2);
+            if (hearsAgain(level, left.length, BLOCK_AGAIN)) sound(level, BlockPos.containing(at), McSlimeSounds.CORE_BARRIER_BLOCK.get(), 1.0F, 1.0F);
             if (by != null && sayLeft == 0) card(by, Component.translatable("message.mcslime.core_fight.barrier_shut"));   // not over what Gigi just said
             return;
         }
         puff(level, ParticleTypes.SPLASH, at, 12, 0.4);
         puff(level, new DustParticleOptions(RED_DUST, 2.0F), at, 8, 0.4);
-        if (score.part() == Part.WON) won(level, by);
+        if (hearsAgain(level, left.length, HIT_AGAIN)) sound(level, BlockPos.containing(at), McSlimeSounds.TARR_GROWTH_WASH.get(), 1.0F, 1.0F);
+        if (score.part() == Part.WON) won(level);
     }
 
     /** What was shot against the front of an intake: the plorts it asks for go in, all else comes back. */
@@ -460,7 +510,7 @@ public final class CoreFight {
                 Fed fed = score.feed(i, kindOf(stack));
                 if (fed == Fed.IN || fed == Fed.OPENED) {
                     puff(level, ParticleTypes.HAPPY_VILLAGER, e.position(), 12, 0.4);
-                    sound(level, e.blockPosition(), McSlimeSounds.VAC_HIT_PLORT.get(), 1.0F, 1.2F);
+                    sound(level, e.blockPosition(), McSlimeSounds.CORE_INTAKE_ACCEPT.get(), 1.0F, 1.0F);
                     if (stack.getCount() > 1) ((ItemEntity) e).setItem(stack.copyWithCount(stack.getCount() - 1));
                     else e.discard();
                 }
@@ -474,6 +524,7 @@ public final class CoreFight {
                 if (!e.isAlive()) continue;
                 e.setDeltaMovement(front.scale(0.35D).add(0.0D, 0.25D, 0.0D));
                 e.needsSync = true;
+                if (fed != Fed.IN && fed != Fed.OPENED) sound(level, e.blockPosition(), McSlimeSounds.CORE_INTAKE_REJECT.get(), 1.0F, 1.0F);
                 ServerPlayer by = level.getServer().getPlayerList().getPlayer(s.by());
                 if (by == null || fed == Fed.IN) continue;
                 sayLeft = 0;
@@ -499,7 +550,10 @@ public final class CoreFight {
         runSprinkler(level, arena, places, true, open);
         nameBar();
         intakes(level);
-        if (open) sound(level, arena.at(new BlockPos(0, 6, 0)), McSlimeSounds.RANCH_SPRINKLER.get(), 2.0F, 0.8F);
+        if (!open) return;
+        allHear(level, McSlimeSounds.CORE_SPRINKLER_START.get());
+        allHear(level, McSlimeSounds.CORE_SPRINKLER_RUN.get());
+        allHear(level, McSlimeSounds.CORE_BARRIER_OPEN.get());
     }
 
     /** Lights the intakes that take plorts now, and shows on the screens which kind, and on the one in use how many it has. */
@@ -537,12 +591,13 @@ public final class CoreFight {
         intakes(level);
     }
 
-    private void won(ServerLevel level, @Nullable ServerPlayer by) {
+    /** All in the hall have won it together: the first time each of them gets a trophy. */
+    private void won(ServerLevel level) {
         List<ServerPlayer> people = people(level);
-        ServerPlayer winner = by != null ? by : people.isEmpty() ? null : people.getFirst();
         say(level, "won");
+        allHear(level, McSlimeSounds.CORE_FIGHT_WON.get());
         end(level);
-        if (!arena.practice() && !data.isLabyrinthStabilized()) PurificationBattleManager.completePurification(level, winner, data);
+        if (!arena.practice() && !data.isLabyrinthStabilized()) PurificationBattleManager.completePurification(level, people, data);
     }
 
     private void end(ServerLevel level) {
@@ -665,7 +720,7 @@ public final class CoreFight {
         for (BlockPos p : McSlimeBlocks.CORE_TARR_GROWTH.get().cells(main, 0, false).keySet()) removeOwn(level, p, McSlimeBlocks.CORE_TARR_GROWTH.get());
     }
 
-    private static boolean loaded(ServerLevel level, Arena arena, CoreFightPlaces places) {
+    static boolean loaded(ServerLevel level, Arena arena, CoreFightPlaces places) {
         AABB b = box(arena, places);
         for (int cx = (int) Math.floor(b.minX) >> 4; cx <= (int) Math.floor(b.maxX) >> 4; cx++)
             for (int cz = (int) Math.floor(b.minZ) >> 4; cz <= (int) Math.floor(b.maxZ) >> 4; cz++) if (!level.hasChunk(cx, cz)) return false;

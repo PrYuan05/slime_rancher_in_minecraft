@@ -1,18 +1,22 @@
 """Dreamland 25, the maze's secret way (SR2 zoneLabyrinthDreamland_B/cellSkybridges_TheMaze_Secret and TheMaze_SmallRoom) at 70%: out of the Shadow door in the
 maze's hall a cave with old stone arches winds down to a room with a small shrine, where a startled slime sits; from there a lower, bare passage goes on to
-a mouth in the open, high over the clouds.
+a last round room with a hole in its floor. Down there is the Waterworks' outer court: the shaft's lower half is in ww_strand (maze_drop.py has the sizes).
 
 SR2's cave is an open shell of single walls: here it is a hollow in one long lump of rock. Its arches stand askew there; here each lies along the grid.
-Feet: 153 at the door, 141 in the room, 131 at the mouth.
+Feet: 153 at the door, 141 in the room, 131 at the hole.
 Run from the root of the repo, after dream_maze_70.py: python -I scripts/sr2/dream_maze_secret_70.py
 """
+import json
 import os
 import random
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import copper_trim as trim
 import dream_kit as kit
+import maze_drop as drop
 from dream_kit import G, KEEP, LOG_ as log, L, SMOOTH, ROCK, LILAC, COBALT, FULL, add, box, span, disc, far, lay, parts, spot
 
 NAME = 'dream_maze_secret'
@@ -20,12 +24,12 @@ CORNER, SLAB, SHOULDER = L + 'sky_round_corner', SMOOTH + '_slab[type=bottom]', 
 WAYS = (((-377.5, 27, 153, 4.6, 6.8), (-376.5, 32, 151.4, 5, 7.5), (-375.5, 35, 150.4, 5, 7.5), (-371, 40, 149, 5, 7.5), (-365, 41.5, 147.6, 5, 7.5), (-361, 41.5, 146.4, 5, 7.5),
          (-354, 43, 144.4, 5, 8), (-347, 43, 142.6, 5, 8), (-340, 42.5, 141.2, 5.6, 8), (-333, 39, 141, 7, 9), (-330, 35.5, 141, 7.6, 9)),
         ((-329, 41, 141, 5, 9), (-327.5, 46, 138.4, 4.8, 9), (-326.5, 50, 136.4, 4.8, 9), (-325, 55, 136, 4.6, 8), (-320.5, 60, 135, 4.6, 7.5), (-316.5, 65, 133, 5, 8), (-315, 69, 132.4, 5, 8.5),
-         (-313, 72, 132, 5.2, 9), (-311.5, 80, 131, 5.6, 10)))         # along the middle of the caves: x, z, feet, half the width, height
-MOUTH = 77                                                                             # from this z on there is no roof over the lower one
+         (-313, 72, 132, 5.2, 9), (-309.5, 77, 131, 5.6, 10)),
+        ((-304.5, 78.5, 131, 10, 18), (-304.5, 79.5, 131, 10, 18)))                    # along the middle of the caves: x, z, feet, half the width, height; the last is a round room
 ARCHES = ((0, 'z', (29, 30)), (0, 'z', (34, 35)), (0, 'x', (-364, -363)), (0, 'x', (-351, -350)), (0, 'x', (-342, -341)), (1, 'z', (47, 48)), (1, 'z', (54, 55)), (1, 'z', (67, 68)))
 SCREEN, NOOK, FEET = -325, ((-324, -318), (29, 35)), 141                               # the shrine beside the room: a wall with an arch, and a small room behind it
 BEND = 39
-SPIKE = ((-306, 69), 6.2, 126, 153)                                                    # the great spike of rock that hangs beside the mouth
+SPIKE = ((-306, 69), 6.2, 126, 153)                                                    # the great spike of rock that hangs beside the last room
 
 
 def cross(x, z):
@@ -54,7 +58,7 @@ def shape(x, y, z, way, more=0.):
 # --- the rock and the hollow in it ---
 
 def cave():
-    area = {(x, z): cross(x, z) for x in span(-390, -298) for z in span(26, 90)}
+    area = {(x, z): cross(x, z) for x in span(-390, -288) for z in span(26, 95)}
     area = {c: w for c, w in area.items() if min(v[0] - v[2] for v in w) < 4}
     for (x, z), ways in area.items():                            # the lump round the caves, thinner towards its foot
         for i, way in enumerate(ways):
@@ -62,8 +66,6 @@ def cave():
             f = round(feet)
             deep = 11 * np.sqrt(max(0, 1 - (off / (r + 2.8)) ** 2)) + 1.5 * np.sin(x * .33) * np.cos(z * .29)
             for y in span(int(f - deep), int(f + high + 4)):
-                if i and z >= MOUTH and y >= f:
-                    continue
                 if y < f - 3 and off < r + 2.8 or y >= f - 3 and shape(x, y, z, way, 2.6) < 1:
                     G.setdefault((x, y, z), ROCK)
     (x0, x1), (z0, z1) = NOOK                                    # and round the small room
@@ -83,7 +85,7 @@ def cave():
             continue
         way = min(inside, key=lambda w: w[0] / w[2])
         f = round(way[1])
-        for y in span(f, f + 11):
+        for y in span(f, f + max(11, int(way[3]) + 1)):
             if any(shape(x, y, z, w) < 1 for w in inside if y >= round(w[1])):
                 room[x, y, z] = way
     near = lambda p: sum(add(p, d) in room for d in kit.SIX)
@@ -102,6 +104,12 @@ def cave():
             for h in (1, 2):
                 G[x, y - h, z] = ROCK
             G[p] = LILAC if y >= 139 and y == round(way[1]) else ROCK
+    for y in span(drop.SEAM, drop.FEET - 1):                     # the hole in the last room's floor, and the rock round it
+        for x, z in drop.SHELL:
+            G.setdefault((x, y, z), ROCK)
+        for x, z in drop.HOLE:
+            G.pop((x, y, z), None)
+            room[x, y, z] = None
     return room
 
 
@@ -213,6 +221,28 @@ def fields(room):
             log['tufts'] += 1
 
 
+def glow(room):
+    """SR2's two lights where the lower passage meets the last room, and one more across the hole; nobody sees what shines there either"""
+    for p in ((-313, 134, 70), (-309, 136, 77), (-299, 138, 82)):
+        assert p in room and p not in G, p
+        G[p] = 'minecraft:light[level=15,waterlogged=false]'
+        log['unseen lights'] += 1
+
+
+def frame():
+    """the round frame on the floor about the hole, and the steel lining under it"""
+    known = len(trim.book())
+    drop.rim(trim)
+    held = trim.place(G)
+    G.update(held)
+    log['cells of the frame round the hole'] = len(held)
+    for v in held.values():
+        for e in json.loads(trim.book()[int(re.search(r'part=(\d+)', v)[1])]):
+            assert min(e['from']) >= -16 and max(e['to']) <= 32, e                       # the game stops at a bar that reaches further
+    if len(trim.book()) > known:
+        trim.write()
+
+
 # --- all of it, checks, files ---
 
 def build():
@@ -249,7 +279,7 @@ def check():
     print('pits', [p for p in kit.check_pits.pits(G) if free(p[1]) and p[1] not in kit.NEAR][:8])
     seen, lost = kit.reach((-378, 153, 26))
     log['places one can walk to'] = len(seen)
-    for what, (x, y, z) in {'the first arch': (-375, 151, 33), 'the bend': (-361, 147, 41), 'the room': (-331, 141, 38), 'the shrine': (-322, 141, 32), 'the lower passage': (-325, 136, 54), 'the mouth': (-312, 131, 76)}.items():
+    for what, (x, y, z) in {'the first arch': (-375, 151, 33), 'the bend': (-361, 147, 41), 'the room': (-331, 141, 38), 'the shrine': (-322, 141, 32), 'the lower passage': (-325, 136, 54), 'the last room': (-312, 131, 76), 'the far side of the hole': (-303, 131, 84)}.items():
         near = [q for q in seen if abs(q[0] - x) < 3 and abs(q[2] - z) < 3 and abs(q[1] - y) <= 2]
         log[f"one can walk to {what}{' and back' if any(q not in lost for q in near) else ''}" if near else f'NO WAY to {what}'] += 1
     print('loose pieces', [(n, p, G[p]) for n, p in kit.pieces()[:20] if p not in kit.NEAR])
@@ -263,17 +293,20 @@ def lists():
     node = lambda key: sorted({mid(p) for p in kit.PARTS if key in p['path']})
     return {
         'sr2_cell': 'zoneLabyrinthDreamland_B/cellSkybridges_TheMaze_Secret、cellSkyBridges_TheMaze_SmallRoom',
-        'build_note': 'scripts/sr2/dream_maze_secret_70.py。腳高：寶石門外 153，石室和小神龕 141，下層通道往南降到洞口 131。',
+        'build_note': 'scripts/sr2/dream_maze_secret_70.py。腳高：寶石門外 153，石室和小神龕 141，下層通道往南降到最後的圓石室 131，石室地上有豎井口。豎井的位置和大小在 scripts/sr2/maze_drop.py，下半段在 ww_strand。',
         'note': '結構座標 = mod − origin；錨點 y100、比例 0.7。先放天橋迷宮（第 24 棟），再放這一棟。',
-        'joints': {'北': '接天橋迷宮暗影寶石門外的門廊（x -380..-375，z 28，腳高 153）；門關著就進不來。', '南': '洞口（z 77 之後沒有頂）開在半空中，腳高 131，下面是雲海；SR2 這個 cell 到這裡為止，接到哪裡待查。'},
+        'joints': {'北': '接天橋迷宮暗影寶石門外的門廊（x -380..-375，z 28，腳高 153）；門關著就進不來。', '南': '接水工廠外庭 ww_strand：最後的圓石室（中心 x -304.5、z 79，腳高 131）地上的圓洞（中心 x -303、z 77，直徑 8）往下是岩石豎井，這一棟蓋 y 118..130，ww_strand 接 y 80..117，兩棟沒有共用的格子。只能往下：掉進 y 82.89 的水池，落差 48 格，不受傷，飛不回來。',
+                   'SR2 怎麼接': '同一個地方：洞穴最後一間的地板是一根斜的鋼管（粗約 21），穿過外庭天花板的洞通到西北岩台上方，兩端有間歇泉，可以來回（zoneLabStrandEntrance 的 labyPipe01、caveCeilingHole01、labyGeyser (1)、labyGeyser (2)）。使用者決定改成單向，所以做成直的豎井。使用者的錄影只走到洞穴，沒有拍到鋼管。'},
         'mechs': [],
         'not_built': {'寶箱 nodeCrate': node('nodeCrate')[:4], 'Gigi 的投影機 nodeProjector（還沒有方塊）': sorted({mid(p) for p in kit.PARTS if 'GigiProjector' in p['mesh']})},
-        'decor': {'改過的': ['SR2 的洞穴是一片一片單面的牆，外面看得到破口；這裡做成一整塊岩石挖空。', '石拱在 SR2 是斜的，這裡轉正，八道。', '小神龕轉正，朝西對著石室。', '碎石塊沒有做。', '小神龕在 SR2 外面看得到它的石背；這裡也包在岩石裡。', '洞口外面東南方一塊飄在半空的岩石沒有做。']}}
+        'decor': {'改過的': ['SR2 的洞穴是一片一片單面的牆，外面看得到破口；這裡做成一整塊岩石挖空。', '石拱在 SR2 是斜的，這裡轉正，八道。', '小神龕轉正，朝西對著石室。', '碎石塊沒有做。', '小神龕在 SR2 外面看得到它的石背；這裡也包在岩石裡。', '最後的圓石室在 SR2 屬於水工廠那個場景（caveWallCurved02、caveRoof01），這裡和洞穴做成同一塊岩石。', '豎井口的圓框：SR2 在這裡有一圈四段的鋼弧（labyTrim_arch03_b），鋼管下端也有外緣削斜的凸緣，都只有鋼。使用者要好看的邊框，所以分三層，內高外低：青銅凸緣、青鋼平帶和八顆鉚釘、細青銅邊；框下面兩格是青鋼圓襯裡。青銅、鉚釘和襯裡是我們加的。尺寸在 scripts/sr2/maze_drop.py。', '洞口外面東南方一塊飄在半空的岩石沒有做。']}}
 
 
 def main():
     build()
     check()
+    glow(ROOM)
+    frame()
     print({k: v for k, v in log.items() if v})
     kit.out()
     kit.write(NAME, lists())

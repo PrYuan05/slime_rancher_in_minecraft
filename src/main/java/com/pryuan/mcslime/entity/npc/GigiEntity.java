@@ -94,6 +94,9 @@ public class GigiEntity extends PathfinderMob {
         return isFading() ? Math.max(0.0F, 1.0F - (faded + partialTick) / FADE) : 1.0F;
     }
 
+    /** Only a picture that a projector throws; the client cannot tell. */
+    public boolean isProjected() { return projector != null; }
+
     /** A picture that a projector throws is never saved: the lamp makes it anew. */
     @Override
     public boolean save(ValueOutput output) {

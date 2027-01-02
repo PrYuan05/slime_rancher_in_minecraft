@@ -48,6 +48,7 @@ public final class LabyrinthSkyAndFogRenderer {
         // night (the Rainbow Island clock): every zone's fog, its plain sky and the cloud-dive mist cool to its indigo;
         // a Prisma disruption keeps half its rainbow
         rgb = LabyrinthNight.fog(rgb, camPos.x, camPos.z, LabyrinthNight.current() * (1.0F - 0.5F * blend));
+        rgb = LabyrinthRoadClouds.fog(rgb, camPos, LabyrinthNight.current());
         event.setRed(rgb[0]);
         event.setGreen(rgb[1]);
         event.setBlue(rgb[2]);
@@ -64,8 +65,8 @@ public final class LabyrinthSkyAndFogRenderer {
         float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(), skyShare);
         // the Dream Land's fog thins at night, so its lamps and purple grass carry
         float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.z, LabyrinthNight.current());
-        event.setNearPlaneDistance(dists[0] * stretch);
-        event.setFarPlaneDistance(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.z)) * stretch);
+        event.setNearPlaneDistance(LabyrinthRoadClouds.near(dists[0] * stretch, camPos));
+        event.setFarPlaneDistance(LabyrinthRoadClouds.far(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.z)) * stretch, camPos));
         // the Sky's haze stops short of full, so far walls keep a trace of their own colour (other zones: alpha untouched)
         if (skyShare > 0.0F) {
             float cover = LabyrinthAtmosphereState.cloudCoverWeight(camY, skyShare) / 0.92F;   // in the clouds: full fog again

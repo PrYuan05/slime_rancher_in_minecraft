@@ -159,6 +159,7 @@ public class PrismaCoreBlock extends Block implements EntityBlock {
     /** Without its heart nothing is left of it. */
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        com.pryuan.mcslime.mechanic.corefight.CoreFightHall.leave(level, pos, state.getValue(FACING));
         cells(level, pos, state.getValue(FACING), state.getValue(CALM)).forEach((p, cell) -> {
             if (isBody(level.getBlockState(p)) || cell.is(Blocks.LIGHT) && level.getBlockState(p) == cell) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
         });
