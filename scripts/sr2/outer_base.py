@@ -14,6 +14,7 @@ after the buildings have changed, and outer_dress.py again afterwards.
   python -X utf8 -W ignore scripts/sr2/outer_base.py             write the file
   python -X utf8 -W ignore scripts/sr2/outer_base.py --list=F    only write the cells to F: [[x, y, z, state, building], ...]
   python -X utf8 -W ignore scripts/sr2/outer_base.py --again     after outer_dress.py: fill the hollows its walls have shut
+  afterwards: outer_base_finish.py wells write, then bands write
   ... --from=DIR    take the world from DIR (kept by an earlier look at it) for quick trials
 """
 import os, sys, re, json, glob, time, collections
@@ -288,8 +289,8 @@ def again(turns=8):
         add(new)
 
 
-def add(new):
-    """puts more cells into base.bin"""
+def add(new, over=False):
+    """puts more cells into base.bin; over=True also changes cells that are there already"""
     import gzip, struct
     raw = gzip.decompress(open(J.BASE, 'rb').read()); i, pal = 1, []
     for _ in range(raw[0]): n = int.from_bytes(raw[i:i + 2], 'big'); pal.append(raw[i + 2:i + 2 + n].decode()); i += 2 + n
@@ -302,7 +303,7 @@ def add(new):
     for c, cells in by.items():
         V = np.zeros((258, 256), np.int32); r = runs.get(c, np.zeros(0, np.int64))
         for v in r.tolist(): V[(v >> 8 & 255) + 1:(v >> 8 & 255) + (v >> 16 & 255) + 1, v & 255] = (v >> 24) + 1
-        for x, y, z, v in cells: V[y + 1, z << 4 | x] = V[y + 1, z << 4 | x] or v + 1
+        for x, y, z, v in cells: V[y + 1, z << 4 | x] = (0 if over else V[y + 1, z << 4 | x]) or v + 1
         out = []
         for col in np.flatnonzero(V.any(0)).tolist():
             a = np.flatnonzero(np.diff(V[:, col])); out += [(int(V[p + 1, col]) - 1) << 24 | (q - p) << 16 | p << 8 | col for p, q in zip(a[:-1].tolist(), a[1:].tolist()) if V[p + 1, col]]
