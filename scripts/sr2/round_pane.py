@@ -148,7 +148,7 @@ class Panes:
                 grid |= (-HALF <= out) & (out <= edges[n][6]) & (abs(y * math.cos(t) - x * math.sin(t)) <= w / 2)
             stone, glass = [], []
             for s, rects in by.items():
-                for r in joined(rects):
+                for r in joined(rects) if sides else ():                # inside a thicker wall only the rim is seen
                     (glass if s == GLASS else stone).append(self.flat(axis, p, r, s, sides))
             rim = [e for n, q in rims.get(c, []) for e in self.rim(axis, c, edges[n][5], q, sides, edges[n][6], n % 3 * .08 + (edges[n][5] == 'stone') * .04)]     # where two edges meet their rims do not end in one plane
             mask = sum(1 << (i + 4 * j) for i in range(4) for j in range(4) if grid[i * 4:i * 4 + 4, j * 4:j * 4 + 4].sum() >= 8)

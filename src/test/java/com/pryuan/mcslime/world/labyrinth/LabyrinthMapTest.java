@@ -293,6 +293,25 @@ public class LabyrinthMapTest {
         assertEquals(5, map.bells().stream().map(LabyrinthMap.Bell::color).distinct().count(), "a bell of each colour");
     }
 
+    /** The mountains and shafts under the buildings are of blocks there are, reach down into the clouds, and nobody comes up in them or is brought back to them. */
+    @Test
+    void theMountainsStandInTheClouds() {
+        LabyrinthBase base = LabyrinthBase.read();
+        int[] n = {0, 255};
+        for (int cx = -42; cx < 38; cx++) for (int cz = -44; cz < 24; cz++) base.forEach(cx, cz, (x, y, z, s) -> {
+            n[0]++;
+            n[1] = Math.min(n[1], y);
+            assertTrue(y < 256 && !s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty(), s + " at " + x + ", " + y + ", " + z);
+        });
+        assertTrue(n[0] > 1_000_000, "only " + n[0] + " blocks");
+        assertTrue(n[1] <= 24, "the lowest lies at " + n[1]);
+        for (String way : List.of("lava", "water", "sky")) {
+            BlockPos at = map.arrival(way).at();
+            assertFalse(map.isOutside(at.getX(), at.getY() - 1, at.getZ()), way);
+        }
+        for (SpawnAnchor a : map.anchors()) assertFalse(base.has(a.x(), a.y(), a.z()) || base.has(a.x(), a.y() + 1, a.z()), a.toString());
+    }
+
     /** No ore, tree or nest grows in a wall or in the air. */
     @Test
     void forageHasRoom() {

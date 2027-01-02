@@ -75,6 +75,7 @@ public final class LabyrinthMap {
     /** The buildings' blocks: some 30 MB for all of them, let go when memory runs short. */
     private final SoftReference<LabyrinthBuilding>[] read;
     private final Object[] locks;
+    private final LabyrinthBase base = LabyrinthBase.read();
 
     public static LabyrinthMap get() {
         LabyrinthMap m = instance;
@@ -241,7 +242,20 @@ public final class LabyrinthMap {
     /** Every block of a chunk in the order they are laid, air too where a building or the list clears a place. */
     public void blocks(int cx, int cz, Cell to) {
         for (int i = 0; i < read.length; i++) if (mayTouch(i, cx, cz)) building(i).forEach(cx, cz, to);
+        base.forEach(cx, cz, to);
         for (Placed p : placedIn(cx, cz)) to.at(p.at().getX(), p.at().getY(), p.at().getZ(), p.state());
+    }
+
+    /** Whether this block of the map is a mountain or an outer wall: nowhere one is meant to be, so nobody is brought back to it. */
+    public boolean isOutside(int x, int y, int z) {
+        if (base.has(x, y, z)) return true;
+        int cx = x >> 4, cz = z >> 4;
+        boolean[] there = {false};
+        for (int i = 0; i < read.length && !there[0]; i++) {
+            if (!buildings.get(i).name().startsWith("dress_") || !mayTouch(i, cx, cz)) continue;
+            building(i).forEach(cx, cz, (bx, by, bz, state) -> there[0] |= bx == x && by == y && bz == z);
+        }
+        return there[0];
     }
 
     /** The blocks of a chunk that bring data of their own. */

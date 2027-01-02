@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import dream_kit as kit
 import dream_vista_70 as vista
+import round_pane
 from dream_kit import G, KEEP, LOG_ as log, L, GLASS, disc, lay
 
 PALE, WINE = 'mcslime:waterworks_pale_stone', 'mcslime:waterworks_wine_stone'
@@ -35,11 +36,14 @@ def mills():
 
 
 def windows():
-    """glass as thick as the wall, its stepped edge behind the gold rings of six"""
+    """glass as thick as the wall, cut round behind the gold rings of six: in whole blocks its corners stood out past them"""
+    panes = round_pane.Panes('ww_court_route')
     for x, y, z in WINDOWS:
         cells = [(a, b) for a in range(-2, 4) for b in range(-2, 4) if np.hypot(a - .5, b - .5) < 3]
         for a, b in cells:
             lay([(x - t, z + a) for t in (1, 2, 3)], (y + b,), GLASS)
+        for t, seen in ((1, '+'), (2, ''), (3, '-')):
+            panes.cut(G, 'x', x - t, [round_pane.ring(6, (z + 1, y + 1))], lambda h, v: GLASS if np.hypot(h - z - 1, v - y - 1) < 3 - kit.RING_WIDTH[6] / 32 else PALE, seen)
         for way, at in (('east', x), ('west', x - 4)):
             dz, i = {'east': -1, 'west': 1}[way], 0
             for cy in range(6):
@@ -48,6 +52,7 @@ def windows():
                     if any((2 * (48 - kit.RING_WIDTH[6])) ** 2 <= q < 96 ** 2 for q in g):
                         G[at, y - 2 + cy, z - 2 + cx if dz > 0 else z + 3 - cx] = f'{L}brass_ring_d6[cell={i},facing={way}]'
                         i += 1
+    print(panes.write())
 
 
 def route(taken):

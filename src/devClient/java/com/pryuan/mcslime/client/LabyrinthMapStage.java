@@ -84,6 +84,15 @@ final class LabyrinthMapStage {
     private static final List<String> WRONG = new ArrayList<>();
     /** For how many of its ticks the window has had nothing left to build. */
     private static volatile int quiet;
+    /** The same, counted only while the chunks as far as one sees are there too. */
+    private static volatile int whole;
+
+    /** Whether the window has every chunk of the circle it draws: until they have come there is nothing to build, and buildings are missing in the picture. */
+    private static boolean farChunksAreThere() {
+        int r = mc.options.getEffectiveRenderDistance() - 1, cx = mc.player.chunkPosition().x(), cz = mc.player.chunkPosition().z();
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) if (x * x + z * z <= r * r && !mc.level.getChunkSource().hasChunk(cx + x, cz + z)) return false;
+        return true;
+    }
 
     static void tick(Minecraft client, IntegratedServer server, int t) {
         if (t < 50 || over) return;
@@ -99,6 +108,7 @@ final class LabyrinthMapStage {
         }
         boolean there = mc.player != null && p != null && mc.level.dimension() == p.level().dimension() && mc.player.position().distanceToSqr(p.position()) < 25;
         quiet = there && mc.levelRenderer.hasRenderedAllSections() ? quiet + 1 : 0;
+        whole = quiet > 0 && farChunksAreThere() ? whole + 1 : 0;
         if (t == 100) server.execute(() -> setUp(server));
         if (t > 110) server.execute(LabyrinthMapStage::run);
     }
@@ -186,12 +196,12 @@ final class LabyrinthMapStage {
     }
 
     private static void view(String name, Vec3 eye, Vec3 at, boolean night) {
-        then(name, 900, t -> {
+        then(name, 1500, t -> {
             if (t == 0) {
                 ShotList.run((IntegratedServer) level.getServer(), "time set " + (night ? 18000 : 6000));
                 put(eye.add(0, -1.62, 0), at, true);
             }
-            if (t < 30 || quiet < 12 && t < 500) return false;
+            if (t < 30 || whole < 12 && t < 1200) return false;
             shot(name);
             BlockPos b = BlockPos.containing(eye);
             BlockState in = level.getBlockState(b);
@@ -760,7 +770,8 @@ final class LabyrinthMapStage {
                     || !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(at).inflate(6), e -> !e.getItem().is(McSlimeItems.SHADOW_PLORT.get())).isEmpty());
             once("collector " + id + " first", 1, () -> { p.getInventory().clearContent(); had[0] = 0; });
             Direction front = Direction.byName(r.get("state").getAsString().replaceAll(".*facing=(\\w+).*", "$1"));
-            view("collector_" + id, Vec3.atCenterOf(at).relative(front, 4.5).add(front.getClockWise().getStepX() * 1.5, 1, front.getClockWise().getStepZ() * 1.5), Vec3.atCenterOf(at), false);
+            boolean low = id.equals("ww_courtyard");             // it stands down in a round hole: from above its rim
+            view("collector_" + id, Vec3.atCenterOf(at).relative(front, low ? 4 : 4.5).add(front.getClockWise().getStepX() * 1.5, low ? 4.5 : 1, front.getClockWise().getStepZ() * 1.5), Vec3.atCenterOf(at), false);
             work("collector " + id, at, McSlimeItems.SHADOW_PLORT.get(), need, () -> { boolean g = got.getAsBoolean(); had[0] = 1; return g; });
         }
     }
@@ -790,7 +801,10 @@ final class LabyrinthMapStage {
             if (p.getY() > top[0]) { top[0] = p.getY(); return false; }
             if (top[0] - top[1] < 6 && t < 700) return false;
             if (p.getY() > top[0] - 1.5 && t < 800) return false;
-            check(top[0] - top[1] >= 15, name + ": throws one " + Math.round(top[0] - top[1]) + " blocks up, " + state);
+            int room = 0;                                       // some stand under a ceiling: they carry one up to it
+            while (room < 40 && level.getBlockState(at.above(room + 1)).getCollisionShape(level, at.above(room + 1)).isEmpty()) room++;
+            double want = Math.min(15, room - 3);
+            check(top[0] - top[1] >= want, name + ": throws one " + Math.round(top[0] - top[1]) + " blocks up, " + (room < 40 ? "the ceiling is " + room + " up, " : "") + state);
             safe(true);
             return true;
         });

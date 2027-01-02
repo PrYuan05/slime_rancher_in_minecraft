@@ -9003,6 +9003,1830 @@
    "apply": {
     "model": "mcslime:block/labyrinth_round_pane/503_rim"
    }
+  },
+  {
+   "when": {
+    "part": "504"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/504_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "504"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/504_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "504"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/504_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "505"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/505_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "505"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/505_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "505"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/505_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "506"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/506_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "506"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/506_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "506"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/506_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "507"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/507_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "507"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/507_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "507"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/507_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "508"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/508_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "508"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/508_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "508"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/508_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "509"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/509_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "509"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/509_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "510"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/510_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "510"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/510_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "511"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/511_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "511"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/511_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "511"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/511_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "512"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/512_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "512"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/512_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "512"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/512_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "513"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/513_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "513"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/513_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "513"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/513_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "514"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/514_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "514"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/514_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "514"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/514_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "515"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/515_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "515"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/515_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "515"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/515_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "516"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/516_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "516"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/516_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "516"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/516_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "517"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/517_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "517"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/517_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "518"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/518_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "518"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/518_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "519"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/519_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "519"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/519_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "519"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/519_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "520"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/520_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "520"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/520_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "520"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/520_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "521"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/521_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "521"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/521_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "521"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/521_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "522"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/522_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "522"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/522_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "522"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/522_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "523"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/523_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "523"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/523_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "523"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/523_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "524"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/524_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "525"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/525_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "526"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/526_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "527"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/527_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "528"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/528_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "529"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/529_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "530"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/530_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "531"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/531_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "532"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/532_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "533"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/533_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "534"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/534_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "535"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/535_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "536"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/536_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "537"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/537_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "538"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/538_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "539"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/539_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "540"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/540_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "541"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/541_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "542"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/542_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "543"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/543_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "544"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/544_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "544"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/544_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "544"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/544_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "545"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/545_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "545"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/545_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "545"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/545_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "546"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/546_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "546"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/546_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "546"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/546_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "547"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/547_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "547"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/547_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "547"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/547_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "548"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/548_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "548"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/548_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "548"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/548_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "549"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/549_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "549"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/549_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "550"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/550_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "550"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/550_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "551"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/551_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "551"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/551_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "551"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/551_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "552"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/552_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "552"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/552_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "552"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/552_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "553"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/553_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "553"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/553_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "553"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/553_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "554"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/554_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "554"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/554_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "554"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/554_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "555"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/555_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "555"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/555_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "555"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/555_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "556"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/556_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "556"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/556_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "556"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/556_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "557"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/557_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "557"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/557_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "558"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/558_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "558"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/558_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "559"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/559_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "559"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/559_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "559"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/559_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "560"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/560_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "560"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/560_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "560"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/560_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "561"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/561_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "561"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/561_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "561"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/561_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "562"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/562_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "562"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/562_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "562"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/562_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "563"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/563_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "563"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/563_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "563"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/563_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "564"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/564_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "564"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/564_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "564"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/564_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "565"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/565_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "565"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/565_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "565"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/565_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "566"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/566_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "566"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/566_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "566"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/566_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "567"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/567_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "567"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/567_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "567"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/567_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "568"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/568_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "568"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/568_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "568"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/568_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "569"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/569_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "569"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/569_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "569"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/569_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "570"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/570_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "570"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/570_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "570"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/570_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "571"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/571_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "571"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/571_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "571"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/571_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "572"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/572_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "572"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/572_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "572"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/572_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "573"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/573_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "573"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/573_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "573"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/573_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "574"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/574_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "574"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/574_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "574"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/574_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "575"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/575_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "575"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/575_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "575"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/575_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "576"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/576_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "576"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/576_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "576"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/576_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "577"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/577_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "577"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/577_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "577"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/577_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "578"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/578_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "578"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/578_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "578"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/578_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "579"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/579_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "579"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/579_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "579"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/579_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "580"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/580_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "580"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/580_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "580"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/580_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "581"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/581_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "581"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/581_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "581"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/581_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "582"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/582_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "582"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/582_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "582"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/582_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "583"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/583_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "583"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/583_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "583"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/583_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "584"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/584_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "584"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/584_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "584"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/584_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "585"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/585_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "585"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/585_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "585"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/585_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "586"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/586_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "586"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/586_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "586"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/586_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "587"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/587_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "587"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/587_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "587"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/587_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "588"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/588_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "588"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/588_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "588"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/588_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "589"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/589_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "589"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/589_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "589"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/589_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "590"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/590_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "590"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/590_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "590"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/590_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "591"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/591_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "591"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/591_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "591"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/591_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "592"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/592_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "592"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/592_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "592"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/592_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "593"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/593_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "593"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/593_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "593"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/593_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "594"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/594_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "594"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/594_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "594"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/594_rim"
+   }
+  },
+  {
+   "when": {
+    "part": "595"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/595_stone"
+   }
+  },
+  {
+   "when": {
+    "part": "595"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/595_glass"
+   }
+  },
+  {
+   "when": {
+    "part": "595"
+   },
+   "apply": {
+    "model": "mcslime:block/labyrinth_round_pane/595_rim"
+   }
   }
  ]
 }

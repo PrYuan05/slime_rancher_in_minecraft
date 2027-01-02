@@ -18,7 +18,7 @@ Run: python -X utf8 -I scripts/sr2/check_joins.py [walk|doors|seams|sight|all] [
      `all` (or nothing) runs the four side by side. A part takes up to a minute; the merged world is kept in the temp folder
      and made again when a file changes. Exit code 1 when something is wrong.
 """
-import sys, os, re, json, time, glob, heapq, hashlib, tempfile, subprocess, collections
+import sys, os, re, json, time, glob, gzip, struct, heapq, hashlib, tempfile, subprocess, collections
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy import ndimage
@@ -32,6 +32,7 @@ from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, T
 
 BLD = check_building.BLD
 MAP = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/map.json')
+BASE = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/base.bin')
 CLIMB = 12                                                          # JetpackClimb.BASE_CLIMB
 RESCUE = 24                                                         # CloudSeaSafetyHandler.RESCUE_TRIGGER_Y: who falls this low is taken back up
 OK, BAD, DIM = '通過', '有問題', '看不出來'
@@ -153,6 +154,26 @@ def read_one(job):
     return name, (P + np.array(low) + np.array(by)).astype(np.int32), C.astype(np.int32), pal
 
 
+def base_cells(filling=False):
+    """(places, number of the block, blocks) of the mountains and shafts, or of their filling (the first block of the list), which nobody sees"""
+    raw = gzip.decompress(open(BASE, 'rb').read())
+    i, pal = 1, []
+    for _ in range(raw[0]):
+        n = int.from_bytes(raw[i:i + 2], 'big')
+        pal.append(raw[i + 2:i + 2 + n].decode()), (i := i + 2 + n)
+    n, i, out = int.from_bytes(raw[i:i + 4], 'big'), i + 4, []
+    for _ in range(n):
+        cx, cz, k = struct.unpack_from('>hhi', raw, i)
+        r = np.frombuffer(raw, '>u4', k, i + 8).astype(np.int64)
+        i += 8 + 4 * k
+        r = r[(r >> 24 > 0) != filling]
+        high = r >> 16 & 255
+        y = np.repeat(r >> 8 & 255, high) + np.arange(high.sum()) - np.repeat(np.cumsum(high) - high, high)
+        out.append(np.stack([np.repeat((cx << 4) + (r & 15), high), y, np.repeat((cz << 4) + (r >> 4 & 15), high), np.repeat(r >> 24, high)], 1))
+    out = np.concatenate(out).astype(np.int32)
+    return out[:, :3], out[:, 3], pal
+
+
 def pack(P):
     return ((P[:, 1].astype(np.int64) - Y0) * 4096 + (P[:, 2] - Z0)) * 4096 + (P[:, 0] - X0)
 
@@ -163,8 +184,9 @@ X0, Y0, Z0 = -700, 0, -720                                          # the corner
 class World:
     """Every block there is: `key` sorted, with its state, kind and building; `lost` holds the cells another building has too."""
 
-    def __init__(self, dress=True):
-        """dress: with the outer walls of outer_dress.py, as part of the buildings they stand before"""
+    def __init__(self, dress=True, base=True):
+        """dress: with the outer walls of outer_dress.py, as part of the buildings they stand before; base: with the mountains and shafts
+        of outer_base.py, as a building of its own, 'base' (without their insides, which nobody sees)"""
         names = files()
         lifts = {}
         for n in {m[1].split('_lift_')[0] for m in MOVED if '_lift_' in m[1]}:
@@ -173,9 +195,9 @@ class World:
         if dress:
             at = {b['name']: b['at'] for b in json.load(open(MAP, encoding='utf-8'))['buildings']}
             jobs += [(n[6:], n, tuple(at[n]), (0, 0, 0)) for n in sorted(at) if n.startswith('dress_')]
-        stamp = hashlib.md5(json.dumps([['how it is kept', 2]] + [[j[1], os.stat(os.path.join(BLD, j[1] + '.nbt')).st_mtime_ns, j[2], j[3]] for j in jobs]).encode()).hexdigest()
-        self.names = names + [m[0] for m in MOVED if m[0] not in names]
-        keep = os.path.join(tempfile.gettempdir(), 'mcslime_check_joins%s.npz' % ('' if dress else '_bare'))
+        stamp = hashlib.md5(json.dumps([['how it is kept', 2]] + [[j[1], os.stat(os.path.join(BLD, j[1] + '.nbt')).st_mtime_ns, j[2], j[3]] for j in jobs] + ([os.stat(BASE).st_mtime_ns] if base and os.path.exists(BASE) else [])).encode()).hexdigest()
+        self.names = names + [m[0] for m in MOVED if m[0] not in names] + ['base']
+        keep = os.path.join(tempfile.gettempdir(), 'mcslime_check_joins%s.npz' % (('' if dress else '_bare') + ('' if base else '_hung')))
         try:
             d = np.load(keep)
             fresh = str(d['stamp']) == stamp
@@ -194,6 +216,10 @@ class World:
                     own.append(np.full(len(box), self.names.index(n))), rank.append(np.full(len(box), r * 2))
                 t = np.array([states.setdefault(p, len(states)) for p in pal])
                 key.append(pack(P)), sid.append(t[C]), own.append(np.full(len(P), self.names.index(n))), rank.append(np.full(len(P), r * 2 + 1))
+            if base and os.path.exists(BASE):
+                P, C, pal = base_cells()
+                t = np.array([states.setdefault(p, len(states)) for p in pal])
+                key.append(pack(P)), sid.append(t[C]), own.append(np.full(len(P), self.names.index('base'))), rank.append(np.full(len(P), -1))
             key, sid, own, rank = (np.concatenate(v) for v in (key, sid, own, rank))
             order = np.lexsort((rank, key))
             key, sid, own, rank = key[order], sid[order], own[order], rank[order]

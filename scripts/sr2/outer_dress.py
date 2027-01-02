@@ -93,7 +93,8 @@ def boxes(w):
     for k in ('arrivals','bells','gordos','slimes','forage'): out+=[((p[0],p[1]+h,p[2]),2) for p in spots(m[k]) for h in (0,2)]
     for f in glob.glob(os.path.join(BLD,'*.nbt')):
         n=os.path.basename(f)[:-4]; moved=[m for m in J.MOVED if m[1].split('_lowered')[0]==n.split('_lowered')[0].split('_raised')[0]]; low=moved[0][2] if moved else check_building.origin_of(f)
-        if low is None or n.startswith('dress_') or n in w.names and not moved and not n.startswith('core_road_bridge'): continue
+        if n in ('core_hall_after','core_hall_core_after'): low=next(b['at'] for b in m['buildings'] if b['name']=='core_hall'); moved=[]      # what grows there once the core is calm
+        elif low is None or n.startswith('dress_') or n in w.names and not moved and not n.startswith('core_road_bridge'): continue
         P=check_building.load(f)[1]+np.array(low)
         for by in {(0,0,0),*(m[3] for m in moved)}: out+=[(p,1) for p in (P+np.array(by)).tolist()]
     for c in J.DOORS_AT.values(): out+=[(p,1) for p in np.asarray(c).tolist()]
@@ -330,21 +331,21 @@ class Dress:
             r=(y+s.lo[1]-m['first'])%m['period']; v=m['band'][r][0] if r<2 else m['band'][1-(top-1-y)][0] if y>=top-2 else WW+'pale_stone'; n='ww_strand'
             s.out[int(a+x-k+s.lo[0]),int(y+s.lo[1]),int(b+z-k+s.lo[2])]=(n,v); s.count['bay']+=1
         say('bay',p,'from',foot+s.lo[1],'to',top+s.lo[1],int(put.sum()))
-    def grooves(s,names,most=30):
-        """short grooves in the face of an outer wall, one to three wide and one deep: closed"""
+    def grooves(s,names,most=60,wide=5):
+        """short grooves in the face of an outer wall, one to five wide and one deep: closed"""
         six=((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)); hard=(s.kind==J.FULL)|(s.kind==J.TALL); own=np.isin(s.own,[s.w.names.index(n) for n in names]); plain=hard&own&np.isin(s.sid,[i for i,t in enumerate(s.w.states) if '[' not in t and 'copper' not in t]); fill=np.zeros_like(hard)
         for d in DIRS:
             A=s.O&s.air&sh(plain,0,-d[1],-d[0]); side=(0,d[0]!=0,d[1]!=0); side=(0,int(side[1]),int(side[2]))
             for a in (side,(1,0,0)):
                 l=np.zeros_like(A); r=np.zeros_like(A); pl,pr=A,A
-                for g in (1,2,3): l|=pl&sh(plain,*(-v*g for v in a)); r|=pr&sh(plain,*(v*g for v in a)); pl=pl&sh(A,*(-v*g for v in a)); pr=pr&sh(A,*(v*g for v in a))
+                for g in range(1,wide+1): l|=pl&sh(plain,*(-v*g for v in a)); r|=pr&sh(plain,*(v*g for v in a)); pl=pl&sh(A,*(-v*g for v in a)); pr=pr&sh(A,*(v*g for v in a))
                 near=np.zeros_like(A)
-                for i in (1,2,3):
-                    for j in range(1,5-i): near|=A&sh(plain,*(-v*i for v in a))&sh(plain,*(v*j for v in a))
+                for i in range(1,wide+1):
+                    for j in range(1,wide+2-i): near|=A&sh(plain,*(-v*i for v in a))&sh(plain,*(v*j for v in a))
                 fill|=l&r&near
         lab,c=nd.label(fill); size=np.bincount(lab.ravel(),minlength=c+1); fill&=size[lab]<=most; 
         for y,z,x in np.argwhere(fill).tolist():
-            k=next((y+a*g,z+b*g,x+e*g) for g in (1,2,3) for a,b,e in six if plain[y+a*g,z+b*g,x+e*g]); c=(int(x+s.lo[0]),int(y+s.lo[1]),int(z+s.lo[2]))
+            k=next((y+a*g,z+b*g,x+e*g) for g in range(1,wide+1) for a,b,e in six if plain[y+a*g,z+b*g,x+e*g]); c=(int(x+s.lo[0]),int(y+s.lo[1]),int(z+s.lo[2]))
             if c not in s.out: s.out[c]=(s.w.names[s.own[k]],s.w.states[s.sid[k]]); s.count['grooves']+=1
     def dents(s,names):
         """stones missing from the face of an outer wall, one to three together: filled with the stone beside them"""
@@ -411,7 +412,8 @@ def dress():
     w=J.World(dress=False); J.door_cells(w); D=Dress(w)
     for n,k in WHO.items(): D.mason(n,k); D.keel(n,k)
     for row in DOMES: D.dome(*row)
-    D.rock(LAVA); D.cover(statues()); D.flush(-313,77,103,60); D.dents({*WHO,*LAVA}); D.pans([n for n in WHO if n.startswith('ww_')]); D.grooves([n for n in {*WHO,*LAVA} if n.startswith(('ww_','lava_'))]); D.pits(LAVA); D.tidy(); D.pits(LAVA); D.tidy(odd=False); D.plug(PLUGS); say(len(D.out),'cells',dict(D.count))
+    D.rock(LAVA); D.cover(statues()); D.flush(-313,77,103,60); D.dents({*WHO,*LAVA}); D.pans([n for n in WHO if n.startswith('ww_')]); D.grooves([n for n in {*WHO,*LAVA} if n.startswith(('ww_','lava_'))]); D.pans([n for n in WHO if n.startswith('ww_')]); D.pits(LAVA); D.tidy(); D.pits(LAVA); D.tidy(odd=False); D.plug(PLUGS); say(len(D.out),'cells',dict(D.count))
+    import window_frames; more,count=window_frames.frames(D,w.names,w.states); D.out.update(more); say('window frames',len(more),count)      # glass that met bare stone
     return D.out
 
 def write(out):
@@ -430,4 +432,4 @@ def write(out):
 if __name__=='__main__':
     to=[a[7:] for a in sys.argv[1:] if a.startswith('--list=')]; out=dress()
     if to: json.dump([[*c,v[1],v[0]] for c,v in sorted(out.items())],open(to[0],'w'))
-    else: write(out)
+    else: write(out); import copper_trim; copper_trim.write()
