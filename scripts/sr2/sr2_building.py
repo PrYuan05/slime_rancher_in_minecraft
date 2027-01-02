@@ -1401,6 +1401,7 @@ DATA_VERSION = 4325
 def write_structure(grid, path, extra=None, plain=False):
     """plain: the stone's level tops stay its own block, not paving (ledges and rims; the floors have their own class)."""
     import gzip
+    import joint_mend                                                      # and where it meets its neighbours
     import trim_mend                                                       # bars mended since: see there
     extra = trim_mend.again(os.path.basename(path)[:-4], extra)
     solid = grid > 0
@@ -1422,6 +1423,7 @@ def write_structure(grid, path, extra=None, plain=False):
             index[name] = len(palette)
             palette.append(name)
         blocks.append((int(x), int(y), int(z), index[name], data.rstrip('}')))
+    blocks = joint_mend.again(os.path.basename(path)[:-4], palette, blocks)
 
     def s(t):
         b = t.encode('utf-8')
