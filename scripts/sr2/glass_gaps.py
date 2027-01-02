@@ -92,6 +92,76 @@ def gate(full):
     return blocks, panes
 
 
+def gate_thin(full):
+    """the wall round that window is seven stones deep and stands four of them behind the glass (the user, 2027-01-02: seen from inside the window is too thick):
+    one stone behind the glass is left, with a round copper frame over the steps of its edge. Where the hall's wall joins on it stays as deep as it was"""
+    solid, blocks = lambda *c: trim_mend.solid(full.get(c, 'minecraft:air')), {}
+    for z in range(-165, -122):
+        for y in range(167, 187):
+            r = np.hypot(z + .5 + 143.5, y + .5 - 165.5)
+            if 13.6 < r < 20.6 and not (r > 15 and any(solid(274, y + b, z + a) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))):
+                blocks.update({(x, y, z): None for x in (271, 272, 273) if solid(x, y, z)})
+    trim.arc(np.array([271., 165.5, -143.5]), np.array([0, 0, 13.4]), UP * 13.4, np.array([1., 0, 0]), 6.5, 173.5, 1.2, .3)
+    return blocks, []
+
+
+def gate_clear(full):
+    """that window from inside again (the user: what one sees through it is a jumble): a dome of whole glass blocks in front of one sees and another half behind, a second pane round it, twelve bars,
+    half of them ending in the air. Now one layer of large panes, bulging out only in front, and five bars that all meet: the dome's edge, three over its front, one up to the frame"""
+    book, blocks = trim.book(), {}
+    for (x, y, z), s in full.items():
+        r = np.hypot(z + .5 + 143.5, y + .5 - 165.5)
+        if not (258 <= x <= 275 and 165 <= y <= 180 and r < 16):
+            continue
+        if s == 'mcslime:labyrinth_dome_glass' and y > 166 and x < 275 or 'cypress_leaves' in s and x > 272:
+            blocks[x, y, z] = None
+        elif s.startswith(trim_mend.TRIM):
+            was = json.loads(book[int(s.split('part=')[1].split(',')[0].rstrip(']'))])
+            els = [e for e in was if not loose(e, (x, y, z))]
+            if len(els) < len(was):
+                blocks[x, y, z] = '[' + ','.join(sorted(json.dumps(e, separators=(',', ':')) for e in els)) + ']' if els else None
+    c, side = np.array([269.5, 167., -143.5]), np.array([0, 0, 1.])
+    out = np.array([-1., 0, 0])
+    edge = lambda a, r=8.7, h=7.3: c + side * r * np.cos(a) + UP * h * np.sin(a)
+    rim = lambda a: np.array([269.5, 165.5, -143.5]) + side * 14.35 * np.cos(a) + UP * 14.35 * np.sin(a)
+    panes, n = [], 30
+    low = np.arcsin(1.5 / 14.35)
+    for i in range(n):                                                                       # the flat pane between the dome and the frame
+        a, b = np.pi * i / n, np.pi * (i + 1) / n
+        A, B = (low + (np.pi - 2 * low) * k / n for k in (i, i + 1))
+        for u, v in ((k / 5, (k + 1) / 5) for k in range(5)):
+            panes.append([edge(a) * (1 - u) + rim(A) * u, edge(a) * (1 - v) + rim(A) * v, edge(b) * (1 - v) + rim(B) * v, edge(b) * (1 - u) + rim(B) * u])
+    ball = lambda a, e: c + (side * np.cos(a) + out * np.sin(a)) * 8.7 * np.cos(e) + UP * 7.3 * np.sin(e)
+    for i in range(12):                                                                      # and the dome's front
+        for k in range(6):
+            a, b, e, f = (np.radians(15 * q) for q in (i, i + 1, k, k + 1))
+            panes.append([ball(a, e), ball(b, e), ball(b, f), ball(a, f)][:3 if k == 5 else 4])
+    trim.arc(c, side * 8.84, UP * 7.44, out, 0, 180, .5, .5)                                 # its glass ends inside this bar
+    a = np.linspace(0, 180, 46)                                                              # the frame: SR2's stood a little to one side and went into the stones there
+    ray = [side * np.cos(np.radians(v)) + UP * np.sin(np.radians(v)) for v in a]
+    trim.line([np.array([268.91, 165.5, -143.5]) + d * (13.46 - .36 * min(1, v / 13)) for v, d in zip(a, ray)], ray, [out] * len(ray), .52, .5)
+    for a in (45, 90, 135):
+        t = side * np.cos(np.radians(a)) + out * np.sin(np.radians(a))
+        trim.arc(c, t * 9, UP * 7.6, np.cross(t, UP), 0, 79, .5, .5)
+    trim.arc(c + UP * 7.46, side * 1.7, out * 1.7, UP, 0, 180, .5, .45)
+    trim.bar(c + [-.2, 7.7, 0], c + [-.2, 12.0, 0], out, .5, .5)
+    return blocks, panes
+
+
+def loose(e, cell):
+    """is this piece of a part one of the old bars and panes in the round window: all of them but the frame itself"""
+    if 'corners' in e:
+        m = np.mean(e['corners'], 0)
+    else:
+        m = (np.array(e['from'], float) + e['to']) / 2
+        if 'rotation' in e:
+            o = np.array(e['rotation']['origin'], float)
+            m = trim.spin(e) @ (m - o) + o
+    m = m / 16 + cell
+    r = np.hypot(m[2] + 143.5, m[1] - 165.5)
+    return 259 < m[0] < 275.05 and m[1] > 166.95 and r < 14.6 and not (r > 13 and m[0] > 270.9) or abs(m[0] - 268.91) < .05 and 13 < r < 14.6 and m[1] > 165.5
+
+
 def snap(q, glass, near=.02):
     """the corner of the glass that is there already, where one lies that near: a hair's breadth between two panes shows as a dark line (seen in the game)"""
     q = np.round(np.asarray(q, float) * 512) / 512
@@ -108,8 +178,8 @@ def made(name, plan):
     bars = list(trim.WAITING)
     trim.WAITING.clear()
     book, els, lost = trim.book(), collections.defaultdict(list), 0
-    free = lambda c: c not in blocks and (c in part or c not in full)
-    clear = lambda c: c in part and 'glass' in book[part[c]]
+    free = lambda c: c in blocks and not isinstance(blocks[c], tuple) or c not in blocks and (c in part or c not in full)
+    clear = lambda c: c in part and c not in blocks and 'glass' in book[part[c]]
     for piece in bars:
         mid, axes, half = piece[:3]
         reach = (np.abs(np.asarray(axes)) * np.asarray(half)[:, None]).sum(0) + .03
@@ -120,10 +190,11 @@ def made(name, plan):
         who = [c for c in (tuple((home + np.array(d) - 1).tolist()) for d in np.ndindex(3, 3, 3)) if free(c) and ((mid - c - reach) >= -1).all() and ((mid - c + reach) <= 2).all()]
         if not who:
             lost += 1
+            print('  no cell for the bar at', np.round(mid, 2).tolist())
             continue
         c = min(who, key=lambda c: (clear(c), np.linalg.norm(np.array(c) + .5 - mid)))
         els[c].append(trim.element(np.array(c), piece))
-    glass = np.array([np.array(q) / 16 + c for c, k in part.items() if panes and 'glass' in book[k] for e in json.loads(book[k]) if 'corners' in e and e['faces'] for q in e['corners']])
+    glass = np.array([np.array(q) / 16 + c for c, k in part.items() if panes and c not in blocks and 'glass' in book[k] for e in json.loads(book[k]) if 'corners' in e and e['faces'] for q in e['corners']])
     for p in panes:
         W = {i: snap(q, glass) for i, q in enumerate(p)}
         way = trim.unit(np.cross(W[1] - W[0], W[2] - W[0]))
@@ -132,6 +203,7 @@ def made(name, plan):
             who = [c for c, _ in on.most_common() if free(c) and (t.min(0) >= np.array(c) - 1).all() and (t.max(0) <= np.array(c) + 2).all()]
             if not who:
                 lost += 1
+                print('  no cell for the pane at', np.round(t.mean(0), 2).tolist())
                 continue
             px = lambda c, q: [[round(float(v), 5) for v in x] for x in (q - np.array(c)) * 16]
             face = {'up': {'texture': '#glass_plain'}}
@@ -141,10 +213,10 @@ def made(name, plan):
                     els[c].append({'corners': px(c, t), 'faces': {}})
     was, now = {c: part.get(c, full.get(c, -1)) for c in blocks}, dict(blocks)
     for c, new in els.items():
-        old = json.loads(book[part[c]]) if c in part else []
+        old = json.loads(blocks.get(c) or '[]') if c in blocks else json.loads(book[part[c]]) if c in part else []
         both = old + new
         e = trim_mend.abut([f for e in trim.apart([e for e in both if 'from' in e]) + [e for e in both if 'corners' in e] for f in trim_mend.fit(e)])
-        was[c], now[c] = part.get(c, -1), '[' + ','.join(sorted(json.dumps(f, separators=(',', ':')) for f in e)) + ']'
+        was[c], now[c] = part.get(c, full.get(c, -1)), '[' + ','.join(sorted(json.dumps(f, separators=(',', ':')) for f in e)) + ']'
     print(f'{name:13} blocks {len(blocks)}, bars {len(bars)}, panes {len(panes)}, cells {len(els)}, without a cell {lost}')
     f = os.path.join(tempfile.mkdtemp(), name + '.pkl')
     pickle.dump((name, was, now), open(f, 'wb'))
@@ -154,7 +226,7 @@ def made(name, plan):
 if __name__ == '__main__':
     import sys
     only = [a for a in sys.argv[1:] if a[0] != '-']                                          # once for each building: a second time would lay the same again
-    files = [made(n, p) for n, p in (('terr_gazebo', gazebo), ('terr_museum', museum), ('terr_tower', tower), ('terr_secrets', secrets), ('terr_play', play), ('dream_bells', bells), ('terr_gate', gate))
-             if not only or n in only]
+    files = [made(n, p) for n, p in (('terr_gazebo', gazebo), ('terr_museum', museum), ('terr_tower', tower), ('terr_secrets', secrets), ('terr_play', play), ('dream_bells', bells), ('terr_gate', gate), ('terr_gate', gate_thin), ('terr_gate', gate_clear))
+             if not only or n in only and p not in (gate_thin, gate_clear) or p.__name__ in only]
     if '--dry' not in sys.argv:
         trim_mend.put(files)
