@@ -28,7 +28,7 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import check_building
-from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY, NO_GAP
+from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY, NO_GAP, LOOKED
 
 BLD = check_building.BLD
 MAP = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/map.json')
@@ -693,6 +693,11 @@ def at(p):
     return '(' + ', '.join(str(int(v)) for v in p) + ')'
 
 
+def looked(kind, j, P):
+    """whether somebody looked at this place already and found nothing wrong"""
+    return any(g['kind'] == kind and [j.a, j.b] == list(g['of']) and ((P >= g['box'][:3]) & (P <= g['box'][3:])).all() for g in LOOKED)
+
+
 def part_joints(world, rows, only=''):
     for t in TEMPORARY:
         if t['cells'] and (not only or only in t['of']):
@@ -1330,6 +1335,8 @@ def check_sight(world, only=''):
             m = np.isin(np.ravel_multi_index(e.T, patch.shape), np.ravel_multi_index(c.T, patch.shape))
             if m.sum() < 3:
                 continue
+            if len(c) < WIDE and looked('視線', j, c[:, [2, 0, 1]] + j.lo):
+                continue
             names = collections.Counter(look.own[tuple(q[r, hit[r]])] for r in ray[m & ~free[ray]])
             names.pop(255, None)
             text = f'{box_of(c[:, [2, 0, 1]] + j.lo)}（{len(c)} 格，{free[ray[m]].mean():.0%} 的視線看到天空或虛空' + (
@@ -1470,6 +1477,8 @@ def seam_loose(world, look):
         if len(p) > 400:
             continue
         P = p[:, [2, 0, 1]] + [box[2].start, box[0].start, box[1].start] + j.lo
+        if looked('懸空', j, P):
+            continue
         names = collections.Counter(world.short[sid[box][tuple(p.T)]].tolist())
         out.append((BAD if len(p) <= 12 else DIM, f'懸空的一塊，{len(p)} 格（{"、".join(k for k, _ in names.most_common(2))}），{box_of(P)}', '拿掉或接到牆上'))
     return out
@@ -1504,7 +1513,8 @@ def seam_pipes(world, look):
         m = np.zeros(kind.shape, bool)
         m[tuple(np.array(ends).T)] = True
         for c in groups(m):
-            out.append((DIM if len(c) < 3 else BAD, f'水管在交界斷頭，{box_of(c[:, [2, 0, 1]] + j.lo)}', '接到對面的水管，或加管口、轉進牆裡'))
+            if not looked('水管', j, c[:, [2, 0, 1]] + j.lo):
+                out.append((DIM if len(c) < 3 else BAD, f'水管在交界斷頭，{box_of(c[:, [2, 0, 1]] + j.lo)}', '接到對面的水管，或加管口、轉進牆裡'))
     band = np.array([bool(BAND.search(n)) for n in world.short])[sid]
     solid = HARD[kind]
     for one, two in ((j.ia, j.ib), (j.ib, j.ia)):

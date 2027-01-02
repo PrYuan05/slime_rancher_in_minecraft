@@ -162,6 +162,27 @@ def loose(e, cell):
     return 259 < m[0] < 275.05 and m[1] > 166.95 and r < 14.6 and not (r > 13 and m[0] > 270.9) or abs(m[0] - 268.91) < .05 and 13 < r < 14.6 and m[1] > 165.5
 
 
+def bent(full):
+    """terr_jungle: the bent window of the round room. The hole for it was cut a hair too shallow (terr_jungle_70.window), so of each of the twelve pieces of the outer face
+    the corners stayed: behind the glass stood strips of wall, floor to top, one of them every 15 degrees"""
+    book, blocks = trim.book(), {}
+    for (x, y, z), s in full.items():
+        if s.startswith(trim_mend.TRIM) and 7.5 < np.hypot(x + .5 - 431.5, z + .5 + 58.5) < 10.5 and 143 < y < 151:
+            was = json.loads(book[int(s.split('part=')[1].split(',')[0].rstrip(']'))])
+            els = [e for e in was if not strip(e, (x, y, z))]
+            if len(els) < len(was):
+                blocks[x, y, z] = '[' + ','.join(sorted(json.dumps(e, separators=(',', ':')) for e in els)) + ']' if els else None
+    return blocks, []
+
+
+def strip(e, cell):
+    if 'corners' in e or '#wall70' not in json.dumps(e['faces']):
+        return False
+    m = (np.array(e['from'], float) + e['to']) / 32 + cell
+    a = np.degrees(np.arctan2(m[2] + 58.5, m[0] - 431.5)) % 360
+    return 8.5 < np.hypot(m[0] - 431.5, m[2] + 58.5) < 8.85 and 193.5 < a < 251.5 and 145.05 < m[1] < 149.05
+
+
 def snap(q, glass, near=.02):
     """the corner of the glass that is there already, where one lies that near: a hair's breadth between two panes shows as a dark line (seen in the game)"""
     q = np.round(np.asarray(q, float) * 512) / 512
@@ -226,7 +247,7 @@ def made(name, plan):
 if __name__ == '__main__':
     import sys
     only = [a for a in sys.argv[1:] if a[0] != '-']                                          # once for each building: a second time would lay the same again
-    files = [made(n, p) for n, p in (('terr_gazebo', gazebo), ('terr_museum', museum), ('terr_tower', tower), ('terr_secrets', secrets), ('terr_play', play), ('dream_bells', bells), ('terr_gate', gate), ('terr_gate', gate_thin), ('terr_gate', gate_clear))
-             if not only or n in only and p not in (gate_thin, gate_clear) or p.__name__ in only]
+    files = [made(n, p) for n, p in (('terr_gazebo', gazebo), ('terr_museum', museum), ('terr_tower', tower), ('terr_secrets', secrets), ('terr_play', play), ('dream_bells', bells), ('terr_gate', gate), ('terr_gate', gate_thin), ('terr_gate', gate_clear), ('terr_jungle', bent))
+             if not only or n in only and p not in (gate_thin, gate_clear, bent) or p.__name__ in only]
     if '--dry' not in sys.argv:
         trim_mend.put(files)

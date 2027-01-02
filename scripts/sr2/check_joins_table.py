@@ -228,6 +228,7 @@ GEYSERS = [
     ('ww_lower_c', (-63, 72, 199), 21), ('ww_pavilion', (-107, 78, 242), 21), ('ww_pavilion', (-102, 58, 217), 21), ('ww_strand', (-284, 74, 122), 22),
     ('ww_strand', (-284, 64, 132), 22), ('ww_strand', (-298, 96, 96), 22), ('ww_strand', (-312, 63, 110), 22), ('ww_tower', (-50, 51, 263), 22),
     ('ww_tower', (-73, 94, 283), 22),
+    ('dream_entry_court', (-94, 95, -93), 43), ('dream_vista_hills', (-398, 112, -105), 24), ('dream_windfarm_side', (-334, 112, -404), 30),     # ours: ways out of the round shaft and of two hollows
 ]
 
 # The long ways between the zones: places to come by, in order. A leg is tried both ways inside the box around its two ends.
@@ -259,10 +260,8 @@ ONE_WAY = {('井底平台', '橋 1 南端'): '本來就是往下跳的單程，�
            ('密室南洞口', '水工廠外庭入口'): '豎井是單向的，回程從水工廠走到天空'}
 
 # walls that are in the files only until the buildings stand on the map
-TEMPORARY = [
-    dict(name='熔岩入口暫封牆', of='lava_entrance', box=(360, 88, 72, 360, 103, 91), block='dark_brick', why='熔岩區先單獨放的時候封住西邊，試玩世界已經拿掉'),
-    dict(name='涼亭往冰廳的牆', of='terr_gazebo', box=(534, 157, -123, 539, 162, -123), block='sky_smooth', why='Angler 圓門前面，冰廳蓋好以後要打開'),
-]
+# (both are out of the files since 2027-01-02; an entry: dict(name=, of=, box=, block=, why=))
+TEMPORARY = []
 
 # one-block gaps that were looked at one by one and are part of the design: the two buildings, the box, why
 NO_GAP = (
@@ -272,4 +271,23 @@ NO_GAP = (
     dict(of=('terr_gazebo', 'terr_bell'), box=(508, 162, -207, 511, 166, -207), why='圓門銅框和牆之間的凹槽'),
     dict(of=('terr_glacier', 'terr_lab'), box=(472, 160, -47, 472, 162, -46), why='冰和銅框之間的凹槽'),
     dict(of=('terr_lab', 'terr_lookout'), box=(400, 157, -11, 400, 159, -11), why='銅框和牆之間的凹槽'),
+)
+
+# what the checks of the seams and of the sight lines point at and was looked at one by one, on photographs out of the game: the kind, the two buildings, the box, why it stays
+LOOKED = (
+    dict(kind='水管', of=('dream_bells', 'dream_windfarm_front'), box=(-316, 146, -357, -316, 148, -357), why='彎頭，轉進牆裡'),
+    dict(kind='水管', of=('dream_windfarm_front', 'dream_windfarm_side'), box=(-313, 153, -376, -312, 157, -376), why='有柵蓋的管口'),
+    dict(kind='水管', of=('dream_windfarm_front', 'dream_windfarm_side'), box=(-311, 146, -388, -309, 148, -388), why='插進牆裡'),
+    dict(kind='水管', of=('dream_windfarm_front', 'dream_windfarm_side'), box=(-316, 146, -375, -316, 148, -373), why='彎頭，轉進牆裡'),
+    dict(kind='懸空', of=('terr_secrets', 'terr_gold'), box=(379, 146, -23, 379, 146, -23), why='金庫門旁整根柱子的一段'),
+    dict(kind='懸空', of=('terr_secrets', 'terr_gold'), box=(387, 146, -23, 387, 146, -23), why='金庫門旁整根柱子的一段'),
+    dict(kind='視線', of=('switchroom', 'tower_d'), box=(66, 154, -31, 66, 154, -30), why='走廊的圓頂天窗，SR2 就有'),
+    dict(kind='視線', of=('dream_garden_hall', 'dream_bells'), box=(-260, 145, -316, -260, 146, -316), why='本來就在室外，牆尾旁邊的空地'),
+    dict(kind='視線', of=('terr_secrets', 'terr_gold'), box=(375, 144, -22, 375, 147, -22), why='大玻璃窗，玻璃畫在銅條的格子裡'),
+    dict(kind='視線', of=('terr_secrets', 'terr_gold'), box=(378, 149, -29, 389, 152, -27), why='大玻璃窗，玻璃畫在銅條的格子裡'),
+    dict(kind='視線', of=('terr_jungle', 'terr_play'), box=(405, 143, -52, 406, 147, -51), why='圓拱外面就是室外的階地'),
+    dict(kind='視線', of=('terr_jungle', 'terr_play'), box=(434, 152, -70, 437, 156, -68), why='方窗外面的屋簷下，室外'),
+    dict(kind='視線', of=('terr_jungle', 'terr_play'), box=(426, 144, -66, 429, 149, -66), why='弧形大玻璃窗，玻璃畫在銅條的格子裡'),
+    dict(kind='視線', of=('terr_jungle', 'terr_lab'), box=(451, 143, -54, 452, 147, -51), why='銅門旁的門廊，室外'),
+    dict(kind='視線', of=('terr_jungle', 'terr_tower'), box=(429, 150, -66, 429, 151, -66), why='弧形大玻璃窗上緣，玻璃畫在銅條的格子裡'),
 )
