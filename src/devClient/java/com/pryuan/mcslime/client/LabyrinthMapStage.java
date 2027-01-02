@@ -20,8 +20,11 @@ import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeItems;
 import com.pryuan.mcslime.slime.SlimeFoodRegistry;
 import com.pryuan.mcslime.slime.SlimeSpecies;
+import com.pryuan.mcslime.world.FixedTemplateStructure;
+import com.pryuan.mcslime.world.archipelago.ArchipelagoTerrain;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
 import com.pryuan.mcslime.world.showcase.ShowcaseTeleports;
+import com.pryuan.mcslime.world.terrain.TerrainKits;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -62,7 +65,8 @@ import java.util.function.Predicate;
  * MCSLIME_CAPTURE_STAGE=labyrinth_map: the Grey Labyrinth as the map lays it, in a world of its own. The player is put before each thing, but works it
  * as one does: a right click from a place where one can stand and see it, with what it wants in the hand. Log lines [MAP], each check PASS or FAIL.
  * MCSLIME_MAP_PART: {@code flow} (or nothing) from the overworld's gate to the core with every door, switch, puzzle, bell and Gordo on the way;
- * {@code geysers} every geyser once; {@code views} only pictures, one per line of the file MCSLIME_MAP_VIEWS: {@code name|eye x,y,z|at x,y,z|day or night}.
+ * {@code geysers} every geyser once; {@code views} only pictures, one per line of the file MCSLIME_MAP_VIEWS: {@code name|eye x,y,z|at x,y,z|day or night},
+ * and for a picture in the overworld {@code |overworld}, or {@code |strand} to count from the corner of Starlight Strand's gate; MCSLIME_MAP_UNLOCK names flags to unlock first.
  * Pictures labyrinth_map_*.png.
  */
 final class LabyrinthMapStage {
@@ -178,12 +182,16 @@ final class LabyrinthMapStage {
 
     private static void views() {
         int n = 0;
+        String flags = System.getenv("MCSLIME_MAP_UNLOCK");
+        if (flags != null) for (String flag : flags.split(",")) com.pryuan.mcslime.progression.LinkNodeManager.unlock(level, flag);
         try {
             for (String line : Files.readAllLines(Path.of(System.getenv("MCSLIME_MAP_VIEWS")), StandardCharsets.UTF_8)) {
                 String[] w = line.strip().split("\\|");
                 if (w.length < 3) continue;
                 boolean night = w.length > 3 && w[3].equals("night");
-                view("%03d_%s%s".formatted(++n, w[0], night ? "_night" : ""), vec(w[1]), vec(w[2]), night);
+                String where = w.length > 4 ? w[4] : "";
+                Vec3 from = where.equals("strand") ? strandGate() : Vec3.ZERO;
+                view("%03d_%s%s".formatted(++n, w[0], night ? "_night" : ""), vec(w[1]).add(from), vec(w[2]).add(from), night, where.isEmpty() ? level : level.getServer().overworld());
             }
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -195,17 +203,26 @@ final class LabyrinthMapStage {
         return new Vec3(Double.parseDouble(n[0]), Double.parseDouble(n[1]), Double.parseDouble(n[2]));
     }
 
-    private static void view(String name, Vec3 eye, Vec3 at, boolean night) {
+    /** The low corner of the way from Starlight Strand, which is not in the same place in every world. */
+    private static Vec3 strandGate() {
+        int chunkX = ArchipelagoTerrain.RIFT_PIVOT_X >> 4, chunkZ = ArchipelagoTerrain.RIFT_PIVOT_Z >> 4;
+        int[] off = FixedTemplateStructure.anchorOffset(TerrainKits.StarlightStrand.jigsawRotation(level.getSeed(), chunkX, chunkZ), 32);
+        return new Vec3(ArchipelagoTerrain.RIFT_PIVOT_X + off[0] - 198, 30, ArchipelagoTerrain.RIFT_PIVOT_Z + off[1]);
+    }
+
+    private static void view(String name, Vec3 eye, Vec3 at, boolean night) { view(name, eye, at, night, level); }
+
+    private static void view(String name, Vec3 eye, Vec3 at, boolean night, ServerLevel in) {
         then(name, 1500, t -> {
             if (t == 0) {
                 ShotList.run((IntegratedServer) level.getServer(), "time set " + (night ? 18000 : 6000));
-                put(eye.add(0, -1.62, 0), at, true);
+                put(in, eye.add(0, -1.62, 0), at, true);
             }
             if (t < 30 || whole < 12 && t < 1200) return false;
             shot(name);
             BlockPos b = BlockPos.containing(eye);
-            BlockState in = level.getBlockState(b);
-            McSlimeMod.LOGGER.info("[MAP] {} at {}: {} slimes within 48 blocks{}", name, b.toShortString(), level.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.BaseSlimeEntity.class, new AABB(b).inflate(48)).size(), in.isAir() ? "" : ", the eye is in " + in);
+            BlockState eyes = in.getBlockState(b);
+            McSlimeMod.LOGGER.info("[MAP] {} at {}: {} slimes within 48 blocks{}", name, b.toShortString(), in.getEntitiesOfClass(com.pryuan.mcslime.entity.slime.BaseSlimeEntity.class, new AABB(b).inflate(48)).size(), eyes.isAir() ? "" : ", the eye is in " + eyes);
             return true;
         });
         once(name + " taken", 3, () -> {});

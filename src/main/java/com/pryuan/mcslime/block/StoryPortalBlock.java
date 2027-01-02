@@ -76,6 +76,29 @@ public class StoryPortalBlock extends Block implements EntityBlock {
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<Part> PART =
             net.minecraft.world.level.block.state.properties.EnumProperty.create("part", Part.class);
 
+    /**
+     * What the pad is built of: the islands' mossy stone, or in a gate of the Grey Labyrinth the gate's own (it stands in the
+     * doorway, level with the sill). Worked out from the pad's link, so that pads in worlds that are there already change too.
+     */
+    public enum Stone implements net.minecraft.util.StringRepresentable {
+        FIELD("field"), BRICK("brick"), SKY("sky");
+
+        private final String id;
+
+        Stone(String id) { this.id = id; }
+
+        @Override
+        public String getSerializedName() { return id; }
+
+        public static Stone of(String link) {
+            return link.startsWith("portal:laby_") || link.startsWith("portal:labyrinth_") && link.endsWith("_dim") ? SKY
+                    : link.startsWith("portal:labyrinth_") ? BRICK : FIELD;
+        }
+    }
+
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Stone> STONE =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("stone", Stone.class);
+
     /** Optional hook installed by LabyrinthDimension (M3) for cross-dimension chunk preloading. */
     public static volatile @Nullable BiConsumer<ServerPlayer, String> LABYRINTH_TELEPORT_HOOK = null;
 
@@ -88,12 +111,12 @@ public class StoryPortalBlock extends Block implements EntityBlock {
                 .strength(-1.0F, 3600000.0F)
                 .sound(SoundType.AMETHYST)
                 .lightLevel(s -> s.getValue(ACTIVE) ? 12 : 2));
-        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(PART, Part.SINGLE));
+        registerDefaultState(stateDefinition.any().setValue(ACTIVE, false).setValue(PART, Part.SINGLE).setValue(STONE, Stone.FIELD));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ACTIVE, PART);
+        builder.add(ACTIVE, PART, STONE);
     }
 
     /** This pad's part given its neighbours now. */

@@ -1,64 +1,184 @@
 {
   "variants": {
-    "active=true,part=single": {
+    "active=true,part=single,stone=field": {
       "model": "mcslime:block/story_portal_single_active"
     },
-    "active=true,part=center": {
+    "active=true,part=single,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_single_active"
+    },
+    "active=true,part=single,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_single_active"
+    },
+    "active=true,part=center,stone=field": {
       "model": "mcslime:block/story_portal_center_active"
     },
-    "active=true,part=north": {
+    "active=true,part=center,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_center_active"
+    },
+    "active=true,part=center,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_center_active"
+    },
+    "active=true,part=north,stone=field": {
       "model": "mcslime:block/story_portal_north_active"
     },
-    "active=true,part=south": {
+    "active=true,part=north,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_north_active"
+    },
+    "active=true,part=north,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_north_active"
+    },
+    "active=true,part=south,stone=field": {
       "model": "mcslime:block/story_portal_south_active"
     },
-    "active=true,part=east": {
+    "active=true,part=south,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_south_active"
+    },
+    "active=true,part=south,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_south_active"
+    },
+    "active=true,part=east,stone=field": {
       "model": "mcslime:block/story_portal_east_active"
     },
-    "active=true,part=west": {
+    "active=true,part=east,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_east_active"
+    },
+    "active=true,part=east,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_east_active"
+    },
+    "active=true,part=west,stone=field": {
       "model": "mcslime:block/story_portal_west_active"
     },
-    "active=true,part=north_east": {
+    "active=true,part=west,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_west_active"
+    },
+    "active=true,part=west,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_west_active"
+    },
+    "active=true,part=north_east,stone=field": {
       "model": "mcslime:block/story_portal_north_east_active"
     },
-    "active=true,part=north_west": {
+    "active=true,part=north_east,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_north_east_active"
+    },
+    "active=true,part=north_east,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_north_east_active"
+    },
+    "active=true,part=north_west,stone=field": {
       "model": "mcslime:block/story_portal_north_west_active"
     },
-    "active=true,part=south_east": {
+    "active=true,part=north_west,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_north_west_active"
+    },
+    "active=true,part=north_west,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_north_west_active"
+    },
+    "active=true,part=south_east,stone=field": {
       "model": "mcslime:block/story_portal_south_east_active"
     },
-    "active=true,part=south_west": {
+    "active=true,part=south_east,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_south_east_active"
+    },
+    "active=true,part=south_east,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_south_east_active"
+    },
+    "active=true,part=south_west,stone=field": {
       "model": "mcslime:block/story_portal_south_west_active"
     },
-    "active=false,part=single": {
+    "active=true,part=south_west,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_south_west_active"
+    },
+    "active=true,part=south_west,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_south_west_active"
+    },
+    "active=false,part=single,stone=field": {
       "model": "mcslime:block/story_portal_single_inactive"
     },
-    "active=false,part=center": {
+    "active=false,part=single,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_single_inactive"
+    },
+    "active=false,part=single,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_single_inactive"
+    },
+    "active=false,part=center,stone=field": {
       "model": "mcslime:block/story_portal_center_inactive"
     },
-    "active=false,part=north": {
+    "active=false,part=center,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_center_inactive"
+    },
+    "active=false,part=center,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_center_inactive"
+    },
+    "active=false,part=north,stone=field": {
       "model": "mcslime:block/story_portal_north_inactive"
     },
-    "active=false,part=south": {
+    "active=false,part=north,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_north_inactive"
+    },
+    "active=false,part=north,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_north_inactive"
+    },
+    "active=false,part=south,stone=field": {
       "model": "mcslime:block/story_portal_south_inactive"
     },
-    "active=false,part=east": {
+    "active=false,part=south,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_south_inactive"
+    },
+    "active=false,part=south,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_south_inactive"
+    },
+    "active=false,part=east,stone=field": {
       "model": "mcslime:block/story_portal_east_inactive"
     },
-    "active=false,part=west": {
+    "active=false,part=east,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_east_inactive"
+    },
+    "active=false,part=east,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_east_inactive"
+    },
+    "active=false,part=west,stone=field": {
       "model": "mcslime:block/story_portal_west_inactive"
     },
-    "active=false,part=north_east": {
+    "active=false,part=west,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_west_inactive"
+    },
+    "active=false,part=west,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_west_inactive"
+    },
+    "active=false,part=north_east,stone=field": {
       "model": "mcslime:block/story_portal_north_east_inactive"
     },
-    "active=false,part=north_west": {
+    "active=false,part=north_east,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_north_east_inactive"
+    },
+    "active=false,part=north_east,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_north_east_inactive"
+    },
+    "active=false,part=north_west,stone=field": {
       "model": "mcslime:block/story_portal_north_west_inactive"
     },
-    "active=false,part=south_east": {
+    "active=false,part=north_west,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_north_west_inactive"
+    },
+    "active=false,part=north_west,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_north_west_inactive"
+    },
+    "active=false,part=south_east,stone=field": {
       "model": "mcslime:block/story_portal_south_east_inactive"
     },
-    "active=false,part=south_west": {
+    "active=false,part=south_east,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_south_east_inactive"
+    },
+    "active=false,part=south_east,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_south_east_inactive"
+    },
+    "active=false,part=south_west,stone=field": {
       "model": "mcslime:block/story_portal_south_west_inactive"
+    },
+    "active=false,part=south_west,stone=brick": {
+      "model": "mcslime:block/story_portal_brick_south_west_inactive"
+    },
+    "active=false,part=south_west,stone=sky": {
+      "model": "mcslime:block/story_portal_sky_south_west_inactive"
     }
   }
 }
