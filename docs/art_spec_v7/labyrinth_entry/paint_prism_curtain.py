@@ -56,8 +56,9 @@ def fields(t):
     # body: two big domain-warped swirls per picture, a finer ripple on top
     warp = 1.2 * np.sin(v + tau) + 0.8 * np.cos(2 * u - v - tau)
     f = np.sin(u + warp) + 0.5 * np.sin(2 * v - u + 0.6 * warp + tau) + 0.18 * np.sin(3 * u + 2 * v - 2 * tau)
+    # (whole multiples of u and v only, or the streaks are cut off flat where the picture starts again, 8 blocks up)
     # streak band: where a slow wave is high, thin marbled filaments (a fast warped wave's crests) turn magenta
-    band = np.sin(u - 0.6 * v + 0.9 * np.sin(v - tau) + tau)
+    band = np.sin(u - v + 0.9 * np.sin(v - tau) + tau)
     fil = np.sin(7 * v + 3 * u + 2.4 * np.sin(2 * u + 3 * v + tau) + 2.0 * warp - 2 * tau)
     return f, band, fil
 

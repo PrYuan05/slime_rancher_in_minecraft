@@ -29,15 +29,21 @@ public class LabyrinthBigBellPartBlock extends Block {
     public static final IntegerProperty X = IntegerProperty.create("x", 0, LabyrinthBigBellBlock.WIDE - 1);
     public static final IntegerProperty Y = IntegerProperty.create("y", 0, LabyrinthBigBellBlock.HIGH - 1);
     public static final IntegerProperty Z = IntegerProperty.create("z", 0, LabyrinthBigBellBlock.WIDE - 1);
+    private static final net.minecraft.world.level.block.state.properties.BooleanProperty WATERLOGGED = LabyrinthBigBellBlock.WATERLOGGED;
 
     public LabyrinthBigBellPartBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(X, 0).setValue(Y, 0).setValue(Z, 0));
+        registerDefaultState(stateDefinition.any().setValue(X, 0).setValue(Y, 0).setValue(Z, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(X, Y, Z);
+        builder.add(X, Y, Z, WATERLOGGED);
+    }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? net.minecraft.world.level.material.Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     static BlockState at(int x, int y, int z) {

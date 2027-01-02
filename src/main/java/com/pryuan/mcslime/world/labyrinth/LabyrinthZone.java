@@ -125,28 +125,6 @@ public enum LabyrinthZone {
         return out;
     }
 
-    /**
-     * Fog / sky colour at (x, z): each zone pulls with a weight that is 1 inside it and fades out over 48 blocks, so
-     * walking from one zone to the next blends the colours instead of snapping. The Prisma Core drifts through faint
-     * prism tints on a pale teal-white (the light round's SR2 footage review).
-     */
-    public static float[] fogRgbAt(double x, double z, float phase01) {
-        float[] sum = new float[3];
-        double total = 0;
-        for (LabyrinthZone zn : values()) {
-            double d = zn.distance((int) Math.floor(x), (int) Math.floor(z));
-            double w = Math.max(0, 1 - d / 48.0);
-            if (w <= 0) continue;
-            w = w * w * w;
-            float[] c = zn == CORE ? coreRainbow(phase01) : zn.fogRgbF();
-            for (int k = 0; k < 3; k++) sum[k] += (float) (c[k] * w);
-            total += w;
-        }
-        if (total <= 0) return SKY.fogRgbF();
-        for (int k = 0; k < 3; k++) sum[k] /= (float) total;
-        return sum;
-    }
-
     // ------------------------------------------------------------------ slime spawn table (spec 5.1)
 
     /**

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "afloat=false": {
+      "model": "mcslime:block/labyrinth_jar"
+    },
+    "afloat=true": {
+      "model": "mcslime:block/labyrinth_jar_afloat"
+    }
+  }
+}

@@ -62,15 +62,42 @@ public final class GigiPlaces {
             Step.to("dream_garden_entrance.pipe", new BlockPos(-212, 144, -230), DREAM_DOOR, 10),
             Step.through("dream_garden_entrance.wall", new BlockPos(-267, 145, -307)),
             Step.until("bell", new BlockPos(-292, 146, -308), "harmonizer:violet")));
+    /** From the gem door to the Golden Bell: the same from everywhere in the sky. */
+    private static final Step SKY_DOOR = Step.until("sky_mid_courtyard.gem_door", new BlockPos(63, 115, 19), GEM_DOOR),
+            SKY_SWITCH = Step.until("sky_mid_courtyard.switch", new BlockPos(63, 149, -66), RisingRoute.SWITCH_ROOM),
+            SKY_BALL = Step.until("switchroom.ball", new BlockPos(63, 118, -115), RisingRoute.CORE_ROAD),
+            SKY_BELL = Step.until("sky_mid_courtyard.bell", new BlockPos(62, 79, -50), "harmonizer:gold");
     public static final Place SKY = new Place("sky_mid_courtyard", "gold", new BlockPos(3, 94, 63), false, List.of(
-            Step.to("sky_mid_courtyard.stairs", new BlockPos(52, 99, 70), null, 6),
-            Step.until("sky_mid_courtyard.gem_door", new BlockPos(63, 115, 19), GEM_DOOR),
-            Step.until("sky_mid_courtyard.switch", new BlockPos(63, 149, -66), RisingRoute.SWITCH_ROOM),
-            Step.until("sky_mid_courtyard.bell", new BlockPos(62, 79, -50), "harmonizer:gold")));
+            Step.to("sky_mid_courtyard.stairs", new BlockPos(52, 99, 70), null, 6), SKY_DOOR, SKY_SWITCH, SKY_BALL, SKY_BELL));
     public static final Place WATERWORKS = new Place("ww_corridor", "blue", new BlockPos(-260, 77, 233), false, List.of(
             Step.through("ww_corridor.wall", new BlockPos(-265, 78, 228)),
             Step.until("bell", new BlockPos(-282, 79, 228), "harmonizer:blue")));
-    public static final List<Place> ALL = List.of(DREAM, SKY, WATERWORKS);
+    /** From the museum to the emerald bell: the Hunter's door, through the jungle and the ice to the Angler's, and the wall in the gazebo. */
+    private static final Step HUNTER = Step.until("terr_museum.hunter", new BlockPos(400, 147, -130), "gate:terr_hunter_door"),
+            ANGLER = Step.until("terr_museum.angler", new BlockPos(536, 165, -121), "gate:terr_angler_door"),
+            GAZEBO_WALL = Step.through("terr_gazebo.wall", new BlockPos(513, 157, -204)),
+            EMERALD = Step.until("bell", new BlockPos(514, 156, -229), "harmonizer:emerald");
+    private static final BlockPos DREAM_WALL = new BlockPos(-267, 145, -307);
+    private static final Step VIOLET = Step.until("bell", new BlockPos(-292, 146, -308), "harmonizer:violet");
+    public static final List<Place> ALL = List.of(DREAM, SKY, WATERWORKS,
+            new Place("tower_e", "gold", new BlockPos(-39, 99, 75), false, List.of(
+                    Step.until("tower_e.twin", new BlockPos(-38, 117, 70), GEM_DOOR), SKY_SWITCH, SKY_BALL, SKY_BELL)),
+            new Place("sky_gigi_path", "gold", new BlockPos(26, 127, -19), false, List.of(SKY_DOOR, SKY_SWITCH, SKY_BALL, SKY_BELL)),
+            new Place("strand_exit_courtyard", "gold", new BlockPos(33, 105, 91), false, List.of(SKY_DOOR, SKY_SWITCH, SKY_BALL, SKY_BELL)),
+            new Place("switchroom", "gold", new BlockPos(61, 118, -108), false, List.of(SKY_BALL, SKY_BELL)),
+            new Place("sky_lava_exit", "gold", new BlockPos(135, 97, 92), false, List.of(
+                    Step.to("sky_lava_exit.bridge", new BlockPos(89, 88, 50), null, 10), SKY_DOOR, SKY_SWITCH, SKY_BALL, SKY_BELL)),
+            new Place("lava_corridor", "red", new BlockPos(315, 93, 73), false, List.of(
+                    Step.to("lava_corridor.falls", new BlockPos(305, 94, 9), null, 8),
+                    Step.through("lava_corridor.wall", new BlockPos(326, 99, -29)),
+                    Step.until("bell", new BlockPos(328, 99, -40), "harmonizer:red"))),
+            new Place("terr_gate", "emerald", new BlockPos(292, 151, -136), false, List.of(
+                    Step.to("terr_gate.museum", new BlockPos(395, 152, -167), null, 12), HUNTER, ANGLER, GAZEBO_WALL, EMERALD)),
+            new Place("terr_museum", "emerald", new BlockPos(443, 168, -186), false, List.of(HUNTER, ANGLER, GAZEBO_WALL, EMERALD)),
+            new Place("terr_secrets", "emerald", new BlockPos(379, 144, -28), false, List.of(ANGLER, GAZEBO_WALL, EMERALD)),
+            new Place("terr_gazebo", "emerald", new BlockPos(554, 163, -150), false, List.of(GAZEBO_WALL, EMERALD)),
+            new Place("dream_path_b", "violet", new BlockPos(-192, 149, -372), true, List.of(Step.through("dream_path_b.wall", DREAM_WALL), VIOLET)),
+            new Place("dream_maze_secret", "violet", new BlockPos(-330, 141, 31), true, List.of(Step.through("dream_maze_secret.wall", DREAM_WALL), VIOLET)));
 
     /** What to do now. {@code number} tells one from the next; {@code at}: null when there is nothing to point at; {@code over}: nothing comes after it. */
     public record Goal(int number, Component says, @Nullable BlockPos at, boolean over) {}

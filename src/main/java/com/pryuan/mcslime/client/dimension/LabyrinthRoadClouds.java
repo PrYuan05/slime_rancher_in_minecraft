@@ -178,6 +178,7 @@ public final class LabyrinthRoadClouds {
         void skirt(int i, int k, int alongX, int n) {
             for (int s = 0; s < TILE; s += n) {
                 int i0 = i + alongX * s, k0 = k + (1 - alongX) * s, i1 = i0 + alongX * n, k1 = k0 + (1 - alongX) * n;
+                if (y(i0, k0) <= CloudSea.UNDER && y(i1, k1) <= CloudSea.UNDER) continue;   // no cloud, no strip: it showed as a white bar on the clouds below
                 corner(i0, k0, 0);
                 corner(i1, k1, 0);
                 corner(i1, k1, SKIRT);

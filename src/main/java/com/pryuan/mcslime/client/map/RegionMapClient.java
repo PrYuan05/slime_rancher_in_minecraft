@@ -5,7 +5,9 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.network.RegionMapPayloads;
 import com.pryuan.mcslime.progression.MapNodeTracker;
 import com.pryuan.mcslime.progression.RegionMap;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthZones;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
@@ -396,8 +398,8 @@ public final class RegionMapClient {
 
     // ------------------------------------------------------------------ Grey Labyrinth
 
-    /** The labyrinth map: {@link #LAB_SIZE} squared texels, {@link #LAB_SCALE} blocks each, centred on the core. */
-    public static final int LAB_HALF = 352, LAB_SCALE = 2, LAB_SIZE = 2 * LAB_HALF / LAB_SCALE;
+    /** The labyrinth map: {@link #LAB_SIZE} squared texels, {@link #LAB_SCALE} blocks each, from this corner on. */
+    public static final int LAB_X = -656, LAB_Z = -816, LAB_SCALE = 2, LAB_SIZE = 656;
 
     public static boolean labyrinthReady() {
         if (!labyrinthStarted) {
@@ -415,18 +417,21 @@ public final class RegionMapClient {
 
     /** Labyrinth texel of world x (or z). */
     public static double labPixelOf(double world, boolean isX) {
-        return (world - (isX ? LabyrinthLayout.CX : LabyrinthLayout.CZ) + LAB_HALF) / LAB_SCALE;
+        return (world - (isX ? LAB_X : LAB_Z)) / LAB_SCALE;
     }
 
-    /** The labyrinth wing at (x, z): 0 core, 1 lava (west), 2 water (south), 3 dream (east), 4 terrarium (north). */
-    public static int labWing(int x, int z) {
-        int dx = x - LabyrinthLayout.CX, dz = z - LabyrinthLayout.CZ;
-        if (dx * dx + dz * dz < LabyrinthLayout.TERRACE_R * LabyrinthLayout.TERRACE_R) return 0;
-        if (Math.abs(dx) >= Math.abs(dz)) return dx < 0 ? 1 : 3;
-        return dz > 0 ? 2 : 4;
+    /** The highest block of every texel's place once the map is painted, -1 where there is none. */
+    private static volatile short[] labTop;
+
+    /** The zone one sees from above at a texel of the labyrinth map; null over the open clouds. */
+    public static LabyrinthZone labZone(int u, int v) {
+        short[] top = labTop;
+        int i = v * LAB_SIZE + u;
+        return top == null || u < 0 || v < 0 || u >= LAB_SIZE || v >= LAB_SIZE || top[i] < 0 ? null : LabyrinthZones.at(LAB_X + u * LAB_SCALE, top[i], LAB_Z + v * LAB_SCALE);
     }
 
-    private static final int[] WING_STONE = {0xb7aec6, 0xbf8f7f, 0x8faac8, 0xab98cc, 0x9fba95};
+    /** The stone of each zone, by {@link LabyrinthZone#ordinal()}: the Sky, the Core, Lava, Water, Dream Land, the Terrarium. */
+    private static final int[] ZONE_STONE = {0xb7aec6, 0xd3b6dc, 0xbf8f7f, 0x8faac8, 0xab98cc, 0x9fba95};
     private static final int LAB_VOID = 0x3d3658, LAB_VOID_WAVE = 0x4a4268, LAB_EDGE = 0x231e38;
 
     static NativeImage paintLabyrinth() {
@@ -439,18 +444,22 @@ public final class RegionMapClient {
 
     /** The labyrinth map as ARGB (pure). */
     public static int[] paintLabyrinthPixels() {
-        LabyrinthLayout layout = LabyrinthLayout.get();
+        LabyrinthMap map = LabyrinthMap.get();
         int m = LAB_SIZE;
         int[] col = new int[m * m];
-        int[] top = new int[m * m];
-        for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) {
-            int x = LabyrinthLayout.CX - LAB_HALF + u * LAB_SCALE, z = LabyrinthLayout.CZ - LAB_HALF + v * LAB_SCALE;
-            LabyrinthLayout.Mat[] c = layout.column(x, z);
-            int y = c.length - 1;
-            while (y >= 0 && (c[y] == null || c[y] == LabyrinthLayout.Mat.CLOUD)) y--;
-            top[v * m + u] = y;
-            col[v * m + u] = y < 0 ? -1 : labColour(c[y], labWing(x, z), y);
-        }
+        short[] top = new short[m * m];
+        net.minecraft.world.level.block.state.BlockState[] what = new net.minecraft.world.level.block.state.BlockState[m * m];
+        java.util.Arrays.fill(top, (short) -1);
+        for (int cz = LAB_Z >> 4; cz < LAB_Z + m * LAB_SCALE >> 4; cz++) for (int cx = LAB_X >> 4; cx < LAB_X + m * LAB_SCALE >> 4; cx++)
+            map.blocks(cx, cz, (x, y, z, state) -> {
+                int i = (z - LAB_Z) / LAB_SCALE * m + (x - LAB_X) / LAB_SCALE;
+                if (y < top[i] || state.isAir() || state.is(net.minecraft.world.level.block.Blocks.LIGHT)) return;
+                top[i] = (short) y;
+                what[i] = state;
+            });
+        for (int i = 0; i < col.length; i++)
+            col[i] = top[i] < 0 ? -1 : labColour(what[i], LabyrinthZones.at(LAB_X + i % m * LAB_SCALE, top[i], LAB_Z + i / m * LAB_SCALE), top[i]);
+        labTop = top;
         int[] out = new int[m * m];
         for (int v = 0; v < m; v++) for (int u = 0; u < m; u++) {
             int k = v * m + u, c = col[k];
@@ -470,21 +479,17 @@ public final class RegionMapClient {
         return out;
     }
 
-    static int labColour(LabyrinthLayout.Mat mat, int wing, int y) {
-        int base = switch (mat) {
-            case WATER, FALL_WATER -> LAKE;
-            case LAVA, FALL_LAVA -> LAVA;
-            case MOSS, MOSS_CARPET, RAINBOW_GRASS, SHORT_GRASS, FERN, LEAVES, FLOWER_LEAVES -> 0x63c07e;
-            case CHERRY, PETALS -> 0xf0a6c8;
-            case GLASS, GLASS_YELLOW, GLASS_BLUE, GLASS_RED, GLASS_PURPLE, GLASS_LIME -> 0xc4e7f1;
-            case LIGHT, LIGHT_WARM, LIGHT_GREEN, LANTERN, LANTERN_HANG -> 0xfff0ae;
-            case EMBER_ROCK, EMBER_DARK, BASALT -> 0xa0604a;
-            case AMETHYST, AMETHYST_CLUSTER -> 0xb28ee2;
-            case GILDED, BRONZE -> 0xd9b46a;
-            case LOG -> 0x9a7458;
-            default -> WING_STONE[wing];
-        };
-        float k = 0.84F + Math.max(0, Math.min(4, (y - LabyrinthLayout.CORE_FLOOR) / 10)) * 0.05F;
+    /** Water, lava, leaves and glass have their own colours, everything else that of its zone; the higher the lighter. */
+    static int labColour(net.minecraft.world.level.block.state.BlockState state, LabyrinthZone zone, int y) {
+        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        var fluid = state.getFluidState();
+        int base;
+        if (fluid.is(net.minecraft.tags.FluidTags.LAVA)) base = LAVA;
+        else if (state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) base = LAKE;
+        else if (state.is(net.minecraft.tags.BlockTags.LEAVES) || name.contains("grass") || name.contains("moss") || name.contains("leaf") || name.contains("ivy") || name.contains("curl_plant")) base = zone == LabyrinthZone.DREAM ? 0xc08fd0 : 0x63c07e;
+        else if (name.contains("glass") || name.contains("round_pane") || name.contains("window")) base = 0xc4e7f1;
+        else base = ZONE_STONE[zone.ordinal()];
+        float k = 0.80F + Math.max(0, Math.min(8, (y - 80) / 16)) * 0.03F;
         return shade(base, Math.min(1.04F, k)) & 0xFFFFFF;
     }
 

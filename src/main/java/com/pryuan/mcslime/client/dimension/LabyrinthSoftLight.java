@@ -10,7 +10,7 @@ import java.util.Map;
  * gives the brightest things (the cloud sea, lanterns, glow blocks) a faint bloom, with a light vignette.
  *
  * <p>Each zone has a {@link Profile}; they are blended across zone borders with the same 48-block weights as the zone
- * fog colours ({@link LabyrinthZone#fogRgbAt}). The blended values are packed into four RGBA pixels that the
+ * fog colours ({@link com.pryuan.mcslime.world.labyrinth.LabyrinthZones#fogRgbAt}). The blended values are packed into four RGBA pixels that the
  * {@code mcslime:labyrinth_soft_light} post effect reads ({@link #encode}). Pure Java, so the profiles are unit-tested.
  */
 public final class LabyrinthSoftLight {
@@ -55,7 +55,7 @@ public final class LabyrinthSoftLight {
 
     /**
      * Every zone at midnight: indigo shade, the lamps' warm light on what they reach, more glow around the lamps and the
-     * glowing grass, a slightly deeper vignette. Blended in by tonight's amount ({@link #blendAt(double, double, float)}).
+     * glowing grass, a slightly deeper vignette. Blended in by tonight's amount ({@link #blendAt(double, double, double, float)}).
      */
     static final Profile NIGHT = new Profile(0x3C44B0, 0.15F, 0xFFC07A, 0.10F, 0.08F, 1.02F, 0.30F, 0.70F, 0.16F, 0.0F);
 
@@ -76,38 +76,19 @@ public final class LabyrinthSoftLight {
         return PROFILES.get(zone);
     }
 
-    /**
-     * Each zone's share of the blend at (x, z): the weights of {@link LabyrinthZone#fogRgbAt} ({@code (1 - d/48)^3},
-     * normalised), all Sky over the open clouds beyond every zone. Indexed by {@link LabyrinthZone#ordinal()}.
-     */
-    public static float[] zoneWeights(double x, double z) {
-        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
-        LabyrinthZone[] zones = LabyrinthZone.values();
-        float[] w = new float[zones.length];
-        double total = 0;
-        for (LabyrinthZone zn : zones) {
-            double d = Math.max(0, 1 - zn.distance(bx, bz) / 48.0);
-            if (d <= 0) continue;
-            d = d * d * d;
-            w[zn.ordinal()] = (float) d;
-            total += d;
-        }
-        if (total <= 0) {
-            w[LabyrinthZone.SKY.ordinal()] = 1.0F;
-            return w;
-        }
-        for (int i = 0; i < w.length; i++) w[i] = (float) (w[i] / total);
-        return w;
+    /** Each zone's share of the blend at a place, all Sky in the open air beyond every zone. Indexed by {@link LabyrinthZone#ordinal()}. */
+    public static float[] zoneWeights(double x, double y, double z) {
+        return com.pryuan.mcslime.world.labyrinth.LabyrinthZones.weights(x, y, z);
     }
 
-    /** The day profiles blended by {@link #zoneWeights} at (x, z), then moved toward {@link #NIGHT} by {@code night}. */
-    public static Profile blendAt(double x, double z, float night) {
+    /** The day profiles blended by {@link #zoneWeights} at a place, then moved toward {@link #NIGHT} by {@code night}. */
+    public static Profile blendAt(double x, double y, double z, float night) {
         float n = Math.min(1.0F, Math.max(0.0F, night));
-        if (n <= 0.0F) return blendAt(x, z);
-        float[] w = zoneWeights(x, z);
+        if (n <= 0.0F) return blendAt(x, y, z);
+        float[] w = zoneWeights(x, y, z);
         float k = 0;
         for (LabyrinthZone zn : LabyrinthZone.values()) k += w[zn.ordinal()] * nightWeight(zn);
-        return lerp(blendAt(x, z), NIGHT, n * k);
+        return lerp(blendAt(x, y, z), NIGHT, n * k);
     }
 
     /**
@@ -130,9 +111,9 @@ public final class LabyrinthSoftLight {
         return toRgb(out);
     }
 
-    /** The day profiles blended by {@link #zoneWeights} at (x, z). */
-    public static Profile blendAt(double x, double z) {
-        float[] w = zoneWeights(x, z);
+    /** The day profiles blended by {@link #zoneWeights} at a place. */
+    public static Profile blendAt(double x, double y, double z) {
+        float[] w = zoneWeights(x, y, z);
         float[] sh = new float[3], hi = new float[3];
         float shA = 0, hiA = 0, con = 0, sat = 0, bl = 0, thr = 0, vig = 0, des = 0;
         for (LabyrinthZone zn : LabyrinthZone.values()) {

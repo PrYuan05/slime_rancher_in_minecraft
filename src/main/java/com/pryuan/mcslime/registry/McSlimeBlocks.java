@@ -1648,4 +1648,11 @@ public final class McSlimeBlocks {
     public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthCurlPlantBlock> LABYRINTH_CURL_PLANT = BLOCKS.registerBlock("labyrinth_curl_plant",
             p -> new com.pryuan.mcslime.block.LabyrinthCurlPlantBlock(p.mapColor(MapColor.PLANT).strength(-1.0F, 3600000.0F)
                     .sound(SoundType.BIG_DRIPLEAF).noOcclusion().noLootTable()));
+
+    /** SR2's jars of the labyrinth, with the sound of its crates. */
+    public static final DeferredBlock<com.pryuan.mcslime.block.LabyrinthJarBlock> LABYRINTH_JAR = BLOCKS.registerBlock("labyrinth_jar",
+            p -> new com.pryuan.mcslime.block.LabyrinthJarBlock(p.mapColor(MapColor.CLAY).instabreak().randomTicks().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)
+                    .sound(new net.neoforged.neoforge.common.util.DeferredSoundType(1.0F, 1.0F, McSlimeSounds.CRATE_BREAK, () -> net.minecraft.sounds.SoundEvents.DECORATED_POT_STEP,
+                            () -> net.minecraft.sounds.SoundEvents.DECORATED_POT_PLACE, () -> net.minecraft.sounds.SoundEvents.DECORATED_POT_HIT, () -> net.minecraft.sounds.SoundEvents.DECORATED_POT_FALL))));
 }

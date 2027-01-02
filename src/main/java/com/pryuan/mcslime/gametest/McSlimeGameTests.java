@@ -161,6 +161,9 @@ public final class McSlimeGameTests {
     // a labyrinth laid again agrees with the progress made in the old one
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_MAP_PROGRESS =
             TEST_FUNCTIONS.register("labyrinth_map_progress", () -> LabyrinthMapGameTests::newMapShowsOldProgress);
+    // what the map writes into its doors, statues, switches and portals is what they keep
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_MAP_DEVICES =
+            TEST_FUNCTIONS.register("labyrinth_map_devices", () -> LabyrinthMapGameTests::mapSetsUpItsDevices);
 
     /**
      * Overworld ruin parts on flat ground, 48 salts per ruin palette: the weathered arch gate (its broken corner) and
@@ -1137,6 +1140,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "upgrade_blueprint_tiers", FN_UPGRADE_BLUEPRINTS.key());
         register(event, env, emptyStructure, "grey_labyrinth_portal_old_item", FN_GLP_OLD_ITEM.key());
         register(event, env, emptyStructure, "labyrinth_map_progress", FN_LABYRINTH_MAP_PROGRESS.key());
+        register(event, env, emptyStructure, "labyrinth_map_devices", FN_LABYRINTH_MAP_DEVICES.key());
         register(event, env, emptyStructure, "largo_transformation", FN_LARGO_TRANSFORMATION.key());
         register(event, env, emptyStructure, "puddle_shyness_and_hydro_bubble", FN_PUDDLE_SHYNESS_AND_HYDRO_BUBBLE.key());
         register(event, env, emptyStructure, "gordo_shrines", FN_GORDO_SHRINES.key());
@@ -1434,6 +1438,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "slime_behaviour_roll_corral", FN_SLIME_BEHAVIOUR_ROLL_CORRAL.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_kept", FN_SLIME_BEHAVIOUR_PLORTS_KEPT.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_collected", FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED.key());
+        register(event, env, emptyStructure, "gordo_eats_chickens", FN_GORDO_EATS_CHICKENS.key());
         register(event, env, emptyStructure, "slime_behaviour_plorts_used", FN_SLIME_BEHAVIOUR_PLORTS_USED.key());
 
         // The sky buildings' lamps and the stones that go from square to round (textures/models, 2026-12-23)
@@ -1542,6 +1547,7 @@ public final class McSlimeGameTests {
         register(event, env, emptyStructure, "gigi_shows_the_way", FN_GIGI_SHOWS_THE_WAY.key());
         register(event, env, emptyStructure, "gigi_knows_her_places", FN_GIGI_KNOWS_HER_PLACES.key());
         register(event, env, emptyStructure, "gigi_place_is_saved", FN_GIGI_PLACE_IS_SAVED.key());
+        register(event, env, emptyStructure, "labyrinth_jar_breaks_and_comes_back", FN_LABYRINTH_JAR.key());
     }
 
     /**
@@ -2183,8 +2189,8 @@ public final class McSlimeGameTests {
         // L1 layout: the Ember portal lands in the Lava Depths, the Starlight portal in the Waterworks
         var lavaPos = com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS;
         var waterPos = com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS;
-        if (com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(lavaPos.getX(), lavaPos.getZ()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA
-                || com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(waterPos.getX(), waterPos.getZ()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER) {
+        if (com.pryuan.mcslime.world.labyrinth.LabyrinthZones.at(lavaPos.getX(), lavaPos.getY(), lavaPos.getZ()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.LAVA
+                || com.pryuan.mcslime.world.labyrinth.LabyrinthZones.at(waterPos.getX(), waterPos.getY(), waterPos.getZ()) != com.pryuan.mcslime.world.labyrinth.LabyrinthZone.WATER) {
             helper.fail("labyrinth entries must land in their own zones (Lava / Waterworks)");
             return;
         }
@@ -2623,13 +2629,9 @@ public final class McSlimeGameTests {
         }
         if (!com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.state(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.Mat.CLOUD)
                 .getCollisionShape(level, BlockPos.ZERO).isEmpty()) { helper.fail("labyrinth cloud must have no collision (fall rescue)"); return; }
-        if (!new BlockPos(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.LAVA_ENTRY[0], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.LAVA_ENTRY[1], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.LAVA_ENTRY[2])
-                .equals(com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS)
-                || !new BlockPos(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY[0], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY[1], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.WATER_ENTRY[2])
-                .equals(com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS)
-                || !new BlockPos(com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PRISMACORE[0], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PRISMACORE[1], com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.PRISMACORE[2])
-                .equals(com.pryuan.mcslime.dimension.LabyrinthDimension.PRISMACORE_POS)) {
-            helper.fail("LabyrinthLayout entry/core positions drifted from LabyrinthDimension"); return;
+        var map = com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get();
+        if (!map.arrival("lava").at().equals(com.pryuan.mcslime.dimension.LabyrinthDimension.LAVA_ENTRY_POS) || !map.arrival("water").at().equals(com.pryuan.mcslime.dimension.LabyrinthDimension.WATER_ENTRY_POS)) {
+            helper.fail("the map's arrivals are not LabyrinthDimension's"); return;
         }
         var all = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs();
         // sundial vault: place its doorway, each block must carry the generated id and count
@@ -4365,6 +4367,8 @@ public final class McSlimeGameTests {
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_COLLECTED =
             TEST_FUNCTIONS.register("slime_behaviour_plorts_collected", () -> SlimeBehaviourGameTests::plortsCollected);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_GORDO_EATS_CHICKENS =
+            TEST_FUNCTIONS.register("gordo_eats_chickens", () -> SlimeBehaviourGameTests::meatGordoEatsChickens);
 
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_SLIME_BEHAVIOUR_PLORTS_USED =
             TEST_FUNCTIONS.register("slime_behaviour_plorts_used", () -> SlimeBehaviourGameTests::plortsUsed);
@@ -4914,4 +4918,6 @@ public final class McSlimeGameTests {
             TEST_FUNCTIONS.register("prisma_core_lets_everyone_out", () -> PrismaCoreGameTests::letsEveryoneOut);
     public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_PRISMA_CORE_STAYS_IN_THE_SAVED_WORLD =
             TEST_FUNCTIONS.register("prisma_core_stays_in_the_saved_world", () -> PrismaCoreGameTests::staysInTheSavedWorld);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FN_LABYRINTH_JAR =
+            TEST_FUNCTIONS.register("labyrinth_jar_breaks_and_comes_back", () -> LabyrinthJarGameTests::breaksAndComesBack);
 }

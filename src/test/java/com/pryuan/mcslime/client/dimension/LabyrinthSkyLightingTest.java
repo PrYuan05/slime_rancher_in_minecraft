@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMapTest;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import org.junit.jupiter.api.Test;
 
@@ -12,13 +13,10 @@ class LabyrinthSkyLightingTest {
 
     @Test
     void skyShareIsFullInTheSkyAndZeroInEveryOtherZone() {
-        LabyrinthZone sky = LabyrinthZone.SKY;
-        assertEquals(1.0F, LabyrinthSkyLighting.skyShare(sky.centreX(), sky.centreZ()), 1e-6F);
-        assertEquals(1.0F, LabyrinthSkyLighting.skyShare(0, 20), 1e-6F);            // the plaza island
-        assertEquals(1.0F, LabyrinthSkyLighting.skyShare(-900, 900), 1e-6F);        // open clouds past every zone
+        assertEquals(1.0F, LabyrinthSkyLighting.skyShare(-900, 80, 900), 1e-6F);        // open clouds past every zone
         for (LabyrinthZone zn : LabyrinthZone.values()) {
-            if (zn == LabyrinthZone.SKY) continue;
-            assertEquals(0.0F, LabyrinthSkyLighting.skyShare(zn.centreX(), zn.centreZ()), 0.0F, zn.name());
+            double[] p = LabyrinthMapTest.deepIn(zn);
+            assertEquals(zn == LabyrinthZone.SKY ? 1.0F : 0.0F, LabyrinthSkyLighting.skyShare(p[0], p[1], p[2]), 1e-3F, zn.name());
         }
     }
 

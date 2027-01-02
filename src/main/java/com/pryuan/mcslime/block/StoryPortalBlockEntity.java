@@ -72,11 +72,16 @@ public class StoryPortalBlockEntity extends BlockEntity {
         BlockState cover = daisCover(sl, pos);
         String l = linkId, f = unlockFlag, t = targetLinkId, d = targetDimension;
         BlockPos fb = getFallbackTargetPos();
-        BlockState pad = getBlockState().setValue(StoryPortalBlock.ACTIVE, true);
+        BlockState pad = lit();
         sl.setBlock(pos, cover, Block.UPDATE_ALL);
         BlockPos up = pos.above();
         placeRisen(sl, up, pad, l, f, t, d, fb);
         return up;
+    }
+
+    /** This pad as it stands once it is open. */
+    private BlockState lit() {
+        return getBlockState().setValue(StoryPortalBlock.ACTIVE, true).setValue(StoryPortalBlock.STONE, StoryPortalBlock.Stone.of(linkId));
     }
 
     /** The stone over a hidden pad, which goes under it when it rises (plain stone bricks if there is none). */
@@ -136,7 +141,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
         java.util.List<Cell> cells = new java.util.ArrayList<>();
         for (BlockPos p : group) {
             StoryPortalBlockEntity be = (StoryPortalBlockEntity) sl.getBlockEntity(p);
-            cells.add(new Cell(p, be.daisCover(sl, p), be.getBlockState().setValue(StoryPortalBlock.ACTIVE, true),
+            cells.add(new Cell(p, be.daisCover(sl, p), be.lit(),
                     be.linkId, be.unlockFlag, be.targetLinkId, be.targetDimension, be.getFallbackTargetPos()));
         }
         for (Cell c : cells) {
@@ -208,6 +213,7 @@ public class StoryPortalBlockEntity extends BlockEntity {
         if (state.hasProperty(StoryPortalBlock.ACTIVE)) want = want.setValue(StoryPortalBlock.ACTIVE, shouldBeActive);
         // the 3 x 3 part: also right for pads that were placed without neighbour updates (structure templates)
         if (state.hasProperty(StoryPortalBlock.PART)) want = want.setValue(StoryPortalBlock.PART, StoryPortalBlock.partAt(sl, pos));
+        if (state.hasProperty(StoryPortalBlock.STONE) && !be.linkId.isEmpty()) want = want.setValue(StoryPortalBlock.STONE, StoryPortalBlock.Stone.of(be.linkId));
         if (want != state) {
             sl.setBlock(pos, want, Block.UPDATE_ALL);
         }

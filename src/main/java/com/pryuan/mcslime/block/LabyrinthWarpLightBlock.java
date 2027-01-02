@@ -73,7 +73,7 @@ public class LabyrinthWarpLightBlock extends Block {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(PART) == KEYSTONE) return;
         boolean alongX = state.getValue(AXIS) == Direction.Axis.X;
-        int rgb = sparkColor(pos.getX(), pos.getZ());
+        int rgb = sparkColor(pos);
         for (int i = 0; i < 2; i++) {
             double across = random.nextDouble(), up = random.nextDouble(), depth = 0.5 + (random.nextDouble() - 0.5) * 0.5;
             double x = pos.getX() + (alongX ? across : depth), y = pos.getY() + up, z = pos.getZ() + (alongX ? depth : across);
@@ -86,9 +86,8 @@ public class LabyrinthWarpLightBlock extends Block {
     }
 
     /** The doorway's sparkle colour by zone: ember orange, Waterworks teal, Sky gold, Dream pink, else lilac. */
-    static int sparkColor(int x, int z) {
-        var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZone.at(x, z);
-        if (zone == null) return 0xC9A6FF;
+    static int sparkColor(BlockPos pos) {
+        var zone = com.pryuan.mcslime.world.labyrinth.LabyrinthZones.at(pos.getX(), pos.getY(), pos.getZ());
         return switch (zone) {
             case LAVA -> 0xFF9A52;
             case WATER -> 0x6FF0E6;

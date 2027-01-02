@@ -35,19 +35,19 @@ public final class LabyrinthSkyAndFogRenderer {
         float phase = (LabyrinthAtmosphereState.getAnimTicks() % 240L) / 240.0F;
         // each zone has its own sky colour (spec 2), blended across zone borders; the Prisma Core cycles a rainbow
         float corePhase = (LabyrinthAtmosphereState.getAnimTicks() % 600L) / 600.0F;
-        float[] zone = LabyrinthAtmosphereState.zoneFogRgb(camPos.x, camPos.z, corePhase);
+        float[] zone = LabyrinthAtmosphereState.zoneFogRgb(camPos.x, camPos.y, camPos.z, corePhase);
         float[] base = {
                 Mth.lerp(0.75F, event.getRed(), zone[0]),
                 Mth.lerp(0.75F, event.getGreen(), zone[1]),
                 Mth.lerp(0.75F, event.getBlue(), zone[2])
         };
         // the Impossible Sky's deeper blue-violet haze, lavender up high (0 in every other zone: their fog is untouched)
-        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
+        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.y, camPos.z);
         base = LabyrinthSkyLighting.blendFog(base, camY, skyShare);
         float[] rgb = LabyrinthAtmosphereState.computeFogRgb(base[0], base[1], base[2], camY, blend, phase, skyShare);
         // night (the Rainbow Island clock): every zone's fog, its plain sky and the cloud-dive mist cool to its indigo;
         // a Prisma disruption keeps half its rainbow
-        rgb = LabyrinthNight.fog(rgb, camPos.x, camPos.z, LabyrinthNight.current() * (1.0F - 0.5F * blend));
+        rgb = LabyrinthNight.fog(rgb, camPos.x, camPos.y, camPos.z, LabyrinthNight.current() * (1.0F - 0.5F * blend));
         rgb = LabyrinthRoadClouds.fog(rgb, camPos, LabyrinthNight.current());
         event.setRed(rgb[0]);
         event.setGreen(rgb[1]);
@@ -61,12 +61,12 @@ public final class LabyrinthSkyAndFogRenderer {
         var camPos = event.getCamera().position();
         double camY = camPos.y;
         float renderDist = Math.max(32.0F, event.getFarPlaneDistance());
-        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.z);
+        float skyShare = LabyrinthSkyLighting.skyShare(camPos.x, camPos.y, camPos.z);
         float[] dists = LabyrinthAtmosphereState.computeFogDistances(renderDist, camY, LabyrinthAtmosphereState.smoothBlend(), skyShare);
         // the Dream Land's fog thins at night, so its lamps and purple grass carry
-        float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.z, LabyrinthNight.current());
+        float stretch = LabyrinthNight.fogStretch(camPos.x, camPos.y, camPos.z, LabyrinthNight.current());
         event.setNearPlaneDistance(LabyrinthRoadClouds.near(dists[0] * stretch, camPos));
-        event.setFarPlaneDistance(LabyrinthRoadClouds.far(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.z)) * stretch, camPos));
+        event.setFarPlaneDistance(LabyrinthRoadClouds.far(LabyrinthAtmosphereState.hideOtherZones(dists[1], LabyrinthSoftLight.zoneWeights(camPos.x, camPos.y, camPos.z)) * stretch, camPos));
         // the Sky's haze stops short of full, so far walls keep a trace of their own colour (other zones: alpha untouched)
         if (skyShare > 0.0F) {
             float cover = LabyrinthAtmosphereState.cloudCoverWeight(camY, skyShare) / 0.92F;   // in the clouds: full fog again
@@ -91,14 +91,14 @@ public final class LabyrinthSkyAndFogRenderer {
         // 1. Dual-layer parallax cloud sea (8x8 grid with quadratic radial fade from 55% to 100%). Over the Impossible
         // Sky it is drawn without the world fog (its deep haze would turn the whole sea violet) and fades toward a light
         // blue-violet instead; skyShare 0 (every other zone) keeps the plain fogged layers.
-        float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
+        float skyShare = LabyrinthSkyLighting.skyShare(cam.x, cam.y, cam.z);
         if (skyShare > 0.0F) renderSkyCloudFloor(collector, poseStack, cam.x, cam.y, cam.z, skyShare * (1.0F - blend));
         // over the Sky's floor a stack of thin lit slices makes soft, rounded puffs (LabyrinthCloudLight); every other
         // zone keeps its two plain layers at 28 and 31.5
         if (skyShare < 1.0F) {
             float plain = 1.0F - skyShare;
-            renderCloudLayer(collector, poseStack, cam.x, cam.z, 28.0F, 240.0F, 96.0F, 0.90F * plain, timeSec * 0.012F, timeSec * 0.008F, blend);
-            renderCloudLayer(collector, poseStack, cam.x, cam.z, 31.5F, 220.0F, 64.0F, 0.48F * plain, -timeSec * 0.018F, timeSec * 0.011F, blend);
+            renderCloudLayer(collector, plainCloudOrder(LOW_CLOUDS, cam.y), poseStack, cam.x, cam.z, LOW_CLOUDS, 240.0F, 96.0F, 0.90F * plain, timeSec * 0.012F, timeSec * 0.008F, blend);
+            renderCloudLayer(collector, plainCloudOrder(HIGH_CLOUDS, cam.y), poseStack, cam.x, cam.z, HIGH_CLOUDS, 220.0F, 64.0F, 0.48F * plain, -timeSec * 0.018F, timeSec * 0.011F, blend);
         }
         if (skyShare > 0.0F) {
             if (!NO_SHEETS) {
@@ -160,7 +160,17 @@ public final class LabyrinthSkyAndFogRenderer {
      * The orders of the rainbow band in the sky and of the plain clouds. They write depth and everything else see-through is nearer than they are,
      * so they come before all of it: sharing order 0 with gates and geysers, they came before them or after them, differently each time the game starts.
      */
-    static final int SKY_BAND = -6, PLAIN_CLOUDS = -5;
+    static final int SKY_BAND = -7, FAR_CLOUDS = -6, NEAR_CLOUDS = -5;
+    static final float LOW_CLOUDS = 28.0F, HIGH_CLOUDS = 31.5F;
+
+    /**
+     * The layer farther from the eye comes first, each with an order of its own. In one order the game sorts the cells of both by distance, and as the
+     * cells differ in size some of the nearer layer came first there and, writing depth, cut strips out of the farther one: a grid of lines on the sea.
+     */
+    static int plainCloudOrder(float y, double eyeY) {
+        return (y == LOW_CLOUDS) == (eyeY > (LOW_CLOUDS + HIGH_CLOUDS) / 2) ? FAR_CLOUDS : NEAR_CLOUDS;
+    }
+
     /** The orders of what {@link #submitAfterTerrain} queues: the cloud sea, then the radiant beams over it. Particles are at 0, after them. */
     static final int FLOOR = -4, SLICES = -3, BEAMS = -2, BEAM_SPOTS = -1;
 
@@ -252,7 +262,7 @@ public final class LabyrinthSkyAndFogRenderer {
         return tint;
     }
 
-    static void renderCloudLayer(SubmitNodeCollector collector, PoseStack poseStack,
+    static void renderCloudLayer(SubmitNodeCollector collector, int order, PoseStack poseStack,
                                          double cx, double cz, float y, float radius, float tileSize,
                                          float maxAlpha, float uScroll, float vScroll, float blend) {
         float[] tint = cloudTint(uScroll, blend);   // white (dim blue-violet at night), a rainbow touch in a disruption
@@ -262,7 +272,7 @@ public final class LabyrinthSkyAndFogRenderer {
         float x0 = (float) cx - radius;
         float z0 = (float) cz - radius;
 
-        collector.order(PLAIN_CLOUDS).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
+        collector.order(order).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(TEX_CLOUD_SEA), (pose, vc) -> {
             for (int gx = 0; gx < grid; gx++) {
                 for (int gz = 0; gz < grid; gz++) {
                     float xa = x0 + gx * step;

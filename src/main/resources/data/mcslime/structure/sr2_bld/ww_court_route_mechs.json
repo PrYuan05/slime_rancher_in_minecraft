@@ -1,0 +1,17 @@
+{
+ "building": "ww_court_route",
+ "origin_mod_y100": [
+  -323,
+  63,
+  107
+ ],
+ "size": [
+  28,
+  36,
+  17
+ ],
+ "scale": 0.7,
+ "scale_note": "照塔 A 的 70%：x = 0.7(SR2x−1378)、y = 100+0.7(SR2y−73)、z = 20−0.7(SR2z+1059)。",
+ "build_note": "scripts/sr2/ww_court_view_70.py：舊外庭留下來的風車和跳台（使用者 12-29）；窗和跳台的位置是我們定的，SR2 沒有。",
+ "mechs": []
+}

@@ -46,28 +46,28 @@ public final class ShowcaseCommand {
     }
 
     /**
-     * Re-places the Grey Labyrinth's Shadow sundial doors in an already-generated world whose door cells no longer match
-     * the layout (a world made before #219: the plaza tower's two doors were the straight bars, now the temple's lattice).
-     * Only cells that are still a sundial door and differ in style, part or axis are re-placed (they come back closed).
+     * Re-places the Grey Labyrinth's Shadow sundial doors in an already-generated world whose door cells no longer match the map.
+     * Only cells that are still a sundial door and differ are re-placed (they come back closed).
      */
     private static int doors(CommandSourceStack src) {
         var lab = src.getServer().getLevel(com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL);
         if (lab == null) { src.sendFailure(Component.literal("The Grey Labyrinth dimension is not loaded.")); return 0; }
         var door = com.pryuan.mcslime.registry.McSlimeBlocks.SHADOW_SUNDIAL_DOOR.get();
         int n = 0;
-        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs()) {
-            if (m.kind() != com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.SUNDIAL_DOOR) continue;
-            var style = com.pryuan.mcslime.block.ShadowSundialDoorBlock.Style.ofData(m.data());
-            if (style == null) continue;
-            var pos = new net.minecraft.core.BlockPos(m.x(), m.y(), m.z());
-            lab.getChunk(pos);
-            var st = lab.getBlockState(pos);
-            if (!st.is(door)) continue;
-            if (st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) == style
-                    && st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART) == com.pryuan.mcslime.block.ShadowSundialDoorBlock.partOfData(m.data())) continue;
-            lab.removeBlock(pos, false);
-            com.pryuan.mcslime.world.labyrinth.LabyrinthChunkGenerator.placeMech(lab, pos, m, false);
-            lab.sendBlockUpdated(pos, st, lab.getBlockState(pos), 3);
+        for (var m : com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().placed()) {
+            if (!m.state().is(door)) continue;
+            lab.getChunk(m.at());
+            var st = lab.getBlockState(m.at());
+            if (!st.is(door) || st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE) == m.state().getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.STYLE)
+                    && st.getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART).equals(m.state().getValue(com.pryuan.mcslime.block.ShadowSundialDoorBlock.PART))) continue;
+            lab.removeBlock(m.at(), false);
+            lab.setBlock(m.at(), m.state(), 3);
+            var be = lab.getBlockEntity(m.at());
+            if (be != null && m.data() != null) {
+                be.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, lab.registryAccess(), m.data()));
+                be.setChanged();
+            }
+            lab.sendBlockUpdated(m.at(), st, lab.getBlockState(m.at()), 3);
             n++;
         }
         final int count = n;

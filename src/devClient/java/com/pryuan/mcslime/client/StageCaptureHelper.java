@@ -59,6 +59,8 @@ public final class StageCaptureHelper {
             return;
         }
 
+        if ("labyrinth_guest".equals(CAPTURE_STAGE)) { LabyrinthGuestStage.tick(mc); return; }   // joins another window's world instead of making one
+
         if (!worldLaunched && curScreen instanceof TitleScreen) {
             worldLaunched = true;
             if (SkySaveCheckStage.opensSaved(mc, CAPTURE_STAGE)) { createClicked = true; return; }
@@ -84,6 +86,7 @@ public final class StageCaptureHelper {
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
                     || "core_road".equals(CAPTURE_STAGE) /* the long road under its sea of clouds, and after */
+                    || "labyrinth_map".equals(CAPTURE_STAGE) /* the whole labyrinth as the map lays it, worked through */
                     || "core_body".equals(CAPTURE_STAGE) /* the Prisma Core itself, before and after */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -245,6 +248,7 @@ public final class StageCaptureHelper {
                     || "gem_doors".equals(CAPTURE_STAGE) /* the round gem doors */
                     || "core_hall".equals(CAPTURE_STAGE) /* the core's hall: Gigi's window */
                     || "core_road".equals(CAPTURE_STAGE) /* the long road under its sea of clouds, and after */
+                    || "labyrinth_map".equals(CAPTURE_STAGE) /* the whole labyrinth as the map lays it, worked through */
                     || "core_body".equals(CAPTURE_STAGE) /* the Prisma Core itself, before and after */
                     || "slime_face".equals(CAPTURE_STAGE) /* the sleeping slime's face on the Dreamland gate */
                     || "rainbow_flames".equals(CAPTURE_STAGE) /* the walls of rainbow flames */
@@ -744,6 +748,8 @@ public final class StageCaptureHelper {
             tickStageRadiantDiagonal(mc, server, t);   // Radiant 45-degree projectors and beams (MCSLIME_CAPTURE_STAGE=radiant_diagonal)
         } else if ("core_hall".equals(CAPTURE_STAGE)) {
             CoreHallStage.tick(mc, server, t);   // the core's hall, Gigi's window near by (MCSLIME_CAPTURE_STAGE=core_hall)
+        } else if ("labyrinth_map".equals(CAPTURE_STAGE)) {
+            LabyrinthMapStage.tick(mc, server, t);   // the whole labyrinth as the map lays it (MCSLIME_CAPTURE_STAGE=labyrinth_map)
         } else if ("core_road".equals(CAPTURE_STAGE)) {
             CoreRoadStage.tick(mc, server, t);   // the long road to the core and its sea of clouds (MCSLIME_CAPTURE_STAGE=core_road)
         } else if ("core_body".equals(CAPTURE_STAGE)) {
@@ -8001,7 +8007,7 @@ public final class StageCaptureHelper {
             int unstable = 0;
             for (BaseSlimeEntity b : near) {
                 counts.merge(b.getSpecies().getId() + "@" + lv.getBiome(b.blockPosition()).unwrapKey().map(k -> k.identifier().getPath().replace("labyrinth_", "")).orElse("?")
-                        + "/" + com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.SubZone.at(b.getBlockX(), b.getBlockZ()), 1, Integer::sum);
+                        + "/" + com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSpawnTable.SubZone.at(b.blockPosition()), 1, Integer::sum);
                 if (com.pryuan.mcslime.world.labyrinth.spawn.LabyrinthSlimeSpawner.isUnstable(b)) unstable++;
             }
             McSlimeMod.LOGGER.info("[L2Spawn] {} after 60 s: {} slimes within 48 {} unstable={} night={}", name, near.size(), counts, unstable,

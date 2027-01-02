@@ -130,14 +130,9 @@ public class LabyrinthWarpPadBlock extends Block {
 
     public static void linkExit(BlockPos from, String exit) { EXTRA_EXIT.put(from.asLong(), exit); }
 
-    /** The way out of the labyrinth the portal whose middle is {@code middle} is (a {@link LabyrinthLayout.Warp} exit), or null. */
+    /** The way out of the labyrinth the portal whose middle is {@code middle} is (a {@link LabyrinthLayout.Warp} exit), or null. The rebuilt labyrinth has story portals in place of these gates. */
     public static String exitAt(Level level, BlockPos middle) {
-        String extra = EXTRA_EXIT.get(middle.asLong());
-        if (extra != null) return extra;
-        if (!level.dimension().equals(LabyrinthDimension.LEVEL)) return null;
-        for (LabyrinthLayout.Warp w : LabyrinthLayout.get().warps())
-            if (w.x() == middle.getX() && w.y() == middle.getY() && w.z() == middle.getZ() && w.exits()) return w.exit();
-        return null;
+        return EXTRA_EXIT.get(middle.asLong());
     }
 
     /** Where an exit lands: the level and the floor block the player stands on. */
@@ -183,31 +178,18 @@ public class LabyrinthWarpPadBlock extends Block {
 
     /** Where the portal whose middle is {@code middle} sends a player (the floor block they land on), or null. */
     public static BlockPos target(Level level, BlockPos middle) {
-        BlockPos extra = EXTRA.get(middle.asLong());
-        if (extra != null) return extra;
-        if (!level.dimension().equals(LabyrinthDimension.LEVEL)) return null;
-        for (LabyrinthLayout.Warp w : LabyrinthLayout.get().warps())
-            if (w.x() == middle.getX() && w.y() == middle.getY() && w.z() == middle.getZ()) return new BlockPos(w.tx(), w.ty(), w.tz());
-        return null;
+        return EXTRA.get(middle.asLong());
     }
 
     /** Per player: {x, z, game time} last tick, to see which side of a doorway they were on. */
     private static final Map<UUID, double[]> LAST = new ConcurrentHashMap<>();
 
     /**
-     * The middle pad block of the gate whose doorway veil is at {@code pos}, or null when {@code pos} holds no veil. In
-     * the labyrinth the gate whose ring hole holds {@code pos} (round 14: the hole is a 9-wide disc, wider than the
-     * pad); elsewhere (GameTests) the pad straight below.
+     * The middle pad block of the gate whose doorway veil is at {@code pos}, or null when {@code pos} holds no veil: the pad straight below.
      */
     public static BlockPos doorwayMiddle(Level level, BlockPos pos) {
         BlockState st = level.getBlockState(pos);
         if (!(st.getBlock() instanceof LabyrinthWarpLightBlock) || st.getValue(LabyrinthWarpLightBlock.PART) == LabyrinthWarpLightBlock.KEYSTONE) return null;
-        if (level.dimension().equals(LabyrinthDimension.LEVEL))
-            for (LabyrinthLayout.Warp w : LabyrinthLayout.get().warps()) {
-                int du = w.opensNorthSouth() ? pos.getX() - w.x() : pos.getZ() - w.z();
-                int df = w.opensNorthSouth() ? pos.getZ() - w.z() : pos.getX() - w.x();
-                if (df == 0 && LabyrinthLayout.Warp.inHole(du, pos.getY() - w.y())) return new BlockPos(w.x(), w.y(), w.z());
-            }
         for (int dy = 1; dy <= 12; dy++) {
             BlockPos q = pos.below(dy);
             BlockState qs = level.getBlockState(q);

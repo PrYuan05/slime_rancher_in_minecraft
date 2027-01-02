@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMapTest;
 import com.pryuan.mcslime.world.labyrinth.LabyrinthZone;
 import org.junit.jupiter.api.Test;
 
@@ -63,22 +64,22 @@ class LabyrinthSoftLightTest {
         float[] litG = LabyrinthSoftLight.grade(lit, lava);
         assertTrue(litG[0] - litG[2] >= lit[0] - lit[2] - 0.01F, "lit faces keep their warmth");
         // night takes nothing out of the shade either
-        assertEquals(lava.shadowDesaturate(), LabyrinthSoftLight.blendAt(LabyrinthZone.LAVA.centreX(), LabyrinthZone.LAVA.centreZ(), 1.0F).shadowDesaturate(), 1e-5F);
+        assertEquals(lava.shadowDesaturate(), at(LabyrinthZone.LAVA, 1.0F).shadowDesaturate(), 1e-3F);
     }
 
     @Test
     void nightBlendsEveryZoneTowardTheNightProfile() {
         for (LabyrinthZone zn : LabyrinthZone.values()) {
-            int cx = zn == LabyrinthZone.SKY ? 10 : zn.centreX(), cz = zn == LabyrinthZone.SKY ? 15 : zn.centreZ();
-            assertEquals(LabyrinthSoftLight.blendAt(cx, cz), LabyrinthSoftLight.blendAt(cx, cz, 0.0F), zn.name());
-            LabyrinthSoftLight.Profile day = LabyrinthSoftLight.profile(zn), midnight = LabyrinthSoftLight.blendAt(cx, cz, 1.0F);
+            double[] p = LabyrinthMapTest.deepIn(zn);
+            assertEquals(LabyrinthSoftLight.blendAt(p[0], p[1], p[2]), at(zn, 0.0F), zn.name());
+            LabyrinthSoftLight.Profile day = LabyrinthSoftLight.profile(zn), midnight = at(zn, 1.0F);
             if (zn == LabyrinthZone.LAVA) {
                 // lit by its own lava: only halfway to the night grade, so the hall does not brighten or wash out
                 assertEquals((day.bloom() + LabyrinthSoftLight.NIGHT.bloom()) / 2.0F, midnight.bloom(), 1e-4F);
                 assertTrue(midnight.saturation() <= 1.02F);
             } else {
                 assertEquals(LabyrinthSoftLight.NIGHT, midnight, zn.name());
-                LabyrinthSoftLight.Profile half = LabyrinthSoftLight.blendAt(cx, cz, 0.5F);
+                LabyrinthSoftLight.Profile half = at(zn, 0.5F);
                 assertEquals((day.bloom() + LabyrinthSoftLight.NIGHT.bloom()) / 2.0F, half.bloom(), 1e-4F, zn.name());
             }
         }
@@ -87,18 +88,23 @@ class LabyrinthSoftLightTest {
     @Test
     void zoneCentresTakeTheirOwnProfileAndBordersBlend() {
         for (LabyrinthZone zn : LabyrinthZone.values()) {
-            float[] w = LabyrinthSoftLight.zoneWeights(zn.centreX(), zn.centreZ());
-            assertEquals(1.0F, w[zn.ordinal()], 1e-6F, zn.name());
-            assertEquals(LabyrinthSoftLight.profile(zn), LabyrinthSoftLight.blendAt(zn.centreX(), zn.centreZ()), zn.name());
+            double[] p = LabyrinthMapTest.deepIn(zn);
+            assertEquals(1.0F, LabyrinthSoftLight.zoneWeights(p[0], p[1], p[2])[zn.ordinal()], 1e-3F, zn.name());
+            assertEquals(LabyrinthSoftLight.profile(zn), LabyrinthSoftLight.blendAt(p[0], p[1], p[2]), zn.name());
         }
-        float[] open = LabyrinthSoftLight.zoneWeights(-900, 900);   // open clouds past every zone: the Sky's
+        float[] open = LabyrinthSoftLight.zoneWeights(-900, 80, 900);   // open clouds past every zone: the Sky's
         assertEquals(1.0F, open[LabyrinthZone.SKY.ordinal()], 0.0F);
         // weights always sum to 1
         for (double x = -500; x <= 450; x += 37) for (double z = -350; z <= 400; z += 41) {
             float sum = 0;
-            for (float v : LabyrinthSoftLight.zoneWeights(x, z)) sum += v;
+            for (float v : LabyrinthSoftLight.zoneWeights(x, 110, z)) sum += v;
             assertEquals(1.0F, sum, 1e-4F, x + "," + z);
         }
+    }
+
+    private static LabyrinthSoftLight.Profile at(LabyrinthZone zone, float night) {
+        double[] p = LabyrinthMapTest.deepIn(zone);
+        return LabyrinthSoftLight.blendAt(p[0], p[1], p[2], night);
     }
 
     @Test

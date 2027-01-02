@@ -1,5 +1,7 @@
 package com.pryuan.mcslime.world.labyrinth;
 
+import com.pryuan.mcslime.block.LabyrinthBigBellBlock;
+import com.pryuan.mcslime.block.PlortStatueBlock;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.ranch.TeleporterSavedData;
@@ -37,30 +39,30 @@ class LabyrinthMapUpdateTest {
                 LabyrinthZone want = zone == LabyrinthZone.LAVA || zone == LabyrinthZone.WATER ? zone : LabyrinthZone.SKY;
                 assertEquals(want, LabyrinthMapUpdate.wayIn(x, z), zone + " at " + x + ", " + z);
             }
-        assertEquals(LabyrinthZone.LAVA, LabyrinthMapUpdate.wayIn(LabyrinthDimension.LAVA_ENTRY_POS.getX(), LabyrinthDimension.LAVA_ENTRY_POS.getZ()));
-        assertEquals(LabyrinthZone.WATER, LabyrinthMapUpdate.wayIn(LabyrinthDimension.WATER_ENTRY_POS.getX(), LabyrinthDimension.WATER_ENTRY_POS.getZ()));
-        BlockPos sky = LabyrinthDimension.skyLandingPos();
-        assertEquals(LabyrinthZone.SKY, LabyrinthMapUpdate.wayIn(sky.getX(), sky.getZ()));
+        assertEquals(LabyrinthZone.LAVA, LabyrinthMapUpdate.wayIn(LabyrinthLayout.LAVA_ENTRY[0], LabyrinthLayout.LAVA_ENTRY[2]));
+        assertEquals(LabyrinthZone.WATER, LabyrinthMapUpdate.wayIn(LabyrinthLayout.WATER_ENTRY[0], LabyrinthLayout.WATER_ENTRY[2]));
+        assertEquals(LabyrinthZone.SKY, LabyrinthMapUpdate.wayIn(LabyrinthLayout.PORTAL_LANDING[0], LabyrinthLayout.PORTAL_LANDING[2]));
     }
 
     @Test
     void statuesThatAreGoneNoLongerCount() {
-        String gate = "labyrinth:water_sky_shortcut";
+        String gate = "gate:sky_gem_door";   // Tower D's: Sloomber, Twin and Shadow
+        List<LabyrinthMap.Placed> mechs = LabyrinthMap.get().placed();
         Set<String> now = new HashSet<>();
-        for (LabyrinthLayout.Mech m : LabyrinthLayout.get().mechs())
-            if (m.kind() == LabyrinthLayout.MechKind.PLORT_STATUE && m.id().equals(gate)) now.add(m.data().split("\\|", -1)[1]);
-        assertEquals(4, now.size(), now.toString());
+        for (LabyrinthMap.Placed m : mechs)
+            if (m.state().getBlock() instanceof PlortStatueBlock && m.data().getStringOr("GateId", "").equals(gate)) now.add(m.data().getStringOr("PartId", ""));
+        assertEquals(3, now.size(), now.toString());
         String kept = now.iterator().next();
         ProgressionSavedData data = new ProgressionSavedData();
         for (String part : List.of("not_a_statue_1", "not_a_statue_2", kept)) assertFalse(data.submitGateCondition(gate, part, now));
         data.unlockFlag("labyrinth:lava_sky_shortcut");
-        List<LabyrinthLayout.Mech> shown = LabyrinthMapUpdate.shownOf(LabyrinthLayout.get().mechs(), data);
+        List<LabyrinthMap.Placed> shown = LabyrinthMapUpdate.shownOf(mechs, data);
         assertEquals(Set.of(kept), data.getGateParts(gate));
         assertFalse(data.isFlagUnlocked(gate));
         assertTrue(data.isFlagUnlocked("labyrinth:lava_sky_shortcut"), "an open door stays open");
-        for (LabyrinthLayout.MechKind kind : List.of(LabyrinthLayout.MechKind.PLORT_STATUE, LabyrinthLayout.MechKind.HARMONIZER, LabyrinthLayout.MechKind.STABILIZING_GATE))
-            assertEquals(LabyrinthLayout.get().mechs().stream().filter(m -> m.kind() == kind && (kind != LabyrinthLayout.MechKind.PLORT_STATUE || !m.id().isEmpty())).count(),
-                    shown.stream().filter(m -> m.kind() == kind).count(), kind.toString());
+        for (Class<?> kind : List.of(PlortStatueBlock.class, LabyrinthBigBellBlock.class))
+            assertEquals(mechs.stream().filter(m -> kind.isInstance(m.state().getBlock()) && (kind != PlortStatueBlock.class || !m.data().getStringOr("GateId", "").isEmpty())).count(),
+                    shown.stream().filter(m -> kind.isInstance(m.state().getBlock())).count(), kind.toString());
     }
 
     /** The game is cut off after the old labyrinth was moved away but before the list of teleporters was saved: the next start clears it. */

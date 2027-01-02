@@ -4,7 +4,6 @@ import com.pryuan.mcslime.McSlimeMod;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.progression.ProgressionSavedData;
 import com.pryuan.mcslime.registry.McSlimeSounds;
-import com.pryuan.mcslime.world.labyrinth.LabyrinthLayout;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -56,7 +55,7 @@ public final class GigiTalk {
     public static boolean atCore(ResourceKey<Level> level, Vec3 at) { return level == LabyrinthDimension.LEVEL && inCoreHall(at.x, at.z); }
 
     public static boolean inCoreHall(double x, double z) {
-        return Math.hypot(x - LabyrinthLayout.CX - 0.5D, z - LabyrinthLayout.CZ - 0.5D) <= LabyrinthLayout.CORE_R;
+        return Math.hypot(x - LabyrinthDimension.PRISMACORE_POS.getX() - 0.5D, z - LabyrinthDimension.PRISMACORE_POS.getZ() - 0.5D) <= 42.0D;
     }
 
     public static Talk talk(ServerLevel level, ServerPlayer player, ProgressionSavedData data) {

@@ -159,7 +159,7 @@ public final class LabyrinthSkyDome implements CustomSkyboxRenderer {
     @Override
     public boolean renderSky(LevelRenderState levelRenderState, SkyRenderState skyRenderState, Matrix4fc modelViewMatrix, GpuBufferSlice skyFog) {
         Vec3 cam = levelRenderState.cameraRenderState.pos;
-        float sky = LabyrinthSkyLighting.skyShare(cam.x, cam.z);
+        float sky = LabyrinthSkyLighting.skyShare(cam.x, cam.y, cam.z);
         // inside the clouds and during a Prisma disruption the fog's own colours take over again
         float share = sky * (1.0F - LabyrinthAtmosphereState.cloudCoverWeight(cam.y, sky) / 0.92F);
         share *= 1.0F - LabyrinthAtmosphereState.smoothBlend();

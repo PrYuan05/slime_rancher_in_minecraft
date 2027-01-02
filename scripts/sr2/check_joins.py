@@ -18,7 +18,7 @@ Run: python -X utf8 -I scripts/sr2/check_joins.py [walk|doors|seams|sight|all] [
      `all` (or nothing) runs the four side by side. A part takes up to a minute; the merged world is kept in the temp folder
      and made again when a file changes. Exit code 1 when something is wrong.
 """
-import sys, os, re, json, time, glob, heapq, hashlib, tempfile, subprocess, collections
+import sys, os, re, json, time, glob, gzip, struct, heapq, hashlib, tempfile, subprocess, collections
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy import ndimage
@@ -28,9 +28,11 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import check_building
-from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY, NO_GAP
+from check_joins_table import JOINTS, ROUTES, ONE_WAY, DOORS, GEYSERS, STARTS, TEMPORARY, NO_GAP, LOOKED
 
 BLD = check_building.BLD
+MAP = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/map.json')
+BASE = os.path.join(HERE, '../../src/main/resources/data/mcslime/labyrinth/base.bin')
 CLIMB = 12                                                          # JetpackClimb.BASE_CLIMB
 RESCUE = 24                                                         # CloudSeaSafetyHandler.RESCUE_TRIGGER_Y: who falls this low is taken back up
 OK, BAD, DIM = '通過', '有問題', '看不出來'
@@ -120,12 +122,12 @@ def filled(name, state):
     return np.repeat(flat[::-1][None], 4, 0) if along == 2 else np.repeat(flat[:, None], 4, 1)
 
 
-NOT_LAID = re.compile(r'_lift_|_after$|^terr_pillars$|_platform$|beam_door$|^terr_(hunter|angler)_door$|^terr_gold_pillar$')
+NOT_LAID = re.compile(r'^dress_|_lift_|_after$|^terr_pillars$|_platform$|beam_door$|^terr_(hunter|angler)_door$|^terr_gold_pillar$|^terr_(pool|ceiling)_emitter$|^core_road_bell$')
 FIRST = ['terr_gold', 'terr_secrets']
 NEXT = ('tower_a tower_b tower_c tower_d tower_e lower_courtyard_a sky_broken_tower sky_mid_courtyard sky_lower_courtyard_b sky_right_pathway '
         'sky_lava_exit dream_maze dream_pathway dream_lost_lighthouse').split()
 LAST = ('dream_vista_hills dream_vista_gate dream_vista_bridge dream_vista_mills dream_vista_windfarm core_road core_road_scenery '
-        'core_road_bridge1 core_road_bridge2 core_hall core_hall_core').split()
+        'core_road_bridge1 core_road_bridge2 core_hall core_hall_core ww_court_mills ww_court_route').split()
 # (the building that holds the part, file, low corner, moved by, take these cells away first): where a part stands once it has moved
 MOVED = [('dream_pathway', 'dream_pathway_lift_lowered', (-101, 113, -39), (0, 0, 0)), ('dream_gate', 'dream_gate_lift_lowered', (-94, 135, -64), (0, 0, 0)),
          ('dream_lighthouse_gate', 'dream_lighthouse_gate_lift_lowered', (-224, 149, -114), (0, 0, 0)),
@@ -152,6 +154,26 @@ def read_one(job):
     return name, (P + np.array(low) + np.array(by)).astype(np.int32), C.astype(np.int32), pal
 
 
+def base_cells(filling=False):
+    """(places, number of the block, blocks) of the mountains and shafts, or of their filling (the first block of the list), which nobody sees"""
+    raw = gzip.decompress(open(BASE, 'rb').read())
+    i, pal = 1, []
+    for _ in range(raw[0]):
+        n = int.from_bytes(raw[i:i + 2], 'big')
+        pal.append(raw[i + 2:i + 2 + n].decode()), (i := i + 2 + n)
+    n, i, out = int.from_bytes(raw[i:i + 4], 'big'), i + 4, []
+    for _ in range(n):
+        cx, cz, k = struct.unpack_from('>hhi', raw, i)
+        r = np.frombuffer(raw, '>u4', k, i + 8).astype(np.int64)
+        i += 8 + 4 * k
+        r = r[(r >> 24 > 0) != filling]
+        high = r >> 16 & 255
+        y = np.repeat(r >> 8 & 255, high) + np.arange(high.sum()) - np.repeat(np.cumsum(high) - high, high)
+        out.append(np.stack([np.repeat((cx << 4) + (r & 15), high), y, np.repeat((cz << 4) + (r >> 4 & 15), high), np.repeat(r >> 24, high)], 1))
+    out = np.concatenate(out).astype(np.int32)
+    return out[:, :3], out[:, 3], pal
+
+
 def pack(P):
     return ((P[:, 1].astype(np.int64) - Y0) * 4096 + (P[:, 2] - Z0)) * 4096 + (P[:, 0] - X0)
 
@@ -162,15 +184,20 @@ X0, Y0, Z0 = -700, 0, -720                                          # the corner
 class World:
     """Every block there is: `key` sorted, with its state, kind and building; `lost` holds the cells another building has too."""
 
-    def __init__(self):
+    def __init__(self, dress=True, base=True):
+        """dress: with the outer walls of outer_dress.py, as part of the buildings they stand before; base: with the mountains and shafts
+        of outer_base.py, as a building of its own, 'base' (without their insides, which nobody sees)"""
         names = files()
         lifts = {}
         for n in {m[1].split('_lift_')[0] for m in MOVED if '_lift_' in m[1]}:
             lifts[n] = json.load(open(os.path.join(HERE, 'dream_lifts.json'), encoding='utf8'))['lifts'][n]
         jobs = [(n, n, None, (0, 0, 0)) for n in names] + [m for m in MOVED]
-        stamp = hashlib.md5(json.dumps([['how it is kept', 2]] + [[j[1], os.stat(os.path.join(BLD, j[1] + '.nbt')).st_mtime_ns, j[2], j[3]] for j in jobs]).encode()).hexdigest()
-        self.names = names + [m[0] for m in MOVED if m[0] not in names]
-        keep = os.path.join(tempfile.gettempdir(), 'mcslime_check_joins.npz')
+        if dress:
+            at = {b['name']: b['at'] for b in json.load(open(MAP, encoding='utf-8'))['buildings']}
+            jobs += [(n[6:], n, tuple(at[n]), (0, 0, 0)) for n in sorted(at) if n.startswith('dress_')]
+        stamp = hashlib.md5(json.dumps([['how it is kept', 2]] + [[j[1], os.stat(os.path.join(BLD, j[1] + '.nbt')).st_mtime_ns, j[2], j[3]] for j in jobs] + ([os.stat(BASE).st_mtime_ns] if base and os.path.exists(BASE) else [])).encode()).hexdigest()
+        self.names = names + [m[0] for m in MOVED if m[0] not in names] + ['base']
+        keep = os.path.join(tempfile.gettempdir(), 'mcslime_check_joins%s.npz' % (('' if dress else '_bare') + ('' if base else '_hung')))
         try:
             d = np.load(keep)
             fresh = str(d['stamp']) == stamp
@@ -189,6 +216,10 @@ class World:
                     own.append(np.full(len(box), self.names.index(n))), rank.append(np.full(len(box), r * 2))
                 t = np.array([states.setdefault(p, len(states)) for p in pal])
                 key.append(pack(P)), sid.append(t[C]), own.append(np.full(len(P), self.names.index(n))), rank.append(np.full(len(P), r * 2 + 1))
+            if base and os.path.exists(BASE):
+                P, C, pal = base_cells()
+                t = np.array([states.setdefault(p, len(states)) for p in pal])
+                key.append(pack(P)), sid.append(t[C]), own.append(np.full(len(P), self.names.index('base'))), rank.append(np.full(len(P), -1))
             key, sid, own, rank = (np.concatenate(v) for v in (key, sid, own, rank))
             order = np.lexsort((rank, key))
             key, sid, own, rank = key[order], sid[order], own[order], rank[order]
@@ -660,6 +691,11 @@ def say(rows, verdict, where, text, tip='', **more):
 
 def at(p):
     return '(' + ', '.join(str(int(v)) for v in p) + ')'
+
+
+def looked(kind, j, P):
+    """whether somebody looked at this place already and found nothing wrong"""
+    return any(g['kind'] == kind and [j.a, j.b] == list(g['of']) and ((P >= g['box'][:3]) & (P <= g['box'][3:])).all() for g in LOOKED)
 
 
 def part_joints(world, rows, only=''):
@@ -1299,6 +1335,8 @@ def check_sight(world, only=''):
             m = np.isin(np.ravel_multi_index(e.T, patch.shape), np.ravel_multi_index(c.T, patch.shape))
             if m.sum() < 3:
                 continue
+            if len(c) < WIDE and looked('視線', j, c[:, [2, 0, 1]] + j.lo):
+                continue
             names = collections.Counter(look.own[tuple(q[r, hit[r]])] for r in ray[m & ~free[ray]])
             names.pop(255, None)
             text = f'{box_of(c[:, [2, 0, 1]] + j.lo)}（{len(c)} 格，{free[ray[m]].mean():.0%} 的視線看到天空或虛空' + (
@@ -1439,6 +1477,8 @@ def seam_loose(world, look):
         if len(p) > 400:
             continue
         P = p[:, [2, 0, 1]] + [box[2].start, box[0].start, box[1].start] + j.lo
+        if looked('懸空', j, P):
+            continue
         names = collections.Counter(world.short[sid[box][tuple(p.T)]].tolist())
         out.append((BAD if len(p) <= 12 else DIM, f'懸空的一塊，{len(p)} 格（{"、".join(k for k, _ in names.most_common(2))}），{box_of(P)}', '拿掉或接到牆上'))
     return out
@@ -1473,7 +1513,8 @@ def seam_pipes(world, look):
         m = np.zeros(kind.shape, bool)
         m[tuple(np.array(ends).T)] = True
         for c in groups(m):
-            out.append((DIM if len(c) < 3 else BAD, f'水管在交界斷頭，{box_of(c[:, [2, 0, 1]] + j.lo)}', '接到對面的水管，或加管口、轉進牆裡'))
+            if not looked('水管', j, c[:, [2, 0, 1]] + j.lo):
+                out.append((DIM if len(c) < 3 else BAD, f'水管在交界斷頭，{box_of(c[:, [2, 0, 1]] + j.lo)}', '接到對面的水管，或加管口、轉進牆裡'))
     band = np.array([bool(BAND.search(n)) for n in world.short])[sid]
     solid = HARD[kind]
     for one, two in ((j.ia, j.ib), (j.ib, j.ia)):
@@ -1549,8 +1590,8 @@ def main():
     if len(words) > 1 or set(words) - set(PARTS) - {'all'} or set(opts) - {'only', 'json'}:
         sys.exit(__doc__)
     began = time.time()
-    world = World()                                                 # `all` only makes sure of the file the four read
     todo = list(PARTS) if words in ([], ['all']) else words
+    world = World(dress=set(todo) != {'seams'} and set(todo) != {'sight'})     # those two look at the walls behind the outer ones; `all` only makes sure of the file the others read
     if len(todo) == 1:
         door_cells(world)
         rows = PARTS[todo[0]](world, opts.get('only', ''))
@@ -1560,6 +1601,7 @@ def main():
         out = {todo[0]: rows}
     else:
         del world
+        World(dress=False)
         out, ran = {}, []
         for p in todo:
             f = os.path.join(tempfile.gettempdir(), f'mcslime_check_joins_{os.getpid()}_{p}.json')

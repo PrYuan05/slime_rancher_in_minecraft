@@ -43,7 +43,7 @@ public final class LocalStoneProcessor implements StructureProcessor {
     private static final Stones RAINBOW = new Stones("mcslime:sr2_cave_wall", "mcslime:sr2_soft_rock", "mcslime:sr2_soft_rock_dark",
             "mcslime:sr2_soft_rock", "mcslime:sr2_cave_floor", "mcslime:sr2_cave_floor", "mcslime:rainbow_grass_block");
     private static final Stones EMBER = new Stones("mcslime:ev_cave_plate_rock", "mcslime:ember_boulder_rock", "mcslime:ember_boulder_rock",
-            "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock", "mcslime:ev_cave_plate_rock", "mcslime:ember_soil");
+            "mcslime:ev_cave_plate_rock", "mcslime:ember_ash_rock", "mcslime:ev_cave_plate_rock", "minecraft:coarse_dirt");
     private static final Stones STARLIGHT_BLUE = new Stones("mcslime:ss_cave_rock", "mcslime:ss_white_rock", "mcslime:ss_ruin_stone_pale",
             "mcslime:ss_ruin_stone", "mcslime:ss_ruin_stone_rose", "mcslime:ss_cave_rock", "mcslime:starlight_blue_grass");
     private static final Stones STARLIGHT_PINK = new Stones("mcslime:ss_cave_rock", "mcslime:ss_white_rock", "mcslime:ss_ruin_stone_pale",

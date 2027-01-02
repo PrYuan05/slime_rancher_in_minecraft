@@ -102,11 +102,12 @@ class File:
         has = self.records()
         was = {c: (has[c][0] if c in has else None) for c in cells}
         more, code, cut, new = b'', {s: i for i, s in enumerate(self.states)}, [], b''
+        last = len(self.states)                                             # a palette may name a block twice: count the entries, not the names
         for c, now in cells.items():
             assert all(0 <= v < s for v, s in zip(c, self.size)), (c, 'lies outside', self.size)
             assert c not in has or not has[c][3], (c, 'has data of its own', has[c][0])
             if now is not None and now not in code:
-                code[now] = len(code)
+                code[now], last = last, last + 1
                 name, _, rest = now.partition('[')
                 more += named(8, 'Name', packed(name))
                 if rest:
@@ -123,7 +124,7 @@ class File:
             at = b
         body += [raw[at:self.tail], new]
         n = self.count + sum(was[c] is None and v is not None for c, v in cells.items()) - sum(was[c] is not None and v is None for c, v in cells.items())
-        return b''.join([raw[:self.pal], struct.pack('>i', len(code)), raw[self.pal + 4:self.end], more, raw[self.end:self.head], struct.pack('>i', n), *body, raw[self.tail:]]), was
+        return b''.join([raw[:self.pal], struct.pack('>i', last), raw[self.pal + 4:self.end], more, raw[self.end:self.head], struct.pack('>i', n), *body, raw[self.tail:]]), was
 
 
 def skip(raw, i):

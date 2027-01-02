@@ -488,13 +488,13 @@ def patch(name, cells):
     count = struct.unpack('>i', raw[pal:pal + 4])[0]
     _, _, _, _, names = building(name)
     assert count == len(names), (name, count, len(names))
-    states = {n: i for i, n in enumerate(names)}
+    states, last = {n: i for i, n in enumerate(names)}, count             # a palette may name a block twice: count the entries, not the names
     more = b''
     called = lambda k: k if isinstance(k, str) else f'{TRIM}[part={k}]' if k >= 0 else 'minecraft:air'      # a whole block stands under its own name
     string = lambda n, v: named(8, n, struct.pack('>H', len(v)) + v.encode())
     for _, now in cells.values():
         if called(now) not in states:
-            states[called(now)] = len(states)
+            states[called(now)], last = last, last + 1
             part = not isinstance(now, str) and now >= 0
             more += string(b'Name', TRIM if part else called(now)) + (named(10, b'Properties', string(b'part', str(now)) + b'\0') if part else b'') + b'\0'
     head = raw.index(named(9, b'blocks', b'\n')) + 10
@@ -517,7 +517,7 @@ def patch(name, cells):
         if called(now) != 'minecraft:air':
             new += named(3, b'state', struct.pack('>i', states[called(now)])) + named(9, b'pos', b'\x03' + struct.pack('>i3i', 3, *(a - b for a, b in zip(c, at)))) + b'\0'
             n += 1
-    raw = raw[:pal] + struct.pack('>i', len(states)) + raw[pal + 4:end] + more + raw[end:head] + struct.pack('>i', n) + new + bytes(blocks)
+    raw = raw[:pal] + struct.pack('>i', last) + raw[pal + 4:end] + more + raw[end:head] + struct.pack('>i', n) + new + bytes(blocks)
     open(path, 'wb').write(gzip.compress(raw, 9, mtime=0))
     print(name, len(cells), 'cells mended')
 

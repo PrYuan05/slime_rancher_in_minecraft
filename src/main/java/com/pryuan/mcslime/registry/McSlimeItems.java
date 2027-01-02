@@ -885,4 +885,6 @@ public final class McSlimeItems {
     public static final DeferredItem<BlockItem> GIGI_PROJECTOR_ITEM = ITEMS.registerSimpleBlockItem("gigi_projector", McSlimeBlocks.GIGI_PROJECTOR);
 
     private McSlimeItems() {}
+
+    public static final DeferredItem<BlockItem> LABYRINTH_JAR_ITEM = ITEMS.registerSimpleBlockItem("labyrinth_jar", McSlimeBlocks.LABYRINTH_JAR);
 }

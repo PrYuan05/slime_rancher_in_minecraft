@@ -29,7 +29,9 @@ final class CoreHallStage {
     private CoreHallStage() {}
 
     /** Where the hall's lowest corner is on the map, and how far from there it stands here. */
-    static final BlockPos LOW = new BlockPos(-2, 110, -596), BY = new BlockPos(3000, 0, 3000);
+    /** With MCSLIME_CORE_ON_MAP=1 it is the hall that the labyrinth's own map has, and nothing is built. */
+    static final boolean ON_MAP = System.getenv("MCSLIME_CORE_ON_MAP") != null;
+    static final BlockPos LOW = new BlockPos(-2, 110, -596), BY = ON_MAP ? BlockPos.ZERO : new BlockPos(3000, 0, 3000);
 
     private static final ShotList SHOTS = new ShotList("core_hall_",
             Shot.late("01_window", 400, s -> { build(s); window(s, 0, 9, 12, 0, 10, -3); }),
@@ -76,6 +78,7 @@ final class CoreHallStage {
         for (String c : List.of("time set 6000", "weather clear", "gamerule advance_time false", "gamerule spawn_mobs false")) run(server, c);
         player(server).setGameMode(GameType.CREATIVE);
         player(server).getInventory().clearContent();
+        if (ON_MAP) return;
         place(server, "core_hall");
         place(server, "core_hall_core");
         ServerLevel level = labyrinth(server);

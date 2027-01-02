@@ -1206,6 +1206,42 @@ final class SlimeBehaviourGameTests {
         helper.succeed();
     }
 
+    /** A Gordo that eats meat takes the chickens that are shot at it, a favourite for two, and no chick; one that does not lets them be. */
+    static void meatGordoEatsChickens(GameTestHelper helper) {
+        in(helper, 9, c -> {
+            GordoSlimeEntity tabby = gordo(helper, SlimeSpecies.TABBY, c);
+            SRChickenEntity hen = chicken(helper, SRChickenEntity.HEN_HEN, c), stony = chicken(helper, "stony_hen", c), chick = chicken(helper, SRChickenEntity.CHICKADOO, c);
+            for (int i = 0; i < 60; i++) { tabby.tickCount++; tabby.tick(); }
+            if (!hen.isRemoved() || !stony.isRemoved() || tabby.getFedCount() != 3) { helper.fail("a Tabby Gordo must eat both hens, three of food: " + tabby.getFedCount()); return; }
+            if (chick.isRemoved()) { helper.fail("a Gordo must spare the chick"); return; }
+            tabby.setFedCount(tabby.getFedGoal() - 1);
+            chicken(helper, SRChickenEntity.HEN_HEN, c);
+            for (int i = 0; i < 400 && !tabby.isRemoved(); i++) { tabby.tickCount++; tabby.tick(); }
+            if (!tabby.isRemoved()) { helper.fail("a Tabby Gordo full of hens must burst"); return; }
+            clear(helper, c);
+            GordoSlimeEntity rock = gordo(helper, SlimeSpecies.ROCK, c);
+            SRChickenEntity safe = chicken(helper, SRChickenEntity.HEN_HEN, c);
+            for (int i = 0; i < 40; i++) { rock.tickCount++; rock.tick(); }
+            if (safe.isRemoved() || rock.getFedCount() != 0) { helper.fail("a Rock Gordo eats no hens"); return; }
+            helper.succeed();
+        });
+    }
+
+    private static GordoSlimeEntity gordo(GameTestHelper helper, SlimeSpecies species, BlockPos c) {
+        GordoSlimeEntity g = McSlimeEntities.GORDO_SLIME.get().create(helper.getLevel(), EntitySpawnReason.EVENT);
+        g.setSpecies(species);
+        put(helper, g, c, 0, 0);
+        return g;
+    }
+
+    /** Within the reach of a Gordo in the middle. */
+    private static SRChickenEntity chicken(GameTestHelper helper, String variant, BlockPos c) {
+        SRChickenEntity h = McSlimeEntities.getChickenType(variant).create(helper.getLevel(), EntitySpawnReason.EVENT);
+        h.setNoAi(true);
+        put(helper, h, c, 2, 0);
+        return h;
+    }
+
     /** A Plort Collector is in time: loose Phosphor and Puddle plorts from every corner of a big corral reach it, none is lost. */
     static void plortsCollected(GameTestHelper helper) {
         var corrals = CorralZoneSavedData.get(helper.getLevel());

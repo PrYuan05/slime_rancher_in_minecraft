@@ -418,9 +418,9 @@ final class RisingRouteGameTests {
         p.setPos(stood);
         try {
             helper.assertFalse(RisingRoutes.lostIn(level, clouds, p), "over the clouds nothing happens");
-            p.setPos(stood.subtract(0, 17, 0));
+            p.setPos(stood.subtract(0, 19, 0));
             helper.assertTrue(RisingRoutes.lostIn(level, clouds, p) && p.position().distanceTo(stood) < 1, "who sinks into them is brought back, now at " + p.position() + ", not " + stood);
-            p.setPos(stood.subtract(0, 17, 0));
+            p.setPos(stood.subtract(0, 19, 0));
             p.setGameMode(GameType.CREATIVE);
             helper.assertFalse(RisingRoutes.lostIn(level, clouds, p), "but not who builds");
         } finally {

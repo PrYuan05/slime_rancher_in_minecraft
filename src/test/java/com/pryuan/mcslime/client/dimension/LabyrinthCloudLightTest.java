@@ -241,4 +241,15 @@ class LabyrinthCloudLightTest {
         assertEquals(0.3F * LabyrinthCloudLight.CORE_BOOST, LabyrinthCloudLight.shade(1.0F, 0.0F, 1.0F, WHITE, 0.3F, v)[3], 1e-5F);   // a thick core
         assertEquals(0.0F, LabyrinthCloudLight.shade(0.3F, 1.0F, 1.0F, WHITE, 0.3F, v)[3], 1e-6F);
     }
+
+    /** The two plain cloud layers never share an order, and the farther one is drawn first: else one cuts a grid of lines out of the other (2027-01-02). */
+    @Test
+    void theFartherCloudLayerIsDrawnFirst() {
+        float low = LabyrinthSkyAndFogRenderer.LOW_CLOUDS, high = LabyrinthSkyAndFogRenderer.HIGH_CLOUDS;
+        for (double eye : new double[]{20, 27, 33, 64, 96, 250}) {
+            int a = LabyrinthSkyAndFogRenderer.plainCloudOrder(low, eye), b = LabyrinthSkyAndFogRenderer.plainCloudOrder(high, eye);
+            org.junit.jupiter.api.Assertions.assertTrue(eye > high ? a < b : b < a, "eye at " + eye);
+            org.junit.jupiter.api.Assertions.assertTrue(LabyrinthSkyAndFogRenderer.SKY_BAND < Math.min(a, b) && Math.max(a, b) < LabyrinthSkyAndFogRenderer.FLOOR, "between the sky band and the cloud floor");
+        }
+    }
 }

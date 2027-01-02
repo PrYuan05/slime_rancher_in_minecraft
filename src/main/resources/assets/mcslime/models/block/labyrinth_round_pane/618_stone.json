@@ -1,0 +1,176 @@
+{
+ "textures": {
+  "particle": "mcslime:block/labyrinth_sky_smooth_ctm",
+  "labyrinth_sky_smooth_ctm": "mcslime:block/labyrinth_sky_smooth_ctm"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    14.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    4.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      6.0,
+      14.5,
+      6.25
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    10.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    14.0,
+    5.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      6.25,
+      14.625,
+      6.75
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    8.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    10.0,
+    6.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      6.75,
+      14.75,
+      7.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    8.0,
+    7.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      7.0,
+      14.875,
+      7.25
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    6.0,
+    8.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      7.25,
+      15.0,
+      7.5
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    4.0,
+    10.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      7.5,
+      15.25,
+      7.75
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    2.0,
+    11.0
+   ],
+   "faces": {
+    "west": {
+     "uv": [
+      14.0,
+      7.75,
+      15.375,
+      8.0
+     ],
+     "texture": "#labyrinth_sky_smooth_ctm",
+     "cullface": "west"
+    }
+   }
+  }
+ ]
+}

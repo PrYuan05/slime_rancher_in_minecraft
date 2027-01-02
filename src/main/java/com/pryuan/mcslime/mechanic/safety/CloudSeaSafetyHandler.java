@@ -3,6 +3,7 @@ package com.pryuan.mcslime.mechanic.safety;
 import com.pryuan.mcslime.dimension.LabyrinthDimension;
 import com.pryuan.mcslime.registry.McSlimeAttachments;
 import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,6 +23,7 @@ import java.util.Set;
 /**
  * Grey Labyrinth cloud-sea fall protection:
  * - Y >= 34.0: samples safe solid ground every 10 ticks into {@link SafeAnchorAttachment}.
+ *   The mountains and outer walls under and round the buildings do not count: one is brought back to where one fell from, not to a slope.
  * - 28.0 < Y < 34.0: freezes anchor updates.
  * - Y <= 24.0: double-validates saved anchor (falling back to Labyrinth entry hub if broken),
  *   clears fall damage/velocity, teleports back, deals 4.0F rescue damage, and grants 30 ticks slow falling.
@@ -58,7 +60,7 @@ public final class CloudSeaSafetyHandler {
         if (y >= SAFE_SAMPLE_MIN_Y && player.tickCount % 10 == 0
                 && player.onGround() && !player.isInWater() && !player.isInLava() && !player.isFallFlying()) {
             BlockPos floor = BlockPos.containing(player.getX(), y - 0.1, player.getZ());
-            if (isSafeFloorBlock(sl, floor)) {
+            if (isSafeFloorBlock(sl, floor) && !LabyrinthMap.get().isOutside(floor.getX(), floor.getY(), floor.getZ())) {   // from a mountainside one would only fall again
                 anchor.setLabyrinthAnchor(new Vec3(floor.getX() + 0.5, floor.getY() + 1.0, floor.getZ() + 0.5));
             }
             return;

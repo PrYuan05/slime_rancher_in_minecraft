@@ -1,0 +1,405 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:slime_carrot",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:water_lettuce",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:heart_beet",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:pogofruit",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:slime_carrot",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:heart_beet",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:odd_onion",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:pogofruit",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:mint_mango",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:slime_carrot",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:pogofruit",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:cuberry",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:mint_mango",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:slime_carrot",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_impossible_sky"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:cuberry",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_impossible_sky"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:polaricherry",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_impossible_sky"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:slime_carrot",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:water_lettuce",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:turbo_tater",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:pogofruit",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:cuberry",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:mint_mango",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:slime_carrot",
+          "quality": 0,
+          "weight": 1,
+          "condition": {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "biomes": [
+                  "mcslime:labyrinth_waterworks",
+                  "mcslime:labyrinth_lava_depths",
+                  "mcslime:labyrinth_dream_land",
+                  "mcslime:labyrinth_impossible_sky",
+                  "mcslime:labyrinth_terrarium"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:tin_petal",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:aqua_glass",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:strange_diamond",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_waterworks"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:tin_petal",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:magma_comb",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:strange_diamond",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_lava_depths"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:tin_petal",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:dream_bubble",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:royal_jelly",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_dream_land"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:tin_petal",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_impossible_sky"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:black_indigonium",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_impossible_sky"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:royal_jelly",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_impossible_sky"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:tin_petal",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mcslime:black_indigonium",
+          "condition": {
+            "type": "minecraft:location_check",
+            "predicate": {
+              "biomes": "mcslime:labyrinth_terrarium"
+            }
+          }
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.35
+      }
+    }
+  ],
+  "random_sequence": "mcslime:blocks/labyrinth_jar"
+}

@@ -54,6 +54,34 @@ class LavaDoorsTest {
         assertEquals(2, route.doors().size());
     }
 
+    /** Whoever walks up to the steel door meets its box before they meet the door, from both sides. */
+    @Test
+    void theSteelDoorOpensForWhoeverComesNear() throws IOException {
+        RisingRoute route = RisingRoute.LAVA_STEEL_DOOR;
+        RisingRoute.Door door = route.doors().getFirst();
+        var box = route.targets().getFirst();
+        assertEquals("mcslime:waterworks_gate_small", building("lava_corridor").get(door.at()));
+        assertEquals(door.flag(), box.flag());
+        for (int side : new int[] {-5, 5}) assertTrue(box.box().contains(net.minecraft.world.phys.Vec3.atCenterOf(door.at().offset(0, 1, side))), "on the side " + side);
+        assertTrue(RisingRoutes.ON_THE_MAP.contains(route));
+    }
+
+    /** The Waterworks' one of the same kind: its leaf stands on the map, whole, and its box reaches out on both sides too. */
+    @Test
+    void soDoesTheWaterworksOne() {
+        RisingRoute route = RisingRoute.WATERWORKS_STEEL_DOOR;
+        RisingRoute.Door door = route.doors().getFirst();
+        var box = route.targets().getFirst();
+        var there = new java.util.HashMap<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        for (var b : com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().placed())
+            if (b.state().getBlock() instanceof com.pryuan.mcslime.block.WaterworksGateBlock) there.put(b.at(), b.state());
+        var whole = ((com.pryuan.mcslime.block.WaterworksGateBlock) there.get(door.at()).getBlock()).cells(door.at(), net.minecraft.core.Direction.Axis.Z);
+        assertEquals(whole, there);
+        assertEquals(door.flag(), box.flag());
+        for (int side : new int[] {-5, 5}) assertTrue(box.box().contains(net.minecraft.world.phys.Vec3.atCenterOf(door.at().offset(side, 1, 0))), "on the side " + side);
+        assertTrue(RisingRoutes.ON_THE_MAP.contains(route));
+    }
+
     @Test
     void theMazeSwitchHasBothBronzeDoors() throws IOException {
         stands(RisingRoute.LAVA_MAZE, List.of("lava_maze", "lava_hidden_hall"), "mcslime:labyrinth_bronze_door", 50);

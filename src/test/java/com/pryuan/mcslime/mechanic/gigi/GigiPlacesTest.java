@@ -6,7 +6,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.pryuan.mcslime.mechanic.gigi.GigiPlaces.Place;
 import com.pryuan.mcslime.mechanic.gigi.GigiPlaces.Step;
+import com.pryuan.mcslime.registry.McSlimeBlocks;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMap;
+import com.pryuan.mcslime.world.labyrinth.LabyrinthMapTest;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -21,6 +27,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** What Gigi says at her projectors is there in both languages, and short; what she points at is where the buildings' files have it. */
 class GigiPlacesTest {
+    @BeforeAll
+    static void bootstrapMinecraft() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
     private static Path projectRoot() {
         for (Path cur = Path.of("").toAbsolutePath(); cur != null; cur = cur.getParent())
             if (Files.isDirectory(cur.resolve("src/main/java"))) return cur;
@@ -89,6 +101,22 @@ class GigiPlacesTest {
         near(mechs("switchroom", "portal_switch").getFirst(), step(GigiPlaces.SKY, "sky_mid_courtyard.switch").at(), 3);
         near(mechs("ww_corridor", "投影機").getFirst(), GigiPlaces.WATERWORKS.lamp(), 0);
         assertEquals(GigiPlaces.DREAM_DOOR, mechs("dream_garden_entrance", "plort_door").getFirst().get("gate_id").getAsString());
+    }
+
+    /** Every projector of the map stands where its place says, and what she points at is there on the map. */
+    @Test
+    void everyProjectorOfTheMapKnowsItsPlace() {
+        LabyrinthMap map = LabyrinthMap.get();
+        Set<String> seen = new HashSet<>();
+        for (LabyrinthMap.Placed b : map.placed()) {
+            if (!b.state().is(McSlimeBlocks.GIGI_PROJECTOR.get())) continue;
+            Place p = GigiPlaces.byId(b.data() == null ? "" : b.data().getStringOr("place", ""));
+            assertTrue(p != null && p.lamp().equals(b.at()) && seen.add(p.id()), "the projector at " + b.at().toShortString() + " has the place " + p);
+            for (Step s : p.steps()) if (s.wall()) assertTrue(LabyrinthMapTest.at(s.at().getX(), s.at().getY(), s.at().getZ()).is(McSlimeBlocks.UNSTABLE_WALL.get()), p.id() + ": no unstable wall at " + s.at().toShortString());
+            LabyrinthMap.Bell bell = map.bells().stream().filter(x -> x.color().getSerializedName().equals(p.color())).findFirst().orElseThrow();
+            assertTrue(bell.at().closerThan(p.steps().getLast().at(), 8), p.id() + " ends at " + p.steps().getLast().at().toShortString() + ", the bell hangs at " + bell.at().toShortString());
+        }
+        assertEquals(GigiPlaces.ALL.size(), seen.size());
     }
 
     private static Set<BlockPos> wall(String building) throws IOException {

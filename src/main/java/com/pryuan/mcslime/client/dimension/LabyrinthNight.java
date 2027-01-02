@@ -66,9 +66,9 @@ public final class LabyrinthNight {
         return LabyrinthSkyLighting.rgb(NIGHT_FOG.get(zone));
     }
 
-    /** The midnight fog colour at (x, z), blended across zone borders with the fog colours' own weights. */
-    public static float[] nightFogRgbAt(double x, double z) {
-        float[] w = LabyrinthSoftLight.zoneWeights(x, z);
+    /** The midnight fog colour at a place, blended across zone borders with the fog colours' own weights. */
+    public static float[] nightFogRgbAt(double x, double y, double z) {
+        float[] w = LabyrinthSoftLight.zoneWeights(x, y, z);
         float[] out = new float[3];
         for (LabyrinthZone zn : LabyrinthZone.values()) {
             if (w[zn.ordinal()] <= 0.0F) continue;
@@ -84,10 +84,10 @@ public final class LabyrinthNight {
         return LabyrinthSkyLighting.mix(day, LabyrinthSkyLighting.rgb(nightHex), Math.min(1.0F, night));
     }
 
-    /** The final fog colour at (x, z) moved toward the zones' midnight indigo (and with it the zones' plain sky). */
-    public static float[] fog(float[] day, double x, double z, float night) {
+    /** The final fog colour at a place moved toward the zones' midnight indigo (and with it the zones' plain sky). */
+    public static float[] fog(float[] day, double x, double y, double z, float night) {
         if (night <= 0.0F) return day;
-        return LabyrinthSkyLighting.mix(day, nightFogRgbAt(x, z), Math.min(1.0F, night));
+        return LabyrinthSkyLighting.mix(day, nightFogRgbAt(x, y, z), Math.min(1.0F, night));
     }
 
     /**
@@ -112,9 +112,9 @@ public final class LabyrinthNight {
     }
 
     /** Fog planes multiplier: 1, or up to 1 + {@link #DREAM_NIGHT_FOG_STRETCH} deep in the Dream Land at midnight. */
-    public static float fogStretch(double x, double z, float night) {
+    public static float fogStretch(double x, double y, double z, float night) {
         if (night <= 0.0F) return 1.0F;
-        return 1.0F + DREAM_NIGHT_FOG_STRETCH * LabyrinthSoftLight.zoneWeights(x, z)[LabyrinthZone.DREAM.ordinal()] * Math.min(1.0F, night);
+        return 1.0F + DREAM_NIGHT_FOG_STRETCH * LabyrinthSoftLight.zoneWeights(x, y, z)[LabyrinthZone.DREAM.ordinal()] * Math.min(1.0F, night);
     }
 
     private static float smooth(float t) {

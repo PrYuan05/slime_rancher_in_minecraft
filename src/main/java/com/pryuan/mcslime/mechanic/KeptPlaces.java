@@ -47,8 +47,8 @@ public final class KeptPlaces {
      */
     public static final List<BoundingBox> CORE_ROAD = List.of(new BoundingBox(-60, 20, -560, 179, 220, -119), new BoundingBox(12, 20, -118, 179, 110, 6));
 
-    /** The Grey Labyrinth's, once the buildings are on the map: {@code moved(CORE_ROAD, ...)}. */
-    public static final List<BoundingBox> ON_THE_MAP = List.of();
+    /** The Grey Labyrinth's. */
+    public static final List<BoundingBox> ON_THE_MAP = CORE_ROAD;
 
     /** A place for a test, in the level that runs it. */
     @VisibleForTesting

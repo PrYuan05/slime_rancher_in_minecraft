@@ -403,7 +403,7 @@ def door():
         round_level(c, r, y, COPPER if y == 166 else SMOOTH)
     kit.lay(ring(c, 7.6, 9.1), (166,), MOSS)
     kit.lay(disc(c, 7.6), (166,), SMOOTH)
-    for x, y, z in [p for p in G if 166 < p[1] < 176 and far(p[0], p[2], c) < 9.3 and G[p] == GLASS]:
+    for x, y, z in [p for p in G if 166 < p[1] < 176 and (far(p[0], p[2], c) / 8.5) ** 2 + ((p[1] - 166.5) / 7) ** 2 <= 1 and G[p] == GLASS]:
         del G[x, y, z]
     wall.dome(c, 167, 8.5, 7)
     for a in range(0, 360, 45):

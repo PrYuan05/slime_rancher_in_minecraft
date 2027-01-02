@@ -503,7 +503,7 @@ class RadiantBeamDrawingTest {
             RadiantBeamRenderer.submit(game, pose, List.of(leg), eye, 1000, true);
             LabyrinthSkyAndFogRenderer.renderSkyCloudStack(game, pose, eye.x, eye.y, eye.z, 100, 16, 1, 0, 0, 0);
             LabyrinthSkyAndFogRenderer.renderSkyCloudFloor(game, pose, eye.x, eye.y, eye.z, 1);
-            LabyrinthSkyAndFogRenderer.renderCloudLayer(game, pose, eye.x, eye.z, 28, 240, 96, 1, 0, 0, 0);
+            LabyrinthSkyAndFogRenderer.renderCloudLayer(game, LabyrinthSkyAndFogRenderer.plainCloudOrder(28, eye.y), pose, eye.x, eye.z, 28, 240, 96, 1, 0, 0, 0);
             LabyrinthSkyAndFogRenderer.renderSkyRainbowBand(game, pose, 10, 120, 12, 200, 1, 0);
             spout(game, McSlimeBlocks.LABYRINTH_GEYSER.get());
             game.submitCustomGeometry(pose, seeThrough("gate_glass"), (at, vc) -> {});

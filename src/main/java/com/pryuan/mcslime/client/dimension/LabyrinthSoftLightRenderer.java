@@ -59,7 +59,7 @@ public final class LabyrinthSoftLightRenderer {
         if (DISABLED || !state.levelRenderState.playerRenderState.hasPlayer) return;
 
         Vec3 cam = state.levelRenderState.cameraRenderState.pos;
-        int[] px = LabyrinthSoftLight.encode(LabyrinthSoftLight.blendAt(cam.x, cam.z, night), 1.0F);
+        int[] px = LabyrinthSoftLight.encode(LabyrinthSoftLight.blendAt(cam.x, cam.y, cam.z, night), 1.0F);
         if (params == null) {
             // registered before the effect is first requested, so the post chain binds this texture, not a missing file
             params = new DynamicTexture(() -> "mcslime labyrinth soft light parameters", LabyrinthSoftLight.PIXELS, 1, true);
@@ -74,10 +74,10 @@ public final class LabyrinthSoftLightRenderer {
         // the god rays' passes in the same effect (LabyrinthGodRays): the sun's place on the screen, tint, amount
         var camState = state.levelRenderState.cameraRenderState;
         float[] sun = LabyrinthGodRays.sunScreen(camState.projectionMatrix, camState.viewRotationMatrix);
-        float rayAmount = LabyrinthGodRays.amount(LabyrinthSkyLighting.skyShare(cam.x, cam.z), night, sun);
+        float rayAmount = LabyrinthGodRays.amount(LabyrinthSkyLighting.skyShare(cam.x, cam.y, cam.z), night, sun);
         if (LabyrinthGodRays.DEBUG != null && (++raysLog % 200) == 1)
             McSlimeMod.LOGGER.info("[god rays] sun uv {} {} front {} skyShare {} night {} amount {}", sun[0], sun[1], sun[2],
-                    LabyrinthSkyLighting.skyShare(cam.x, cam.z), night, rayAmount);
+                    LabyrinthSkyLighting.skyShare(cam.x, cam.y, cam.z), night, rayAmount);
         int[] rp = LabyrinthGodRays.encode(sun, rayAmount, LabyrinthGodRays.tint(night));
         if (rays == null) {
             rays = new DynamicTexture(() -> "mcslime labyrinth god rays parameters", LabyrinthGodRays.PIXELS, 1, true);

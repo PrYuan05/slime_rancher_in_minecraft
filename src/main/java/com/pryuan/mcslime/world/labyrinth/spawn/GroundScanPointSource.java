@@ -29,7 +29,7 @@ public final class GroundScanPointSource implements SpawnPointSource {
             if (floor == null) continue;
             LabyrinthSpawnTable.Zone zone = level.getBiome(floor).unwrapKey().map(LabyrinthSpawnTable.Zone::ofBiome).orElse(null);
             if (zone == null) continue;
-            out.add(new SpawnPoint(floor, zone, LabyrinthSpawnTable.SubZone.at(floor.getX(), floor.getZ())));
+            out.add(new SpawnPoint(floor, zone, LabyrinthSpawnTable.SubZone.at(floor)));
         }
         return out;
     }

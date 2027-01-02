@@ -96,7 +96,8 @@ public class MapDataNodeBlock extends Block implements EntityBlock {
         var flagStrings = data.getUnlockedFlags().stream()
                 .map(net.minecraft.resources.Identifier::toString)
                 .collect(java.util.stream.Collectors.toSet());
-        var nextOpt = MapNodeTracker.findNearestLockedObjective(pos, flagStrings);
+        boolean labyrinth = sl.dimension() == com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL;
+        var nextOpt = labyrinth ? MapNodeTracker.nearestSilentBell(pos, flagStrings) : MapNodeTracker.findNearestLockedObjective(pos, flagStrings);
         if (sp.connection != null && !sp.isFakePlayer()) {
             if (nextOpt.isPresent()) {
                 var next = nextOpt.get();
@@ -107,7 +108,7 @@ public class MapDataNodeBlock extends Block implements EntityBlock {
                         next.compassDir()
                 ));
             } else {
-                sp.sendSystemMessage(Component.translatable("message.mcslime.map_node_all_complete"));
+                sp.sendSystemMessage(Component.translatable(labyrinth ? "message.mcslime.map_node_bells_complete" : "message.mcslime.map_node_all_complete"));
             }
         }
         if (ON_PROGRESSION_CHANGED != null) {

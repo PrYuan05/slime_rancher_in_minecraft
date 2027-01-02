@@ -672,7 +672,7 @@ def write_mechs(path, lo, size):
     spout = 'SR2 是一直噴；mod 的噴泉有人靠近或每隔一陣子才噴。mod／struct 是中心格（cell=12），整座 5×5×1。'
     size5 = 'SR2 這一座是 ⌀3.5，但管口 ⌀5.7；用 5×5 的大噴泉剛好蓋住 ⌀4.75 的粗管。'
     mechs = [
-        entry('傳送門落點 labyPortalArch', 'labyPortalArch', [-270, 93, 73], (995, 69, -1132), block='石拱門已經蓋好（面向西南），門裡的光還沒放', note='現在地圖的回程拱門要 17×9×13 的空間，這個洞只有 25 寬、12 高，放不下；要用小一號的門，或把光直接放進這個拱門。落點搬家之前要先問使用者。'),
+        entry('傳送門落點 labyPortalArch', 'labyPortalArch', [-270, 93, 73], (995, 69, -1132), block='門在洞的東牆、面向西（joint_mends.json 的補丁；SR2 的門面向西南）：灰磚門柱、銅邊、稜鏡光幕，光墊在 map.json', note='光幕的圖塊只能直放，斜的拱門看起來會斷成一階一階，所以改成正的。洞只有 25 寬、12 高，用的是小一號的門。'),
         entry('間歇泉（大盤缺口正下方）', 'labyGeyser', [-284, 74, 122], (972, 37, -1210), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
         entry('間歇泉（入口平台前）', 'labyGeyser (3)', [-284, 64, 132], (972, 23, -1221), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),
         entry('間歇泉（西北高管）', 'labyGeyser (1)', [-298, 96, 96], (949, 68, -1165), block='mcslime:labyrinth_geyser[patina=true]', note=spout + size5),

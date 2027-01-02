@@ -74,19 +74,18 @@ public class StabilizingGateBlock extends Block {
     private static java.util.List<BlockPos> placed;
 
     /**
-     * Once a second: the Labyrinth is stabilized, so the gates of the layout go wherever players are. Not all at once when the last battle is
-     * won: to load and make the chunks of every gate, and the layout if nobody has been in the Labyrinth yet, held up the game for 25 seconds.
+     * Once a second: the Labyrinth is stabilized, so the gates of the map go wherever players are. Not all at once when the last battle is
+     * won: to load and make the chunks of every gate held up the game for 25 seconds. (The rebuilt labyrinth has none of these gates so far.)
      */
     public static void tick(ServerLevel level) {
         if (level.getGameTime() % 20 == 0 && !level.players().isEmpty() && level.dimension() == com.pryuan.mcslime.dimension.LabyrinthDimension.LEVEL
                 && com.pryuan.mcslime.progression.ProgressionSavedData.get(level).isLabyrinthStabilized()) openLoaded(level);
     }
 
-    /** The gates the layout placed go, as far as their chunks are there. */
+    /** The gates the map placed go, as far as their chunks are there. */
     private static void openLoaded(ServerLevel level) {
-        if (placed == null) placed = com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.get().mechs().stream()
-                .filter(m -> m.kind() == com.pryuan.mcslime.world.labyrinth.LabyrinthLayout.MechKind.STABILIZING_GATE)
-                .map(m -> new BlockPos(m.x(), m.y(), m.z())).toList();
+        if (placed == null) placed = com.pryuan.mcslime.world.labyrinth.LabyrinthMap.get().placed().stream()
+                .filter(m -> m.state().getBlock() instanceof StabilizingGateBlock).map(com.pryuan.mcslime.world.labyrinth.LabyrinthMap.Placed::at).toList();
         for (BlockPos p : placed) if (level.isPositionTickingWithEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(p))) open(level, p);
     }
 

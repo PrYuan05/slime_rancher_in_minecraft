@@ -29,7 +29,7 @@ import net.minecraft.nbt.CompoundTag;
 final class StoryDoorSites {
     static final int N = 33, BASE = 4;
     private static final String AIR = "minecraft:cave_air";
-    private static final GordoHomes.Skin EMBER = new GordoHomes.Skin("mcslime:ember_grass", "mcslime:ember_soil", "mcslime:ember_boulder_rock",
+    private static final GordoHomes.Skin EMBER = new GordoHomes.Skin("mcslime:ember_grass", "minecraft:coarse_dirt", "mcslime:ember_boulder_rock",
             "mcslime:ember_boulder_rock_dark", "mcslime:ember_ash_rock", "mcslime:ev_amber_glow");
     private static final GordoHomes.Skin BLUE = new GordoHomes.Skin("mcslime:starlight_blue_grass", "mcslime:ss_blue_sand", "mcslime:ss_blue_rock",
             "mcslime:ss_cyan_rock", "mcslime:ss_blue_sand", "mcslime:ss_star_glow");
