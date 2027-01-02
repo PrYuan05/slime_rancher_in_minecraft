@@ -1471,7 +1471,7 @@
     {"at": [17, 103, 8], "zone": "SKY", "building": "tower_c"},
     {"at": [30, 103, 9], "zone": "SKY", "building": "lower_bridge"},
     {"at": [31, 88, 14], "zone": "SKY", "building": "lower_courtyard_a"},
-    {"at": [19, 103, 15], "zone": "SKY", "building": "lower_bridge"},
+    {"at": [24, 101, 15], "zone": "SKY", "building": "lower_bridge"},
     {"at": [29, 101, 15], "zone": "SKY", "building": "lower_bridge"},
     {"at": [41, 103, 15], "zone": "SKY", "building": "lower_bridge"},
     {"at": [40, 89, 28], "zone": "SKY", "building": "lower_courtyard_a"},

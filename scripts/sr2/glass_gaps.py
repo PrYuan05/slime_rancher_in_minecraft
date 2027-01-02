@@ -76,6 +76,22 @@ def bell(full):
     return {}, [[(l[0], a, l[1]), (r[0], a, r[1]), (r[0], b, r[1]), (l[0], b, l[1])] for a, b in zip(y, y[1:])]
 
 
+def gate(full):
+    """the round window over the gate's door: its pane was left out all the way up where the glass dome stands in it, so above the dome and beside it one saw through"""
+    glass, blocks, panes = 'mcslime:labyrinth_dome_glass', {}, []
+    for z in range(-153, -134):
+        for y in range(167, 176):
+            s, c = z + .5 + 143.5, (269, y, z)
+            if (1.4 / 8.5) ** 2 + (s / 8.5) ** 2 + ((y - 166.5) / 7) ** 2 <= 1 or np.hypot(s, y - 165) >= 13.6:      # in the dome; in the wall
+                continue
+            old = full.get(c, '')
+            if old.startswith(trim_mend.TRIM) and y < 175 or c[1:] in ((175, -147), (175, -141)):                    # a rib of the dome goes through: a pane in the middle of the cell
+                panes.append([np.array([269.5, y + a, z + b]) for a, b in ((0, 0), (0, 1), (1, 1), (1, 0))])
+            elif old != glass and not trim_mend.solid(old or 'minecraft:air'):
+                blocks[c] = ('block', glass)
+    return blocks, panes
+
+
 def snap(q, glass, near=.02):
     """the corner of the glass that is there already, where one lies that near: a hair's breadth between two panes shows as a dark line (seen in the game)"""
     q = np.round(np.asarray(q, float) * 512) / 512
@@ -138,7 +154,7 @@ def made(name, plan):
 if __name__ == '__main__':
     import sys
     only = [a for a in sys.argv[1:] if a[0] != '-']                                          # once for each building: a second time would lay the same again
-    files = [made(n, p) for n, p in (('terr_gazebo', gazebo), ('terr_museum', museum), ('terr_tower', tower), ('terr_secrets', secrets), ('terr_play', play), ('dream_bells', bells))
+    files = [made(n, p) for n, p in (('terr_gazebo', gazebo), ('terr_museum', museum), ('terr_tower', tower), ('terr_secrets', secrets), ('terr_play', play), ('dream_bells', bells), ('terr_gate', gate))
              if not only or n in only]
     if '--dry' not in sys.argv:
         trim_mend.put(files)
